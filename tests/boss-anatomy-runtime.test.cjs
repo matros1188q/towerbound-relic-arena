@@ -93,3 +93,13 @@ test('existing choice can cancel, survive reload and reject a stale part without
  h.hit(e,1,'physical',{anatomyPart:true});assert.equal(h.validChoice(c,b,record,'part'),false);
  assert.equal(h.acceptChoice(record.token,'part'),false);assert.equal(c.currentEnergy,3);assert.equal(c.hand.length,1);
 });
+
+test('only actual final durability damage emits one presentation receipt, preview and restore do not replay',async()=>{
+ for(const [stage,part] of [[20,'staff'],[40,'crystal'],[80,'blade']]){
+  const f=await fixture(stage),{h,ctx,c}=f;let {e,b}=f;const events=[];ctx.TowerboundBossMotion={partBreak:(_actor,id)=>events.push(id)};
+  h.planHit(e,1000,'physical',b,{anatomyPart:true});assert.deepEqual(events,[]);
+  h.hit(e,1,'physical',{anatomyPart:true});assert.deepEqual(events,[]);
+  card(f,100000);h.resolve(0,'part');assert.deepEqual(events,[part]);assert.equal(e.hp,1000);
+  h.save();assert(h.restore(c));b=h.state();e=b.enemies.find(x=>x.type==='boss');h.hit(e,1000,'physical',{anatomyPart:true});assert.deepEqual(events,[part]);
+ }
+});

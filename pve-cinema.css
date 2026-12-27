@@ -192,8 +192,79 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new
 @keyframes tbCineExecuteFall{0%{opacity:1;transform:translate(-50%,-50%) rotate(0) scale(1)}12%{opacity:1;transform:translate(-50%,-53%) rotate(-6deg) scale(1.025,.99)}34%{opacity:1;transform:translate(-50%,-50%) rotate(9deg) scale(1,.96)}71%{opacity:.66;transform:translate(-50%,-37%) rotate(15deg) scale(.95,.65)}100%{opacity:0;transform:translate(-50%,-23%) rotate(20deg) scale(.80,.46)}}
 @media(prefers-reduced-motion:reduce){.tb-cine-critical,.tb-cine-armor-break,.tb-cine-evade,.tb-cine-boss-card img{animation:none!important}.tb-cine-critical,.tb-cine-armor-break,.tb-cine-evade{display:none!important}}
 
+/* Twenty-one authored specialization finisher silhouettes. One fixed layer,
+   two pseudo-elements, existing symbols; only transform and opacity animate. */
+.tb-cine-finisher{isolation:isolate;z-index:1000013;overflow:visible;animation-name:tbCineFinisher;animation-timing-function:cubic-bezier(.16,.76,.26,1);--cine-finisher-angle:0deg;--cine-finisher-scale:1.28;}
+.tb-cine-finisher::before,.tb-cine-finisher::after{content:"";position:absolute;inset:0;pointer-events:none;animation-duration:var(--cine-ms,740ms);animation-timing-function:ease-out;animation-fill-mode:both}
+.tb-cine-finisher::before{background:radial-gradient(circle,#fff6d8 0%,currentColor 23%,transparent 73%);animation-name:tbCineFinisherShape;}
+.tb-cine-finisher::after{inset:30%;background:var(--cine-finisher-glyph) center/contain no-repeat;opacity:0;animation-name:tbCineFinisherGlyph;}
+.tb-cine-finisher[data-cine-finisher-motion="cleave"]::before{animation-name:tbCineFinisherCleave;}
+.tb-cine-finisher[data-cine-finisher-motion="spiral"]::before{animation-name:tbCineFinisherSpiral;}
+.tb-cine-finisher[data-cine-finisher-motion="flare"]::before{animation-name:tbCineFinisherFlare;}
+.tb-cine-finisher[data-cine-finisher-motion="rise"]::before{animation-name:tbCineFinisherRise;}
+.tb-cine-finisher[data-cine-finisher-motion="seal"]::before{animation-name:tbCineFinisherSeal;}
+.tb-cine-finisher[data-cine-finisher-motion="surge"]::before{animation-name:tbCineFinisherSurge;}
+/* Assassin: three cuts, a poisonous gyre, and a sharp cross-shaped judgment. */
+.tb-cine-finisher[data-cine-finisher-shape="blood-rend"]::before{background:linear-gradient(90deg,transparent 7%,#ffcabd 23%,currentColor 42%,#fff5d8 62%,transparent 95%);clip-path:polygon(0 26%,95% 9%,28% 42%,100% 29%,21% 63%,94% 52%,17% 81%,0 87%,56% 55%,0 68%,64% 33%,0 40%)}
+.tb-cine-finisher[data-cine-finisher-shape="venom-coil"]::before{border:3px dashed currentColor;border-radius:49% 55% 40% 62%;background:radial-gradient(ellipse at 30% 65%,currentColor 0%,transparent 18%),radial-gradient(ellipse at 73% 35%,#e0ff9a 0%,transparent 13%),radial-gradient(circle,transparent 24%,currentColor 32%,transparent 52%);transform-origin:42% 52%}
+.tb-cine-finisher[data-cine-finisher-shape="execution-cross"]::before{background:linear-gradient(135deg,#fff1ce,currentColor 46%,#fce5cc 54%,transparent 86%);clip-path:polygon(5% 0,50% 40%,88% 0,100% 6%,61% 50%,100% 88%,93% 100%,50% 61%,9% 100%,0 91%,39% 50%,0 10%)}
+/* Bishop: luminous rays, a rising life-seal, and a geometrical golden glyph. */
+.tb-cine-finisher[data-cine-finisher-shape="sanctified-rays"]::before{background:radial-gradient(circle,#fffde7,currentColor 37%,transparent 78%);clip-path:polygon(50% 0,58% 36%,84% 7%,68% 43%,100% 50%,68% 57%,84% 93%,58% 64%,50% 100%,42% 64%,16% 93%,32% 57%,0 50%,32% 43%,16% 7%,42% 36%)}
+.tb-cine-finisher[data-cine-finisher-shape="life-seal"]::before{border:3px double currentColor;border-radius:48%;background:radial-gradient(ellipse at 50% 77%,#fff8dd 0%,currentColor 22%,transparent 67%);clip-path:polygon(0 100%,6% 40%,25% 63%,50% 2%,75% 63%,94% 40%,100% 100%,50% 82%)}
+.tb-cine-finisher[data-cine-finisher-shape="gold-sigil"]::before{border:3px double currentColor;border-radius:10%;inset:13%;background:radial-gradient(circle,transparent 40%,#ffe4a280 62%,transparent 66%);box-shadow:0 0 0 4px #f4ca783d;}
+/* Dragonkin: fire tongue, crystalline frost and a dark broken corona. */
+.tb-cine-finisher[data-cine-finisher-shape="dragon-flame"]::before{background:linear-gradient(90deg,#ffdd8a,currentColor 48%,#fff0c8 67%,transparent 96%);clip-path:polygon(0 53%,16% 39%,14% 20%,40% 32%,54% 3%,63% 28%,95% 14%,88% 40%,100% 56%,67% 71%,82% 86%,50% 79%,33% 98%,28% 74%,0 82%)}
+.tb-cine-finisher[data-cine-finisher-shape="frost-spires"]::before{background:linear-gradient(0deg,#77aeee,currentColor 35%,#effdff 90%);clip-path:polygon(0 100%,6% 55%,17% 77%,30% 10%,40% 60%,50% 0,64% 63%,78% 12%,85% 72%,96% 42%,100% 100%,48% 83%)}
+.tb-cine-finisher[data-cine-finisher-shape="abyss-ring"]::before{border:5px solid currentColor;border-top-color:transparent;border-bottom-color:#6f4a8f;border-radius:50%;background:radial-gradient(circle,#100c24 19%,currentColor 31%,transparent 55%);clip-path:polygon(50% 0,62% 9%,85% 2%,88% 26%,100% 50%,89% 64%,98% 90%,70% 91%,50% 100%,37% 87%,8% 95%,12% 72%,0 50%,14% 33%,6% 10%,37% 10%)}
+/* Destroyer: concentric fist pressure, heavy blade arc, and shield surge. */
+.tb-cine-finisher[data-cine-finisher-shape="fist-impact"]::before{background:repeating-radial-gradient(circle,#fff0cf 0 4%,currentColor 5% 10%,transparent 11% 22%);clip-path:polygon(50% 0,62% 19%,84% 5%,83% 28%,100% 50%,83% 65%,93% 88%,67% 84%,50% 100%,36% 80%,7% 94%,18% 66%,0 50%,20% 35%,8% 10%,37% 21%);}
+.tb-cine-finisher[data-cine-finisher-shape="greatblade-arc"]::before{background:linear-gradient(180deg,transparent 5%,#fff7dd 39%,currentColor 58%,transparent 88%);clip-path:polygon(2% 14%,48% 0,100% 41%,100% 67%,58% 30%,17% 45%,0 86%,0 49%)}
+.tb-cine-finisher[data-cine-finisher-shape="shield-wave"]::before{background:radial-gradient(ellipse,#eff9ff99,transparent 42%,currentColor 55%,transparent 75%);clip-path:polygon(50% 2%,97% 22%,89% 69%,69% 90%,50% 100%,31% 90%,11% 69%,3% 22%)}
+/* Elemental: opened rift, layered surf, angular earth shock. */
+.tb-cine-finisher[data-cine-finisher-shape="shadow-rift"]::before{background:radial-gradient(ellipse,#130c20 17%,#6746a9 30%,currentColor 42%,transparent 66%);clip-path:polygon(21% 5%,51% 17%,75% 0,70% 30%,93% 49%,69% 69%,78% 100%,48% 83%,16% 97%,30% 65%,3% 48%,30% 30%)}
+.tb-cine-finisher[data-cine-finisher-shape="tidal-crest"]::before{background:repeating-linear-gradient(165deg,transparent 0% 12%,#f1ffff 13% 17%,currentColor 18% 26%,transparent 27% 35%);clip-path:polygon(0 69%,15% 29%,35% 16%,56% 24%,75% 8%,92% 23%,100% 49%,64% 41%,41% 53%,0 96%)}
+.tb-cine-finisher[data-cine-finisher-shape="earth-fracture"]::before{background:linear-gradient(0deg,#8b7757,currentColor 70%,#f9dfab);clip-path:polygon(0 100%,8% 70%,23% 82%,17% 37%,38% 62%,50% 4%,63% 58%,82% 30%,79% 74%,96% 68%,100% 100%,53% 86%)}
+/* Duelist: twin crossing blades, shield rim, precise thrust point. */
+.tb-cine-finisher[data-cine-finisher-shape="twin-cuts"]::before{background:linear-gradient(18deg,currentColor,#fffde8 44%,currentColor 58%,transparent);clip-path:polygon(3% 3%,50% 37%,95% 5%,100% 15%,61% 48%,97% 86%,88% 98%,50% 61%,12% 98%,2% 87%,38% 48%,0 15%)}
+.tb-cine-finisher[data-cine-finisher-shape="guard-cleaver"]::before{border:3px solid currentColor;border-left-color:#fff1ce;border-radius:48% 18% 51% 47%;background:linear-gradient(35deg,transparent 38%,#e7f8ff 46%,currentColor 50%,transparent 57%);clip-path:polygon(0 9%,72% 5%,100% 27%,83% 76%,54% 100%,14% 68%)}
+.tb-cine-finisher[data-cine-finisher-shape="rapier-thrust"]::before{background:linear-gradient(90deg,transparent 8%,currentColor 36%,#fff9e5 70%,#fff7d6 89%,transparent 94%);clip-path:polygon(4% 46%,78% 46%,78% 30%,100% 50%,78% 70%,78% 54%,4% 54%,19% 50%)}
+/* Shaman: flowing pale wisps, a dark rune, and a spreading root crown. */
+.tb-cine-finisher[data-cine-finisher-shape="spirit-wisps"]::before{background:radial-gradient(ellipse at 23% 42%,#edfff8 0%,currentColor 11%,transparent 22%),radial-gradient(ellipse at 76% 18%,#edfff8 0%,currentColor 10%,transparent 19%),radial-gradient(ellipse at 63% 76%,#edfff8 0%,currentColor 13%,transparent 27%);clip-path:polygon(3% 70%,15% 10%,49% 33%,71% 0,98% 13%,81% 55%,97% 99%,48% 80%,21% 100%)}
+.tb-cine-finisher[data-cine-finisher-shape="eldritch-sigil"]::before{border:3px dashed currentColor;background:radial-gradient(circle,#1e102e 12%,currentColor 26%,transparent 48%);clip-path:polygon(50% 0,62% 30%,100% 12%,79% 49%,100% 88%,65% 77%,50% 100%,35% 77%,0 88%,21% 49%,0 12%,38% 30%)}
+.tb-cine-finisher[data-cine-finisher-shape="root-crown"]::before{background:linear-gradient(0deg,#765a36,currentColor 58%,#eff9c5);clip-path:polygon(0 100%,12% 58%,25% 67%,20% 26%,40% 59%,50% 0,61% 59%,82% 26%,76% 67%,96% 58%,100% 100%,63% 81%,50% 100%,37% 81%)}
+@keyframes tbCineFinisher{0%{opacity:0;transform:translate(-50%,-50%) scale(.48)}18%,40%{opacity:.94;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(var(--cine-finisher-scale))}}
+@keyframes tbCineFinisherGlyph{0%{opacity:0;transform:scale(.5)}22%,48%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(1.2) translateY(-12%)}}
+@keyframes tbCineFinisherShape{0%{opacity:0;transform:scale(.3)}24%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.28)}}
+@keyframes tbCineFinisherCleave{0%{opacity:0;transform:rotate(var(--cine-finisher-angle)) scaleX(.24)}17%{opacity:1;transform:rotate(var(--cine-finisher-angle)) scaleX(1.13)}50%{opacity:.84;transform:rotate(var(--cine-finisher-angle)) scaleX(1.23)}100%{opacity:0;transform:translateX(12%) rotate(var(--cine-finisher-angle)) scaleX(1.45)}}
+@keyframes tbCineFinisherSpiral{0%{opacity:0;transform:rotate(0) scale(.38)}30%{opacity:1;transform:rotate(var(--cine-finisher-angle)) scale(1)}100%{opacity:0;transform:rotate(var(--cine-finisher-angle)) scale(1.4)}}
+@keyframes tbCineFinisherFlare{0%{opacity:0;transform:scale(.34) rotate(var(--cine-finisher-angle))}15%{opacity:1;transform:scale(1.10) rotate(var(--cine-finisher-angle))}100%{opacity:0;transform:scale(1.48) rotate(var(--cine-finisher-angle))}}
+@keyframes tbCineFinisherRise{0%{opacity:0;transform:translateY(25%) rotate(var(--cine-finisher-angle)) scale(.55,.38)}27%{opacity:1;transform:translateY(0%) rotate(var(--cine-finisher-angle)) scale(1)}100%{opacity:0;transform:translateY(-21%) rotate(var(--cine-finisher-angle)) scale(.92,1.27)}}
+@keyframes tbCineFinisherSeal{0%{opacity:0;transform:rotate(var(--cine-finisher-angle)) scale(1.28)}25%,48%{opacity:1;transform:rotate(var(--cine-finisher-angle)) scale(.94)}100%{opacity:0;transform:rotate(var(--cine-finisher-angle)) scale(1.42)}}
+@keyframes tbCineFinisherSurge{0%{opacity:0;transform:translateX(-22%) rotate(var(--cine-finisher-angle)) scale(.35,.68)}22%{opacity:1;transform:translateX(0) rotate(var(--cine-finisher-angle)) scale(1)}100%{opacity:0;transform:translateX(20%) rotate(var(--cine-finisher-angle)) scale(1.23,1.04)}}
+@media(prefers-reduced-motion:reduce){.tb-cine-finisher{display:none!important;animation:none!important}.tb-cine-finisher::before,.tb-cine-finisher::after{animation:none!important}}
+
 /* Only an accepted campaign defeat: the source's local torso collapses
    before fading over the existing rebirth UI; no input or game delay. */
 .tb-cine-hero-defeat{animation:none!important;transform:translate(-50%,-50%)!important;isolation:isolate;pointer-events:none!important;}
 .tb-cine-hero-defeat .tb-aaa-motion-part,.tb-cine-hero-defeat .tb-aaa-motion-upper{position:absolute!important;display:block!important;inset:0!important;width:100%!important;height:100%!important;pointer-events:none!important;background-size:100% 100%;background-repeat:no-repeat;transform:none;}
 @media(prefers-reduced-motion:reduce){.tb-cine-hero-defeat{display:none!important}}
+
+/* Receipt-local ritual transitions. One fixed 0x0 anchor and up to four
+   small pieces; no backdrop, filter, canvas or persistent animation. */
+.tb-cine-transformation{width:0;height:0;transform:none;animation:none;overflow:visible}
+.tb-cine-transformation>img,.tb-cine-transformation>span{position:absolute;display:block;margin:0;pointer-events:none;object-fit:contain;object-position:center bottom;transform:translate(-50%,-50%);animation-duration:var(--cine-ms,460ms);animation-timing-function:cubic-bezier(.22,.72,.35,1);animation-fill-mode:both}
+.tb-cine-transformation .tb-transform-origin{z-index:2;animation-name:tbFusionGather}
+.tb-cine-transformation .tb-transform-form{z-index:3;animation-name:tbFusionForm}
+.tb-cine-transformation .tb-transform-seal{z-index:1;border:2px solid var(--transform-tint);border-radius:50%;background:radial-gradient(ellipse,transparent 36%,var(--transform-tint) 48%,transparent 72%);animation-name:tbFusionSeal}
+.tb-cine-transformation[data-transform-kind="revive"] .tb-transform-origin{animation-name:tbReviveCaster}
+.tb-cine-transformation[data-transform-kind="revive"] .tb-transform-form{animation-name:tbReviveForm;transform-origin:50% 87%}
+.tb-cine-transformation[data-transform-kind="revive"] .tb-transform-seal{animation-name:tbReviveSeal;border-style:double}
+@keyframes tbFusionGather{0%,12%{opacity:.94;transform:translate(-50%,-50%) scale(1)}46%{opacity:.9;transform:translate(calc(-50% + var(--transform-dx)*.82),calc(-50% + var(--transform-dy)*.82)) scale(.56)}64%,100%{opacity:0;transform:translate(calc(-50% + var(--transform-dx)),calc(-50% + var(--transform-dy))) scale(.16)}}
+@keyframes tbFusionForm{0%,40%{opacity:0;transform:translate(-50%,-50%) scale(.66)}62%{opacity:.95;transform:translate(-50%,-50%) scale(1.07)}82%{opacity:1;transform:translate(-50%,-50%) scale(1.01)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes tbFusionSeal{0%,14%{opacity:0;transform:translate(-50%,-50%) scale(.35,.25)}48%{opacity:.95;transform:translate(-50%,-50%) scale(1.05,.44) rotate(25deg)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.65,.53) rotate(60deg)}}
+@keyframes tbReviveCaster{0%{opacity:0;transform:translate(-50%,-50%) scale(.98)}20%,37%{opacity:.7;transform:translate(-50%,-52%) scale(1.055)}66%,100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+@keyframes tbReviveForm{0%,18%{opacity:0;transform:translate(-50%,-20%) scale(.79,.42)}47%{opacity:.76;transform:translate(-50%,-43%) scale(.95,.83)}70%{opacity:.95;transform:translate(-50%,-50%) scale(1.035,1.02)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes tbReviveSeal{0%{opacity:0;transform:translate(-50%,-50%) scale(.26,.12)}24%,49%{opacity:.9;transform:translate(-50%,-50%) scale(1.1,.38)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.15,.42)}}
+@media(prefers-reduced-motion:reduce){.tb-cine-transformation{display:none!important}.tb-cine-transformation>*{animation:none!important}}
+
+html body #tbRpg#tbRpg .tb-perspective-pve img.tb-transform-concealed{opacity:0!important}

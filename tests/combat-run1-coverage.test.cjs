@@ -37,7 +37,7 @@ for(const role of enemyRoles)assert.ok(animation.includes('tb-enemy-attack-'+rol
 for(const fn of ['function enemyAttack(','function heroHit(','function death(','function heroVictory(','function victory(','function impact(','function splash('])assert.ok(animation.includes(fn),'combat animation API exists: '+fn);
 assert.ok(ui.includes('A.hitFx(focus.getBoundingClientRect()'),'card/enemy hit resolves visual impact');
 assert.ok(ui.includes('if(!cinema&&!isPlayer&&defeated&&event&&!event.ghostShown){event.ghostShown=true;A.deathBurst?.(focus.getBoundingClientRect())'),'legacy arenas retain lethal defeat burst');
-assert.ok(ui.includes('fx.hit(el,dealt,options.visualType||damageType,target.hp<=0,battle.fastBattle,!!battle.animCrit,target.maxHp,{execution:options.execution===true&&hpBefore>0&&target.hp<=0})'),'perspective arena routes actual lethal damage receipt to bounded presenter');
+assert.ok(ui.includes('fx.hit(el,dealt,options.visualType||damageType,target.hp<=0,battle.fastBattle,!!battle.animCrit,target.maxHp,{execution:options.execution===true&&hpBefore>0&&target.hp<=0,classId:c.classId,branch:c.branch})'),'perspective arena routes actual lethal damage receipt to bounded presenter');
 const cinema=fs.readFileSync(path.join(root,'pve-cinema.js'),'utf8');
 assert.ok(cinema.includes("if(fatal&&!blocked()&&b.src)")&&cinema.includes("add('ghost'"),'perspective lethal receipt preserves actual enemy art for the fade');
 assert.ok(ui.includes('enqueueCombatPose(target,defeated?"death":isPlayer?"hero-hit":crit?"crit":"flinch"'),'lethal actor pose is queued for the post-render DOM node');

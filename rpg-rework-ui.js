@@ -879,7 +879,7 @@ function enforceReadableText(){
   options=options||{};const hpBefore=Math.max(0,Number(target.hp)||0),shieldBefore=Math.max(0,Number(target.shield)||0),c=live(),result=planTargetDamage(target,rawDamage,damageType,battle,options),{damage,dealt,multiplier,used}=result;
   if(target.mirrorRound!==result.mirrorRound)target.mirrorRound=result.mirrorRound;
   if(target.shield!==result.shield)target.shield=result.shield;
-  if(result.armorPartMax){const brokenNow=result.armorPartBroken&&!target.armorPartBroken;Object.assign(target,{armorPartMax:result.armorPartMax,armorPartHp:result.armorPartHp,armorPartBroken:result.armorPartBroken});if(brokenNow){logCombatEvent("Костяной нагрудник разрушен · следующие щиты защиты вдвое слабее","#e0cba7");showFloatingText(target,"БРОНЯ РАЗРУШЕНА","#e0cba7");}}
+  if(result.armorPartMax){const brokenNow=result.armorPartBroken&&!target.armorPartBroken;Object.assign(target,{armorPartMax:result.armorPartMax,armorPartHp:result.armorPartHp,armorPartBroken:result.armorPartBroken});if(brokenNow){logCombatEvent("Костяной нагрудник разрушен · следующие щиты защиты вдвое слабее","#e0cba7");showFloatingText(target,"БРОНЯ РАЗРУШЕНА","#e0cba7");try{window.TowerboundBossMotion?.partBreak(combatActorElement(target),"bone-plate",battle.fastBattle);}catch(_){}}}
   if(result.anatomyPartId&&result.anatomyPartDamage>0){
    const part=bossAnatomyState(target,battle,c);
    Object.assign(target,{anatomyPartId:result.anatomyPartId,anatomyPartHp:result.anatomyPartHp});
@@ -888,7 +888,7 @@ function enforceReadableText(){
     logCombatEvent(text,"#e0cba7");showFloatingText(target,result.anatomyPartHp===0?part.brokenText.toUpperCase():"ПРОЧНОСТЬ −"+result.anatomyPartDamage,"#e0cba7");
     const receipt=cardHistoryFrames.at(-1);if(receipt&&!receipt.done)receipt.description=String(receipt.description||"")+" · "+text;
     try{playSfx("block");pulseCombatActor(target,"hit");window.TowerboundPveCinema?.reaction(combatActorElement(target),"block",result.anatomyPartDamage);}catch(_){}
-    if(result.anatomyPartHp===0)try{window.TowerboundPveCinema?.banner(part.brokenText.toUpperCase(),"combo","#e0cba7");}catch(_){}
+    if(result.anatomyPartHp===0)try{window.TowerboundBossMotion?.partBreak(combatActorElement(target),part.id,battle.fastBattle);window.TowerboundPveCinema?.banner(part.brokenText.toUpperCase(),"combo","#e0cba7");}catch(_){}
    }
   }
   target.hp=result.hp;if(dealt>0&&battle.guildRaid&&guildRaid)guildRaid.damage=Math.max(0,Number(guildRaid.damage)||0)+dealt;
@@ -898,7 +898,7 @@ function enforceReadableText(){
   if(dealt>0&&reflectRate>0){const reflected=Math.max(1,Math.round(dealt*reflectRate));damagePlayerHp(c,reflected);showPlayerDamageFlash();if(Number(target.reflectTurns)>0)target.reflectTurns=0;showFloatingText("player","-"+reflected,"#ff7b82");logCombatEvent("ОТРАЖЕНИЕ · "+reflected+" урона","#ff7b82");}
   if(dealt>0)try{
    if(typeof playSfx==="function"){playSfx(options.visualType||damageType||"physical");if(battle.animCrit)playSfx("crit");if(hpBefore>0&&typeof enemySfxCue==="function")enemySfxCue(target,target.hp<=0?"death":"hurt",battle);}
-   if(window.TowerboundPveCinema?.isActive()){const fx=window.TowerboundPveCinema,el=combatActorElement(target);fx.hit(el,dealt,options.visualType||damageType,target.hp<=0,battle.fastBattle,!!battle.animCrit,target.maxHp,{execution:options.execution===true&&hpBefore>0&&target.hp<=0});if(shieldBefore>0&&Number(result.shield||0)<=0)fx.banner("БРОНЯ ПРОБИТА","combo","#e9ce98");}else window.TowerboundArena?.burst(combatActorElement(target),dealt,options.visualType||damageType,target.hp<=0,battle.fastBattle);
+   if(window.TowerboundPveCinema?.isActive()){const fx=window.TowerboundPveCinema,el=combatActorElement(target);fx.hit(el,dealt,options.visualType||damageType,target.hp<=0,battle.fastBattle,!!battle.animCrit,target.maxHp,{execution:options.execution===true&&hpBefore>0&&target.hp<=0,classId:c.classId,branch:c.branch});if(shieldBefore>0&&Number(result.shield||0)<=0)fx.banner("БРОНЯ ПРОБИТА","combo","#e9ce98");}else window.TowerboundArena?.burst(combatActorElement(target),dealt,options.visualType||damageType,target.hp<=0,battle.fastBattle);
   }catch(error){console.warn("Skipped damage light",error)}
   if(target.index===battle.targetIndex){battle.enemyHp=target.hp;battle.shield=target.shield||0;}
   if(target.type==="boss")updateBossPhase(target);
@@ -3139,7 +3139,7 @@ function beginStage(){
    const attackInterval=Math.max(1,Number(target.attackIntervalTurns||target.turnInterval||(target.type==="boss"?2:3)));
    const attackCountdown=Math.max(1,attackInterval-((Number(target.turnsTaken)||0)%attackInterval));
    const countdownMarkup=(target.type==="boss"||target.type==="elite")?'<div class="new-enemy-countdown">Атака через: '+attackCountdown+'</div>':"";
-   const bossIdentity=target.type==="boss"?bossProfile(target):null,phaseMarkup=bossIdentity?bossPhaseMarkup(target):"",enemyName=bossIdentity?.name||target.name||balance.mobs.roles[target.role]?.name||"Враг",intentDetails=intent+(TRANSFORM_ACTIONS.has(target.intent?.type)?" · Убей участника ритуала или оглуши его до действия.":"")+(target.fusedEnemy?" · Слитый демон: +50% силы удара, сотрясение каждый третий ход.":Number.isInteger(target.revivedFromIndex)?" · Восставший: 40% ОЗ погибшего, кровоточащие удары, без повторной добычи.":"")+(target.intent?.bossDetails?" · "+target.intent.bossDetails:"")+(target.intent?.adaptiveDetails?" · "+target.intent.adaptiveDetails:"")+(target.intent?.eliteDetails?" · "+target.intent.eliteDetails:"")+(target.intent?.theftDetails?" · "+target.intent.theftDetails:""),intentUrgent=!!target.intent?.bossFatal||!!target.intent?.eliteTactic||TRANSFORM_ACTIONS.has(target.intent?.type)||target.intent?.type==="card_theft";
+   const bossIdentity=target.type==="boss"?bossProfile(target):null,anatomyVisual=bossIdentity?bossAnatomyState(target):null,brokenVisual=bossIdentity&&bossPlateState(target)?.armorPartBroken?"bone-plate":anatomyVisual?.broken?anatomyVisual.id:"",phaseMarkup=bossIdentity?bossPhaseMarkup(target):"",enemyName=bossIdentity?.name||target.name||balance.mobs.roles[target.role]?.name||"Враг",intentDetails=intent+(TRANSFORM_ACTIONS.has(target.intent?.type)?" · Убей участника ритуала или оглуши его до действия.":"")+(target.fusedEnemy?" · Слитый демон: +50% силы удара, сотрясение каждый третий ход.":Number.isInteger(target.revivedFromIndex)?" · Восставший: 40% ОЗ погибшего, кровоточащие удары, без повторной добычи.":"")+(target.intent?.bossDetails?" · "+target.intent.bossDetails:"")+(target.intent?.adaptiveDetails?" · "+target.intent.adaptiveDetails:"")+(target.intent?.eliteDetails?" · "+target.intent.eliteDetails:"")+(target.intent?.theftDetails?" · "+target.intent.theftDetails:""),intentUrgent=!!target.intent?.bossFatal||!!target.intent?.eliteTactic||TRANSFORM_ACTIONS.has(target.intent?.type)||target.intent?.type==="card_theft";
    const breakPercent=target.type==="boss"?Math.min(100,Math.floor((Number(battle.bossBreak)||0)/Math.max(1,Number(target.maxHp)||1)*500)):0;
    const breakGoal=Math.ceil(Math.max(1,Number(target.maxHp)||1)*.2);
    const breakDetail="Разлом: нанеси "+breakGoal+" урона здоровью босса (20% макс. ОЗ) за один ход. При заполнении оглушит босса на его следующий ход. Шкала сбрасывается в конце хода; смертельный срок не отменяет.";
@@ -3150,7 +3150,7 @@ function beginStage(){
    const tactic=window.TowerboundTactics?.tacticState(target,battle.enemies,battle),link=window.TowerboundTactics?.linkState?.(target,battle.enemies),tacticText=tactic?tactic.name+" · "+tactic.compact+" · "+tactic.detail:"",linkText=link?link.name+" · "+link.detail:"";
    const theftHeld=battle.cardTheftPlan?.state==="stolen"&&theftOwner(battle.cardTheftPlan,target),theftText=theftHeld?theftDetail(battle,target):"",tacticMarkup=tactic||link||theftHeld?'<div class="new-enemy-tactic'+(link?' tb-rune-bond':'')+'"'+(link?' data-rune-link="'+(link.broken?'broken':'bound')+'"':'')+' title="'+esc([tacticText,linkText,theftText].filter(Boolean).join(" · "))+'" aria-label="'+esc([tacticText,linkText,theftText].filter(Boolean).join(" · "))+'">'+(link?'<b>✧ '+esc(link.broken?"Разрыв связи +15% ↔":"Связь рун · гибель +15% ↔")+'</b>':'')+(tactic?'<b>'+tactic.icon+' '+esc((target.livingEcho?'Эхо · ':'')+tactic.compact)+'</b>':'')+(theftHeld?'<b data-stolen-card="true">🃏 Карта</b>':'')+'</div>':"";
    return '<div class="new-enemy-item'+(trio?(target===primaryEnemy?" tb-formation-main":flanks[0]===target?" tb-formation-upper":" tb-formation-lower"):"")+(targetIndex===battle.targetIndex?" selected":"")+(target.type==="boss"?" tb-boss-enemy":"")+(target.type==="elite"?" tb-elite-enemy":"")+(target.fusedEnemy?" tb-fused-enemy":Number.isInteger(target.revivedFromIndex)?" tb-revived-enemy":"")+(Number(target.poison)>0?" tb-status-poison":"")+(Number(target.bleed)>0?" tb-status-bleed":"")+(Number(target.burn)>0?" tb-status-burn":"")+(Number(target.weak)>0?" tb-status-weak":"")+(Number(target.vulnerable)>0?" tb-status-vulnerable":"")+(isSummoner?" tb-summoner-main":"")+(isSummonedMob?" tb-summoned-mob tb-summoned-mob-"+summonSlot:"")+((target.pendingAttack||attackCountdown===1)?" tb-telegraph":"")+'" data-boss-phase="'+(target.type==="boss"?Math.max(1,Number(target.phase)||1):0)+'" data-boss-archetype="'+esc(bossIdentity?.id||"")+'" data-enemy-role="'+esc(target.role||"normal")+'" data-enemy-id="'+esc(animationEnemyId(target).toLowerCase().replace(/[^a-z0-9-]/g,""))+'" data-target="'+targetIndex+'" role="button" tabindex="0" aria-pressed="'+(targetIndex===battle.targetIndex?'true':'false')+'">'+
-    '<img src="'+esc(enemyPortrait(target))+'" class="new-enemy-img" alt="'+esc(enemyName)+'">'+
+    '<img src="'+esc(enemyPortrait(target))+'" class="new-enemy-img"'+(brokenVisual?' data-boss-part-state="'+esc(brokenVisual)+'"':'')+' alt="'+esc(enemyName)+'">'+
      '<div class="new-enemy-name" title="'+esc([enemyName,affinity].filter(Boolean).join(" · "))+'">'+(weaknessIcon?'<span aria-label="'+esc(affinity||"Уязвимость")+'">'+artPolishLabel(weaknessIcon)+'</span>':"")+esc(enemyName)+(targetIndex===battle.targetIndex&&resistanceIcon&&target.resistance!==target.weakness?'<span title="'+esc(affinity)+'" aria-label="'+esc(affinity)+'">−'+artPolishLabel(resistanceIcon)+'</span>':"")+'</div>'+
     threatMarkup+tacticMarkup+countdownMarkup+phaseMarkup+breakMarkup+(campaignBattle(c)&&target.type!=="boss"&&target.index===battle.targetIndex&&battle.enemies.length<=3?'<span class="tb-pressure">'+esc(stanceText(target))+'</span>':"")+'<div class="new-enemy-intent" data-boss-urgent="'+(intentUrgent?'true':'false')+'" aria-label="'+esc(intentDetails)+'" title="'+esc(intentDetails)+'">'+artPolishLabel(intent)+'</div>'+(perspective?announcedEnemyCardMarkup(target):"")+
     '<div class="new-enemy-statuses">'+statuses+'</div><div class="new-enemy-hp-bar"><div style="width:'+enemyHpPct+'%"></div></div>'+
@@ -4863,8 +4863,12 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
   record.plans[enemy.index].resolved=true;
   const target=state.enemies.find(e=>e.index===intent.targetIndex);
   if(intent.type==="enemy_fuse_wait"){decayEnemyDebuffs(enemy);return true;}
-  let message="Ритуал сорван";
+  let message="Ритуал сорван",transition=null;
+  // Capture real source art before changing identities; only a successful
+  // resolver below can commit the in-memory visual ticket. Recovery never does.
+  try{transition=window.TowerboundPveCinema?.captureTransformation?.(state,intent.type==="enemy_fuse"?"fusion":"revive",enemy,target);}catch(_){}
   if(intent.type==="enemy_fuse"&&!record.fusionCancelled&&combineEnemyPair(c,state,enemy,target,intent)){
+   try{window.TowerboundPveCinema?.commitTransformation?.(transition,enemy);}catch(_){}
    message="СЛИЯНИЕ · "+enemy.name+" · усиленная атака, две награды после победы";
    showFloatingText(enemy,"СЛИЯНИЕ","#d9a3ff");
   }
@@ -4873,6 +4877,7 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
    const mob={index,type:"normal",role:"bleed",mobId:target.mobId,name:"Восставший: "+transformName(target),weakness:target.weakness,resistance:target.resistance,statMultiplier:(Number(stage.mobs[target.index]?.statMultiplier)||1)*.75,revivedFromIndex:target.index,revivedHp:hp};
    record.revivalRecord={index,from:target.index};stage.mobs.push(mob);stage.count=stage.mobs.length;
    state.enemies.push({...mob,id:"revived-"+index,hp,maxHp:hp,alive:true,shield:0,turnsTaken:0,poison:0,bleed:0,burn:0,weak:0,vulnerable:0});state.count=state.enemies.length;
+   try{window.TowerboundPveCinema?.commitTransformation?.(transition,state.enemies.at(-1));}catch(_){}
    message="ВОСКРЕШЕНИЕ · "+mob.name+" · кровоточащие атаки, без повторной добычи";
   }
   notify(message);logCombatEvent(message,"#d9a3ff");decayEnemyDebuffs(enemy);return true;

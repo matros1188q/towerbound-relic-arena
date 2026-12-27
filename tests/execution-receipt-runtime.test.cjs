@@ -22,8 +22,8 @@ async function create(classId,branch){
 
 
 (async()=>{
- async function attempt(hp,maxHp){
-  const {c,h,qa,ctx}=await create('assassin',null),b=h.state(),enemy=b.enemies.find(e=>e.alive),receipts=[];
+ async function attempt(hp,maxHp,classId='assassin',branch=null){
+  const {c,h,qa,ctx}=await create(classId,branch),b=h.state(),enemy=b.enemies.find(e=>e.alive),receipts=[];
   ctx.TowerboundPveCinema={isActive:()=>true,hit:(actor,damage,type,fatal,fast,crit,max,receipt)=>receipts.push({damage,fatal,receipt}),banner:noop,reaction:noop,clear:noop,clearForecast:noop,sync:noop,log:noop};
   Object.assign(enemy,{hp,maxHp,shield:0,weakness:null,resistance:null,reflectTurns:0,champion:false});
   let card=c.hand.find(x=>x.id==='strike');if(!card){const i=c.deck.findIndex(x=>x.id==='strike');assert.ok(i>=0);card=c.deck.splice(i,1)[0];c.hand.push(card)}
@@ -33,5 +33,11 @@ async function create(classId,branch){
  const low=await attempt(3,100);assert.equal(low.fatal,true);assert.equal(low.receipt.execution,true);
  const high=await attempt(5,5);assert.equal(high.fatal,true);assert.equal(high.receipt.execution,false);
  const survive=await attempt(20,100);assert.equal(survive.fatal,false);assert.equal(survive.receipt.execution,false);
- console.log('Execution only from genuine paid qualifying fatal hit, never ordinary fatal or nonlethal hit PASS');
+ const branches=require(path.join(root,'configs/balance/classes.json')).classes;
+ let total=0;
+ for(const [classId,definition] of Object.entries(branches))for(const {id:branch} of definition.branches){
+  const hit=await attempt(1,100,classId,branch);assert.equal(hit.fatal,true);assert.equal(hit.receipt.execution,true);assert.equal(hit.receipt.classId,classId);assert.equal(hit.receipt.branch,branch);total++;
+ }
+ assert.equal(total,21);
+ console.log('Execution only from genuine paid qualifying fatal hit; all 21 real specialization receipts PASS');
 })().catch(err=>{console.error(err);process.exitCode=1});

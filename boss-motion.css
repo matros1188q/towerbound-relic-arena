@@ -17,3 +17,7 @@ html body #tbRpg#tbRpg .tb-perspective-pve .tb-boss-enemy img.tb-boss-rig-origin
  .tb-boss-rig,.tb-cine-ghost.tb-boss-rig-death{display:none!important}
  html body #tbRpg#tbRpg .tb-perspective-pve .tb-boss-enemy img.tb-boss-rig-original{opacity:1!important;}
 }
+
+/* One genuine detached raster fragment; never a new texture or a hit target. */
+.tb-boss-part-fragment{position:fixed!important;display:block!important;pointer-events:none!important;z-index:1000011!important;margin:0!important;padding:0!important;background-size:100% 100%;background-repeat:no-repeat;transform-origin:50% 50%;}
+@media(prefers-reduced-motion:reduce){.tb-boss-part-fragment{display:none!important}}

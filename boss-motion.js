@@ -68,6 +68,15 @@ const LIMBS=Object.freeze({
  'warden-34':{pivot:[36,39],points:[[24,27],[39,31],[43,44],[36,58],[40,66],[30,85],[2,99],[0,88],[7,62],[15,46],[23,39]]},
  'warden-35':{pivot:[60,35],points:[[60,21],[70,12],[82,9],[96,22],[99,40],[96,65],[86,85],[74,78],[79,62],[71,46],[62,38]]}
 });
+// Only actual matching campaign cutouts. Distal weapon/crystal tips (not hands)
+ // and the lower rib plate, authored against the approved source art.
+const DAMAGE_CUTS=Object.freeze({
+ 'ash-patriarch':{part:'staff',points:[[10,9],[23,9],[28,18],[26,27],[21,35],[16,34],[13,26],[10,17]],fall:-1},
+ 'ice-abbot':{part:'crystal',points:[[5,4],[22,4],[29,13],[31,22],[27,30],[21,35],[16,34],[10,28],[5,18]],fall:-1},
+ 'void-hunter-boss':{part:'blade',points:[[0,58],[11,53],[21,47],[23,50],[17,56],[8,61],[0,64]],fall:-1},
+ 'bone-colossus':{part:'bone-plate',points:[[36,27],[41,28],[44,29],[43,31],[39,31],[36,29]],fall:1}
+});
+function damageCutFor(src,part){const cut=DAMAGE_CUTS[assetKey(src)];return cut?.part===part?cut:null;}
 const PROFILE_FAMILIES=Object.freeze({
  blade:{wind:6,contact:-10,recoil:5,head:-4,limb:15,tempo:.36,duration:650,death:-9},
  staff:{wind:4,contact:-5,recoil:3,head:4,limb:11,tempo:.52,duration:790,death:8},
@@ -160,10 +169,10 @@ const reduce=w.matchMedia?.('(prefers-reduced-motion: reduce)');
 const blocked=()=>!d||d.hidden||reduce?.matches||d.body?.matches?.('.tbp-low-effects,.tbv2199-low')||w.TowerboundRework?.state?.account?.settings?.disable_particles===true||typeof w.Element?.prototype.animate!=='function';
 const pct=v=>(Math.round(v*100)/100)+'%',point=p=>pct(p[0])+' '+pct(p[1]);
 const polygon=points=>'polygon('+points.map(point).join(',')+')';
-function hole(points){
+function hole(points,exact=false){
  // Small retained edge under each moving cut conceals the source seam.
  const cx=points.reduce((s,p)=>s+p[0],0)/points.length,cy=points.reduce((s,p)=>s+p[1],0)/points.length;
- const inner=points.map(p=>[cx+(p[0]-cx)*.94,cy+(p[1]-cy)*.94]);
+ const inner=points.map(p=>[cx+(p[0]-cx)*(exact?1:.94),cy+(p[1]-cy)*(exact?1:.94)]);
  return 'polygon(evenodd,0% 0%,100% 0%,100% 100%,0% 100%,0% 0%,'+inner.map(point).join(',')+','+point(inner[0])+',0% 0%)';
 }
 function makeLayer(parent,name,mask,origin,cuts,source){
@@ -171,16 +180,20 @@ function makeLayer(parent,name,mask,origin,cuts,source){
  if(mask){shape.style.clipPath=polygon(mask);shape.style.webkitClipPath=shape.style.clipPath;}parent.append(shape);
  let tex=shape;
  // Nested inverse masks avoid XOR reopening overlapping head/arm cuts.
- for(const cut of cuts){const node=d.createElement('span');node.className='tb-boss-rig-part tb-boss-rig-mask';node.style.clipPath=hole(cut);node.style.webkitClipPath=node.style.clipPath;tex.append(node);tex=node;}
+ for(const cut of cuts){const node=d.createElement('span');node.className='tb-boss-rig-part tb-boss-rig-mask';node.style.clipPath=hole(cut.points||cut,cut.exact===true);node.style.webkitClipPath=node.style.clipPath;tex.append(node);tex=node;}
  tex.style.backgroundImage='url("'+String(source).replace(/["\\\r\n]/g,'')+'")';return shape;
 }
-function build(node,source,p){
+function build(node,source,p,damaged=''){
+ const damage=damageCutFor(source,damaged);if(damage)node.dataset.bossDamagedPart=damage.part;
+ // A single exact inverse mask on the inner texture of each articulated
+ // surface, so moving arms cannot restore the broken object.
+ const damageCuts=damage?[{points:damage.points,exact:true}]:[];
  const limb=p.limb,restCuts=[p.torso,p.head.points,...(limb?[limb.points]:[])];
- const ground=makeLayer(node,'ground',null,p.pivot,restCuts,source);
+ const ground=makeLayer(node,'ground',null,p.pivot,[...restCuts,...damageCuts],source);
  const upper=d.createElement('span');upper.className='tb-boss-rig-upper';upper.style.transformOrigin=point(p.pivot);node.append(upper);
- makeLayer(upper,'torso',p.torso,p.pivot,[p.head.points,...(limb?[limb.points]:[])],source);
- const head=makeLayer(upper,'head',p.head.points,p.head.pivot,limb?[limb.points]:[],source);
- const arm=limb?makeLayer(upper,'limb',limb.points,limb.pivot,[],source):null;
+ makeLayer(upper,'torso',p.torso,p.pivot,[p.head.points,...(limb?[limb.points]:[]),...damageCuts],source);
+ const head=makeLayer(upper,'head',p.head.points,p.head.pivot,[...(limb?[limb.points]:[]),...damageCuts],source);
+ const arm=limb?makeLayer(upper,'limb',limb.points,limb.pivot,damageCuts,source):null;
  return {ground,upper,head,arm,clips:[]};
 }
 function imageBox(img,parent){
@@ -190,6 +203,45 @@ function imageBox(img,parent){
  const pos=(w.getComputedStyle(img).objectPosition||'50% 100%').split(/\s+/),v=s=>s==='left'||s==='top'?0:s==='right'||s==='bottom'?1:s?.endsWith('%')?clamp(parseFloat(s)/100,0,1):.5;
  const x=r.left-p.left+(r.width-width)*v(pos[0]),y=r.top-p.top+(r.height-height)*v(pos[1]||pos[0]);
  return [x,y,width,height].every(Number.isFinite)&&width>18&&height>30?{x,y,width,height}:null;
+}
+const damageLoads=new WeakSet();let fragment=null,fragmentTimer=0,brokenReceipts=0;
+function clearFragment(){clearTimeout(fragmentTimer);fragmentTimer=0;if(fragment){try{fragment.clip?.cancel()}catch(_){}fragment.node.remove();fragment=null;}}
+function removeDamage(img){
+ if(!img?.dataset?.bossDamagedPart)return;
+ delete img.dataset.bossDamagedPart;img.style.removeProperty('clip-path');img.style.removeProperty('-webkit-clip-path');
+ const mark=img.parentElement?.querySelector?.('.tb-cine-wound-mark');if(mark){mark.style.removeProperty('clip-path');mark.style.removeProperty('-webkit-clip-path');}
+}
+function syncDamage(img){
+ if(!img)return false;const source=img.currentSrc||img.src,part=img.dataset.bossPartState,cut=damageCutFor(source,part);
+ if(!cut||!supports(source)){removeDamage(img);return false;}
+ if(!img.complete||!img.naturalWidth){
+  if(!damageLoads.has(img)){damageLoads.add(img);img.addEventListener('load',()=>{damageLoads.delete(img);if(img.isConnected)syncDamage(img)},{once:true});}return false;
+ }
+ // Clip the true object-fit rectangle, not the outer <img> element. Percent
+ // coordinates preserve the existing CSS translations/scale and hit target.
+ const r=img.getBoundingClientRect(),b=imageBox(img,img.parentElement);if(!b||!r.width||!r.height)return false;
+ const parent=img.parentElement.getBoundingClientRect();
+ const points=cut.points.map(([x,y])=>[(parent.left+b.x-r.left+b.width*x/100)/r.width*100,(parent.top+b.y-r.top+b.height*y/100)/r.height*100]);
+ const mask=hole(points,true);img.style.setProperty('clip-path',mask);img.style.setProperty('-webkit-clip-path',mask);img.dataset.bossDamagedPart=cut.part;
+ const mark=img.parentElement.querySelector?.('.tb-cine-wound-mark');if(mark){const fitted=hole(cut.points,true);mark.style.setProperty('clip-path',fitted);mark.style.setProperty('-webkit-clip-path',fitted);}
+ return true;
+}
+function partBreak(actor,part,fast=false){
+ const img=actor?.querySelector?.('.new-enemy-img'),source=img?.currentSrc||img?.src,cut=damageCutFor(source,part);
+ if(!img?.isConnected||!cut||img.dataset.bossPartState===part)return false;
+ // Called exclusively by the confirmed durability transition. The new
+ // state is painted immediately, even when motion is reduced or unavailable.
+ img.dataset.bossPartState=part;stopActor(img);syncDamage(img);
+ if(blocked()||!supports(source))return false;
+ const b=ghostBounds(actor);if(!b)return false;clearFragment();
+ const node=d.createElement('span');node.className='tb-boss-part-fragment';node.dataset.bossPartFragment=part;node.setAttribute('aria-hidden','true');
+ Object.assign(node.style,{left:b.left+'px',top:b.top+'px',width:b.width+'px',height:b.height+'px',clipPath:polygon(cut.points),webkitClipPath:polygon(cut.points),backgroundImage:'url("'+String(source).replace(/["\\\r\n]/g,'')+'")'});
+ d.body.append(node);
+ const duration=fast?420:720,sign=cut.fall;
+ try{
+  const clip=node.animate([{transform:'none',opacity:1,offset:0},{transform:'translate('+sign*9+'%, -4%) rotate('+sign*12+'deg)',opacity:1,offset:.24},{transform:'translate('+sign*22+'%, 25%) rotate('+sign*38+'deg)',opacity:.85,offset:.68},{transform:'translate('+sign*28+'%, 42%) rotate('+sign*48+'deg)',opacity:0,offset:1}],{duration,easing:'ease-in',fill:'both'});
+  fragment={node,clip};fragmentTimer=setTimeout(clearFragment,duration+50);brokenReceipts++;return true;
+ }catch(_){node.remove();return false;}
 }
 const FREEZE_KEYS=['animation-name','translate','scale','rotate'];
 function freezeSource(img){return w.TowerboundAAASpriteMotion?.freezeSource?.(img)||FREEZE_KEYS.map(key=>{const before=[key,img.style.getPropertyValue(key),img.style.getPropertyPriority(key)];img.style.setProperty(key,'none','important');return before;});}
@@ -207,7 +259,7 @@ function stopActor(img){
 }
 function prune(){for(const [img,a] of active)if(!img.isConnected||img.parentElement!==a.parent||img.src!==a.requestedSrc||img.currentSrc&&img.currentSrc!==a.source)stopActor(img);}
 function cancelIdle(){if(idleTimer)clearTimeout(idleTimer);idleTimer=0;}
-function clear(){cancelIdle();idleRound=-1;for(const ticket of phaseQueue.values())clearTimeout(ticket.timer);phaseQueue.clear();for(const img of [...active.keys()])stop(img);serial++;for(const ticket of pendingTickets){ticket.cancelled=true;clearTimeout(ticket.timer);}pendingTickets.clear();}
+function clear(){clearFragment();cancelIdle();idleRound=-1;for(const ticket of phaseQueue.values())clearTimeout(ticket.timer);phaseQueue.clear();for(const img of [...active.keys()])stop(img);serial++;for(const ticket of pendingTickets){ticket.cancelled=true;clearTimeout(ticket.timer);}pendingTickets.clear();}
 const pendingTickets=new Set();
 function animateParts(a,poses,mode,elapsed=0,timing=0){
  const duration=clamp(poses.duration,180,mode==='idle'?1650:1050);
@@ -244,7 +296,7 @@ function play(img,request={}){
  node.dataset.bossRigIdentity=p.id;node.dataset.bossRigPose=mode;node.dataset.bossRigAction=String(request.action||'');node.dataset.bossRigSerial=String(++serial);
  let a;
  try{
-  a={...build(node,source,p),node,mode,opacity:img.style.getPropertyValue('opacity'),priority:img.style.getPropertyPriority('opacity'),timer:0,lease,frozen,source,requestedSrc:img.src,parent};
+  a={...build(node,source,p,img.dataset.bossPartState),node,mode,opacity:img.style.getPropertyValue('opacity'),priority:img.style.getPropertyPriority('opacity'),timer:0,lease,frozen,source,requestedSrc:img.src,parent};
   parent.append(node);active.set(img,a);img.style.setProperty('opacity','0','important');
   const duration=animateParts(a,pose,mode,elapsed,mode==='attack'?pose.duration*.12:0);
   a.timer=setTimeout(()=>stop(img),Math.max(45,duration-elapsed)+70);
@@ -256,11 +308,11 @@ function ghostBounds(actor){
  const box=imageBox(img,img.parentElement);if(!box)return null;
  const p=img.parentElement.getBoundingClientRect();return {...box,left:p.left+box.x,top:p.top+box.y};
 }
-function decorateDeath(node,source,fast){
+function decorateDeath(node,source,fast,damaged=''){
  if(!node||blocked()||!supports(source))return false;
  const p=profileFor(source),pose=poseFrames(p,'death','',1,false,fast);
  try{
-  const a=build(node,source,p);node.dataset.bossRigIdentity=p.id;node.dataset.bossRigPose='death';node.classList.add('tb-boss-rig-death');
+  const a=build(node,source,p,damaged);node.dataset.bossRigIdentity=p.id;node.dataset.bossRigPose='death';node.classList.add('tb-boss-rig-death');
   animateParts(a,pose,'death');deaths++;return true;
  }catch(_){node.replaceChildren();node.classList.remove('tb-boss-rig-death');return false;}
 }
@@ -294,6 +346,10 @@ function sync(host,b){
  prune();lastHost=host;
  if(!host||!b){scene=null;seen.clear();clear();return;}
  if(scene!==b){clear();seen.clear();scene=b;}
+ // Static damage is a state presentation, independent of animation settings.
+ for(const boss of (b.enemies||[]).filter(e=>e.type==='boss'&&e.alive&&e.hp>0)){
+  const img=host.querySelector('.tb-boss-enemy[data-target="'+Number(boss.index)+'"] .new-enemy-img');syncDamage(img);
+ }
  if(blocked()){clear();return;}
  for(const boss of (b.enemies||[]).filter(e=>e.type==='boss'&&e.alive&&e.hp>0)){
   const key=bossKey(boss),phase=Math.max(1,finite(boss.phase,1)),prior=seen.get(key);
@@ -318,7 +374,7 @@ function sync(host,b){
   if(img?.complete&&img.naturalWidth)play(img,{mode:'idle',phase:boss.phase});
  },4200);
 }
-function status(){prune();return {active:active.size,cap:CAP,painted,lastMode,lastId,deaths,profiles:Object.keys(SOURCES).length,canvas:0,maxLiveLayers:12};}
+function status(){prune();return {active:active.size,cap:CAP,painted,lastMode,lastId,deaths,profiles:Object.keys(SOURCES).length,canvas:0,maxLiveLayers:16,brokenReceipts,fragmentActive:fragment?1:0};}
 if(d){d.addEventListener('tb:combat-animation',event,true);d.addEventListener('visibilitychange',()=>{if(d.hidden)clear()});w.addEventListener?.('pagehide',clear);w.addEventListener?.('resize',clear,{passive:true});reduce?.addEventListener?.('change',()=>{if(blocked())clear()});}
-return Object.freeze({assetKey,profileFor,supports,poseFrames,play,ghostBounds,decorateDeath,sync,clear,status,stopActor,profileIds:Object.freeze(Object.keys(SOURCES))});
+return Object.freeze({assetKey,profileFor,supports,damageCutFor,syncDamage,partBreak,poseFrames,play,ghostBounds,decorateDeath,sync,clear,status,stopActor,profileIds:Object.freeze(Object.keys(SOURCES))});
 });

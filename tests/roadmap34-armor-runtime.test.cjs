@@ -66,3 +66,11 @@ test('campaign guard amount halves on broken bone plate, respects 18% total barr
  const old=await create('assassin','bleed',30),target=old.h.state().enemies[0];
  Object.assign(target,{maxHp:100,shield:0});old.h.state().dailyBoss=true;assert.equal(old.h.guard(target),10,'temporary mode retains legacy 10% guard');
 });
+
+test('only accepted destruction of the tagged bone plate emits the actual plate presentation receipt',async()=>{
+ const {h,b,e,c,ctx}=await bone(),events=[];ctx.TowerboundBossMotion={partBreak:(_actor,id)=>events.push(id)};
+ h.planHit(e,17,'physical',b);assert.deepEqual(events,[]);
+ h.hit(e,5,'physical');h.hit(e,6,'physical');assert.deepEqual(events,[]);
+ h.hit(e,6,'physical');assert.deepEqual(events,['bone-plate']);assert.equal(e.hp,69);
+ h.save();assert(h.restore(c));assert.deepEqual(events,['bone-plate']);
+});
