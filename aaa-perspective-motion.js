@@ -61,14 +61,33 @@ function profileFor(src,options={}){
  const headWidth=clamp(span*.23,18,38);
  return {cx,hip,neck,headLeft:cx-headWidth/2,headRight:cx+headWidth/2,bottom,hero,key,arm:hero&&RELEASED_ARM_PROFILES.has(key)?ARMS[key]:null};
 }
+// Small authored angles stay within the inspected weapon-hand masks.
+// Different preparation/contact/recovery beats are not shared across every
+// weapon: quick dagger/rapier thrusts, alternating cuts and heavy swings.
+const ARM_BEATS=Object.freeze({
+ 'assassin.bleed':[[.20,-8],[.39,11],[.55,-4],[.68,9],[.82,3]],
+ 'assassin.poison':[[.16,-5],[.36,8],[.57,5],[.73,2]],
+ 'assassin.execution':[[.27,-10],[.55,13],[.73,6]],
+ 'duelist.dual_swords':[[.22,-7],[.39,12],[.57,-5],[.72,10]],
+ 'duelist.rapier':[[.18,-4],[.35,7],[.50,9],[.70,2]],
+ 'duelist.sword_shield':[[.23,-5],[.47,9],[.76,3]],
+ 'destroyer.greatsword':[[.28,-10],[.55,13],[.78,5]],
+ 'destroyer.fists':[[.17,-6],[.35,11],[.57,5],[.70,1]],
+ 'destroyer.wand_shield':[[.20,-3],[.45,7],[.72,2]],
+ assassin:[[.21,-7],[.41,12],[.68,3]],duelist:[[.22,-7],[.44,11],[.71,3]],destroyer:[[.27,-10],[.52,13],[.77,5]],
+ bishop:[[.28,-4],[.49,8],[.71,2]],dragonkin:[[.24,-8],[.46,12],[.73,4]],elemental:[[.25,-5],[.49,10],[.72,5]],shaman:[[.27,-7],[.51,10],[.76,3]]
+});
 const transform=(deg,x=0,y=0)=>deg||x||y?'translate('+x+'%, '+y+'%) rotate('+deg+'deg)':'none';
 function poseFrames(classId,mode,branch,enemy=false){
  const p=effectProfile(classId,branch)||{wind:-4,strike:6,follow:2,head:-2};
  const dir=enemy?-1:1, frame=(offset,deg,x,y)=>({offset,transform:transform(deg*dir,x*dir,y)});
+ // Shoulder/waist lean with grounded boots; no whole-sprite slide or false hit.
+ if(mode==='evade')return {torso:[frame(0,0,0,0),frame(.16,-5,-.4,.4),frame(.36,-11,-1.7,1.4),frame(.66,-4,-.6,.4),frame(1,0,0,0)],head:[frame(0,0,0,0),frame(.22,4,-.3,1),frame(.43,9,-.6,1.4),frame(.72,2,0,.2),frame(1,0,0,0)],arm:[frame(0,0,0,0),frame(.18,-3,0,0),frame(.43,-12,.2,.4),frame(.75,-3,0,0),frame(1,0,0,0)]};
  if(mode==='hit')return {torso:[frame(0,0,0,0),frame(.23,-4,-1,1),frame(.58,2,0,0),frame(1,0,0,0)],head:[frame(0,0,0,0),frame(.28,4,0,0),frame(.62,-1,0,0),frame(1,0,0,0)],arm:[frame(0,0,0,0),frame(.23,-3,0,0),frame(.67,2,0,0),frame(1,0,0,0)]};
  const t=enemy?Math.min(7,Math.abs(p.strike)):p.strike;
+ const beats=!enemy&&(ARM_BEATS[classId+'.'+branch]||ARM_BEATS[classId])||[[.24,-9],[.48,13],[.72,4]];
  return {torso:[frame(0,0,0,0),frame(.24,p.wind*.72,-.5,.4),frame(.48,t*.72,1.3,-1),frame(.7,p.follow*.7,.6,-.4),frame(1,0,0,0)],
- head:[frame(0,0,0,0),frame(.28,-p.head*.5,0,0),frame(.51,p.head*.8,.25,-.2),frame(.76,p.head*.3,.1,0),frame(1,0,0,0)],arm:[frame(0,0,0,0),frame(.24,-9,0,0),frame(.48,13,0,0),frame(.72,4,0,0),frame(1,0,0,0)]};
+ head:[frame(0,0,0,0),frame(.28,-p.head*.5,0,0),frame(.51,p.head*.8,.25,-.2),frame(.76,p.head*.3,.1,0),frame(1,0,0,0)],arm:[frame(0,0,0,0),...beats.map(([offset,rotation])=>frame(offset,rotation,0,0)),frame(1,0,0,0)]};
 }
 const active=new Map(),CAP=2;let serial=0,painted=0,lastHost=null;
 const selector='#tbRpg .tb-perspective-pve .new-hero-stage-img,#tbRpg .tb-perspective-pve .new-enemy-img';
@@ -133,8 +152,8 @@ function attach(img,profile){
 function onAnimation(e){
  const img=e.target;if(!img?.matches?.(selector)||blocked())return;
  const hero=img.classList.contains('new-hero-stage-img'),parent=img.parentElement,name=String(e.detail?.className||'');
- const attack=hero?name.startsWith('tb-attack-'):name.startsWith('tb-enemy-attack-'),hit=/tb-(?:hero|enemy)-hit-react/.test(name);
- if(!attack&&!hit){if(/death|victory/.test(name))stop(img);return;}
+ const attack=hero?name.startsWith('tb-attack-'):name.startsWith('tb-enemy-attack-'),hit=/tb-(?:hero|enemy)-hit-react/.test(name),evade=hero&&name==='tb-hero-evade';
+ if(!attack&&!hit&&!evade){if(/death|victory/.test(name))stop(img);return;}
  // If the original receipt is already half spent, preserve native fallback
  // rather than adding a late pose to a slow mobile frame.
  if(finite(e.detail?.elapsed)>Math.max(160,finite(e.detail?.duration,400)*.5))return;
@@ -152,19 +171,20 @@ function onAnimation(e){
   return;
  }
  const a=attach(img,profile);if(!a)return;
- const frames=poseFrames(classId,attack?'attack':'hit',branch,!hero);
+ const mode=evade?'evade':attack?'attack':'hit',frames=poseFrames(classId,mode,branch,!hero);
  const duration=clamp(finite(e.detail?.duration,attack?600:400),250,850),elapsed=clamp(finite(e.detail?.elapsed),0,duration-50);
  try{for(const [part,keys] of [[a.upper,frames.torso],[a.head,frames.head],...(a.arm?[[a.arm,frames.arm]]:[])]){
   const clip=part.animate(keys,{duration,easing:'linear',fill:'both'});clip.currentTime=Math.max(elapsed,attack?duration*.10:0);a.clips.push(clip);
  }}catch(_){stop(img);return;}
- a.node.dataset.rigPose=attack?'attack':'hit';a.node.dataset.rigClass=classId||e.detail?.morphology||'enemy';
+ a.node.dataset.rigPose=mode;a.node.dataset.rigClass=classId||e.detail?.morphology||'enemy';
  a.timer=setTimeout(()=>stop(img),Math.max(50,duration-elapsed)+70);
 }
+function evade(img){if(!img?.isConnected||blocked())return false;onAnimation({target:img,detail:{className:'tb-hero-evade',duration:460,elapsed:0}});return true;}
 function sync(host){
  if(host!==lastHost){prune();lastHost=host;}
  if(!host||blocked())clear();
 }
 function status(){prune();return {active:active.size,cap:CAP,painted,canvas:0,maxParts:CAP*4};}
 if(d){d.addEventListener('tb:combat-animation',onAnimation,true);d.addEventListener('visibilitychange',()=>{if(d.hidden)clear()});w.addEventListener?.('pagehide',clear);motion?.addEventListener?.('change',()=>{if(blocked())clear()});w.addEventListener?.('resize',clear,{passive:true});}
-return Object.freeze({profileFor,poseFrames,effectProfile,sync,clear,status});
+return Object.freeze({profileFor,poseFrames,effectProfile,evade,sync,clear,status});
 });

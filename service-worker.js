@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1795';
+const CACHE = 'towerbound-v1799';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -292,16 +292,16 @@ const SHELL = [
   './towerbound-visual-evolution.js?v=1701',
   './towerbound-design-system.css?v=1',
   './towerbound-motion.css?v=1706',
-  './combat-tactics.js?v=1668',
-  './combat-combos.js?v=1787',
+  './combat-tactics.js?v=1799',
+  './combat-combos.js?v=1799',
   './cards-expansion.js?v=1766',
   './cards-battle-mods.js?v=1',
   './combat-objectives.js?v=1666',
-  './combat-depth.js?v=1668',
-  './living-tower-chapters.js?v=1704',
+  './combat-depth.js?v=1799',
+  './living-tower-chapters.js?v=1799',
   './tower-expedition-map.js?v=1704',
   './living-tower-evolution.js?v=1704',
-  './living-tower-combat-rules.js?v=1666',
+  './living-tower-combat-rules.js?v=1799',
   './living-tower-adventures.js?v=1674',
   './living-tower-view.js?v=1774',
   './aaa-onboarding.css?v=1707',
@@ -421,7 +421,7 @@ const SHELL = [
   './aaa-menu-standard.js?v=1707',
   './aaa-menu-standard.css?v=1707',
 
-  './rpg-rework-v2.js?v=1786',
+  './rpg-rework-v2.js?v=1799',
   './towerbound-diagnostics.js?v=1',
   './utils.js?v=1704',
   './styles.css?v=1171',
@@ -774,10 +774,10 @@ const SHELL = [
   './pve-world-art.css?v=1755',
   './chronicle-shop-art.css?v=1757',
   './pve-perspective.js?v=1774',
-  './aaa-perspective-motion.js?v=1709',
-  './pve-cinema.js?v=48a9c31db',
+  './aaa-perspective-motion.js?v=1799',
+  './pve-cinema.js?v=1799',
   './aaa-perspective-motion.css?v=1707',
-  './pve-cinema.css?v=1767',
+  './pve-cinema.css?v=1799',
   './assets/ui/visual210/symbols/idol.webp',
   './assets/ui/main-menu/v2/swords-crossed.png',
   './assets/ui/visual210/symbols/fireball.webp',
@@ -836,7 +836,7 @@ const SHELL = [
   './assets/audio/gameplay/enemy-sfx-resolver.js?v=1754',
   './aaa-tower-ambience.js?v=1754',
   './aaa-gameplay-sfx.js?v=1754',
-  './rpg-rework-ui.js?v=1795',
+  './rpg-rework-ui.js?v=1799',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',

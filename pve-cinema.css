@@ -26,8 +26,8 @@
 html body #tbRpg#tbRpg .tb-perspective-pve .new-enemy-item.tb-cine-target-preview .tb-perspective-enemy-plate{outline:1px solid #ffe3a3;border-radius:4px!important;outline-offset:1px}
 html body #tbRpg#tbRpg .tb-perspective-pve .new-enemy-hp-bar{position:relative!important;overflow:hidden!important}
 .tb-cine-loss{position:absolute!important;top:0!important;bottom:0!important;background:repeating-linear-gradient(45deg,#ffdfa0 0 3px,#ed6f42 3px 6px)!important;z-index:5!important;pointer-events:none!important}
-.tb-perspective-pve .new-enemy-item[data-cine-wound="wounded"] .new-enemy-img{opacity:.92!important}
-.tb-perspective-pve .new-enemy-item[data-cine-wound="critical"] .new-enemy-img{opacity:.77!important}
+.tb-perspective-pve .new-enemy-item[data-cine-wound="wounded"] .new-enemy-img{opacity:.97!important}
+.tb-perspective-pve .new-enemy-item[data-cine-wound="critical"] .new-enemy-img{opacity:.9!important}
 .tb-perspective-pve .new-enemy-item[data-cine-wound="critical"] .new-enemy-name{color:#ffb1a1!important}
 .tb-perspective-pve .new-enemy-item[data-cine-status~="poison"] .new-enemy-img{filter:drop-shadow(0 5px 5px #0009) drop-shadow(0 0 5px #6bad43)!important}
 .tb-perspective-pve .new-enemy-item[data-cine-status~="bleed"] .new-enemy-img{filter:drop-shadow(0 5px 5px #0009) drop-shadow(0 0 5px #ce355e)!important}
@@ -67,8 +67,8 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new
 @keyframes tbCineAir{0%{transform:translateY(-3%);opacity:.2}100%{transform:translateY(3%);opacity:.5}}
 html body #tbRpg#tbRpg .tb-perspective-pve .tb-cine-target-info{width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;top:15px!important;right:-7px!important}
 .tb-perspective-pve[data-cine-lowfx="true"] .tb-cine-atmosphere{animation:none!important;opacity:.25!important}
-.tb-perspective-pve .new-enemy-item[data-cine-wound="wounded"]>.tb-foe-mesh{opacity:.92!important}
-.tb-perspective-pve .new-enemy-item[data-cine-wound="critical"]>.tb-foe-mesh{opacity:.77!important}
+.tb-perspective-pve .new-enemy-item[data-cine-wound="wounded"]>.tb-foe-mesh{opacity:.97!important}
+.tb-perspective-pve .new-enemy-item[data-cine-wound="critical"]>.tb-foe-mesh{opacity:.9!important}
 .tb-perspective-pve .new-enemy-item[data-cine-status~="poison"]>.tb-foe-mesh{filter:drop-shadow(0 5px 5px #0009) drop-shadow(0 0 5px #6bad43)!important}
 .tb-perspective-pve .new-enemy-item[data-cine-status~="bleed"]>.tb-foe-mesh{filter:drop-shadow(0 5px 5px #0009) drop-shadow(0 0 5px #ce355e)!important}
 .tb-perspective-pve .new-enemy-item[data-cine-status~="burn"]>.tb-foe-mesh{filter:drop-shadow(0 5px 5px #0009) drop-shadow(0 0 5px #f28a36)!important}
@@ -76,8 +76,18 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new
 .tb-cine-intro,.tb-cine-phase{background:url('./assets/gothic/buttons/amber-dark.webp') center/100% 100% no-repeat!important;border:0!important;padding:14px 18px 15px!important}
 .tb-perspective-pve.tb-cine-intro-active>.tb-arena-bg-layer{animation:tbCineIntroDark 1.4s ease-out!important}
 @keyframes tbCineIntroDark{0%,20%{opacity:.55}100%{opacity:1}}
-.tb-perspective-pve .new-enemy-item>.tb-cine-wound-mark{position:absolute!important;left:48%!important;top:48%!important;width:25%!important;height:14%!important;pointer-events:none!important;z-index:3!important;transform:translate(-50%,-50%) rotate(-18deg);background:radial-gradient(ellipse at 42% 42%,#9f2b2e70,transparent 58%),radial-gradient(ellipse at 62% 65%,#c248493d,transparent 53%)!important;opacity:.5!important}
-.tb-perspective-pve .new-enemy-item[data-cine-wound="critical"]>.tb-cine-wound-mark{opacity:.86!important}
+/* Painted texture clipped to the original transparent sprite and its measured
+   object-fit box. It cannot stain the arena or the enemy information plate. */
+.tb-perspective-pve .new-enemy-item>.tb-cine-wound-mark{position:absolute!important;pointer-events:none!important;z-index:3!important;margin:0!important;transform:none!important;mask-size:100% 100%;-webkit-mask-size:100% 100%;mask-repeat:no-repeat;-webkit-mask-repeat:no-repeat;mask-mode:alpha;background:
+ radial-gradient(ellipse at 48% 46%,#732a32c7 0%,#6e292c75 14%,transparent 28%),
+ radial-gradient(ellipse at 54% 51%,#e1836c75 0%,transparent 11%),
+ linear-gradient(126deg,transparent 45%,#381114cc 46% 48%,#c77d62a8 49%,transparent 50%) 48% 44%/30% 25% no-repeat!important;opacity:.65!important}
+.tb-perspective-pve .new-enemy-item[data-cine-wound="critical"]>.tb-cine-wound-mark{opacity:.88!important;background:
+ radial-gradient(ellipse at 45% 45%,#6b2126dc 0%,#491b22a0 13%,transparent 29%),
+ radial-gradient(ellipse at 63% 65%,#733237ae 0%,transparent 20%),
+ linear-gradient(126deg,transparent 45%,#381114e6 46% 48%,#dc896bb8 49%,transparent 50%) 48% 44%/30% 25% no-repeat,
+ linear-gradient(54deg,transparent 44%,#3f151bcc 46% 48%,#d99b7ca0 49%,transparent 51%) 68% 63%/27% 28% no-repeat!important}
+.tb-perspective-pve .new-enemy-item[data-cine-wound="healthy"]>.tb-cine-wound-mark,.tb-perspective-pve .new-enemy-item:has(>.tb-aaa-motion-rig)>.tb-cine-wound-mark{display:none!important}
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap.tb-perspective-pve .new-hero-stage[data-cine-illuminated="true"]>.new-hero-stage-img{filter:drop-shadow(0 5px 6px #000b) drop-shadow(0 0 7px var(--cine-hero-light,#edb778))!important}
 @media(prefers-reduced-motion:no-preference){html body #tbRpg#tbRpg .tb-perspective-pve #cardHand>.v2-card:has(+.v2-card:active){rotate:-1.6deg!important}html body #tbRpg#tbRpg .tb-perspective-pve #cardHand>.v2-card:active+.v2-card{rotate:1.6deg!important}}
 @media(prefers-reduced-motion:reduce){.tb-perspective-pve.tb-cine-intro-active>.tb-arena-bg-layer{animation:none!important}}
@@ -106,10 +116,11 @@ html body .tb-cine-victory .tb-victory-modal{background:linear-gradient(180deg,#
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-perspective-pve[data-cine-visual-class] .tb-perspective-round{color:var(--cine-class-color)!important}
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-perspective-pve[data-cine-visual-class] .tb-perspective-forecast{border-top:1px solid #735b42!important;border-bottom:1px solid #735b42!important;background:linear-gradient(90deg,#211822,#1a1520)!important}
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-perspective-pve[data-cine-visual-class] [data-pve-preview="value"]{color:var(--cine-class-color)!important}
-.tb-cine-boss-card{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 12px 12px;gap:4px;background:linear-gradient(170deg,#372027ea,#0f0b16f5);border:1px solid #d5ab70;box-shadow:0 6px 24px #000b;border-radius:5px;animation-name:tbAAABossCard;pointer-events:none}
-.tb-cine-boss-card img{height:min(24vh,168px);max-width:90%;object-fit:contain;filter:drop-shadow(0 3px 4px #0008)}
+.tb-cine-boss-card{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 12px 12px;gap:4px;background:linear-gradient(170deg,#372027ea,#0f0b16f5);border:1px solid var(--cine-color,#d5ab70);box-shadow:0 6px 24px #000b,inset 0 0 22px #0007;border-radius:5px;animation-name:tbAAABossCard;pointer-events:none}
+.tb-cine-boss-card img{height:min(24vh,168px);max-width:90%;object-fit:contain;filter:drop-shadow(0 3px 4px #0008);transform-origin:50% 90%;animation:tbCineBossArrival var(--cine-ms,1250ms) cubic-bezier(.15,.72,.24,1) both}
 .tb-cine-boss-card small{font:800 9px/1.1 system-ui;letter-spacing:.18em;color:#e3b87c}
 .tb-cine-boss-card strong{font:800 clamp(16px,5vw,25px)/1.08 Georgia,serif;color:#fff0c8}
+@keyframes tbCineBossArrival{0%{opacity:0;transform:translateY(12px) scale(.91)}28%{opacity:1;transform:translateY(0) scale(1.05)}58%{opacity:1;transform:none}100%{opacity:1;transform:none}}
 @keyframes tbAAABossCard{0%{transform:translate(-50%,-45%) scale(.94);opacity:0}15%{transform:translate(-50%,-50%) scale(1);opacity:1}80%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-54%) scale(1.02);opacity:0}}
 .tb-cine-victory.tb-aaa-victory .tb-aaa-victory-crest{display:block;width:44px;height:44px;object-fit:contain;margin:0 auto 2px;animation:tbAAACrest .6s ease-out both}
 .tb-cine-victory.tb-aaa-victory[data-aaa-boss-victory="true"] .tb-aaa-victory-crest{width:58px;height:58px}
@@ -137,3 +148,43 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap.tb-perspective-pve .tb-perspective-enemy-plate:has(>.tb-cine-target-info)>.tb-cine-target-info{
  position:relative!important;inset:auto!important;grid-column:2!important;grid-row:2!important;justify-self:end!important;align-self:start!important;margin:0!important;
 }
+
+
+/* Receipt-driven impact variants; one transient outer node per event, even
+   for fractured shield halves. Only opacity/transform change over time. */
+.tb-cine-critical{border-radius:50%;border:1px solid currentColor;box-shadow:0 0 9px currentColor;animation-name:tbCineCriticalBurst;background:radial-gradient(circle,#fff6d5aa 0%,transparent 48%)}
+.tb-cine-critical::before,.tb-cine-critical::after{content:"";position:absolute;inset:9%;pointer-events:none;border-radius:inherit}
+.tb-cine-critical[data-cine-critical="edge"]{background:url('./assets/ui/visual210/combat/contact-sparks.svg') center/contain no-repeat;border:0;box-shadow:none;border-radius:0}
+.tb-cine-critical[data-cine-critical="edge"]::before{inset:43% -11%;background:linear-gradient(90deg,transparent,currentColor,#fff8dd,currentColor,transparent);transform:rotate(-33deg);border-radius:50%}
+.tb-cine-critical[data-cine-critical="edge"]::after{inset:48% 4%;background:linear-gradient(90deg,transparent,#fff8dd,currentColor,transparent);transform:rotate(38deg);border-radius:50%}
+.tb-cine-critical[data-cine-critical="flame"]{border:3px double currentColor;border-radius:40% 40% 47% 47%;background:radial-gradient(ellipse at 50% 69%,#fff5b8 0%,#ffab5270 25%,#ed522838 45%,transparent 72%)}
+.tb-cine-critical[data-cine-critical="flame"]::before{border-left:3px solid #ffd79f;border-right:3px solid currentColor;transform:rotate(-24deg) scale(.78,1.08);border-radius:50% 18%}
+.tb-cine-critical[data-cine-critical="frost"]{border:0;box-shadow:none;background:conic-gradient(from 6deg,transparent 0deg 24deg,currentColor 26deg 28deg,transparent 30deg 84deg,#e1faff 86deg 90deg,transparent 92deg 144deg,currentColor 146deg 150deg,transparent 154deg 204deg,#e1faff 206deg 210deg,transparent 212deg 264deg,currentColor 266deg 270deg,transparent 272deg 324deg,#e1faff 326deg 330deg,transparent 332deg 360deg)}
+.tb-cine-critical[data-cine-critical="frost"]::before{inset:24%;border:2px solid currentColor;transform:rotate(45deg);border-radius:0}
+.tb-cine-critical[data-cine-critical="toxin"]{border:2px dashed currentColor;background:radial-gradient(circle at 30% 28%,#d6ffb1b8 0% 6%,transparent 8%),radial-gradient(circle at 65% 58%,#b5f697b8 0% 11%,transparent 14%),radial-gradient(circle at 38% 75%,#c3ef938c 0% 8%,transparent 10%),radial-gradient(circle,#8acf6c42,transparent 64%)}
+.tb-cine-critical[data-cine-critical="quake"]{border:4px double currentColor;border-radius:12%;transform:translate(-50%,-50%) rotate(45deg);background:radial-gradient(circle,#fff0cf99,transparent 61%)}
+.tb-cine-critical[data-cine-critical="quake"]::before{inset:38% -9%;border-top:2px solid #f6dab4;transform:rotate(-45deg);border-radius:0}
+.tb-cine-critical[data-cine-critical="halo"]{border:3px double currentColor;background:radial-gradient(circle,#fff9d6 0%,#ffe4a38c 20%,transparent 56%)}
+.tb-cine-critical[data-cine-critical="halo"]::before{border:2px solid currentColor;inset:18%;transform:rotate(45deg);border-radius:5%}
+.tb-cine-critical[data-cine-critical="rift"]{border:2px solid currentColor;border-radius:38% 62%;background:radial-gradient(circle,#150d21ee 16%,#c5a5edb8 25%,#7d57bc5e 45%,transparent 66%)}
+.tb-cine-critical[data-cine-critical="rift"]::before{border-top:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(42deg)}
+.tb-cine-critical[data-cine-critical="bolt"]{border:0;box-shadow:none;background:radial-gradient(circle,#fffdeb8f 0%,transparent 58%)}
+.tb-cine-critical[data-cine-critical="bolt"]::before{inset:8% 18%;background:linear-gradient(145deg,#fff9ce,currentColor);clip-path:polygon(55% 0,17% 56%,51% 49%,34% 100%,87% 35%,53% 42%);border-radius:0}
+.tb-cine-critical[data-cine-critical="wave"]{border:0;box-shadow:none;background:radial-gradient(ellipse at 48% 61%,#a7f4ff90,transparent 68%)}
+.tb-cine-critical[data-cine-critical="wave"]::before{border-top:3px solid #ebfdff;border-bottom:3px solid currentColor;transform:rotate(-27deg) scale(1,.70)}
+@keyframes tbCineCriticalBurst{0%{opacity:0;transform:translate(-50%,-50%) scale(.36) rotate(-12deg)}24%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}49%{opacity:.8;transform:translate(-50%,-51%) scale(1.12) rotate(6deg)}100%{opacity:0;transform:translate(-50%,-54%) scale(1.5) rotate(13deg)}}
+.tb-cine-armor-break{animation-name:tbCineArmorBreak;isolation:isolate}
+.tb-cine-armor-break::before,.tb-cine-armor-break::after{content:"";position:absolute;inset:0;background:url('./assets/ui/arena-tournament/shield.webp') center/contain no-repeat;animation-duration:var(--cine-ms,480ms);animation-timing-function:cubic-bezier(.18,.7,.25,1);animation-fill-mode:both}
+.tb-cine-armor-break::before{clip-path:polygon(0 0,57% 0,45% 35%,58% 49%,41% 71%,49% 100%,0 100%);animation-name:tbCineArmorLeft}
+.tb-cine-armor-break::after{clip-path:polygon(57% 0,100% 0,100% 100%,49% 100%,41% 71%,58% 49%,45% 35%);animation-name:tbCineArmorRight}
+.tb-cine-armor-break[data-cine-break="plate"]{background:radial-gradient(ellipse,#f6d6a64d,transparent 66%)}
+@keyframes tbCineArmorBreak{0%{transform:translate(-50%,-50%) scale(.92);opacity:1}28%{transform:translate(-50%,-50%) scale(1.08);opacity:1}100%{transform:translate(-50%,-54%) scale(1.13);opacity:0}}
+@keyframes tbCineArmorLeft{0%,15%{transform:none;opacity:1}100%{transform:translate(-28%,26%) rotate(-24deg);opacity:0}}
+@keyframes tbCineArmorRight{0%,15%{transform:none;opacity:1}100%{transform:translate(31%,34%) rotate(23deg);opacity:0}}
+.tb-cine-evade{border:2px solid currentColor;border-right:0;border-bottom:0;border-radius:48%;animation-name:tbCineEvadeTrail}
+@keyframes tbCineEvadeTrail{0%{opacity:0;transform:translate(-35%,-50%) skewX(-10deg) scale(.55)}22%{opacity:.85}100%{opacity:0;transform:translate(-85%,-50%) skewX(-18deg) scale(1.25)}}
+.tb-cine-ghost[data-cine-finish="boss"]{animation-name:tbCineBossFall;transform-origin:50% 83%}
+@keyframes tbCineBossFall{0%,16%{opacity:1;transform:translate(-50%,-50%) rotate(-2deg) scale(1)}50%{opacity:.88;transform:translate(-50%,-44%) rotate(8deg) scale(.99,.88)}77%{opacity:.52;transform:translate(-50%,-35%) rotate(15deg) scale(.93,.68)}100%{opacity:0;transform:translate(-50%,-25%) rotate(20deg) scale(.8,.52)}}
+.tb-cine-ghost[data-cine-finish="execution"]{animation-name:tbCineExecuteFall;transform-origin:50% 80%}
+@keyframes tbCineExecuteFall{0%{opacity:1;transform:translate(-50%,-50%) rotate(0) scale(1)}12%{opacity:1;transform:translate(-50%,-53%) rotate(-6deg) scale(1.025,.99)}34%{opacity:1;transform:translate(-50%,-50%) rotate(9deg) scale(1,.96)}71%{opacity:.66;transform:translate(-50%,-37%) rotate(15deg) scale(.95,.65)}100%{opacity:0;transform:translate(-50%,-23%) rotate(20deg) scale(.80,.46)}}
+@media(prefers-reduced-motion:reduce){.tb-cine-critical,.tb-cine-armor-break,.tb-cine-evade,.tb-cine-boss-card img{animation:none!important}.tb-cine-critical,.tb-cine-armor-break,.tb-cine-evade{display:none!important}}

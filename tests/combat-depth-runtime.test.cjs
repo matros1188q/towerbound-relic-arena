@@ -35,7 +35,7 @@ async function create(classId,branch){
  }
  const {qa,c,engine,h}=await create('assassin',null);let b=h.state(),enemy=b.enemies[0];
  enemy.role='saboteur';h.plan();const chosen=enemy.intent.cardId;for(let i=0;i<6;i++)h.plan();assert.equal(enemy.intent.cardId,chosen,'announced sabotage does not reroll');
- enemy.role='normal';enemy.type='boss';enemy.phase=2;enemy.maxHp=100;enemy.hp=35;enemy.shield=0;b.objectiveStats={hpStart:c.run.playerHp,damageTaken:0};
+ enemy.role='normal';enemy.type='boss';enemy.phase=2;enemy.maxHp=100;enemy.hp=25;enemy.shield=0;b.objectiveStats={hpStart:c.run.playerHp,damageTaken:0};
  const before=c.run.playerHp;h.phase(enemy);assert.equal(enemy.phase,3);assert.equal(c.run.playerHp,before,'phase transition cannot hit mid-card');assert.ok(enemy.phaseSurgePending);
  h.plan();assert.equal(enemy.intent.type,'boss_heavy');assert.ok(enemy.intent.phaseSurge);assert.equal(enemy.intent.hits.length,2);
  const forecast=enemy.intent.damage;b.cardBlock=0;b.nextDamageShield=0;h.enemyTurn(enemy);assert.equal(enemy.phaseSurgePending,false);assert.equal(b.objectiveStats.damageTaken,Math.min(before,forecast),'forecast matches actual hits');

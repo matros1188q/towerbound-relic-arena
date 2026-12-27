@@ -33,6 +33,35 @@
    motif('void-vaults','Склепы бездны','Найди припасы среди опустевших хранилищ.','cache',null),
    motif('void-whispers','Шёпот бездны','Редкие привалы дают время обдумать следующий выбор.','rest',null)])})
  ]);
+ // Location effects follow the real five-floor arena art ranges; only an
+ // already eligible chapter terrain encounter can offer them. No new route,
+ // resource, card, or extra combat action is created.
+ const LOCATION_TACTICS=Object.freeze({
+  forge_heat:Object.freeze({id:'forge_heat',label:'Жар кузницы',first:'attack',second:'defense',effect:'block',fraction:.03,description:'Платная атака → платная защита за один ход: +3% макс. ОЗ в виде брони. Раз за бой.'}),
+  rime_crack:Object.freeze({id:'rime_crack',label:'Хрупкий лёд',first:'defense',second:'attack',effect:'weak',amount:1,description:'Платная защита → попадание платной атакой за один ход: +1 слабость живой цели. Раз за бой.'})
+ });
+ function locationTactic(floor){
+  const n=Number(floor);if(!Number.isInteger(n))return null;
+  if((n>=71&&n<=75)||(n>=156&&n<=165))return LOCATION_TACTICS.forge_heat;
+  if((n>=126&&n<=130)||(n>=171&&n<=180))return LOCATION_TACTICS.rime_crack;
+  return null;
+ }
+ function locationAction(record,action={}){
+  const p=locationTactic(record?.floor);
+  if(!p||record.locationTactic!==p.id||record.active!==true||record.locationUsed!==false||!['attack','defense','skill'].includes(action.kind)||!Number.isFinite(action.cost)||action.cost<=0||!Number.isInteger(action.round)||action.round<1)return null;
+  const previous=record.locationLastRound===action.round?record.locationLastKind:null;
+  const result={lastKind:action.kind,lastRound:action.round,effect:null};
+  if(previous===p.first&&action.kind===p.second&&(!action.hasLivingEnemy||p.effect==='weak'&&(!action.targetAlive||!action.connected)))return result;
+  if(previous===p.first&&action.kind===p.second){
+   result.effect=p.effect;result.amount=p.effect==='block'?Math.max(1,Math.floor(Math.max(1,Number(action.maxHp)||1)*p.fraction)):p.amount;
+  }
+  return result;
+ }
+ function environmentBadge(e){
+  if(!e)return '';
+  const signed=v=>(v>0?'+':'−')+Math.abs(v);
+  return [e.handDelta?signed(e.handDelta)+' К':'',e.energyDelta?signed(e.energyDelta)+' Э':'',e.blockFraction?'Щ '+Math.round(e.blockFraction*100)+'%':'',e.strength?'+'+e.strength+' С':''].filter(Boolean).join(' / ')||'Местность';
+ }
  const choices=['passage','battle','elite','treasure','rest','event','merchant','cache'];
  function stage(v){return Math.max(1,Math.min(250,Math.floor(Number(v)||1)));}
  const chapter=floor=>CHAPTERS[Math.ceil(stage(floor)/50)-1];
@@ -87,5 +116,5 @@
   if(fraction&&(!Number.isFinite(hp)||hp<1))return none;
   return{active:true,hand:afterHand,energy,block:Math.round(Math.max(0,hp||0)*fraction),strength:Math.max(0,Number(e.strength)||0)};
  }
- return Object.freeze({VERSION,CHAPTERS,chapter,rhythm,pickNode,eventKind,environment,openingPlan});
+ return Object.freeze({VERSION,CHAPTERS,LOCATION_TACTICS,chapter,rhythm,pickNode,eventKind,environment,openingPlan,locationTactic,locationAction,environmentBadge});
 });

@@ -1492,6 +1492,9 @@ function finishBlockade(){
   const id=chapterId===2&&floor>=51&&floor<=100&&node.terrain==="ash"?"ash_wind":chapterId===3&&floor>=101&&floor<=150&&node.terrain==="marsh"?"flooded_hall":null;
   return id?{...CHAPTER_ENVIRONMENTS[id],chapterId,floor,mapSeed:String(map.seed),nodeId:node.id}:null;
  }
+ function locationTacticForEnvironment(env){return env?.floor?window.TowerboundLivingChapters?.locationTactic?.(env.floor):null;}
+ function chapterEnvironmentDescription(env){const loc=locationTacticForEnvironment(env);return env.description+(loc?' · '+loc.label+': '+loc.description:'');}
+ function chapterEnvironmentBadge(env){return window.TowerboundLivingChapters?.environmentBadge?.(env)||(env.handDelta>0?"+1 К / −1 Э":"−1 К / +1 Э");}
  function assignChapterEnvironment(c,map,node){
   const env=chapterEnvironmentForNode(c,map,node),stage=c?.run?.stage;
   if(!stage)return;
@@ -1509,18 +1512,32 @@ function finishBlockade(){
   const fallback=Number.isFinite(energy)&&energy>=1&&energy<=Math.max(5,currentEnergyLimit(c))&&c.deck.length>=draw+relicDraw&&draw+relicDraw<=10;
   const effect=window.TowerboundLivingChapters?.openingPlan?.(env,{hand:5,energy:c.currentEnergy,capacity:currentEnergyLimit(c),deck:c.deck.length,relicDraw,maxHp:engine.maxHp(c)})||{active:fallback,hand:draw,energy,block:0,strength:0};
   battle.chapterEnvironment={...marker,active:effect.active,openingHand:effect.active?effect.hand:5,openingEnergy:effect.active?effect.energy:c.currentEnergy,openingBlock:effect.active?Number(effect.block)||0:0,openingStrength:effect.active?Number(effect.strength)||0:0};
+  const location=effect.active&&locationTacticForEnvironment(env);if(location)Object.assign(battle.chapterEnvironment,{locationTactic:location.id,locationUsed:false});
   if(!effect.active){logCombatEvent(env.label+" · условие не применено","#c9ad8b");return 5;}
   c.currentEnergy=effect.energy;
   battle.energyCapacity=Math.max(currentEnergyLimit(c),effect.energy);
   battle.cardBlock=(Number(battle.cardBlock)||0)+(Number(effect.block)||0);
   battle.strength=(Number(battle.strength)||0)+(Number(effect.strength)||0);
-  logCombatEvent(env.label+" · "+env.description,"#b8d5d6");
+  logCombatEvent(env.label+" · "+chapterEnvironmentDescription(env),"#b8d5d6");
   return effect.hand;
  }
  function chapterEnvironmentMarkup(){
-  const env=battle?.chapterEnvironment,profile=env&&CHAPTER_ENVIRONMENTS[env.id];if(!profile||Number(battle.round)!==1)return "";
+  const env=battle?.chapterEnvironment,profile=env&&CHAPTER_ENVIRONMENTS[env.id],loc=env&&window.TowerboundLivingChapters?.LOCATION_TACTICS?.[env.locationTactic];
+  if(!profile||Number(battle.round)!==1&&(!loc||env.locationUsed))return "";
   const label=env.active?profile.description+" · "+env.openingHand+" базовых карт, "+env.openingEnergy+" энергии"+(env.openingBlock?" · броня +"+Number(env.openingBlock):"")+(env.openingStrength?" · сила +"+Number(env.openingStrength):""):"Без эффекта · условия не выполнены";
-  return '<span class="tb-fight-objective tb-chapter-environment" data-chapter-environment="'+esc(env.id)+'" aria-label="'+esc(profile.label+" · "+label)+'" title="'+esc(profile.label+" · "+label)+'"><b>'+profile.icon+' '+esc(profile.label)+'</b><small>'+esc(env.active?profile.description:"Без эффекта")+'</small></span>';
+  const locationLabel=loc&&!env.locationUsed?loc.label+" · "+loc.description:"";
+  return '<span class="tb-fight-objective tb-chapter-environment" data-chapter-environment="'+esc(env.id)+'" aria-label="'+esc(profile.label+" · "+label+(locationLabel?" · "+locationLabel:""))+'" title="'+esc(profile.label+" · "+label+(locationLabel?" · "+locationLabel:""))+'"><b>'+profile.icon+' '+esc(locationLabel?loc.label:profile.label)+'</b><small>'+esc(locationLabel?(loc.id==="forge_heat"?"Атака → защита":"Защита → атака"):env.active?profile.description:"Без эффекта")+'</small></span>';
+ }
+ function applyLocationCardAction(c,action,target){
+  const env=battle?.chapterEnvironment;if(!campaignBattle(c)||!env||c.run?.stage?.autoReplay)return;
+  const loc=window.TowerboundLivingChapters?.LOCATION_TACTICS?.[env.locationTactic],result=window.TowerboundLivingChapters?.locationAction?.(env,{...action,round:battle.round,maxHp:engine.maxHp(c),targetAlive:!!target?.alive&&target.hp>0,hasLivingEnemy:battle.enemies.some(e=>e.alive&&e.hp>0)});
+  if(!loc||!result)return;
+  env.locationLastKind=result.lastKind;env.locationLastRound=result.lastRound;
+  if(!result.effect)return;
+  env.locationUsed=true;
+  if(result.effect==="block"){battle.cardBlock=(Number(battle.cardBlock)||0)+result.amount;showFloatingText("player","КУЗНИЦА · ЩИТ +"+result.amount,"#b8d5d6");}
+  if(result.effect==="weak")trackStatusValue(target,"weak",(Number(target.weak)||0)+result.amount,loc.label);
+  logCombatEvent(loc.label+" · "+(result.effect==="block"?"+"+result.amount+" брони":"+1 слабость"),"#b8d5d6");return true;
  }
 // Roadmap 35: a single, deterministic optional environmental defense action.
  // The stage record is authoritative, independent of DOM and card piles.
@@ -1833,7 +1850,7 @@ function beginExpeditionBattle(plan,voiceFresh=false){
   const plannedGoal=selected&&trialState?C?.previewGoal?.(map,selected,livingCombatContext(c,map,selected)):null;
   const goal=plannedGoal?"Цель: "+plannedGoal.description+" — открыть тайник":!trialState&&selected&&API.livingVictoryTarget(map,selected)&&!blockadeForNode(c,map,selected)?"Цель: победить за 3 раунда — открыть тайник":null;
   const trials=trialState?{oath:trialState.oath,options:C.oathOptions(map,livingCombatContext(c,map,current)),adventures:A?.describe?.(map,choices,adventureContext(c)),story:A?.storyView?.(c,map),factions:window.TowerboundFactions?.view?.(c,map),ritual:selected?.type==="boss"?engine.livingRitualOffer?.(c.id):null}:null;
-  const env=selected&&chapterEnvironmentForNode(c,map,selected),detail=selected&&blockadeForNode(c,map,selected)?BLOCKADE_DESCRIPTION:env?env.label+" · "+env.description:selected?.secretFloor?"Тайный зал: один элитный бой вместо обычного события":null;
+  const env=selected&&chapterEnvironmentForNode(c,map,selected),detail=selected&&blockadeForNode(c,map,selected)?BLOCKADE_DESCRIPTION:env?env.label+" · "+chapterEnvironmentDescription(env):selected?.secretFloor?"Тайный зал: один элитный бой вместо обычного события":null;
   const mark=map.living.victoryFork&&current?.id===map.living.victoryFork.nodeId&&current?.status==="cleared";
   const chapter=Number(map.biome?.chapterId);
   const explorationNames={1:"Порог печатей",2:"Пепельные руины",3:"Залы собора",4:"Кузнечный зал",5:"Владения бездны"};
@@ -1985,10 +2002,10 @@ function beginExpeditionBattle(plan,voiceFresh=false){
    const pos=positions.get(node.id),enabled=available.has(node.id),status=node.status||"locked";
    const labelSide=node.routeId==="swift"?"left":node.routeId==="danger"?"right":"left";
    const gate=node.type==="boss"?engine.gateAt?.(map.stage):null;
-   const availableClass=enabled?" is-available":"",blockade=node.status!=="cleared"&&blockadeForNode(c,map,node),env=enabled&&!blockade?chapterEnvironmentForNode(c,map,node):null,nodeTitle=gate?"Босс · "+gate.name+" · "+gate.phases[0]:blockade?BLOCKADE_LABEL+" · "+BLOCKADE_DESCRIPTION:env?node.label+" · "+env.label+" · "+env.description:node.label;
+   const availableClass=enabled?" is-available":"",blockade=node.status!=="cleared"&&blockadeForNode(c,map,node),env=enabled&&!blockade?chapterEnvironmentForNode(c,map,node):null,nodeTitle=gate?"Босс · "+gate.name+" · "+gate.phases[0]:blockade?BLOCKADE_LABEL+" · "+BLOCKADE_DESCRIPTION:env?node.label+" · "+env.label+" · "+chapterEnvironmentDescription(env):node.label;
    const secretTag=node.secretFloor?'<span class="tb-blockade-map-tag" style="position:absolute;z-index:2;bottom:-2px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:1px 5px;border:1px solid #b69156;border-radius:4px;background:#1a110b;color:#f1d4a9;font:700 9px/1.3 Georgia,serif">ТАЙНЫЙ ЭТАЖ</span>':"";
    const blockadeTag=blockade?'<span class="tb-blockade-map-tag" style="position:absolute;z-index:2;bottom:-2px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:1px 5px;border:1px solid #b69156;border-radius:4px;background:#1a110b;color:#f1d4a9;font:700 9px/1.3 Georgia,serif">БЛОКАДА · 3</span>':"";
-   const envTag=env?'<span class="tb-chapter-map-tag" data-chapter-environment-warning="'+esc(env.id)+'">'+artPolishLabel(env.icon)+' '+esc(env.handDelta>0?"+1 К / −1 Э":"−1 К / +1 Э")+'</span>':"";
+   const envTag=env?'<span class="tb-chapter-map-tag" data-chapter-environment-warning="'+esc(env.id)+'">'+artPolishLabel(env.icon)+' '+esc(chapterEnvironmentBadge(env))+'</span>':"";
    const decorate=window.TowerboundWorldAtmosphere;
    const mechanism=enabled&&(node.type==="passage"||node.type==="boss")&&worldMechanisms++<1,barrier=!enabled&&status==="locked"&&node.type==="passage"&&worldBarriers++<2;
    const worldNode=decorate?.nodeMarkup(node.type,status,enabled,node.eventKind,mechanism,barrier)||"";
@@ -2005,7 +2022,7 @@ function beginExpeditionBattle(plan,voiceFresh=false){
         <div class="tb-expedition-ribbon"><img src="${v2}ribbon.png" alt=""><span>БАШНЯ · ЭТАЖ ${Number(map.stage)}</span></div>
         <h2>${esc(map.biome?.label||"Путь испытаний")}</h2>
         <p>${esc(map.biome?.subtitle||"Выберите следующий участок пути")}</p>
-        ${[...new Set(visible.filter(node=>available.has(node.id)).map(node=>chapterEnvironmentForNode(c,map,node)?.id).filter(Boolean))].map(id=>'<p class="tb-chapter-map-note">'+esc(CHAPTER_ENVIRONMENTS[id].label+" · "+CHAPTER_ENVIRONMENTS[id].description)+'</p>').join("")}
+        ${[...new Set(visible.filter(node=>available.has(node.id)).map(node=>chapterEnvironmentForNode(c,map,node)?.id).filter(Boolean))].map(id=>'<p class="tb-chapter-map-note">'+esc(CHAPTER_ENVIRONMENTS[id].label+" · "+chapterEnvironmentDescription({...CHAPTER_ENVIRONMENTS[id],floor:map.stage}))+'</p>').join("")}
         ${visible.some(node=>node.secretFloor&&available.has(node.id))?'<p>ТАЙНЫЙ ЭТАЖ · один элитный бой вместо обычного узла, обычная награда элиты, затем возврат на основной путь.</p>':""}
         ${visible.some(node=>available.has(node.id)&&blockadeForNode(c,map,node))?'<p>БЛОКАДА · выживи 3 раунда или победи врагов</p>':""}
       </div>
@@ -2617,9 +2634,10 @@ function beginStage(){
   const dailyDiscount=c.run?.dailyChallengeActive&&c.run.dailyChallengeModifier==="blood"?1:0;
   const ordinaryCost=state.guildRaid||freeTotem||freeDuelistSkill?0:Math.max(0,baseCost-dailyDiscount-Math.max(0,Number(state.nextCardCostReduction)||0));
   const useArcaneDiscount=!isXCost&&ordinaryCost>0&&Number(state.arcaneHuntDiscount)>0,originalPaidCost=ordinaryCost-(useArcaneDiscount?1:0);
-  const familiarEligibleCost=!state.familiarPreviewDisabled&&!state.guildRaid&&!state.dailyBoss&&!state.towerFloor&&(typeof trainingSession==='undefined'||!trainingSession)&&(typeof dailyBossSession==='undefined'||!dailyBossSession)&&(typeof towerFloorSession==='undefined'||!towerFloorSession)&&!isXCost&&!useArcaneDiscount&&ordinaryCost===baseCost?originalPaidCost:0;
-  const familiarFree=familiarEligibleCost>0&&typeof engine!=='undefined'&&engine?.familiarPrice?.(c.id,familiarEligibleCost,isXCost),cost=familiarFree||state.ravenReady&&!isXCost?0:originalPaidCost;
-  return {cost,useArcaneDiscount,freeTotem,freeDuelistSkill,isXCost,familiarEligibleCost,xEnergy:state.guildRaid&&isXCost?Math.max(1,Number(c.energy)||3):cost,healthCost:!state.guildRaid&&dailyDiscount?2:0};
+  const ravenCommandFree=!!state.ravenReady&&!isXCost&&originalPaidCost>0;
+  const familiarEligibleCost=!ravenCommandFree&&!state.familiarPreviewDisabled&&!state.guildRaid&&!state.dailyBoss&&!state.towerFloor&&(typeof trainingSession==='undefined'||!trainingSession)&&(typeof dailyBossSession==='undefined'||!dailyBossSession)&&(typeof towerFloorSession==='undefined'||!towerFloorSession)&&!isXCost&&!useArcaneDiscount&&ordinaryCost===baseCost?originalPaidCost:0;
+  const familiarFree=familiarEligibleCost>0&&typeof engine!=='undefined'&&engine?.familiarPrice?.(c.id,familiarEligibleCost,isXCost),cost=familiarFree||ravenCommandFree?0:originalPaidCost;
+  return {cost,useArcaneDiscount:useArcaneDiscount&&!ravenCommandFree,freeTotem,freeDuelistSkill,isXCost,familiarEligibleCost,ravenCommandFree,xEnergy:state.guildRaid&&isXCost?Math.max(1,Number(c.energy)||3):cost,healthCost:!state.guildRaid&&dailyDiscount?2:0};
  }
  function tacticalLock(card,c,effects){
   if(effects.unplayable||(["curse","status"].includes(card.type)&&card.id!=="status_slime"))return "Карта недоступна";
@@ -2640,7 +2658,7 @@ function beginStage(){
     const price=tacticalPrice(row.card,c,s);
     if(price.cost>c.currentEnergy)continue;
     const next={...s,familiarPreviewDisabled:s.familiarPreviewDisabled||price.familiarEligibleCost>0};
-    if(s.ravenReady&&tacticalPrice(row.card,c,{...s,ravenReady:false}).cost>0)next.ravenReady=false;
+    if(price.ravenCommandFree)next.ravenReady=false;
     if(price.freeTotem)next.shamanFreeMode=false;
     if(price.freeDuelistSkill)next.duelistFreeSkill=false;
     if(price.useArcaneDiscount)next.arcaneHuntDiscount=0;
@@ -2805,28 +2823,50 @@ function beginStage(){
   return planningAllowed()&&!trainingSession&&!c.run?.dailyChallengeActive&&!c.run?.stage?.temporaryEncounterType;
  }
  const familiarCommands={
-  wolf:"Пепельный волк · +5% макс. ОЗ при здоровье ниже 50%",bat:"Ночная мышь · взять до 2 карт",
+  wolf:"Пепельный волк · восстановить 5% макс. ОЗ при здоровье ниже 50%",bat:"Ночная мышь · взять до 2 карт",
   golem:"Голем · броня на 10% макс. ОЗ",owl:"Сова · 1 слабость всем врагам",
   raven:"Ворон · следующая платная карта бесплатно (кроме X)"
  };
  function commandPet(c){
-  const rec=c.run?.stage?.familiarV1;
-  return campaignBattle(c)&&rec?.opened&&Object.hasOwn(familiarCommands,rec.id)?rec:null;
+  const stage=c.run?.stage,rec=stage?.familiarV1;
+  return campaignBattle(c)&&!stage?.autoReplay&&!stage?.secretFloorNodeId&&rec?.opened&&Object.hasOwn(familiarCommands,rec.id)?rec:null;
  }
- function callPet(c){
-  const rec=commandPet(c);
-  if(!rec||rec.commandUsed||battle.pendingCardChoice||battle.enemyQueueState||battle.actor?.type!=="player"||battle.busy||battle.paused||battle.isCardAnimating||c.run.playerHp<=0)return false;
+ function applyPetCommand(c,rec,automatic=false){
+  if(!rec||rec!==commandPet(c)||rec.commandUsed||c.run.playerHp<=0||!battle.enemies?.some(e=>e.alive&&e.hp>0))return false;
   const max=engine.maxHp(c),amount=Math.max(1,Math.floor(max*(rec.id==="wolf"?0.05:0.10)));
-  if(rec.id==="wolf"&&c.run.playerHp>=max/2){notify("Волк лечит только при здоровье ниже 50%");return false;}
-  if(rec.id==="bat"&&!drawCards(Math.min(2,Math.max(0,10-c.hand.length)))){notify("Нет карт для добора");return false;}
+  if(rec.id==="wolf"&&c.run.playerHp>=max/2){if(!automatic)notify("Волк лечит только при здоровье ниже 50%");return false;}
+  if(rec.id==="bat"&&!drawCards(Math.min(2,Math.max(0,10-c.hand.length)))){if(!automatic)notify("Нет карт для добора");return false;}
   rec.commandUsed=true;
   if(rec.id==="wolf")c.run.playerHp=Math.min(max,c.run.playerHp+amount);
   if(rec.id==="golem")battle.cardBlock=(Number(battle.cardBlock)||0)+amount;
   if(rec.id==="raven")battle.ravenReady=true;
   if(rec.id==="owl")for(const e of battle.enemies)if(e.alive&&e.hp>0)trackStatusValue(e,"weak",(Number(e.weak)||0)+1,"Сова затмения");
-  logCombatEvent(familiarCommands[rec.id],"#ffdc90");
+  logCombatEvent((automatic?"СИНЕРГИЯ ФАМИЛЬЯРА · ":"")+familiarCommands[rec.id],"#ffdc90");
   showFloatingText("player",familiarCommands[rec.id].split(" · ")[0],"#ffdc90");
+  return true;
+ }
+ function callPet(c){
+  const rec=commandPet(c);
+  if(!rec||rec.commandUsed||battle.pendingCardChoice||battle.enemyQueueState||battle.actor?.type!=="player"||battle.busy||battle.paused||battle.isCardAnimating||c.run.playerHp<=0)return false;
+  if(!applyPetCommand(c,rec))return false;
   planEnemyIntents();save();render();return true;
+ }
+ function enemyAffinityText(enemy){
+  const en=window.TowerboundLocale?.getLanguage()==="en",names=en?{fire:"Fire",ice:"Ice",dark:"Dark",physical:"Physical"}:{fire:"Огонь",ice:"Лёд",dark:"Тьма",physical:"Физический"};
+  const parts=[];
+  for(const kind of [enemy?.weakness,enemy?.resistance]){
+   if(!kind||!Object.hasOwn(names,kind)||parts.some(p=>p.startsWith(names[kind]+" ")))continue;
+   const percent=Math.round((engine.damageTypeMultiplier(enemy,kind)-1)*100);
+   if(percent)parts.push(names[kind]+" "+(percent>0?"+":"−")+Math.abs(percent)+"%");
+  }
+  return parts.join(" · ");
+ }
+ function applyFamiliarCardAction(c,action){
+  const rec=commandPet(c);if(!rec||rec.commandUsed||!(action.cost>0)||battle.actor?.type!=="player")return false;
+  const enemies=battle.enemies.filter(e=>e.alive&&e.hp>0);
+  const incomingLoss=rec.id==="golem"?tacticalForecast(enemies,Number(battle.cardBlock)||0,Number(battle.nextDamageShield)||0,e=>e.intent?.hits||[],Number(battle.reservedReaction?.block)||0).loss:0;
+  const use=window.TowerboundLivingCombatRules?.familiarAction?.(rec,{...action,playerHp:c.run.playerHp,maxHp:engine.maxHp(c),livingEnemies:enemies.length,handCount:c.hand.length,incomingLoss});
+  return use?applyPetCommand(c,rec,true):false;
  }
  function stanceGoal(e){return e.role==="tank"||e.champion||e.type==="elite"?6:4;}
  function stanceText(e){
@@ -2873,19 +2913,20 @@ function beginStage(){
   const councilBoss=targets.find(enemy=>enemy.type==="boss");
   const bossHabit=councilBoss&&bossReactionGuide(councilBoss),bossHabitMarkup=bossHabit?'<p><b>'+esc(bossHabit.name)+'</b> · '+esc(bossHabit.hint)+'</p>':"";
   const pet=commandPet(c);
+  const petHint=pet&&window.TowerboundLivingCombatRules?.FAMILIAR_REACTIONS?.[pet.id],locHint=battle.chapterEnvironment?.locationTactic&&!battle.chapterEnvironment.locationUsed&&window.TowerboundLivingChapters?.LOCATION_TACTICS?.[battle.chapterEnvironment.locationTactic];
   const command=pet?'<button type="button" class="tc-enemy" data-pet-command '+(pet.commandUsed||(pet.id==='wolf'&&c.run.playerHp>=engine.maxHp(c)/2)?'disabled':'')+'>'+esc(familiarCommands[pet.id])+' · '+(battle.ravenReady?'подготовлено':pet.commandUsed?'использовано':'раз за бой')+'</button>':'';
   const cooldown=Math.max(0,5-(Number(c.progress.currentStage)-Number(c.run.lastPotionStage)));
   const potionState=battlePotionBlockReason(c)||(c.run.lastPotionStage!=null&&cooldown>0?"Откат · этажей "+cooldown:(c.bag||[]).some(i=>i.type==="healing_potion"&&i.quantity>0)?"Готово":"Нет в рюкзаке");
   const potionInfo=campaignBattle(c)?'<p>Прямой урон ≈'+total+' · поглощение ≈'+Math.max(0,total-loss)+'<br>Зелье · '+esc(potionState)+'</p>':"";
   const pressureGuide=campaignBattle(c)?'<p><b>'+esc(stanceText(target))+'</b> '+(target.type==="boss"?"После разлома босс один раунд защищён от нового разлома.":"Платная атака даёт 1 пробой, за 2+ энергии — 2. Разрушитель наносит тяжёлой атакой ещё 1. При пробое враг пропускает действие и в следующем раунде получает на 30% больше урона.")+'</p>':"";
-  const bossGuide=councilBoss?'<details><summary>Как победить босса: фазы, разлом и срок</summary>'+bossHabitMarkup+'<p>Разлом: нанеси '+Math.ceil(Math.max(1,councilBoss.maxHp)*.2)+' урона здоровью босса за один ход (20% макс. ОЗ). Полная шкала оглушает на следующий ход врага. После каждого хода шкала сбрасывается. Оглушение и броня не отменяют смертельную ярость.</p><p>На 70% ОЗ появятся 2 прислужника, на 40% — сокрушительный удар и слабость, на 10% — финальная фаза со сроком '+Math.max(1,Number((balance.bosses.phases||[]).find(p=>p.phase===4)?.player_turn_deadline??4))+' хода. На 16-м ходе босса герой погибает, даже если босс оглушён. Победи до срабатывания ярости.</p></details>':"";
+  const bossGuide=councilBoss?'<details><summary>Как победить босса: фазы, разлом и срок</summary>'+bossHabitMarkup+'<p>Разлом: нанеси '+Math.ceil(Math.max(1,councilBoss.maxHp)*.2)+' урона здоровью босса за один ход (20% макс. ОЗ). Полная шкала оглушает на следующий ход врага. После каждого хода шкала сбрасывается. Оглушение и броня не отменяют смертельную ярость.</p><p>На 70% ОЗ появятся 2 прислужника, на 30% — сокрушительный удар и слабость, на 10% — финальная фаза со сроком '+Math.max(1,Number((balance.bosses.phases||[]).find(p=>p.phase===4)?.player_turn_deadline??4))+' хода. На 16-м ходе босса герой погибает, даже если босс оглушён. Победи до срабатывания ярости.</p></details>':"";
   function draw(){
    panel.querySelectorAll("nav button").forEach((b,i)=>b.setAttribute("aria-pressed",String(i===view)));
    if(view===0){
     const plan=tacticalPlan(rows,c,battle,defend,loss);
     body.innerHTML='<div class="tc-options"><button data-mode="attack" aria-pressed="'+!defend+'">Урон</button><button data-mode="guard" aria-pressed="'+defend+'">Защита</button></div>'+
      (fatalBoss?'<p class="tc-alert">Срок ярости босса истекает: защита и оглушение не спасут. Нужно победить босса до её срабатывания.</p>':loss>=hp?'<p class="tc-alert">Удары могут стать смертельными. Проверь защиту и зелья.</p>':'')+
-     command+potionInfo+pressureGuide+bossGuide+deepBuildBattleMarkup(c,battle)+'<p>Цель · '+name(target)+' · '+Math.ceil(target.hp)+' ОЗ</p>'+
+     command+(petHint&&!pet.commandUsed?'<p>'+esc(petHint)+' Автоматически или вручную: один общий заряд за бой.</p>':"")+(locHint?'<p><b>'+esc(locHint.label)+'</b> · '+esc(locHint.description)+'</p>':"")+potionInfo+pressureGuide+bossGuide+deepBuildBattleMarkup(c,battle)+'<p>Цель · '+name(target)+' · '+Math.ceil(target.hp)+' ОЗ'+(enemyAffinityText(target)?' · '+esc(enemyAffinityText(target)):'')+'</p>'+
      (plan.length?'<ol>'+plan.map(r=>'<li>'+esc(r.card.name)+'</li>').join("")+'</ol>':'<p>Нет подходящей серии. Проверь эффекты карт.</p>')+
      (c.run.dailyChallengeActive&&c.run.dailyChallengeModifier==="blood"?"<p>Цена крови · −2 ОЗ за каждую карту</p>":"")+
      '<small>До трёх карт по текущим значениям. Без карт X и будущих усилений. После розыгрыша открой совет ещё раз.</small>'+
@@ -2893,7 +2934,7 @@ function beginStage(){
    }else if(view===1){
     const floor=Number(battle.stage)||1,tier=Math.max(1,Math.min(5,Math.ceil(floor/50))),adaptiveGuide=!councilBoss&&floor>=8&&!battle.dailyBoss&&!battle.towerFloor&&!c.run?.dailyChallengeActive&&!c.run?.stage?.temporaryEncounterType?'<details><summary>Тактика противников · глава '+tier+'</summary><p>Враги реагируют на карты предыдущего хода. Поздние группы также заранее объявляют стартовый обход брони или прикрытие. Поддержку можно сорвать.</p><p>'+esc(["Стойка от серии ударов","Срочное лечение и прикрытие союзника","Помехи по ритму атак и навыков","Обход части брони после чрезмерной защиты","Очищение союзников от яда и крови"][tier-1])+'</p><p>Эти приёмы добавляются по главам и не увеличивают базовые характеристики врагов.</p></details>':"";
     body.innerHTML='<h3>'+(fatalBoss?"Срок ярости босса истекает":loss>=hp?"Опасность гибели":loss?"Под угрозой ≈"+loss+" ОЗ":"Прямой урон перекрыт")+'</h3>'+
-     bossGuide+adaptiveGuide+threats.map(({enemy,damage,type})=>'<button class="tc-enemy" data-enemy="'+Number(enemy.index)+'" aria-pressed="'+(target===enemy)+'"><b>'+name(enemy)+' · '+Math.ceil(enemy.hp)+' ОЗ '+(campaignBattle(c)?esc(stanceText(enemy)):'')+'</b>'+announcedEnemyCardMarkup(enemy)+'<span>'+esc(enemy.intent?.bossFatal?enemy.intent.label:enemy.stunned?"Оглушение":enemy.intent?.label||"Атака")+' · ≈'+damage+' урона</span><small>'+esc((()=>{const info=window.TowerboundTactics?.tacticState(enemy,battle.enemies,battle);const link=window.TowerboundTactics?.linkState?.(enemy,battle.enemies);return [info?info.name+" · "+info.compact+" · "+info.detail:"",link?link.name+" · "+link.detail:"",enemy.intent?.adaptiveDetails||"",enemy.intent?.bossDetails||""].filter(Boolean).join(" · ");})())+(enemy.reflectTurns>0?" Отражение активно.":"")+'</small></button>').join("")+
+     bossGuide+adaptiveGuide+threats.map(({enemy,damage,type})=>'<button class="tc-enemy" data-enemy="'+Number(enemy.index)+'" aria-pressed="'+(target===enemy)+'"><b>'+name(enemy)+' · '+Math.ceil(enemy.hp)+' ОЗ '+(campaignBattle(c)?esc(stanceText(enemy)):'')+'</b>'+announcedEnemyCardMarkup(enemy)+'<span>'+esc(enemy.intent?.bossFatal?enemy.intent.label:enemy.stunned?"Оглушение":enemy.intent?.label||"Атака")+' · ≈'+damage+' урона</span><small>'+esc((()=>{const info=window.TowerboundTactics?.tacticState(enemy,battle.enemies,battle);const link=window.TowerboundTactics?.linkState?.(enemy,battle.enemies);return [enemyAffinityText(enemy),info?info.name+" · "+info.compact+" · "+info.detail:"",link?link.name+" · "+link.detail:"",enemy.intent?.adaptiveDetails||"",enemy.intent?.bossDetails||"",enemy.intent?.eliteDetails||""].filter(Boolean).join(" · ");})())+(enemy.reflectTurns>0?" Отражение активно.":"")+'</small></button>').join("")+
      '<p>Нажми на противника, чтобы выбрать цель и вернуться в бой.</p>'+
      '<small>Прогноз учитывает прямые удары, броню и щит. Яд, кровотечение, ответные приёмы, лечение и смена фаз могут изменить исход.</small>';
    }else if(view===3){
@@ -2997,7 +3038,7 @@ function beginStage(){
    const targetIndex=Number.isInteger(target.index)?target.index:battle.enemies.indexOf(target);
    const enemyHpPct=Math.max(0,Math.min(100,Number(target.hp)/Math.max(1,Number(target.maxHp)||1)*100));
    const intent=target.intent?.label||target.telegraph?.label||(battle.telegraph&&targetIndex===battle.targetIndex?battle.telegraph.label:enemyIntentText(target));
-   const weaknessIcons={fire:"🔥",ice:"❄️",dark:"💀",physical:"⚔️"},weaknessIcon=weaknessIcons[String(target.weakness||"").toLowerCase()]||"";
+   const weaknessIcons={fire:"🔥",ice:"❄️",dark:"💀",physical:"⚔️"},weaknessIcon=weaknessIcons[String(target.weakness||"").toLowerCase()]||"",resistanceIcon=weaknessIcons[String(target.resistance||"").toLowerCase()]||"",affinity=enemyAffinityText(target);
    const attackInterval=Math.max(1,Number(target.attackIntervalTurns||target.turnInterval||(target.type==="boss"?2:3)));
    const attackCountdown=Math.max(1,attackInterval-((Number(target.turnsTaken)||0)%attackInterval));
    const countdownMarkup=(target.type==="boss"||target.type==="elite")?'<div class="new-enemy-countdown">Атака через: '+attackCountdown+'</div>':"";
@@ -3013,7 +3054,7 @@ function beginStage(){
    const tacticMarkup=tactic||link?'<div class="new-enemy-tactic'+(link?' tb-rune-bond':'')+'"'+(link?' data-rune-link="'+(link.broken?'broken':'bound')+'"':'')+' title="'+esc([tacticText,linkText].filter(Boolean).join(" · "))+'" aria-label="'+esc([tacticText,linkText].filter(Boolean).join(" · "))+'">'+(link?'<b>✧ '+esc(link.broken?"Разрыв связи +15% ↔":"Связь рун · гибель +15% ↔")+'</b>':'')+(tactic?'<b>'+tactic.icon+' '+esc((target.livingEcho?'Эхо · ':'')+tactic.compact)+'</b>':'')+'</div>':"";
    return '<div class="new-enemy-item'+(trio?(target===primaryEnemy?" tb-formation-main":flanks[0]===target?" tb-formation-upper":" tb-formation-lower"):"")+(targetIndex===battle.targetIndex?" selected":"")+(target.type==="boss"?" tb-boss-enemy":"")+(target.type==="elite"?" tb-elite-enemy":"")+(Number(target.poison)>0?" tb-status-poison":"")+(Number(target.bleed)>0?" tb-status-bleed":"")+(Number(target.burn)>0?" tb-status-burn":"")+(Number(target.weak)>0?" tb-status-weak":"")+(Number(target.vulnerable)>0?" tb-status-vulnerable":"")+(isSummoner?" tb-summoner-main":"")+(isSummonedMob?" tb-summoned-mob tb-summoned-mob-"+summonSlot:"")+((target.pendingAttack||attackCountdown===1)?" tb-telegraph":"")+'" data-boss-phase="'+(target.type==="boss"?Math.max(1,Number(target.phase)||1):0)+'" data-boss-archetype="'+esc(bossIdentity?.id||"")+'" data-enemy-role="'+esc(target.role||"normal")+'" data-enemy-id="'+esc(animationEnemyId(target).toLowerCase().replace(/[^a-z0-9-]/g,""))+'" data-target="'+targetIndex+'" role="button" tabindex="0" aria-pressed="'+(targetIndex===battle.targetIndex?'true':'false')+'">'+
     '<img src="'+esc(enemyPortrait(target))+'" class="new-enemy-img" alt="'+esc(enemyName)+'">'+
-    '<div class="new-enemy-name" title="'+esc(enemyName)+'">'+(weaknessIcon?'<span aria-label="Уязвимость">'+artPolishLabel(weaknessIcon)+'</span>':"")+esc(enemyName)+'</div>'+
+     '<div class="new-enemy-name" title="'+esc([enemyName,affinity].filter(Boolean).join(" · "))+'">'+(weaknessIcon?'<span aria-label="'+esc(affinity||"Уязвимость")+'">'+artPolishLabel(weaknessIcon)+'</span>':"")+esc(enemyName)+(targetIndex===battle.targetIndex&&resistanceIcon&&target.resistance!==target.weakness?'<span title="'+esc(affinity)+'" aria-label="'+esc(affinity)+'">−'+artPolishLabel(resistanceIcon)+'</span>':"")+'</div>'+
     threatMarkup+tacticMarkup+countdownMarkup+phaseMarkup+breakMarkup+(campaignBattle(c)&&target.type!=="boss"&&target.index===battle.targetIndex&&battle.enemies.length<=3?'<span class="tb-pressure">'+esc(stanceText(target))+'</span>':"")+'<div class="new-enemy-intent" data-boss-urgent="'+(intentUrgent?'true':'false')+'" aria-label="'+esc(intentDetails)+'" title="'+esc(intentDetails)+'">'+artPolishLabel(intent)+'</div>'+(perspective?announcedEnemyCardMarkup(target):"")+
     '<div class="new-enemy-statuses">'+statuses+'</div><div class="new-enemy-hp-bar"><div style="width:'+enemyHpPct+'%"></div></div>'+
     '<div class="new-enemy-hp-text">'+Math.ceil(target.hp)+' ОЗ</div></div>';
@@ -4226,7 +4267,7 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
   if(!lines.length)add(t("Удерживай","Hold"));
   return '<span class="tb-hand-brief" aria-hidden="true">'+lines.slice(0,2).map(([label,tone])=>'<span class="brief-'+tone+'">'+esc(label)+'</span>').join("")+'</span>';
  }
-  function renderHand(){const c=live();if(!c)return "";ensureCardDeck(c);const handTreeCache=readTreeCache(c);return c.hand.map((card,index)=>{const localizedCard=window.TowerboundLocale?.card(card)||card;const previewTarget=(battle?.enemies||[]).find(enemy=>enemy.index===battle?.targetIndex&&enemy.alive&&enemy.hp>0),outcome=previewCardOutcome(card,previewTarget,prepareCardPreview(card,c,previewTarget,handTreeCache)),price=outcome.price,cost=price.isXCost?"X":price.cost,displayEffects=outcome.effects,talentCardBonus=treeCardBonusDescription(card,handTreeCache),refineAttack=Math.max(0,Number((c.gear||[]).find(item=>item&&(item.slot==="weapon"||item.slot===0))?.refine)||0),refineArmor=(c.gear||[]).filter(item=>item&&["chest","head","legs","hands",1,2,3,4].includes(item.slot)).reduce((sum,item)=>sum+Math.max(0,Number(item.refine)||0),0),previewRow=outcome.byTarget[previewTarget?.index],previewDamage=previewRow?.damage||0,previewBlock=outcome.block,baseDescription=(card.battleUpgraded&&card.upgradedDescription)?card.upgradedDescription:(card.description||""),dynamicDescription=(Number.isFinite(Number(card.magicNumber))&&Number(card.magicNumber)!==0)||hasBattleMod(card)?String(baseDescription).replace(/\d+(?=\s+(?:\S+\s+)?урона|\s+брони)/i,String(Number(displayEffects.damage)||Number(displayEffects.block)||0)):baseDescription,disabled=!!outcome.lock||battle?.actor?.type!=="player"||battle?.busy||battle?.paused||battle?.isCardAnimating,type=displayCardType(card,displayEffects),rarity=card.rarity||"common",image=cardArtPath(card),hasChoice=cardChoiceOptions(card,c,previewTarget,battle).length>1,comboResult=disabled?null:outcome.combo,comboText=window.TowerboundCombos?.label(comboResult)||"",comboHint=window.TowerboundCombos?.describe(comboResult)||"";return '<button type="button" class="v2-card '+esc(type)+' rarity-'+esc(rarity)+(disabled?' is-disabled':'')+(canSaveCard(card)&&battle.savedHandId===card.instanceId?' tb-saved-next':'')+(!disabled&&price.cost<=c.currentEnergy&&!outcome.deadFromCost?((outcome.reaction?.active||comboResult?.interrupt)?' hint-break':previewDamage>=previewTarget?.hp&&!previewRow?.conditional?' hint-kill':comboResult?.list.some(x=>x.mastery)?' hint-master':comboResult?.list.some(x=>x.id.startsWith("response:"))?' hint-react':comboText?' hint-link':''):'')+(comboText?' tb-combo-ready':'')+(card.isUpgraded?' is-upgraded':'')+(hasBattleMod(card)?' is-battle-modded':'')+'" data-card-play="'+index+'" data-v210-card-class="'+esc(card.classId&&card.classId!=="common"?card.classId:c.classId)+'" data-card-type="'+esc(type)+'" '+(Number(displayEffects.block)>0?'data-card-block="true" ':'')+(disabled?'disabled':'')+' aria-label="'+esc(localizedCard.name)+', '+cost+' энергии. '+esc(handPrimaryText(card,outcome,previewTarget))+'. Свайп вверх или касание — применить. Удержание — описание.'+'"><span class="card-cost">'+cost+'</span>'+(comboText?'<span class="tb-combo-badge" title="'+esc(comboHint)+'" style="border-color:#f5d37b;background:linear-gradient(135deg,#594322,#282033);box-shadow:0 0 12px #f5d37b33">⚡ '+esc(comboText)+'</span><span class="tb-combo-hint" style="display:block;color:#f2dca6;font-size:9px;line-height:1.25;margin:3px 2px 0">'+esc(comboHint)+'</span>':'')+'<span class="card-img-wrapper"><img src="'+esc(image)+'" class="card-image" alt="" loading="eager" onerror="this.onerror=null;this.src=\'./assets/cards/strike.png\'">'+(window.TowerboundCardGallery210?.typeBadge(type)||"")+'</span><span class="card-name">'+esc(localizedCard.name)+(card.isUpgraded?' <b class="tb-card-upgrade-mark">+</b>':'')+'</span>'+handBrief(card,outcome,previewTarget,hasChoice)+'<span class="card-desc"><b class="tb-card-live-effect">'+esc(window.TowerboundRunDeck?.temporaryKind(card)==="jam"?(card.id==="status_slime"?"Сыграй за 1 энергию · исчезнет":"Помеха · до конца хода"):handPrimaryText(card,outcome,previewTarget))+'</b>'+(price.isXCost?'<small class="tb-card-live-cost">Цена: '+price.cost+' энергии, X='+price.xEnergy+'</small>':'')+(hasChoice?'<small class="tb-card-live-cost">Выбор эффекта</small>':'')+(window.TowerboundRunDeck?.temporaryKind(card)==="generated"?'<small class="tb-card-live-cost tb-aaa-temp-label">1 применение</small>':'')+(card.exhaust||card.retain?'<small class="tb-card-live-cost">'+(card.exhaust?'Истощение':'')+(card.exhaust&&card.retain?' · ':'')+(card.retain?'Сохранение':'')+'</small>':'')+'</span></button>';}).join("");}
+  function renderHand(){const c=live();if(!c)return "";ensureCardDeck(c);const handTreeCache=readTreeCache(c);return c.hand.map((card,index)=>{const localizedCard=window.TowerboundLocale?.card(card)||card;const previewTarget=(battle?.enemies||[]).find(enemy=>enemy.index===battle?.targetIndex&&enemy.alive&&enemy.hp>0),outcome=previewCardOutcome(card,previewTarget,prepareCardPreview(card,c,previewTarget,handTreeCache)),price=outcome.price,cost=price.isXCost?"X":price.cost,displayEffects=outcome.effects,talentCardBonus=treeCardBonusDescription(card,handTreeCache),refineAttack=Math.max(0,Number((c.gear||[]).find(item=>item&&(item.slot==="weapon"||item.slot===0))?.refine)||0),refineArmor=(c.gear||[]).filter(item=>item&&["chest","head","legs","hands",1,2,3,4].includes(item.slot)).reduce((sum,item)=>sum+Math.max(0,Number(item.refine)||0),0),previewRow=outcome.byTarget[previewTarget?.index],previewDamage=previewRow?.damage||0,previewBlock=outcome.block,baseDescription=(card.battleUpgraded&&card.upgradedDescription)?card.upgradedDescription:(card.description||""),dynamicDescription=(Number.isFinite(Number(card.magicNumber))&&Number(card.magicNumber)!==0)||hasBattleMod(card)?String(baseDescription).replace(/\d+(?=\s+(?:\S+\s+)?урона|\s+брони)/i,String(Number(displayEffects.damage)||Number(displayEffects.block)||0)):baseDescription,disabled=!!outcome.lock||battle?.actor?.type!=="player"||battle?.busy||battle?.paused||battle?.isCardAnimating,type=displayCardType(card,displayEffects),rarity=card.rarity||"common",image=cardArtPath(card),choices=cardChoiceOptions(card,c,previewTarget,battle),hasChoice=choices.length>1,interruptReady=!disabled&&price.cost<=c.currentEnergy&&!outcome.deadFromCost?choices.find(option=>option.id==="interrupt"&&option.reaction?.active):null,comboResult=disabled?null:outcome.combo,comboText=window.TowerboundCombos?.label(comboResult)||"",comboHint=window.TowerboundCombos?.describe(comboResult)||"";return '<button type="button" class="v2-card '+esc(type)+' rarity-'+esc(rarity)+(disabled?' is-disabled':'')+(canSaveCard(card)&&battle.savedHandId===card.instanceId?' tb-saved-next':'')+(!disabled&&price.cost<=c.currentEnergy&&!outcome.deadFromCost?((interruptReady||outcome.reaction?.active||comboResult?.interrupt)?' hint-break':previewDamage>=previewTarget?.hp&&!previewRow?.conditional?' hint-kill':comboResult?.list.some(x=>x.mastery)?' hint-master':comboResult?.list.some(x=>x.id.startsWith("response:"))?' hint-react':comboText?' hint-link':''):'')+(comboText?' tb-combo-ready':'')+(card.isUpgraded?' is-upgraded':'')+(hasBattleMod(card)?' is-battle-modded':'')+'" data-card-play="'+index+'" data-v210-card-class="'+esc(card.classId&&card.classId!=="common"?card.classId:c.classId)+'" data-card-type="'+esc(type)+'" '+(Number(displayEffects.block)>0?'data-card-block="true" ':'')+(disabled?'disabled':'')+' aria-label="'+esc(localizedCard.name)+', '+cost+' энергии. '+esc(handPrimaryText(card,outcome,previewTarget))+(interruptReady?'. '+esc(interruptReady.label):'')+'. Свайп вверх или касание — применить. Удержание — описание.'+'"><span class="card-cost">'+cost+'</span>'+(interruptReady?'<span class="tb-combo-badge" data-card-interrupt="true" title="'+esc(interruptReady.label)+'" style="border-color:#6cd8ff;color:#b9edff;background:#152532">'+(window.TowerboundLocale?.getLanguage()==="en"?"Interrupt":"Срыв")+'</span>':comboText?'<span class="tb-combo-badge" title="'+esc(comboHint)+'" style="border-color:#f5d37b;background:linear-gradient(135deg,#594322,#282033);box-shadow:0 0 12px #f5d37b33">⚡ '+esc(comboText)+'</span><span class="tb-combo-hint" style="display:block;color:#f2dca6;font-size:9px;line-height:1.25;margin:3px 2px 0">'+esc(comboHint)+'</span>':'')+'<span class="card-img-wrapper"><img src="'+esc(image)+'" class="card-image" alt="" loading="eager" onerror="this.onerror=null;this.src=\'./assets/cards/strike.png\'">'+(window.TowerboundCardGallery210?.typeBadge(type)||"")+'</span><span class="card-name">'+esc(localizedCard.name)+(card.isUpgraded?' <b class="tb-card-upgrade-mark">+</b>':'')+'</span>'+handBrief(card,outcome,previewTarget,hasChoice)+'<span class="card-desc"><b class="tb-card-live-effect">'+esc(window.TowerboundRunDeck?.temporaryKind(card)==="jam"?(card.id==="status_slime"?"Сыграй за 1 энергию · исчезнет":"Помеха · до конца хода"):handPrimaryText(card,outcome,previewTarget))+'</b>'+(price.isXCost?'<small class="tb-card-live-cost">Цена: '+price.cost+' энергии, X='+price.xEnergy+'</small>':'')+(hasChoice?'<small class="tb-card-live-cost">Выбор эффекта</small>':'')+(window.TowerboundRunDeck?.temporaryKind(card)==="generated"?'<small class="tb-card-live-cost tb-aaa-temp-label">1 применение</small>':'')+(card.exhaust||card.retain?'<small class="tb-card-live-cost">'+(card.exhaust?'Истощение':'')+(card.exhaust&&card.retain?' · ':'')+(card.retain?'Сохранение':'')+'</small>':'')+'</span></button>';}).join("");}
 
  function cardDynamicDamage(c,effects,target,state){
   if(!target)return 0;
@@ -4525,7 +4566,7 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
   const profile=bossProfile(target),phase=Math.max(1,Number(target.phase)||1),left=bossDeadlineLeft(target),title=bossPhaseTitle(target,phase),globalLeft=Math.max(0,16-(Number(battle.bossTurns)||0)),phaseLeft=phase===4&&battle.bossDeadlineTurns!=null?Math.max(0,battle.bossDeadlineTurns-(Number(battle.playerTurnCount)||0)):Infinity,
   warning=globalLeft<=1?"СМЕРТЬ на следующем ходу босса":phaseLeft<=1?"СМЕРТЬ в конце этого раунда":"До смерти: "+left+" ход. · лимит 16 ходов босса";
   const plate=bossPlateState(target),plateLabel=plate?(plate.armorPartBroken?"Нагрудник разрушен · защита −50%":"Костяной нагрудник "+plate.armorPartHp+"/"+plate.armorPartMax):bonePlateEligible(target,battle)&&phase<2?"Фаза 2: нагрудник":"";
-  const phaseInfo=["70% ОЗ: 2-я фаза, 2 прислужника и щит","40% ОЗ: 3-я фаза, мощный удар и слабость","10% ОЗ: 4-я фаза, ещё "+Math.max(1,Number((balance.bosses.phases||[]).find(p=>p.phase===4)?.player_turn_deadline??4))+" хода до поражения","Победи до конца срока, иначе поражение"][phase-1]||"";
+  const phaseInfo=["70% ОЗ: 2-я фаза, 2 прислужника и щит","30% ОЗ: 3-я фаза, мощный удар и слабость","10% ОЗ: 4-я фаза, ещё "+Math.max(1,Number((balance.bosses.phases||[]).find(p=>p.phase===4)?.player_turn_deadline??4))+" хода до поражения","Победи до конца срока, иначе поражение"][phase-1]||"";
   const plateDetail=plateLabel+(plate&&!plate.armorPartBroken?" · сначала обычный щит":"");
   const reaction=bossReactionGuide(target),guide=window.TowerboundEnemyCards?.bossPhaseGuide(profile.id,phase,target.intent),details=profile.name+(profile.name!==profile.styleName?" · Стиль: "+profile.styleName:"")+" · Фаза "+phase+" / "+(target.maxPhases||4)+" · "+title+" · "+warning+" · "+phaseInfo+" · 16-й ход босса убивает независимо от брони и оглушения."+(plateDetail?" · "+plateDetail:"")+(reaction?" · "+reaction.name+": "+reaction.hint:"")+(guide?" · Тактика: "+guide.advice:"");
   return '<div class="tb-boss-phase tb-aaa-phase" data-boss-urgent="'+(left<=1?'true':'false')+'" data-phase="'+phase+'" aria-label="'+esc(details)+'" title="'+esc(details)+'"><b>ФАЗА '+phase+' / 4 · '+esc(title)+'</b><span class="tb-aaa-phase-short">'+esc('ФАЗА '+phase+'/4 · '+(left<=1?'СМЕРТЬ!':'До гибели: '+left+'х'))+'</span><span class="tb-aaa-phase-steps" aria-hidden="true">'+[1,2,3,4].map(n=>'<i class="'+(n===phase?"is-current":n<phase?"is-past":"is-future")+'">'+["I","II","III","IV"][n-1]+'</i>').join("")+'</span><small class="tb-aaa-deadline">'+esc(left<=1?"СМЕРТЕЛЬНЫЙ ХОД":"До гибели: "+left+" ход.")+'</small><small class="tb-aaa-phase-full">'+esc(phaseInfo)+'</small>'+(plateLabel?'<small data-boss-armor-part="'+(plate?(plate.armorPartBroken?"broken":"active"):"pending")+'" title="'+esc(plateDetail)+'">'+esc(plateLabel)+'</small>':'')+'</div>';
@@ -4709,6 +4750,10 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
     if(bossForecast.uncertain)intent.label="≈ "+intent.label;
    }
    if(intent.eliteTactic)intent.label+=" · ЭЛИТА: "+intent.eliteTactic;
+   if(!stateDisallowsPrepared(c,battle)){
+    const prepared=D.preparedAttackInfo?.(enemy,intent);
+    if(prepared){const field=enemy.type==="boss"?"bossDetails":"eliteDetails";if(!String(intent[field]||"").includes(prepared.detail))intent[field]=[intent[field],prepared.detail].filter(Boolean).join(" · ");}
+   }
    if(intent.enemyMirrorCard)intent.label+=" · "+intent.enemyMirrorCard.name;
    enemy.intent=intent;
   }
@@ -5929,17 +5974,21 @@ function enemyTurnActual(enemy){
   dual_swords_x_multi:{normal:"Тройной росчерк",alternate:"Один точный удар",base:{damage:4,hits:3},plus:{damage:6,hits:3},alt:{damage:11},altPlus:{damage:17}},
   spirits_x_heal:{normal:"Дар защиты",alternate:"Дар восстановления",base:{block:6,heal:6},plus:{block:9,heal:9},alt:{block:2,heal:10},altPlus:{block:3,heal:15}}
  });
+ function stateDisallowsPrepared(character,state){
+  const temporary=character?.run?.stage?.temporaryEncounterType;
+  return !state||state.guildRaid||state.dailyBoss||state.towerFloor||state.endlessChallenge||character?.run?.dailyChallengeActive||temporary&&temporary!=="training";
+ }
  // Optional tactical interruption substitutes the existing Weak/Draw payload.
  // It is a normal paid card, not an off-turn reaction or new opponent action.
  function cardInterruptOption(card,character,target,state){
-  if(!card||!character||card.classId!==character.classId||card.branchId!==character.branch||card.id!==card.branchId+"_x_weaken"||!state||state.guildRaid||state.dailyBoss||state.towerFloor||state.enemyQueueState||state.actor?.type!=="player")return null;
-  const temporary=character.run?.stage?.temporaryEncounterType;if(temporary&&temporary!=="training")return null;
-  if(!target||target.index!==state.targetIndex||!target.alive||target.hp<=0||target.stunned||target.type==="boss"||!(state.enemies||[]).includes(target))return null;
-  const intent=target.intent,turn=(Number(target.turnsTaken)||0)+1;
-  if(!intent||Number(intent.turn)!==turn||!["heal","shield_ally","summon_minion","sabotage"].includes(intent.type))return null;
+  if(!card||!character||card.classId!==character.classId||card.branchId!==character.branch||card.id!==card.branchId+"_x_weaken"||stateDisallowsPrepared(character,state)||state.enemyQueueState||state.actor?.type!=="player")return null;
+  if(!target||target.index!==state.targetIndex||!target.alive||target.hp<=0||target.stunned||!(state.enemies||[]).includes(target))return null;
+  const intent=target.intent,turn=(Number(target.turnsTaken)||0)+1,prepared=window.TowerboundCombatDepth?.preparedAttackInfo?.(target);
+  if(!intent||Number(intent.turn)!==turn||!prepared&&(target.type==="boss"||!["heal","shield_ally","summon_minion","sabotage"].includes(intent.type)))return null;
   if(typeof bossDotDamage==="function"&&bossDotDamage(target,character)>=target.hp)return null;
   let ally=null,description="",value=0;
-  if(intent.type==="heal"||intent.type==="shield_ally"){
+  if(prepared){description=prepared.label;value=prepared.damage;}
+  else if(intent.type==="heal"||intent.type==="shield_ally"){
    ally=state.enemies.find(enemy=>enemy.index===intent.targetIndex&&enemy.alive&&enemy.hp>0);
    if(!ally||!(Number(intent.amount)>0))return null;
    if(intent.type==="heal"){
@@ -5958,8 +6007,8 @@ function enemyTurnActual(enemy){
   }
   const upgraded=!!(card.isUpgraded||card.battleUpgraded),source=upgraded?(card.upgradedEffects||card.effects||{}):(card.effects||{}),weak=upgraded?4:3,draw=upgraded?2:1;
   if(Object.keys(source).length!==2||source.weak!==weak||source.draw!==draw)return null;
-  const fingerprint=JSON.stringify([target.index,String(target.id||target.mobId||""),intent.type,turn,ally?.index??null,String(ally?.id||ally?.mobId||""),Number(intent.amount)||0,intent.cardId||null]);
-  const reaction={active:true,fingerprint,intent:intent.type,label:description,preventedValue:value};
+  const fingerprint=JSON.stringify([target.index,String(target.id||target.mobId||""),intent.type,turn,ally?.index??null,String(ally?.id||ally?.mobId||""),Number(intent.amount)||0,intent.cardId||null,...(prepared?[prepared.damage,!!intent.phaseSurge]:[])]);
+  const reaction={active:true,fingerprint,intent:intent.type,label:description,preventedValue:value,...(prepared?{preparedAttack:true}:{})};
   // This fresh view is fed into exactly the same base/upgrade/preview/resolve pipeline.
   const effect={stun:1},view={...card,effects:effect,upgradedEffects:effect,reaction};
   return {id:"interrupt",label:"Прервать · "+description,view,reaction};
@@ -6318,7 +6367,7 @@ function enemyTurnActual(enemy){
   if(expectedChoice&&!validPendingCardChoice(c,battle,expectedChoice,modeId)){notify("Выбор устарел · выбери карту заново");return;}
   if(expectedChoice||modeId!=="default"){const outcome=previewCardOutcome(originalCard,target,null,false,modeId);if(!outcome||outcome.lock||outcome.deadFromCost){notify(outcome?.lock||"Этот эффект недоступен");return;}}
   const treeCache=rebuildTreeCache(c);
-  const effects=prepareCardBaseEffects(card,c,treeCache);window.TowerboundDeepBuilds?.apply(c,card,target,battle,effects);const {freeTotem,freeDuelistSkill,isXCost,cost,xEnergy,useArcaneDiscount,familiarEligibleCost}=prepaid?{cost:0,xEnergy:prepaid.cost,freeTotem:false,freeDuelistSkill:false,isXCost:false,useArcaneDiscount:false,familiarEligibleCost:0}:tacticalPrice(card,c,battle);
+  const effects=prepareCardBaseEffects(card,c,treeCache);window.TowerboundDeepBuilds?.apply(c,card,target,battle,effects);const {freeTotem,freeDuelistSkill,isXCost,cost,xEnergy,useArcaneDiscount,familiarEligibleCost,ravenCommandFree}=prepaid?{cost:0,xEnergy:prepaid.cost,freeTotem:false,freeDuelistSkill:false,isXCost:false,useArcaneDiscount:false,familiarEligibleCost:0}:tacticalPrice(card,c,battle);
   if(effects.unplayable||((card.type==="curse"||card.type==="status")&&card.id!=="status_slime")){notify("Эту карту нельзя разыграть");return;}
   if(!battle.guildRaid&&!freeTotem&&c.currentEnergy<cost){notify("Недостаточно энергии");return;}
   const isDuelistFinisher=c.classId==="duelist"&&!!(card.finisher||effects.finisher||(Array.isArray(card.tags)&&card.tags.includes("finisher")));if(isDuelistFinisher&&Number(c.charges)<3){notify("Для Смертельного выпада нужно 3 заряда");return;}
@@ -6333,7 +6382,7 @@ function enemyTurnActual(enemy){
   if(expectedChoice)delete battle.pendingCardChoice;
   if(modeId!=="default"){const mode=cardChoiceOptions(originalCard,c,target,battle).find(option=>option.id===modeId);if(mode)logCombatEvent(card.name+" · "+mode.label,"#e8c77e");}
   const cardHistoryFrame=beginPlayerCardHistory(c,battle,card,prepaid?prepaid.cost:cost);if(cardHistoryFrame&&prepaid)cardHistoryFrame.prepaid=true;if(cardHistoryFrame&&ritual?.kind==="trigger")cardHistoryFrame.description=String(cardHistoryFrame.description||"")+" · Ритуал: "+ritual.name+" · "+ritual.text;
-  if(battle.ravenReady&&!isXCost&&!prepaid&&tacticalPrice(card,c,{...battle,ravenReady:false}).cost>0){
+  if(ravenCommandFree&&!prepaid){
    battle.ravenReady=false;logCombatEvent("Ворон · карта сыграна бесплатно","#ffdc90");
   }
   const resourceBefore=classResourceSpec(c,battle);if(useArcaneDiscount){battle.arcaneHuntDiscount=0;logCombatEvent("АРКАННАЯ ОХОТА · −1 энергия","#e8c77e");}
@@ -6376,7 +6425,7 @@ function enemyTurnActual(enemy){
   if(c.classId==="elemental"&&magicCard){if(!magicChargeSpent)c.magicCharge=Math.min(10,(Number(c.magicCharge)||0)+1);if(element){battle.elementalElements=Array.isArray(battle.elementalElements)?battle.elementalElements:[];if(!battle.elementalElements.includes(element))battle.elementalElements.push(element);const proc=balance.procs.elemental;if(battle.elementalElements.length>=2){battle.nextSkillDamageMultiplier=Number(proc.value)||1.3;battle.elementalElements=[];notify(proc.name+" · следующая техника усилена");}}}
   classResourceCardGain(c,battle,effects,{cost:prepaid?prepaid.cost:cost,attackCard,magicCard,freeTotem,useArcaneDiscount,faithAlreadyGained:Number(treeCache.bleedHealPerStack)>0});const resourceAfter=classResourceSpec(c,battle);if(resourceBefore&&resourceAfter&&resourceBefore.value!==resourceAfter.value)logCombatEvent("РЕСУРС · "+resourceAfter.label+" "+resourceBefore.text+" → "+resourceAfter.text,"#e8c77e");
   const statusPayload={...(effects.statuses||{})};for(const key of ["poison","bleed","burn","weak","vulnerable"])if(Number(effects[key])>0)statusPayload[key]=(Number(statusPayload[key])||0)+Number(effects[key]);
-  if(Number(effects.stun)>0&&target&&target.alive&&target.hp>0){const previousStun=target.stunned;target.stunned=true;showFloatingText(target,card.reaction?.active?"ПРЕРВАНО":"ПАР · ОГЛУШЕНИЕ","#9bd4ff");recordStatusChange(target,"stunned",previousStun,cardStatusSource(card));logCombatEvent(card.reaction?.active?"ПРЕРЫВАНИЕ · "+card.reaction.label:"Земля · противник оглушён","#9bd4ff");}
+  if(Number(effects.stun)>0&&target&&target.alive&&target.hp>0){const previousStun=target.stunned;target.stunned=true;showFloatingText(target,card.reaction?.active?"ПРЕРВАНО":"ПАР · ОГЛУШЕНИЕ","#9bd4ff");if(card.reaction?.preparedAttack)target.preparedAttackInterrupted=true;recordStatusChange(target,"stunned",previousStun,cardStatusSource(card));logCombatEvent(card.reaction?.active?"ПРЕРЫВАНИЕ · "+card.reaction.label:"Земля · противник оглушён","#9bd4ff");}
   if(Number(effects.conditionalBleed)>0&&target&&Number(target.poison)>0)statusPayload.bleed=(Number(statusPayload.bleed)||0)+Number(effects.conditionalBleed);
   const statusTargets=allDamage>0?(battle.enemies||[]).filter(enemy=>enemy.alive&&enemy.hp>0):target?[target]:[];let applied=false;
   for(const enemy of statusTargets)for(const key of ["poison","bleed","burn","weak","vulnerable"]){const rawStacks=Math.max(0,Number(statusPayload[key])||0),wholeStacks=Math.floor(rawStacks),fractionalStackChance=rawStacks-wholeStacks,stacks=wholeStacks+(fractionalStackChance>0&&gameRandom()<fractionalStackChance?1:0);if(stacks){const previousStatus=enemy[key];enemy[key]=Math.max(0,Number(enemy[key])||0)+stacks;recordStatusChange(enemy,key,previousStatus,cardStatusSource(card));applied=true;}}
@@ -6392,6 +6441,9 @@ function enemyTurnActual(enemy){
   applyBattleCardMods(c,originalCard,effects);
   const upgradedGenerators=(card.isUpgraded||card.battleUpgraded)&&!card.mutation?(card.upgradedGenerateCards||CARD_DATABASE[card.id]?.upgradedGenerateCards):null;
   const generators=Array.isArray(upgradedGenerators)?upgradedGenerators:Array.isArray(card.generateCards)?card.generateCards:(card.generate?[{id:card.generate,count:1}]:[]);for(const spec of generators){const amount=Math.max(0,Math.floor(Number(spec?.count)||0));for(let n=0;n<amount;n++){const generated=createCardInstance(spec.id);if(!generated)continue;if(c.run.stage?.autoReplay)generated.autoTemporary=true;if(!window.TowerboundRunDeck?.addTemporary(c,generated,"generated")){notify("Лимит созданных карт: 6 активных");break;}}}
+  // Only after a real paid card was accepted and its own outcomes settled.
+  // Never react to previews, free cards, charged spells, or enemy actions.
+  if(battle&&!prepaid){const action={kind:playedKind,cost,connected:cardHitConnected,previousKind:battle.turnCards?.at(-2)};const locationUsed=applyLocationCardAction(c,action,target),petUsed=applyFamiliarCardAction(c,action);if(locationUsed||petUsed)planEnemyIntents();}
   if(battle)battle.actionDamageLedger={}; // Next preview starts a fresh action.
   finishCardHistory(cardHistoryFrame);
   if(killed&&battle){if(battle.guildRaid){finishGuildRaid();return;}finishCurrentEnemy();if(!battle)return;}
@@ -7197,6 +7249,7 @@ function accountSettingsMarkup(){
   return '<section class="tb-account-settings"><button type="button" data-way-launch>Путеводитель</button><header><small>ПЕРСОНАЛИЗАЦИЯ</small><h3>НАСТРОЙКИ ИГРЫ</h3><p>Параметры сохраняются вместе с аккаунтом и прогрессом.</p></header><label class="tb-account-setting tb-account-volume" for="tbMasterVolume"><div class="tb-account-volume-head"><span><b>Общая громкость</b><small>Громкость музыки и звуковых эффектов</small></span><output data-volume-output for="tbMasterVolume">'+volumeLevel+' / 5</output></div><input id="tbMasterVolume" type="range" min="0" max="5" step="1" data-setting="volume_master" value="'+volumeLevel+'" aria-label="Общая громкость от 0 до 5"><div class="tb-account-volume-scale" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div></label><button type="button" class="tb-mute-toggle" data-action="toggle-mute">'+(prefs.sound_enabled===false?'ЗВУК ВЫКЛ':'ЗВУК ВКЛ')+'</button>'+toggle("music_enabled","Музыка","Оригинальная тема главы: "+esc(window.TowerboundAaaScore?.scoreFor(window.TowerboundAaaScore.chapterForFloor(live()?.progress?.currentStage||1),"explore").name||"башня")+" · меняется в бою и у босса")+'<label class="tb-account-setting tb-account-volume"><span><b>Громкость музыки</b></span><input type="range" min="0" max="1" step="0.05" data-setting="volume_music" aria-label="Громкость музыки" value="'+Math.max(0,Math.min(1,Number(prefs.volume_music??.7)))+'"></label>'+toggle("sound_enabled","Звуковые эффекты","Звуки карт, ударов и действий")+'<label class="tb-account-setting tb-account-volume"><span><b>Громкость эффектов</b></span><input type="range" min="0" max="1" step="0.05" data-setting="volume_effects" aria-label="Громкость эффектов" value="'+Math.max(0,Math.min(1,Number(prefs.volume_effects??.8)))+'"></label>'+hapticSettingMarkup(prefs)+toggle("auto_pause_on_blur","Пауза при сворачивании","Автоматически приостанавливать бой при выходе из игры")+toggle("clean_ui","Компактный интерфейс","Уменьшить декоративные элементы",false)+'<section class="tb-aaa-accessibility" aria-label="Доступность"><header><small>ДОСТУПНОСТЬ</small><h3>Читабельность и движение</h3></header>'+toggle("disable_screen_shake","Без тряски экрана","Отключить тряску при сильных ударах",false)+toggle("disable_particles","Меньше эффектов","Отключить декоративные частицы и вспышки; игровые события остаются",false)+toggle("aaa_contrast","Высокий контраст","Усилить границы, фон и текст органов управления",false)+'<label class="tb-account-setting"><span><b>Размер текста</b><small>Крупнее системные надписи и подробности</small></span><select data-setting="aaa_text_size" aria-label="Размер текста"><option value="standard" '+(prefs.aaa_text_size!=="large"?"selected":"")+'>Обычный</option><option value="large" '+(prefs.aaa_text_size==="large"?"selected":"")+'>Крупный</option></select></label></section>'+'<button type="button" class="tb-account-notifications" data-action="push-notifications" '+(!TB_PUSH_VAPID_PUBLIC_KEY?"disabled":permission==="denied"?"hidden disabled":"")+'>'+pushButtonLabel+'</button><small class="tb-account-push-state" data-push-state aria-live="polite">'+pushPermissionLabel()+'</small><small class="tb-account-push-help">Доставка событий при закрытой игре станет доступна после подключения сервера. На iPhone для системных уведомлений также потребуется добавить игру на экран «Домой».</small><button type="button" class="tb-account-character-select" data-action="return-character-select" style="display:block;width:100%;margin:18px 0 6px;padding:14px 16px;border:1px solid #b88a4d;border-radius:7px;background:linear-gradient(135deg,#3b2630,#17131b);color:#f4d59a;font:700 12px Cinzel,Georgia,serif;letter-spacing:.08em;box-shadow:inset 0 0 0 1px #e0b56a22">← ВЕРНУТЬСЯ К ВЫБОРУ ПЕРСОНАЖЕЙ</button>'+cardAppearanceMarkup()+diagnosticPanelMarkup()+(window.TowerboundAaaBeta?.panel(window.TowerboundAaaBeta.collector)||"")+'</section>';
  }
 
+ function familiarDescription(f){const trigger=window.TowerboundLivingCombatRules?.FAMILIAR_REACTIONS?.[f.id];return f.description+(trigger?" Команда раз за бой (вручную или автоматически): "+trigger:"");}
  const trailFamiliarArt={
   wolf:{path:"./assets/characters/enemies/ash-wolf.png"},
   raven:{path:"./assets/ui/visual210/world/ravens.webp"},
@@ -7284,16 +7337,16 @@ function accountSettingsMarkup(){
   const f=view.options.find(x=>x.id===hallFamiliarPreview)||view.options.find(x=>x.id===view.selected)||view.options[0],selected=f.id===view.selected;
   const sceneArt=({owl:"vault-09.webp",raven:"vault-21.webp",bat:"vault-47.webp",golem:"vault-04.webp"})[f.id];
   const portraits=[...view.options].sort((a,b)=>["wolf","owl","raven","bat","golem"].indexOf(a.id)-["wolf","owl","raven","bat","golem"].indexOf(b.id)).map(x=>'<button type="button" class="tb-hall-portrait'+(x.id===f.id?' is-preview':'')+(x.id===view.selected?' is-chosen':'')+(!x.unlocked?' is-hall-locked':'')+'" data-action="hall-familiar-preview" data-hall-familiar="'+esc(x.id)+'" aria-label="'+esc(x.name+(x.unlocked?'':' — закрыт'))+'" aria-pressed="'+(x.id===f.id)+'"><img src="'+esc(hallArt+x.id+"-portrait.webp")+'" alt="">'+(!x.unlocked?'<span class="tb-hall-lock" aria-hidden="true"></span>':x.id===view.selected?'<span class="tb-hall-selected-mark" aria-hidden="true">✓</span>':'')+'</button>').join("");
-  return '<section class="tb-hero-hall tb-hall-detail">'+hallHeading('Фамильяры '+count+'/'+view.options.length)+'<div class="tb-hall-summon-scene" data-creature="'+esc(f.id)+'">'+(sceneArt?'<img class="tb-hall-scene-backdrop" src="./assets/arenas/'+sceneArt+'" alt="" aria-hidden="true" fetchpriority="high" decoding="async">':"")+'<div class="tb-hall-runes" aria-hidden="true"></div><img class="tb-hall-creature" fetchpriority="high" decoding="async" src="'+esc(f.id==="wolf"?hallArt+"wolf-scene.webp":f.id==="owl"?hallArt+"owl-cutout.webp":f.id==="bat"?hallArt+"bat-cutout.webp":trailFamiliarArt[f.id].path)+'" alt="'+esc(f.name)+'"><span class="tb-hall-sparks" aria-hidden="true"></span></div><div class="tb-hall-familiar-copy"><div class="tb-hall-familiar-name"><h3>'+esc(f.name)+'</h3><button type="button" class="tb-hall-choose'+(selected?' is-chosen':'')+'" data-action="trail-familiar" data-familiar-id="'+esc(f.id)+'" '+(selected||!f.unlocked?'disabled':'')+'>'+(selected?'✓ Выбран':f.unlocked?'Выбрать':'Закрыт')+'</button></div><p>'+esc(f.description)+'</p></div><div class="tb-hall-portraits">'+portraits+'</div><button type="button" class="tb-hall-chest-link" data-tab="hall-chest"><span><b>Сундук спутников</b><small>Награды и шансы ›</small></span><img src="'+esc(hallArt+"chest.webp")+'" alt=""></button>'+(view.selected?'<button class="tb-hall-none" type="button" data-action="trail-familiar" data-familiar-id="">Без спутника</button>':'')+'</section>';
+  return '<section class="tb-hero-hall tb-hall-detail">'+hallHeading('Фамильяры '+count+'/'+view.options.length)+'<div class="tb-hall-summon-scene" data-creature="'+esc(f.id)+'">'+(sceneArt?'<img class="tb-hall-scene-backdrop" src="./assets/arenas/'+sceneArt+'" alt="" aria-hidden="true" fetchpriority="high" decoding="async">':"")+'<div class="tb-hall-runes" aria-hidden="true"></div><img class="tb-hall-creature" fetchpriority="high" decoding="async" src="'+esc(f.id==="wolf"?hallArt+"wolf-scene.webp":f.id==="owl"?hallArt+"owl-cutout.webp":f.id==="bat"?hallArt+"bat-cutout.webp":trailFamiliarArt[f.id].path)+'" alt="'+esc(f.name)+'"><span class="tb-hall-sparks" aria-hidden="true"></span></div><div class="tb-hall-familiar-copy"><div class="tb-hall-familiar-name"><h3>'+esc(f.name)+'</h3><button type="button" class="tb-hall-choose'+(selected?' is-chosen':'')+'" data-action="trail-familiar" data-familiar-id="'+esc(f.id)+'" '+(selected||!f.unlocked?'disabled':'')+'>'+(selected?'✓ Выбран':f.unlocked?'Выбрать':'Закрыт')+'</button></div><p>'+esc(familiarDescription(f))+'</p></div><div class="tb-hall-portraits">'+portraits+'</div><button type="button" class="tb-hall-chest-link" data-tab="hall-chest"><span><b>Сундук спутников</b><small>Награды и шансы ›</small></span><img src="'+esc(hallArt+"chest.webp")+'" alt=""></button>'+(view.selected?'<button class="tb-hall-none" type="button" data-action="trail-familiar" data-familiar-id="">Без спутника</button>':'')+'</section>';
  }
  function towerTrailMarkup(c,section=null){
   if(!engine.familiarOffer)return "";
   const view=engine.familiarOffer(c.id),nemesis=view.nemesis,active=view.options.find(f=>f.id===view.selected);
   const familiars=view.options.map(f=>{
    const selected=view.selected===f.id;
-   return '<article class="tb-trail-card'+(selected?' is-selected':'')+(!f.unlocked?' is-locked':'')+'">'+trailArtMarkup(trailFamiliarArt[f.id],f.name)+'<div class="tb-trail-copy"><small class="tb-trail-kicker">'+(selected?'ВЫБРАННЫЙ СПУТНИК':f.unlocked?'ПАССИВНЫЙ СПУТНИК':'В СУНДУКЕ СПУТНИКОВ')+'</small><h4>'+esc(f.name)+'</h4><p>'+esc(f.description)+'</p><button type="button" class="tb-trail-action" data-action="trail-familiar" data-familiar-id="'+esc(f.id)+'" '+(!f.unlocked||selected?'disabled':'')+'>'+(selected?'ВЫБРАН':f.unlocked?'ВЫБРАТЬ':'ЗАКРЫТ')+'</button></div></article>';
+   return '<article class="tb-trail-card'+(selected?' is-selected':'')+(!f.unlocked?' is-locked':'')+'">'+trailArtMarkup(trailFamiliarArt[f.id],f.name)+'<div class="tb-trail-copy"><small class="tb-trail-kicker">'+(selected?'ВЫБРАННЫЙ СПУТНИК':f.unlocked?'ПАССИВНЫЙ СПУТНИК':'В СУНДУКЕ СПУТНИКОВ')+'</small><h4>'+esc(f.name)+'</h4><p>'+esc(familiarDescription(f))+'</p><button type="button" class="tb-trail-action" data-action="trail-familiar" data-familiar-id="'+esc(f.id)+'" '+(!f.unlocked||selected?'disabled':'')+'>'+(selected?'ВЫБРАН':f.unlocked?'ВЫБРАТЬ':'ЗАКРЫТ')+'</button></div></article>';
   }).join("");
-  const familiarPanel=trailPanel("Фамильяры",active?"СПУТНИК · "+active.name:"ОТКРЫТО "+view.options.filter(f=>f.unlocked).length+"/"+view.options.length,"Один спутник из коллекции · пассивный эффект · не чаще раза за бой.",'<div class="tb-trail-list">'+familiars+'</div>'+familiarChestMarkup(c)+'<button type="button" class="tb-trail-reset" data-action="trail-familiar" data-familiar-id="" '+(active?'':'disabled')+'>Без спутника</button>');
+  const familiarPanel=trailPanel("Фамильяры",active?"СПУТНИК · "+active.name:"ОТКРЫТО "+view.options.filter(f=>f.unlocked).length+"/"+view.options.length,"Один спутник из коллекции · пассивный эффект и одна команда/синергия за бой.",'<div class="tb-trail-list">'+familiars+'</div>'+familiarChestMarkup(c)+'<button type="button" class="tb-trail-reset" data-action="trail-familiar" data-familiar-id="" '+(active?'':'disabled')+'>Без спутника</button>');
   const activeNemesis=nemesis&&!nemesis.defeated;
   const nemesisRow=activeNemesis?'<article class="tb-trail-card tb-trail-enemy is-active">'+trailArtMarkup({path:enemyPortrait(nemesis)},nemesis.name)+'<div class="tb-trail-copy"><small class="tb-trail-kicker">ПРЕСЛЕДУЕТ ГЕРОЯ</small><h4>'+esc(nemesis.name)+'</h4><p>Побед над героем: <b>'+esc(nemesis.wins)+'</b></p><p>Возвращение с этажа <b>'+esc(nemesis.returnFloor)+'</b></p></div></article>':'<article class="tb-trail-card tb-trail-empty">'+trailArtMarkup(trailHuntArt,"След личного врага")+'<div class="tb-trail-copy"><h4>Пока никто не преследует героя</h4><p>Выживший победитель может вернуться, чтобы встретиться с тобой снова.</p></div></article>';
   const history=view.history.map(n=>'<article class="tb-trail-card tb-trail-enemy is-defeated">'+trailArtMarkup({path:enemyPortrait(n)},n.name)+'<div class="tb-trail-copy"><small class="tb-trail-kicker">ПОБЕЖДЁН</small><h4>'+esc(n.name)+'</h4><p>Месть свершилась на этаже '+esc(n.victoryFloor)+'.</p></div></article>').join("");

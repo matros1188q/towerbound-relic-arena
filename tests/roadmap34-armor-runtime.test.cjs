@@ -33,7 +33,7 @@ test('shared detached resolver and actual hit consume regular shield then plate,
 test('remaining plate and broken marker reload exactly, guard reduced but no extra attack or phase shield change',async()=>{
  const {h,b,e,c}=await bone();h.hit(e,9,'physical');assert.equal(e.armorPartHp,8);h.save();assert.equal(h.restore(c),true);let cur=h.state(),enemy=cur.enemies.find(x=>x.type==='boss');assert.equal(enemy.armorPartHp,8);h.hit(enemy,8,'physical');assert.equal(enemy.armorPartBroken,true);h.save();assert.equal(h.restore(c),true);cur=h.state();enemy=cur.enemies.find(x=>x.type==='boss');assert.equal(enemy.armorPartBroken,true);assert.equal(enemy.armorPartHp,0);
  enemy.intent={type:'boss_guard',turn:(enemy.turnsTaken||0)+1,amount:5};const hp=c.run.playerHp;assert.equal(h.guard(enemy),4,"campaign guard 7.5% × broken plate 50%, rounded");h.enemyTurn(enemy);assert.equal(enemy.shield,4);assert.equal(c.run.playerHp,hp);
- enemy.hp=39;h.phase(enemy);assert.equal(enemy.phase,3);assert.equal(enemy.shield,16);assert.equal(enemy.armorPartHp,0);assert.equal(enemy.armorPartBroken,true);
+ enemy.hp=29;h.phase(enemy);assert.equal(enemy.phase,3);assert.equal(enemy.shield,16);assert.equal(enemy.armorPartHp,0);assert.equal(enemy.armorPartBroken,true);
 });
 test('regular boss nonbone remains unchanged and existing per-hit raw cap unchanged',async()=>{
  const {h,e,engine}=await bone(20);assert.equal(e.shield,17);assert.ok(!e.armorPartHp);assert.equal(engine.capBossDamage(e,1000,59),60);assert.equal(engine.capBossDamage(e,1000,79,'ultimate'),80);h.hit(e,5,'physical');assert.equal(e.shield,12);

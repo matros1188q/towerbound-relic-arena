@@ -191,5 +191,25 @@
     if(pick(routeSalt(m,n,'echo-'+(mob.mobId||mob.id)),[0,1,2,3])!==0)return null;
     return {tactic:pick(routeSalt(m,n,'echo-role-'+String(mob.role||'')+'-'+(mob.mobId||mob.id)),TACTICS)};
   }
-  return Object.freeze({VERSION,GOALS,OATHS,SHRINES,ensure,previewGoal,beginEncounter,settleBattle,oathOptions,selectOath,routeCapacity,oathReachable,markRouteChoice,invalidateOath,claimOath,planShrine,recordPreparation,openingEffects,markOpeningApplied,planEcho});
+  // Standard card actions can use the existing once-per-encounter command
+  // automatically. The caller still owns effects and the persisted receipt.
+  const FAMILIAR_REACTIONS=Object.freeze({
+    wolf:'Платная защита при ОЗ ниже 50%: лечение 5% макс. ОЗ.',
+    raven:'Платная атака сразу после навыка в этом ходу: следующая платная карта бесплатно (кроме X).',
+    bat:'Платный навык, после которого в руке не более 3 карт: добор до 2 карт.',
+    golem:'Платная защита при оставшемся непоглощённом ударе: броня 10% макс. ОЗ.',
+    owl:'Попадание платной атакой, пока живы 2+ врага: 1 слабость всем.'
+  });
+  function familiarAction(record,action={}){
+    if(!record?.opened||record.commandUsed||!Object.hasOwn(FAMILIAR_REACTIONS,record.id)||!Number.isFinite(action.cost)||action.cost<=0||!Number.isFinite(action.playerHp)||action.playerHp<=0||action.livingEnemies<1)return false;
+    switch(record.id){
+      case 'wolf':return action.kind==='defense'&&action.playerHp<Number(action.maxHp)/2;
+      case 'raven':return action.kind==='attack'&&action.previousKind==='skill'&&action.connected===true;
+      case 'bat':return action.kind==='skill'&&action.handCount<=3;
+      case 'golem':return action.kind==='defense'&&action.incomingLoss>0;
+      case 'owl':return action.kind==='attack'&&action.connected===true&&action.livingEnemies>=2;
+      default:return false;
+    }
+  }
+  return Object.freeze({VERSION,GOALS,OATHS,SHRINES,FAMILIAR_REACTIONS,familiarAction,ensure,previewGoal,beginEncounter,settleBattle,oathOptions,selectOath,routeCapacity,oathReachable,markRouteChoice,invalidateOath,claimOath,planShrine,recordPreparation,openingEffects,markOpeningApplied,planEcho});
 });

@@ -159,6 +159,15 @@
   const shared=(phases||[]).find(p=>Number(p.phase)===n)?.patterns;
   return n===1&&archetype?.pattern?.length?archetype.pattern:own||shared?.filter(x=>x!=="strong_hit")?.length&&shared||archetype?.pattern||["heavy"];
  }
+ // Heavy attacks are a deliberate alternative to a weaken+draw card, once per
+ // elite/boss enemy. The deadline is a separate defeat condition, never a hit.
+ const PREPARED_ATTACKS=Object.freeze({boss_heavy:"Мощный удар",boss_double:"Двойной удар",boss_quake:"Сотрясение"});
+ function preparedAttackInfo(enemy,intent=enemy?.intent){
+  if(!living(enemy)||enemy.stunned||enemy.preparedAttackInterrupted||!["boss","elite"].includes(enemy.type)||!intent||intent.bossFatal||!Object.hasOwn(PREPARED_ATTACKS,intent.type))return null;
+  const turn=Math.max(1,(Number(enemy.turnsTaken)||0)+1),damage=Math.max(0,Number(intent.damage)||0);
+  if(Number(intent.turn)!==turn||damage<=0)return null;
+  return {label:intent.phaseSurge?"Отложить мощный удар ярости":PREPARED_ATTACKS[intent.type],damage,detail:"Прерывание · ослабляющая карта вместо слабости и добора, 1 раз за бой по этой цели."+(intent.phaseSurge?" Ярость отложится, но не исчезнет.":"")};
+ }
  function strikeSequence(enemy,type,raw){
   if(enemy?.stunned||NON_ATTACK.has(type))return [];
   const first=Math.max(0,Number(raw)||0);
@@ -184,6 +193,6 @@
   return ratio-priority-tactic;
  }
  function autoIncoming(raw,mitigation,reduction){return Math.max(0,Math.round((Number(raw)||0)*Math.max(0,Number(mitigation)||0)*(1-Math.max(0,Math.min(.75,Number(reduction)||0)))));}
- const api={autoTargetScore,autoIncoming,PHASE_PATTERNS,bossPattern,strikeSequence,stableSabotage,damageTaken,recordDamage,NON_ATTACK,BOSS_REACTIONS,planBossReaction,bossReactionOutcome,recordBossReaction};
+ const api={preparedAttackInfo,autoTargetScore,autoIncoming,PHASE_PATTERNS,bossPattern,strikeSequence,stableSabotage,damageTaken,recordDamage,NON_ATTACK,BOSS_REACTIONS,planBossReaction,bossReactionOutcome,recordBossReaction};
  root.TowerboundCombatDepth=api;if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);

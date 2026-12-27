@@ -73,7 +73,7 @@ for(const classId of classes){
  assert.equal(cleanse.damage,50);
 }
 {
- for(const [hp,phase] of [[100,1],[71,1],[70,2],[41,2],[40,3],[11,3],[10,4],[0,4]]){
+ for(const [hp,phase] of [[100,1],[71,1],[70,2],[40,2],[31,2],[30,3],[11,3],[10,4],[0,4]]){
   assert.equal(engine.bossPhaseInfo(hp,100).phase,phase,'boss phase boundary at '+hp+'%');
  }
  const bossPhase4=engine.bossPhaseInfo(5,100);

@@ -184,14 +184,17 @@
     const afflicted=all.flatMap(x=>["poison","bleed"].map(status=>({x,status,stacks:nonnegative(x[status])}))).filter(x=>x.stacks>=4).sort((a,b)=>b.stacks-a.stacks||a.x.index-b.x.index||a.status.localeCompare(b.status))[0];
     if(afflicted)propose(e,"adaptive_cleanse","cleanse",95,{targetIndex:afflicted.x.index,status:afflicted.status});
    }
-   if(tier>=2&&e.role==="healer"&&!e.provoked&&wounded)propose(e,"heal","triage",90,{targetIndex:wounded.index});
-   if(tier>=2&&(e.role==="tank"||e.tactic==="guardian")){
-    const covered=rest.filter(x=>ratio(x)<=.65&&nonnegative(x.shield)<shieldCap(x,.18)).sort((a,b)=>ratio(a)-ratio(b)||a.index-b.index)[0];
+   // Teach counterplay as soon as the adaptive system opens: rescue an almost
+   // defeated ally even in chapter one. Later chapters act at wider thresholds.
+   if(e.role==="healer"&&!e.provoked&&wounded&&(tier>=2||ratio(wounded)<=.20))propose(e,"heal","triage",90,{targetIndex:wounded.index});
+   if(e.role==="tank"||e.tactic==="guardian"){
+    const covered=rest.filter(x=>ratio(x)<=(tier>=2?.65:.25)&&nonnegative(x.shield)<shieldCap(x,.18)).sort((a,b)=>ratio(a)-ratio(b)||a.index-b.index)[0];
     if(covered)propose(e,"shield_ally","cover",80,{targetIndex:covered.index});
    }
    if(tier>=4&&["normal","tank","bleed","poison"].includes(e.role)&&(nonnegative(history.defenses)>=2||nonnegative(history.block)>=Math.max(8,Math.floor(floor/12))))propose(e,"adaptive_feint","feint",70);
    if(tier>=3&&e.role==="saboteur"&&(nonnegative(history.skills)>=2||nonnegative(history.attacks)>=3))propose(e,"sabotage","disrupt",65,{cardId:nonnegative(history.skills)>=2?"status_slime":"curse_wound"});
-   if(nonnegative(history.attacks)>=3&&["normal","tank"].includes(e.role)&&nonnegative(e.shield)<shieldCap(e,.12))propose(e,"adaptive_brace","brace",45,{targetIndex:e.index});
+   const purePressure=tier>=2&&nonnegative(history.attacks)>=2&&nonnegative(history.defenses)===0&&nonnegative(history.skills)===0;
+   if((nonnegative(history.attacks)>=3||purePressure)&&["normal","tank"].includes(e.role)&&nonnegative(e.shield)<shieldCap(e,.12))propose(e,"adaptive_brace","brace",45,{targetIndex:e.index});
   }
   candidates.sort((a,b)=>b.priority-a.priority||a.e.index-b.e.index);
   const out={},supportTargets=new Set(),budget=tier>=5&&all.length>=4?2:1;

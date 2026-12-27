@@ -17,7 +17,7 @@ const fixture=original.replace(' boot();',' window.bossPhaseVisualQA={state:()=>
    await page.evaluate(stage=>{const qa=window.TowerboundBalanceQA;qa.createCharacter('Артур','assassin');qa.prepareSpecialization('bleed',10);const c=window.TowerboundRework.state.characters[0];c.progress.highestEver=stage-1;c.progress.currentStage=stage;c.run.active=true;qa.startStage(stage)},stage);
    const boss=page.locator('.new-enemy-item.tb-boss-enemy');await boss.waitFor();assert.equal(await boss.getAttribute('data-boss-archetype'),expected[stage]);
    assert.match(await boss.locator('.new-enemy-img').getAttribute('src'),new RegExp('/'+expected[stage]+'\\.png$'));
-   for(const [phase,hp] of [[1,100],[2,69],[3,39],[4,9]]){
+   for(const [phase,hp] of [[1,100],[2,69],[3,29],[4,9]]){
     await page.evaluate(({phase,hp})=>{const h=window.bossPhaseVisualQA,b=h.state(),enemy=b.enemies.find(e=>e.type==='boss');enemy.maxHp=100;enemy.hp=hp;if(phase===1)enemy.shield=0;h.phase(enemy);h.plan();h.render()},{phase,hp});
     const badge=boss.locator('.tb-boss-phase'),intent=boss.locator('.new-enemy-intent'),meter=boss.locator('.tb-boss-break-meter'),name=boss.locator('.new-enemy-name');
     assert.equal(await boss.getAttribute('data-boss-phase'),String(phase));assert.match(await badge.innerText(),new RegExp('ФАЗА '+phase));

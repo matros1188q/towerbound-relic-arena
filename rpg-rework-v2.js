@@ -506,6 +506,24 @@
   const stageSilver=(stage,enemyType)=>{const rewards=balance.economy?.silver_drop||{},brackets=rewards.stage_brackets||balance.mobs.silver_brackets||[],base=brackets.find(x=>stage>=x.min&&stage<=x.max)?.amount||0,multiplier=Number(rewards[enemyType==="boss"?"boss":enemyType==="elite"?"elite":"normal"]??1);return Math.max(0,base*multiplier);};
   const resourceConfig=balance.resources||{starting_fraction:0.58,action_costs:{attack_skill:22,counter:18,ultimate:42},regeneration:{auto_attack:3,kill:5,potion:25}};
   const damageTypes=balance.mobs.damage_types||["fire","ice","dark","physical"];
+  // The actual creature, not its position in today's roster, determines its known
+  // elemental matchup. Keep the existing +/-10% tuning and legacy fallback.
+  // Three distinct affinities per ordinary chapter; each sentry chapter has all four.
+  const creatureWeakness=Object.freeze({
+   "shadow-goblin":"fire","grave-archer":"physical","ash-imp":"ice",
+   "ash-wolf":"ice","cursed-alchemist":"dark","plague-witch":"physical",
+   "swamp-reaper":"fire","spider-matron":"physical","blind-monk":"dark",
+   "rune-golem":"ice","stone-minotaur":"dark","root-colossus":"fire",
+   "abyss-knight":"physical","soul-harvester":"fire","void-hunter":"ice",
+   ...Object.fromEntries(["fire","physical","dark","ice","ice","physical","dark","fire","fire","ice","physical","dark","dark","physical","ice","fire","physical","fire","ice","dark"].map((kind,i)=>["sentry-"+i,kind]))
+  });
+  const oppositeAffinity=Object.freeze({fire:"ice",ice:"fire",dark:"physical",physical:"dark"});
+  function bindCreatureAffinity(mob){
+   if(!mob||mob.type==="boss"||!Object.hasOwn(creatureWeakness,mob.mobId))return mob;
+   const weakness=creatureWeakness[mob.mobId],resistance=oppositeAffinity[weakness];
+   if(damageTypes.includes(weakness)&&damageTypes.includes(resistance)){mob.weakness=weakness;mob.resistance=resistance;}
+   return mob;
+  }
   const damageTypeMultiplier=(target,type)=>{
    if(target?.weakness===type)return balance.mobs.vulnerability_multiplier||1.5;
    if(target?.resistance===type)return balance.mobs.resistance_multiplier||0.5;
@@ -525,7 +543,7 @@
   }
   function bossPhaseInfo(currentHp,maxHp){
    const ratio=clamp((Number(currentHp)||0)/Math.max(1,Number(maxHp)||1),0,1);
-   const phase=ratio>0.70?1:ratio>0.40?2:ratio>0.10?3:4;
+   const phase=ratio>0.70?1:ratio>0.30?2:ratio>0.10?3:4;
    const config=(balance.bosses.phases||[]).find(item=>item.phase===phase)||{phase};
    return{...clone(config),ratio};
   }
@@ -1136,7 +1154,7 @@
      if(roleSeed/4294967296<saboteurChance)role="saboteur";
     }
     const weakness=damageTypes[(stage+index)%damageTypes.length],resistance=damageTypes[(stage+index+(roleConfig.assignment_resistance_offset||2))%damageTypes.length];
-    return{
+    const mob={
      index,type:boss?"boss":index===eliteIndex?"elite":"normal",
      mobId:floorMobIds[index]??null,
      role,heroicTrait:character.heroic?(role==="healer"?"medic":role==="tank"?"reflector":role==="poison"?"volatile":null):null,runShieldFraction:runModifiers(character).reduce((v,m)=>Math.max(v,m.all_enemies_shield_fraction||0),0),roleIcon:roleConfig[role]?.icon||"",speed:roleConfig[role]?.speed||1,
@@ -1144,6 +1162,7 @@
      weakness,resistance,
      statMultiplier:character.heroic?map.heroic_stat_multiplier:1
     };
+    return character.run?.dailyChallengeActive?mob:bindCreatureAffinity(mob);
    })};
   }
   function campStopEligible(character,stageValue){
@@ -1425,6 +1444,7 @@
    stage.expedition=true;stage.expeditionFinal=!!finalFloor;delete stage.arenaObject;delete stage.chapterEnvironment;delete stage.uiBattleSnapshot;delete stage.encounterResolution;delete stage.relicOpeningApplied;delete stage.relicFirstAttackConsumed;
    stage.expeditionEncounterIndex=(Number(stage.expeditionEncounterIndex)||0)+1;
    trailRoom(character,stage,mob,room,kind,finalFloor);
+   if(!stage.temporaryEncounterType&&!character.run.dailyChallengeActive)bindCreatureAffinity(mob);
    stage.mobs=[mob];stage.count=1;stage.boss=!!actualBoss;
    stage.killedIndices=[];stage.potionUsedTargets=[];stage.potionSlotUsed=false;stage.enemyIndex=0;stage.targetIndex=0;stage.startedAt=now();
    return clone(stage);
