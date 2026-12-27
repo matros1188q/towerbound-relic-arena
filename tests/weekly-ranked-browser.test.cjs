@@ -34,7 +34,8 @@ const root=process.env.TB_ROOT||path.join(__dirname,'..'),ui=process.env.TB_RANK
   await page.goto(url,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.TowerboundBalanceQA&&window.TowerboundReworkUI&&window.TowerboundRework);
   await page.evaluate(id=>{window.TowerboundBalanceQA.createCharacter('Артур','assassin');window.TowerboundReworkUI.showMap();window.TowerboundCloud={...window.TowerboundCloud,session:{user:{id}},client:{rpc:async(name,args)=>await (await fetch('/__ranked',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,args})})).json()},signedIn:true};},id);
   await page.evaluate(()=>document.querySelector('.tb-lira-pop:not(.is-hidden) .tb-lira-close')?.click());
-  await page.locator('.tb-home-more > summary').click();const entry=page.locator('[data-action=ranked-weekly]');await entry.scrollIntoViewIfNeeded();
+  const openChallenges=async()=>{const section=page.locator('.tb-challenges');if(!await section.evaluate(el=>el.open))await section.locator(':scope > summary').tap();};
+  await openChallenges();const entry=page.locator('[data-action=ranked-weekly]');await entry.scrollIntoViewIfNeeded();
   await entry.tap();const modal=page.locator('#tbWeeklyRanked');await modal.waitFor();await modal.locator('[data-ranked-start]:enabled').tap();
   await modal.locator('[data-ranked-card="0"]:enabled').waitFor();
   const box=await modal.boundingBox();assert.ok(box.width<=440&&box.height<=770,'modal fits phone');
@@ -54,13 +55,13 @@ const root=process.env.TB_ROOT||path.join(__dirname,'..'),ui=process.env.TB_RANK
   const before=await page.evaluate(()=>JSON.stringify(window.TowerboundRework.state));
   const card=modal.locator('[data-ranked-card]:not([data-ranked-card="0"]):enabled').last();await card.scrollIntoViewIfNeeded();await card.tap();await page.waitForFunction(()=>!!document.querySelector('#tbWeeklyRanked [data-ranked-card="0"]:enabled'));
   const current=(await db.query('select public.tb_weekly_ranked_status() as data')).rows[0].data;assert.equal(current.state.revision,1);
-  await modal.locator('[data-ranked-close]').click();await entry.click();await modal.locator('[data-ranked-card="0"]:enabled').waitFor();assert.equal((await db.query('select public.tb_weekly_ranked_status() as data')).rows[0].data.state.revision,1);
+  await modal.locator('[data-ranked-close]').click();await openChallenges();await entry.click();await modal.locator('[data-ranked-card="0"]:enabled').waitFor();assert.equal((await db.query('select public.tb_weekly_ranked_status() as data')).rows[0].data.state.revision,1);
   assert.equal(await page.evaluate(()=>JSON.stringify(window.TowerboundRework.state)),before,'main hero untouched');
   await modal.locator('[data-ranked-restart]').click();await modal.locator('[data-ranked-restart-cancel]').click();assert.equal((await db.query('select public.tb_weekly_ranked_status() as data')).rows[0].data.state.revision,1);
   await modal.locator('[data-ranked-restart]').click();await modal.locator('[data-ranked-restart-confirm]').click();await modal.locator('[data-ranked-card="0"]:enabled').waitFor();
   const restarted=(await db.query('select public.tb_weekly_ranked_status() as data')).rows[0].data;assert.equal(restarted.attempt,2);assert.deepEqual(restarted.state,first.state);
   await modal.locator('[data-ranked-close]').tap();
-  const puzzle=page.locator('[data-action=tactical-puzzle-1]');
+  await openChallenges();const puzzle=page.locator('[data-action=tactical-puzzle-1]');
   await puzzle.scrollIntoViewIfNeeded();await puzzle.tap();
   await page.waitForFunction(()=>window.TowerboundReworkUI.isTraining());
   for(const name of ['Отравленный клинок','Кровопускание','Точный выстрел']){

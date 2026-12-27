@@ -5,6 +5,8 @@ Object.assign(dictionary,{"СОЮЗНИКИ И ЗАЯВКИ": "ALLIES & REQUESTS
 locale.register({},dictionary);
 const en=()=>locale.getLanguage()==='en';
 const patterns=[
+ [/^(.+) · ([\d\s,.]+) BP$/u,(_,x,n)=>locale.text(x)+' · '+n+' BP'],
+ [/^ур\. ([\d\s,.]+)$/u,'lv. $1'],
  [/^Участников: (\d+)$/u,'Members: $1'],
  [/^Рекорд · (?:floor|этаж) (\d+)$/u,'Record · floor $1'],
  [/^Башня откроется, когда герой достигнет (\d+) уровня\. Твой уровень: (\d+)$/u,'The Tower unlocks when your hero reaches level $1. Your level: $2'],
@@ -63,8 +65,8 @@ const patterns=[
  [/^([\d\s,.]+) опыта$/u,'$1 XP'],
  [/^([\d\s,.]+) серебра$/u,'$1 silver'],
  [/^([\d\s,.]+) алмазов$/u,'$1 diamonds'],
- [/^До конца сезона: (\d+) дн\.$/u,'Season ends in $1 days'],
- [/^(\d+) дн\. до конца цикла$/u,'$1 days left'],
+ [/^До конца сезона: (\d+) дн\.$/u,(_,n)=>'Season ends in '+n+' '+(n==='1'?'day':'days')],
+ [/^(\d+) дн\. до конца цикла$/u,(_,n)=>n+' '+(n==='1'?'day':'days')+' left'],
  [/^([\d\s,.]+) BP до следующего уровня$/u,'$1 BP to next level'],
  [/^НАГРАДЫ ЗА ЭТАЖ (\d+)$/u,'FLOOR $1 REWARDS'],
  [/^БОСС ЧЕРЕЗ (\d+) (?:ЭТАЖ|ЭТАЖА|ЭТАЖЕЙ)$/u,'BOSS IN $1 FLOORS'],

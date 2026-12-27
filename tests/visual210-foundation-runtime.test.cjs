@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
-const root=process.env.TB_210_ROOT||path.resolve(__dirname);
+const root=process.env.TB_210_ROOT||path.resolve(__dirname,'..');
 const source=fs.readFileSync(path.join(root,'visual210-foundation.js'),'utf8');
 const css=fs.readFileSync(path.join(root,'visual210-foundation.css'),'utf8');
 const urls=[...css.matchAll(/url\("([^"]+)"\)/g)].map(m=>m[1]);

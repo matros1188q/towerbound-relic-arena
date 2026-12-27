@@ -4,10 +4,11 @@ const root=process.env.TOWERBOUND_REPO||process.cwd();
 const src=fs.readFileSync(path.join(root,'rpg-rework-ui.js'),'utf8');
 const combat=JSON.parse(fs.readFileSync(path.join(process.env.TOWERBOUND_CONFIG_ROOT||root,'configs/balance/combat.json'),'utf8'));
 const rules=combat.turn_based.status_damage;
+const {createEngine}=require(path.join(root,'rpg-rework-v2.js'));const core=createEngine(require(path.join(root,'configs/balance/bundle.json')).configs,{random:()=>.5});
 function section(a,b){const start=src.indexOf(a),end=src.indexOf(b,start+a.length);assert.ok(start>=0&&end>start,'missing production section '+a);return src.slice(start,end)}
 const hero={name:'Герой',classId:'assassin',branch:'poison',run:{playerHp:100},guildBuffs:{}};
 let linger=false;
-const context=vm.createContext({balance:{combat,mobs:{roles:{poison:{name:'Ядовитый враг'}}}},battle:{round:3,enemies:[]},live:()=>hero,treeEffect:(_,k)=>k==='rulePoisonLinger'&&linger?1:0,esc:x=>String(x).replaceAll('<','&lt;').replaceAll('>','&gt;'),window:{},notify(){},showFloatingText(){},logCombatEvent(){},planEnemyIntents(){},shakeBattleArena(){},finishCurrentEnemy(){},engine:{maxHp:()=>100},gameRandom:()=>.99,enemyStrike:()=>0,applyEnemyHit(){},damagePlayerHp(){},showPlayerDamageFlash(){},endFromDamage(){}});
+const context=vm.createContext({balance:{combat,mobs:{roles:{poison:{name:'Ядовитый враг'}}}},battle:{round:3,stage:3,enemies:[]},live:()=>hero,treeEffect:(_,k)=>k==='rulePoisonLinger'&&linger?1:0,esc:x=>String(x).replaceAll('<','&lt;').replaceAll('>','&gt;'),window:{},notify(){},showFloatingText(){},logCombatEvent(){},planEnemyIntents(){},shakeBattleArena(){},finishCurrentEnemy(){},engine:{maxHp:()=>100,playerStatusRules:stage=>core.playerStatusRules(stage)},gameRandom:()=>.99,enemyStrike:()=>0,applyEnemyHit(){},damagePlayerHp(){},showPlayerDamageFlash(){},endFromDamage(){}});
 const helperStart=src.indexOf('const STATUS_ART={');
 assert.ok(helperStart>=0,'status info implementation required');
 const helperEnd=src.indexOf('function enemyIntentText(',helperStart);
@@ -33,7 +34,8 @@ test('precise enemy ticks and durations match actual enemyTurn, including poison
 test('hero statuses use configured percent, combined cap, own turn timings and accurate numeric stacks',()=>{
  const p={poisonStacks:4,playerBleed:3,playerWeakTurns:2};
  const poison=info('hero','poison',p),bleed=info('hero','bleed',p),weak=info('hero','weak',p);
- assert.equal(poison.stackLabel,'Стаков: 4 / 4');assert.match(poison.mechanic,/1,5%/);assert.match(poison.mechanic,/7,5%/);
+ assert.equal(poison.stackLabel,'Стаков: 4 / 4');assert.match(poison.mechanic,/0,9%/);assert.match(poison.mechanic,/7,5%/);
+ context.battle.stage=11;assert.match(info('hero','poison',p).mechanic,/1,5%/);context.battle.stage=3;
  assert.equal(bleed.stackLabel,'Стаков: 3 / 3');assert.match(bleed.mechanic,/1%/);
  assert.match(poison.mechanic,/После всей очереди врагов/);assert.match(weak.duration,/перед ходом героя/);assert.match(weak.mechanic,/−25%/);
  assert.equal(info('hero','vulnerable',p),null);assert.equal(info('hero','poison',{poisonStacks:0}),null);

@@ -45,12 +45,26 @@ const root=process.env.TOWERBOUND_REPO||process.cwd(),mime={'.html':'text/html',
   await chip.waitFor({state:'visible',timeout:10000});
   assert.equal(Number(await chip.locator('.tb-combat-status-count').innerText()),poisoned.poison,'visible chip shows real stack count');
   const box=await chip.boundingBox();assert.ok(box&&box.width>=24&&box.height>=22,'status tap target is visible and usable');
+  const details=page.locator('.new-enemy-item[data-target="'+foe.index+'"] .tb-cine-target-info');
+  await details.waitFor({state:'visible'});
+  const bothHit=await page.evaluate(i=>{
+   const a=document.querySelector('.new-enemy-item[data-target="'+i+'"]');
+   return [a.querySelector('[data-combat-status=poison]'),a.querySelector('.tb-cine-target-info')].map(e=>{
+    const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+   });
+  },foe.index);
+  assert.deepEqual(bothHit,[true,true],'poison and enemy info are independently hit-testable');
   await chip.tap();
   const modal=page.locator('.tb-status-tooltip-overlay');await modal.waitFor();
   const enemyInfo=await modal.innerText();assert.ok(enemyInfo.includes(sourceCard),enemyInfo);assert.ok(enemyInfo.includes('Стаков: '+poisoned.poison),enemyInfo);assert.match(enemyInfo,/Длительность/i);assert.match(enemyInfo,/Последнее наложение/i);assert.match(enemyInfo,/минуя барьер/);
   assert.equal((await state()).battle.targetIndex,oldSelection,'status tap must not change enemy target');
   await modal.locator('[data-status-tooltip-close]').tap();await modal.waitFor({state:'detached'});
   assert.equal((await state()).battle.targetIndex,oldSelection);
+  await details.tap();
+  const detail=page.locator('.tb-cine-target-dialog');await detail.waitFor({state:'visible'});
+  assert.match(await detail.innerText(),/Ядовитый страж/);
+  await detail.locator('button').last().tap();await detail.waitFor({state:'detached'});
+  assert.equal((await state()).battle.targetIndex,oldSelection,'info tap must not change enemy target');
   const enemyRecord=(await state()).character.stageSnapshot.enemies.find(e=>e.index===foe.index).statusSources.poison;
   assert.ok(enemyRecord.label.includes(sourceCard),'source is persisted for enemy');
   // Real enemy queue. Multiple poison attackers ensure a stack remains after the tick.
@@ -62,7 +76,7 @@ const root=process.env.TOWERBOUND_REPO||process.cwd(),mime={'.html':'text/html',
   await heroChip.waitFor({state:'visible',timeout:10000});
   assert.equal(Number(await heroChip.locator('.tb-combat-status-count').innerText()),afterQueue.battle.poisonStacks,'hero live chip matches real stack count');
   await heroChip.tap();await modal.waitFor();
-  const heroInfo=await modal.innerText();assert.match(heroInfo,/1,5%/);assert.match(heroInfo,/7,5%/);assert.match(heroInfo,/Ядовитый страж/);
+  const heroInfo=await modal.innerText();assert.match(heroInfo,/0,9%/);assert.match(heroInfo,/7,5%/);assert.match(heroInfo,/Ядовитый страж/);
   assert.match(heroInfo,/После всей очереди врагов/);
   const latest=(await state()).character.stageSnapshot.combatState.statusSources.poisonStacks;
   assert.match(latest.label,/Ядовитый страж/);

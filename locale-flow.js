@@ -90,7 +90,7 @@ L.register({}, {
   "Введи игровой ник — здесь появятся опубликованные аккаунты.": "Enter a player nickname to see published accounts.",
   "Рекомендации": "Recommendations",
   "Призраки": "Ghosts",
-  "Бафы": "Buffs",
+  "Баффы": "Buffs",
   "Три лидера": "Top three",
   "МОЯ ПОЗИЦИЯ": "MY RANK",
   "Арена Башни": "Tower Arena",
@@ -117,9 +117,18 @@ L.register({}, {
   "Автосборка": "Auto-build",
   "Начать турнир": "Start tournament",
   "Выбери карты из коллекции.": "Choose cards from the collection.",
+  "Удаление героя": "Delete hero",
+  "Удалить героя": "Delete hero",
+  "УДАЛЕНИЕ ГЕРОЯ": "DELETE HERO",
+  "Выбери героя и подтверди. Удаление необратимо.": "Select a hero and confirm. Deletion is permanent.",
+  "ОТМЕНА": "CANCEL",
+  "ПОДТВЕРДИТЬ": "CONFIRM",
+  "ЭТАЖ БАШНИ:": "TOWER FLOOR:",
   "Товар недоступен": "Item unavailable"
 });
 L.registerPatterns([
+ [/^(.+) · ур\. (\d+)$/u,(_,name,n)=>L.text(name)+' · lv. '+n],
+ [/^ПОДТВЕРДИТЬ:$/u,'CONFIRM:'],
  [/^Ещё (\d+) дн\.$/u,(_,n)=>n+' '+(n==='1'?'day':'days')+' left'],
  [/^Уровень (\d+)(?:\s*\/\s*(\d+))?$/u,(_,n,max)=>'Level '+n+(max?' / '+max:'')],
  [/^ЖИВАЯ БАШНЯ · ГЛАВА (\d+) \/ (\d+)$/u,'LIVING TOWER · CHAPTER $1 / $2'],
@@ -139,7 +148,7 @@ L.registerPatterns([
 [/^Рекорд: (.+)$/, 'Record: $1'],[/^−(\d+)% опыта текущего забега; до (\d+)% шанс потерять один предмет из рюкзака\. Экипировка и добыча боссов защищены\.$/, '−$1% run XP; up to $2% chance to lose a backpack item. Equipped items and boss loot are protected.'],[/^−(\d+)% опыта текущего забега; без потери предметов\. Экипировка и добыча боссов защищены\.$/, '−$1% run XP; no item loss. Equipped items and boss loot are protected.'],[/^Урон сейчас: (.+)$/, 'Damage: $1'],[/^Урон по цели (.+)$/, 'Target damage: $1'],[/^Броня (.+)$/, 'Block $1'],[/^Лечение (.+)$/, 'Heal $1'],[/^Добор (\d+)$/, 'Draw $1'],[/^Энергия (.+)$/, 'Energy $1'],[/^Расход брони (.+)$/, 'Block spent $1'],[/^Щит (.+)$/, 'Shield $1'],
 [/^ЭТАЖ (\d+)$/, 'FLOOR $1'],[/^ЭТАП (\d+)$/, 'STAGE $1'],[/^СЛОТ (\d+)$/, 'SLOT $1'],[/^РЕКОМЕНДУЕМАЯ МОЩЬ:\s*(\d+)$/, 'RECOMMENDED POWER: $1'],[/^Создать персонажа, слот (\d+)$/, 'Create hero, slot $1'],[/^Открыто (\d+)\s*\/\s*(\d+) событий$/, 'Discovered $1/$2 encounters'],[/^Пройдено (\d+)$/, 'Cleared $1'],[/^(\d+) направления?$/, '$1 routes'],[/^(\d+) направлений$/, '$1 routes'],[/^(.+) • Уровень (\d+)$/,(_,n,v)=>L.text(n)+' • Level '+v],[/^(.+) • УРОВЕНЬ (\d+)$/,(_,n,v)=>L.text(n)+' • LEVEL '+v],[/^РАУНД (\d+) · ТАКТИКА/, 'ROUND $1 · TACTICS'],[/^РАУНД (\d+)$/, 'ROUND $1'],[/^Атака через: (\d+)$/, 'Attack in: $1'],[/^([\d.,]+)\s*\/\s*([\d.,]+) ОЗ$/, '$1 / $2 HP'],[/^♥ (\d+) \/ (\d+) ОЗ$/, '♥ $1 / $2 HP'],[/^Источник: до \+(\d+) ОЗ$/, 'Spring: up to +$1 HP'],[/^Можно восстановить до (\d+) ОЗ$/, 'Recover up to $1 HP'],[/^Лечение: от (\d+) серебра$/, 'Healing: from $1 silver'],[/^При проверке ловушки: −(\d+) ОЗ$/, 'Trap check: −$1 HP'],[/^В БОЙ · (.*)$/,(_,v)=>'BATTLE · '+L.text(v)],[/^ВОЙТИ · (.*)$/,(_,v)=>'ENTER · '+L.text(v)],[/^Разговор · этаж (\d+)$/, 'Conversation · floor $1'],[/^Достичь этажа (\d+) · (.+)$/,(_,v,n)=>'Reach floor '+v+' · '+L.text(n)],[/^Ответить: (.+)$/,(_,v)=>'Reply: '+L.text(v)],[/^Продолжить: (.+)$/,(_,v)=>'Continue: '+L.text(v)],[/^Твой выбор: (.+)$/,(_,v)=>'Your choice: '+L.text(v)],[/^ЛИРА · (.+)$/,(_,v)=>'LIRA · '+L.text(v)],[/^АРЕНА РЕЛИКВИЙ • (.+)$/, 'RELIC ARENA • $1'],[/^(\d+) урона$/, '$1 damage'],[/^(\d+) брони$/, '$1 block'],[/^Звук: включён$/, 'Sound: on'],[/^Звук: выключен$/, 'Sound: off'],[/^Скорость: (.+)$/, 'Speed: $1']
 ]);
-const skip='script,style,svg,.tb-hero-slot-copy,.tb-selected-hero-panel>h2,.tb-home-profile-copy>b,.tb-home-hero-identity div>b,.new-hero-name,.tb-chat-message,.tb-lira-bubble,[contenteditable], [hidden], .tb-map-layout-legacy';
+const skip='[data-locale-raw],script,style,svg,.tb-hero-slot-copy,.tb-selected-hero-panel>h2,.tb-home-profile-copy>b,.tb-home-hero-identity div>b,.new-hero-name,.tb-chat-message,.tb-lira-bubble,[contenteditable], [hidden], .tb-map-layout-legacy';
 function translate(scope){if(L.getLanguage()!=='en'||!scope)return;const d=scope.ownerDocument||win.document,walker=d.createTreeWalker(scope,4);let node;while(node=walker.nextNode()){if(!node.parentElement?.closest(skip)&&/[А-Яа-яЁё]/.test(node.nodeValue)){let n=node.parentElement.closest('.tb-card-live-effect')?node.nodeValue.split(' · ').map(L.text).join(' · '):L.text(node.nodeValue);if(n!==node.nodeValue)node.nodeValue=n;}}for(const e of [scope,...scope.querySelectorAll('[aria-label],[title],[placeholder]')]){if(!e.getAttribute||e.closest(skip))continue;for(const k of ['aria-label','title','placeholder']){const raw=e.getAttribute(k);if(raw){const translated=L.text(raw);if(raw!==translated)e.setAttribute(k,translated);}}}}
 function switcher(host,onChange){if(!host||host.querySelector('[data-locale-picker]'))return;const section=win.document.createElement('section');section.className='tb-locale-picker';section.dataset.localePicker='';const isEn=L.getLanguage()==='en';section.innerHTML='<header><b>'+L.t('locale.title','Язык')+'</b><small>'+L.t('locale.local','Только на этом устройстве · сохранения и решения не изменятся.')+'</small></header><div role="group" aria-label="Language"><button type="button" data-locale-lang="ru" aria-pressed="'+(!isEn)+'">Русский</button><button type="button" data-locale-lang="en" aria-pressed="'+isEn+'">English · preview</button></div><p>'+L.t('locale.preview','Английская бета: начало игры и основные кнопки. Часть контента пока на русском.')+'</p>';section.addEventListener('click',e=>{const b=e.target.closest('[data-locale-lang]');if(!b||b.dataset.localeLang===L.getLanguage())return;L.setLanguage(b.dataset.localeLang);onChange?.();});if(host.classList.contains('tb-account-settings')){const header=host.querySelector(':scope > header');if(header)header.after(section);else host.prepend(section);}else host.append(section);}
 function mountScreen(root,screen,onChange){if(!root)return;if(screen==='characters'){translate(root.querySelector('.tb-character-select-shell'));translate(root.querySelector('.tb-forge-dialog'));switcher(root.querySelector('.tb-character-select-shell'),onChange);}else if(screen==='map'){translate(root.querySelector('.tb-home-reference-screen'));}else if(screen==='battle'){translate(root.querySelector('.new-battle-wrap'));}else if(screen==='profile'){const settings=root.querySelector('.tb-account-settings');if(settings){translate(root.querySelector('.tb-account-auth'));translate(root.querySelector('.tb-home-topbar'));translate(settings);switcher(settings,onChange);}}}

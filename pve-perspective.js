@@ -25,7 +25,7 @@ function el(d,cls,tag='div'){const n=d.createElement(tag);n.className=cls;return
 // These geometry constraints are deliberately local to the new scene. Old
 // formation and footer styles exist in several earlier theme releases.
 function setLayout(node,props){if(!node)return;for(const [key,value] of Object.entries(props))node.style.setProperty(key,String(value),'important');}
-function slotBox(slot,count){
+function slotBox(slot,count,safePercent=51){
  // Every actor gets a disjoint horizontal lane. With five foes paired rows
  // are level, regardless of each PNG's native aspect ratio or transparent margins.
  if(count<=5){
@@ -36,7 +36,7 @@ function slotBox(slot,count){
   // lower field. Reserve the rail's maximum 47% plus clearance from the
   // start, so side actors never jump or disappear as history grows.
   // Keep the main opponent's center lane and original scale unchanged.
-  const safeSide=51/(twoRows?82:75),start=twoRows?(high?0:50):18,span=twoRows?50:82;
+  const safeSide=safePercent/(twoRows?82:75),start=twoRows?(high?0:50):18,span=twoRows?50:82;
   return {left:left?'0%':'auto',right:left?'auto':'0%',top:(start*safeSide)+'%',bottom:'auto',width:'28%',height:(span*safeSide)+'%'};
  }
  const rows=Math.ceil(count/3),mainIndex=rows>2?4:1;
@@ -46,9 +46,26 @@ function slotBox(slot,count){
  return {left:(cell%3)*(100/3)+'%',right:'auto',top:Math.floor(cell/3)*100/rows+'%',bottom:'auto',width:(100/3-1)+'%',height:100/rows+'%'};
 }
 function positionActors(enemies,form){
- setLayout(enemies,{'display':'block','position':'absolute','inset':form.count>5?'0 0 49% 0':form.count>=4?'0 0 18% 0':'0 0 25% 0','grid-area':'auto','grid-template-columns':'none','grid-template-rows':'none','width':'auto','height':'auto','min-height':'0','max-height':'none','min-width':'0','max-width':'none','margin':'0','padding':'0','overflow':'visible','transform':'none','pointer-events':'none'});
+ // The compact objective strip and a short viewport reduce the real field
+ // height; a fixed safe percentage can therefore still cover the lower
+ // left foe. Reserve the actual hero HUD + energy medallion and the maximum
+ // history rail before using the side lanes. No actor is moved as history grows.
+ const field=enemies.parentElement,fieldBox=field?.getBoundingClientRect(),fieldHeight=fieldBox?.height||0;
+ const heroHud=field?.querySelector('.new-hero-side');
+ const heroHudHeight=heroHud?.getBoundingClientRect().height||0;
+ const energy=field?.querySelector('.tb-pve-side-energy');
+ const energyHeight=energy?.getBoundingClientRect().height||54;
+ // The energy position is initially a percentage and then snaps to the
+ // hero panel on rAF. Use both current and eventual geometry, whichever
+ // reserves more space, to prevent a short-field first-frame overlap.
+ const energyTop=energy?.getBoundingClientRect().top;
+ const historyTop=field?.querySelector('.tb-card-history-rail')?.getBoundingClientRect().top;
+ const leftReserve=Math.max(Math.max(68,Math.ceil(heroHudHeight)+21)+energyHeight+8,Number.isFinite(energyTop)?fieldBox.bottom-energyTop+8:0);
+ const rightReserve=Math.max(fieldHeight*.47+12,Number.isFinite(historyTop)?fieldBox.bottom-historyTop+8:0);
+ const safePercent=fieldHeight?Math.max(18,Math.min(51,100*(fieldHeight-Math.max(leftReserve,rightReserve))/fieldHeight)):51;
+ setLayout(enemies,{'display':'block','position':'absolute','inset':form.count>5?'0 0 '+(100-safePercent)+'% 0':form.count>=4?'0 0 18% 0':'0 0 25% 0','grid-area':'auto','grid-template-columns':'none','grid-template-rows':'none','width':'auto','height':'auto','min-height':'0','max-height':'none','min-width':'0','max-width':'none','margin':'0','padding':'0','overflow':'visible','transform':'none','pointer-events':'none'});
  for(const actor of enemies.querySelectorAll(':scope>.new-enemy-item')){
-  const slot=actor.dataset.perspectiveSlot,main=slot==='main',box=slotBox(slot,form.count);
+  const slot=actor.dataset.perspectiveSlot,main=slot==='main',box=slotBox(slot,form.count,safePercent);
   setLayout(actor,{...box,'position':'absolute','display':'block','grid-area':'auto','grid-column':'auto','grid-row':'auto','min-width':'0','max-width':'none','min-height':'0','max-height':'none','padding':'0','margin':'0','transform':'none','overflow':'visible','pointer-events':'auto','z-index':main?3:2});
   const art=actor.querySelector('.new-enemy-img'),size=Number(actor.dataset.worldEnemyScale)||100;
   setLayout(art,{'position':'absolute','left':((100-size)/2)+'%','right':'auto','top':'auto','bottom':'0','width':size+'%','height':'75%','min-width':'0','max-width':'none','min-height':'0','max-height':'100%','margin':'0','object-fit':'contain','object-position':'center bottom','pointer-events':'auto','visibility':'visible','opacity':'1','z-index':'2','transform':'none'});
@@ -156,8 +173,6 @@ function mount(arena,b,location){
    plate.append(meta,intent);actor.append(plate);
   }
  }
- positionActors(enemies,form);
- for(const actor of enemies.querySelectorAll(':scope>.new-enemy-item'))anchorEnemyPlate(actor);
  // Compact only the visible copy, retaining full live description in the
  // card's accessible label and inspector.
  for(const node of bottom.querySelectorAll('#cardHand .tb-card-live-effect')){
@@ -173,6 +188,10 @@ function mount(arena,b,location){
   bottom.prepend(forecast);bottom.append(footer);makeConsole(bottom,forecast,stats);
  }
  orderControls(bottom,bottom.querySelector('.tb-perspective-footer'));
+ // Measure after the console has relocated the energy and footer; before
+ // that point the legacy HUD contains controls no longer present in battle.
+ positionActors(enemies,form);
+ for(const actor of enemies.querySelectorAll(':scope>.new-enemy-item'))anchorEnemyPlate(actor);
  resetPreview(arena,b?.enemies?.find(x=>x.index===b.targetIndex&&x.alive&&x.hp>0));return true;
 }
 return Object.freeze({APPROVED,SPECIALIZED,rearArt,active,formation,slotBox,intentArt,mount,preview,resetPreview});

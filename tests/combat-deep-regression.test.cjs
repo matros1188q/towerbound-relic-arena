@@ -79,7 +79,8 @@ assert.match(ui,/nextAttackBonus=Math\.max\(0,Number\(state\.nextAttackDamageBon
 assert.match(ui,/const defeatedByArea=unrecordedDefeatedEnemies\(c\);if\(defeatedByArea\.length\)killed=true/,'area damage collects every defeated enemy for the shared finish queue');
 assert.match(ui,/function rebuildTreeCache\(character\)/,'talent tree effects have a precomputed cache');
 assert.match(ui,/const treeCache=rebuildTreeCache\(c\)/,'card resolution rebuilds the talent cache once before using it');
-assert.ok(ui.includes('description:"Урон 9 · Огонь"')&&ui.includes('description:"Урон 8 · Лёд · Слабость 2"'),'Dragonkin fire and ice labels are localized');
+assert.match(ui,/dragonkin_fire_dragon_core:\{[^\n]*description:"9 огненного урона",effects:\{"damage":9,"damageType":"fire"\}/,'Dragonkin fire card localizes the actual 9 fire damage');
+assert.match(ui,/dragonkin_ice_dragon_edge:\{[^\n]*description:"8 ледяного урона · Слабость 2",effects:\{"damage":8,"damageType":"ice","weak":2\}/,'Dragonkin ice card localizes 8 ice damage and 2 Weak');
 assert.ok(ui.includes("assets/arenas/vault-01.webp")&&!ui.includes("assets/Fon/"),"new combat backgrounds replace the retired set");
 
 

@@ -239,3 +239,22 @@ html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-deck-hub .tb-d
 html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-paper-doll-grid>.tb-paper-slot.is-empty>.tb-paper-slot-art{
  background:none!important;filter:none!important;box-shadow:none!important;border:0!important;
 }
+
+/* Use the full existing name ribbon before wrapping a long card title.
+   Keep the approved frame, illustration and readable 12 px title. */
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-deck-hub .tb-dk-grid>button.tb-dk-card[data-deck-card] .tb-dk-name{
+ left:4.5%!important;right:4.5%!important;padding:1px!important;
+ word-break:normal!important;overflow-wrap:normal!important;hyphens:auto!important;
+ font-size:12px!important;line-height:1.1!important;text-wrap:balance!important;
+}
+
+/* The final stats disclosure must fit in the actual scrolling viewport.
+   Do not extend this screen's interactive viewport into the dock's top edge;
+   preserve the dock, its touch targets and every other screen's overlap. */
+@media(max-width:760px){
+ html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"]:has(.tb-sheet-more){
+  --pf-overlap:0px!important;
+  bottom:var(--pf-dock,calc(clamp(110px,33.333vw,253px) + env(safe-area-inset-bottom,0px)))!important;
+  padding-bottom:52px!important;scroll-padding-bottom:52px!important;
+ }
+}

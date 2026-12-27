@@ -121,3 +121,19 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-
 .tb-cine-victory.tb-aaa-victory .tb-victory-continue{touch-action:manipulation}
 @keyframes tbAAACrest{0%{transform:scale(.75);opacity:0}100%{transform:scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){.tb-cine-class-mark,.tb-cine-boss-card{display:none!important}.tb-cine-victory.tb-aaa-victory .tb-aaa-victory-crest{animation:none!important}}
+
+/* Enemy status chips and detail button are independent actions. Reserve a
+ * dedicated adjacent cell for information rather than overlaying the status
+ * row or the announced card. Keep normal enemy/raid renderers untouched. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap.tb-perspective-pve .tb-perspective-enemy-plate:has(>.tb-cine-target-info){
+ display:grid!important;grid-template-columns:minmax(0,1fr) 24px!important;grid-template-rows:auto auto!important;align-items:start!important;gap:2px 3px!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap.tb-perspective-pve .tb-perspective-enemy-plate:has(>.tb-cine-target-info)>.tb-perspective-enemy-meta{
+ grid-column:1/-1!important;grid-row:1!important;min-width:0!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap.tb-perspective-pve .tb-perspective-enemy-plate:has(>.tb-cine-target-info)>.tb-perspective-enemy-plan{
+ grid-column:1!important;grid-row:2!important;min-width:0!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap.tb-perspective-pve .tb-perspective-enemy-plate:has(>.tb-cine-target-info)>.tb-cine-target-info{
+ position:relative!important;inset:auto!important;grid-column:2!important;grid-row:2!important;justify-self:end!important;align-self:start!important;margin:0!important;
+}

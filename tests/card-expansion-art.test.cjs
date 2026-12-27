@@ -50,8 +50,11 @@ assert.equal(branchCounts.size, 21);
 for (const [branch, count] of branchCounts) {
   assert.equal(count, 22, 'Wrong image count for branch ' + branch);
 }
-assert.ok(fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('./cards-expansion.js?v=2'));
+const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const expansionScript = index.match(/\.\/cards-expansion\.js\?v=\d+/);
+assert.ok(expansionScript, 'Versioned expansion catalog must be loaded');
 const serviceWorker = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
+assert.ok(serviceWorker.includes(expansionScript[0]), 'Offline shell must cache the exact versioned expansion catalog');
 const cacheVersion = serviceWorker.match(/^const CACHE = 'towerbound-v(\d+)';$/m);
 assert.ok(cacheVersion && Number(cacheVersion[1]) > 0, 'Service worker must declare a numeric Towerbound cache version');
 

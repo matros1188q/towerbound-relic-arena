@@ -7,7 +7,7 @@ const root=path.resolve(__dirname,'..');
 const all=[];
 function walk(dir){
  for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
-  if(entry.name==='.git'||entry.name==='node_modules')continue;
+  if(entry.name==='.git'||entry.name==='node_modules'||(dir===root&&entry.name==='dist'))continue;
   const full=path.join(dir,entry.name);
   if(entry.isDirectory())walk(full);else all.push(full);
  }
@@ -37,9 +37,11 @@ const sw=fs.readFileSync(path.join(root,'service-worker.js'),'utf8');
 const shellRefs=[...sw.matchAll(/["']\.\/([^"']+)["']/g)].map(match=>decodeURIComponent(match[1].split('?')[0]));
 for(const file of shellRefs)assert.ok(treePaths.has(file),'Missing service-worker shell asset: '+file);
 const scripts=new Set([...html.matchAll(/<script[^>]+src=["']([^"']+)["']/g)].map(match=>match[1].split('?')[0].replace(/^\.\//,'')));
+const workerImports=[...sw.matchAll(/importScripts\(([^)]*)\)/g)].flatMap(match=>[...match[1].matchAll(/["'](\.\/[^"']+)["']/g)].map(ref=>ref[1].split('?')[0].replace(/^\.\//,'')));
+for(const ref of workerImports){assert.ok(treePaths.has(ref),'Missing worker script import: '+ref);scripts.add(ref);}
 for(const file of all.filter(file=>path.dirname(file)===root&&file.endsWith('.js')&&!file.endsWith('service-worker.js'))){
  const name=path.basename(file);
- assert.ok(scripts.has(name),'Root runtime JavaScript is not loaded by index.html: '+relative(file));
+ assert.ok(scripts.has(name),'Root runtime JavaScript is not loaded by the app shell or worker: '+relative(file));
 }
 const styles=new Set([...html.matchAll(/<link[^>]+href=["']([^"']+\.css)(?:\?[^"']*)?["']/g)].map(match=>match[1].replace(/^\.\//,'')));
 for(const file of all.filter(file=>path.dirname(file)===root&&file.endsWith('.css'))){
