@@ -74,10 +74,19 @@ test('single familiar command, reload and stagger window',async()=>{
   h.pressure(c,enemy,0,'physical');assert(!enemy.stanceHits);
   h.pressure(c,enemy,2,'physical');assert.equal(enemy.stanceHits,2);
   h.pressure(c,enemy,2,'physical');assert(enemy.stunned);assert.equal(enemy.openRound,b.round+1);
+  const max=engine.maxHp(c);
+  if(id==='wolf'){
+   for(const hp of [max,max/2]){
+    c.run.playerHp=hp;assert.equal(h.callPet(c),false);
+    assert.equal(c.run.playerHp,hp);assert(!c.run.stage.familiarV1.commandUsed);
+   }
+   c.run.playerHp=Math.ceil(max/2)-1;
+  }
+  const before=c.run.playerHp;
   assert(h.callPet(c),id);assert(!h.callPet(c));
-  if(id==='wolf')assert(c.run.playerHp>1);
+  if(id==='wolf')assert.equal(c.run.playerHp,before+Math.max(1,Math.floor(max*.05)));
   if(id==='bat')assert.equal(c.hand.length,n+2);
-  if(id==='golem')assert(b.cardBlock>armor);
+  if(id==='golem')assert.equal(b.cardBlock,armor+Math.max(1,Math.floor(max*.1)));
   if(id==='owl')assert(enemy.weak>0);
   h.save();assert(h.restore(c));assert(!h.callPet(c));
   if(id==='raven'){

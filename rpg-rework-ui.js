@@ -2799,7 +2799,7 @@ function beginStage(){
   return planningAllowed()&&!trainingSession&&!c.run?.dailyChallengeActive&&!c.run?.stage?.temporaryEncounterType;
  }
  const familiarCommands={
-  wolf:"Пепельный волк · восстановить 10% ОЗ",bat:"Ночная мышь · взять до 2 карт",
+  wolf:"Пепельный волк · +5% макс. ОЗ при здоровье ниже 50%",bat:"Ночная мышь · взять до 2 карт",
   golem:"Голем · броня на 10% макс. ОЗ",owl:"Сова · 1 слабость всем врагам",
   raven:"Ворон · следующая платная карта бесплатно (кроме X)"
  };
@@ -2810,8 +2810,8 @@ function beginStage(){
  function callPet(c){
   const rec=commandPet(c);
   if(!rec||rec.commandUsed||battle.pendingCardChoice||battle.enemyQueueState||battle.actor?.type!=="player"||battle.busy||battle.paused||battle.isCardAnimating||c.run.playerHp<=0)return false;
-  const max=engine.maxHp(c),amount=Math.max(1,Math.floor(max*.1));
-  if(rec.id==="wolf"&&c.run.playerHp>=max){notify("Здоровье уже полное");return false;}
+  const max=engine.maxHp(c),amount=Math.max(1,Math.floor(max*(rec.id==="wolf"?0.05:0.10)));
+  if(rec.id==="wolf"&&c.run.playerHp>=max/2){notify("Волк лечит только при здоровье ниже 50%");return false;}
   if(rec.id==="bat"&&!drawCards(Math.min(2,Math.max(0,10-c.hand.length)))){notify("Нет карт для добора");return false;}
   rec.commandUsed=true;
   if(rec.id==="wolf")c.run.playerHp=Math.min(max,c.run.playerHp+amount);
@@ -2867,7 +2867,7 @@ function beginStage(){
   const councilBoss=targets.find(enemy=>enemy.type==="boss");
   const bossHabit=councilBoss&&bossReactionGuide(councilBoss),bossHabitMarkup=bossHabit?'<p><b>'+esc(bossHabit.name)+'</b> · '+esc(bossHabit.hint)+'</p>':"";
   const pet=commandPet(c);
-  const command=pet?'<button type="button" class="tc-enemy" data-pet-command '+(pet.commandUsed?'disabled':'')+'>'+esc(familiarCommands[pet.id])+' · '+(battle.ravenReady?'подготовлено':pet.commandUsed?'использовано':'раз за бой')+'</button>':'';
+  const command=pet?'<button type="button" class="tc-enemy" data-pet-command '+(pet.commandUsed||(pet.id==='wolf'&&c.run.playerHp>=engine.maxHp(c)/2)?'disabled':'')+'>'+esc(familiarCommands[pet.id])+' · '+(battle.ravenReady?'подготовлено':pet.commandUsed?'использовано':'раз за бой')+'</button>':'';
   const cooldown=Math.max(0,5-(Number(c.progress.currentStage)-Number(c.run.lastPotionStage)));
   const potionState=battlePotionBlockReason(c)||(c.run.lastPotionStage!=null&&cooldown>0?"Откат · этажей "+cooldown:(c.bag||[]).some(i=>i.type==="healing_potion"&&i.quantity>0)?"Готово":"Нет в рюкзаке");
   const potionInfo=campaignBattle(c)?'<p>Прямой урон ≈'+total+' · поглощение ≈'+Math.max(0,total-loss)+'<br>Зелье · '+esc(potionState)+'</p>':"";
