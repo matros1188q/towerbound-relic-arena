@@ -497,6 +497,36 @@ async function journey(type,name,viewport,url,lite=false){
     await page.waitForFunction(()=>!document.querySelector('#tbGlobalBottomNav [data-nav-tab=community] .tb-way-dot'),null,{timeout:4000});
     console.log('SOCIAL_NOTICE_PATHS_OK');
     await page.evaluate(()=>window.TowerboundSocial.close());
+    const shopBefore=await page.evaluate(()=>{
+     const account=window.TowerboundRework.state.account;
+     account.diamonds=20;
+     window.TowerboundReworkUI.openProfileTab("merchant");
+     return account.unlockedCards.length;
+    });
+    const spin=page.locator('[data-tome-spin]');
+    await spin.click({timeout:4000});
+    const tome=page.locator('dialog.tm-dialog[open]');
+    await tome.waitFor({timeout:4000});
+    await page.evaluate(()=>document.querySelector('[data-tome-spin]').click());
+    const drops=await page.evaluate(()=>{
+     const a=window.TowerboundRework.state.account;
+     return {balance:a.diamonds,tier:a.lastCardTome.tier,ids:a.lastCardTome.items.map(x=>x.id),owned:a.unlockedCards};
+    });
+    assert.equal(drops.balance,10);
+    assert.equal(drops.ids.length,[2,5,7,10,5][drops.tier]);
+    assert(drops.owned.length>=shopBefore&&drops.ids.every(id=>drops.owned.includes(id)));
+    await page.evaluate(()=>document.querySelector('[data-tm=skip]')?.click());
+    await tome.locator('[data-tm=open]').click({timeout:4000});
+    await tome.locator('[data-tm=next]').click({timeout:4000});
+    await tome.locator('.tm-show figure img').waitFor({timeout:4000});
+    await tome.locator('[data-tm=all]').click({timeout:4000});
+    assert.equal(await tome.locator('.tm-row').count(),drops.ids.length);
+    assert(await tome.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().bottom<=innerHeight+1));
+    await tome.locator('footer [data-tm=close]').click({timeout:4000});
+    await page.locator('[data-tome-last]').click({timeout:4000});
+    await tome.locator('footer [data-tm=close]').click({timeout:4000});
+    assert.equal(await page.evaluate(()=>window.TowerboundRework.state.account.diamonds),10);
+    console.log("TOME_SPIN_OK",drops.tier,drops.ids.length);
     await page.locator('#tbGlobalBottomNav [data-nav-tab=map]').click({timeout:4000});
    }
    await page.locator('[data-action="bottom-profile"]').click();
