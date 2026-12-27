@@ -1,0 +1,16 @@
+'use strict';const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const A=require('../arena-tournament.js'),P=require('../arena-tournament-profile.js'),Core=require('../rpg-rework-v2.js'),C=require('../supabase/functions/towerbound-arena-v1/catalog.json'),config=require('../configs/balance/bundle.json').configs,talents=require('../configs/talents_tree.json').nodes;
+const engine=Core.createEngine(structuredClone(config));engine.createCharacter('Артур','assassin');const c=engine.state.characters[0],p=P.profile(engine,c,C,talents),bot=P.bot(p,C,A,'test',config.classes.classes),calls=[],handlers={},dialogs=[];
+assert(p.maxHp>100&&bot.maxHp>100);
+const doc={querySelector:s=>null,body:{appendChild(n){dialogs.push(n)}},createElement(){return {innerHTML:'',open:false,querySelector(){return {addEventListener(){}}},addEventListener(){},showModal(){this.open=true},remove(){}}}};
+let response={status:'none',mode:'legacy',serverNow:1,league:{mode:'ranked',rating:1000}};
+const window={TowerboundArenaTournament:A,TowerboundArenaProfile:P,TowerboundCloud:{signedIn:true,savesReady:true,session:{user:{id:'qa'}},flushSave:async()=>true,client:{functions:{invoke:async(name,req)=>{calls.push(req.body);return {data:response};}}}},requestAnimationFrame:fn=>fn()};
+const root={addEventListener(k,f){handlers[k]=f},querySelector(){return null}},ctx={window,document:doc,setInterval:()=>1,clearInterval(){},Date,console,fetch:async()=>({json:async()=>({nodes:talents})})};
+vm.runInNewContext(fs.readFileSync(require.resolve('../arena-tournament-ui.js'),'utf8'),ctx);const ui=window.TowerboundArenaTournamentUI.create({root,engine:()=>engine,hero:()=>c,catalog:()=>C,unlocked:()=>p.owned,visible:()=>true,render(){},save(){},heroArt:()=>'/hero.webp',cardArt:card=>'/'+card.id+'.png'});
+const tick=()=>new Promise(setImmediate);const click=(atAction,extra={})=>handlers.click({target:{closest:()=>({dataset:{atAction,...extra}})}});
+(async()=>{ui.open();await tick();assert.equal(calls[0].mode,'legacy');assert(ui.markup().includes('АРЕНА · РЕАЛЬНЫЕ ХАРАКТЕРИСТИКИ'));assert(ui.markup().includes('Лига 100 ОЗ'));
+ click('builder');let html=ui.markup();assert.match(html,/tb-at-card-description/);assert(html.includes(C.defend.description));assert(html.includes('Описание'));assert(html.includes('0/2')||html.includes('0/7'));
+ click('inspect',{card:'defend'});assert.equal(dialogs.at(-1).open,true);assert(dialogs.at(-1).innerHTML.includes(C.defend.description));assert(ui.markup().includes('<span>0</span><span>/</span><span>20</span>'),'inspection does not add a card');
+ click('auto');assert(ui.markup().includes('<span>20</span><span>/</span><span>20</span>'));
+ response={status:'match',mode:'legacy',characterId:c.id,serverNow:1,results:[],match:{id:'test',phase:'preview',bot:true,own:p,opponent:bot}};click('start');await tick();html=ui.markup();assert.equal(calls.at(-1).mode,'legacy');assert(html.includes('tb-at-stat-compare'));assert(html.includes(String(p.maxHp)));assert(html.includes(String(bot.maxHp)));assert(!html.includes('Единый стандарт'));console.log('Real-stat arena default, card descriptions and non-mutating inspect, actual both profiles PASS');
+})().catch(err=>{console.error(err);process.exitCode=1;});
