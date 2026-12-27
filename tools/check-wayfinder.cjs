@@ -7,7 +7,7 @@ const context={window:win,document:{addEventListener(){}},Date:{now:()=>clock,pa
 vm.runInNewContext(source.replace('setInterval(tick,1800);dirty();',`window.test={actions,enter,save,unseen,pages,get:()=>state,set:r=>remote=r};`),context);
 const {actions,enter,save,unseen,pages,get,set}=win.test;
 assert.equal(new Set(pages.map(p=>p.id)).size,pages.length);
-enter('a',1);assert(get().tour);get().seen.push('gear');save();
+enter('a',1);assert(get().invite&&!get().tour);get().seen.push('gear');save();
 enter('b',52);assert(!get().tour);assert(unseen().some(p=>p.id==='gear'));
 enter('a',1);assert(!unseen().some(p=>p.id==='gear'));
 const guild={member:true,boss:{hp:30},my_last_attempt:new Date(clock-3599999).toISOString()};

@@ -87,7 +87,8 @@ function enter(id,level){
  if(key===id)return;
  key=id;let prev;
  try{prev=JSON.parse(localStorage.getItem(id))}catch{}
- state={seen:[],tour:level<=2,paused:false,...prev};
+ state={seen:[],tour:false,paused:false,invite:level<=2,...prev};
+ if(!state.optedIn)state.tour=false;
  if(!Array.isArray(state.seen))state.seen=[];
  focusId='';lastPage='';note='';drawer?.remove();drawer=null;stamp='';
 }
@@ -228,7 +229,7 @@ function list(){
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.job!=null){const j=entries[b.dataset.job];go(j.id,j.selector);return}
   if(b.dataset.route){go(b.dataset.route);return}
-  if(b.dataset.way==='tour'){if(!unseen().length){state.seen=[];state.later=[];state.tour=true}else state.tour=!state.tour;state.paused=!state.tour;save();note='';stamp=''}
+  if(b.dataset.way==='tour'){state.optedIn=true;state.invite=false;if(!unseen().length){state.seen=[];state.later=[];state.tour=true}else state.tour=!state.tour;state.paused=!state.tour;save();note='';stamp=''}
   drawer.close();
  };
  const dialog=drawer;dialog.onclose=()=>{dialog.remove();if(drawer===dialog)drawer=null;paint()};
@@ -244,7 +245,7 @@ function paint(){
    if(a==='list')list();
    if(a==='later'){const p=unseen()[0];if(p){state.later=[...(state.later||[]),p.id];note='';stamp='';save();paint()}}
    if(a==='move'){bar.classList.toggle('way-top')}
-   if(a==='pause'){state.paused=true;state.tour=false;save();paint()}
+   if(a==='pause'){state.invite=false;state.paused=true;state.tour=false;save();paint()}
    if(a==='next'){const p=unseen()[0];if(p)go(p.id)}
   };
  }
@@ -263,7 +264,7 @@ function hide(){if(bar)bar.hidden=true;if(drawer){drawer.remove();drawer=null}}
 function tick(){
  if(document.hidden)return;
  const ctx=ui()?.guideContext?.();
- if(!ctx||visible($('#tbChatPanel'))||!visible($('#tbGlobalBottomNav'))||$('.tb-expedition-overlay,.tb-victory-overlay,.card-reward-overlay,.tb-map-event-overlay,.tb-camp-overlay,.tb-relic-acquired-overlay,dialog[open]:not(#tbWayList)')){hide();return}
+ if(!ctx||visible($('.tb-lira-pop:not(.is-hidden)'))||visible($('#tbChatPanel'))||!visible($('#tbGlobalBottomNav'))||$('.tb-expedition-overlay,.tb-victory-overlay,.card-reward-overlay,.tb-map-event-overlay,.tb-camp-overlay,.tb-relic-acquired-overlay,dialog[open]:not(#tbWayList)')){hide();return}
  enter('tb-way-v1:'+ctx.owner+':'+ctx.id,ctx.level);
  remoteUpdate();
  here=screen(ctx);
@@ -277,7 +278,7 @@ function tick(){
  }
  jobs=actions(ctx);
  for(const launch of all('[data-way-launch]')){
-  const label='Путеводитель · '+count()+(jobs.length?' · Дел '+jobs.length:'');
+  const label=(state.invite&&!state.paused?'Лира · Начать знакомство':'Путеводитель · '+count())+(jobs.length?' · Дел '+jobs.length:'');
   if(launch.textContent!==label)launch.textContent=label;
  }
  badgeTargets();paint();
