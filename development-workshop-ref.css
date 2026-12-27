@@ -112,3 +112,24 @@ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-profile-content:has(>.t
 #tbRpg .tb-v2[data-screen="profile"] .tb-dev-workshop .tb-dev-stone-art[data-level="3"]::before{background-image:url("./assets/ui/hero-select/stone_slot_square_orange.png");inset:2% 14%;opacity:.94}
 #tbRpg .tb-v2[data-screen="profile"] .tb-dev-workshop .tb-dev-stone-art[data-level="4"]::before{background-image:url("./assets/ui/hero-select/stone_slot_crest_shield.png");inset:0 10%;opacity:.95}
 #tbRpg .tb-v2[data-screen="profile"] .tb-dev-workshop .tb-dev-stone-art[data-level="5"]::before{background-image:url("./assets/ui/main-menu/v2/gem-medal.png");inset:0 1%;opacity:1;filter:drop-shadow(0 0 6px #ffc956ae)}
+
+/* The exact workshop gem, engraved tier and slot emblem also fill the bag
+ * tile/detail art. Level sits opposite the existing stack quantity badge. */
+html body #tbRpg#tbRpg .tb-v2 .tb-item-stone-wrap>.tb-dev-stone-art{
+ width:100%!important;height:100%!important;max-width:none!important;margin:0!important;min-height:0!important;
+}
+html body #tbRpg#tbRpg .tb-v2 .tb-item-stone-wrap .tb-dev-stone-picture{
+ width:100%!important;height:100%!important;object-fit:contain!important;display:block!important;
+}
+html body #tbRpg#tbRpg .tb-v2 .tb-item-stone-wrap .tb-dev-stone-art[data-level]:not([data-level="1"]) .tb-dev-stone-picture{
+ width:76%!important;height:82%!important;margin:5% auto 0!important;object-fit:contain!important;
+}
+html body #tbRpg#tbRpg .tb-v2 .tb-item-stone-wrap .tb-dev-stone-emblem{
+ position:absolute!important;width:27%!important;height:27%!important;left:38%!important;top:38%!important;object-fit:contain!important;filter:grayscale(1) brightness(2.8) drop-shadow(0 1px 2px #3a0c02)!important;pointer-events:none;
+}
+html body #tbRpg#tbRpg .tb-v2 .tb-item-stone-wrap .tb-dev-stone-art[data-level="3"]::before{background-image:url("./assets/ui/hero-select/stone_slot_square_orange.png");inset:2% 14%;opacity:.94}
+html body #tbRpg#tbRpg .tb-v2 .tb-item-stone-wrap .tb-dev-stone-art[data-level="4"]::before{background-image:url("./assets/ui/hero-select/stone_slot_crest_shield.png");inset:0 10%;opacity:.95}
+html body #tbRpg#tbRpg .tb-v2 .tb-item-stone-wrap .tb-dev-stone-art[data-level="5"]::before{background-image:url("./assets/ui/main-menu/v2/gem-medal.png");inset:0 1%;opacity:1;filter:drop-shadow(0 0 6px #ffc956ae)}
+html body #tbRpg#tbRpg .tb-v2 .tb-item-stone-level{
+ position:absolute;bottom:2px;left:3px;z-index:3;min-width:16px;padding:2px 3px;border:1px solid #b69458;border-radius:4px;background:#1a110be8;color:#ffe4ad;font:700 11px/1 Georgia,serif;text-align:center;pointer-events:none
+}

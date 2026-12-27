@@ -225,17 +225,22 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
   healingScroll:NEW_ITEM_ART_ROOT+"09-consumables/02-scrolls-mana-stones/C12_04_healing_scroll.png",
   removeCurseScroll:NEW_ITEM_ART_ROOT+"09-consumables/02-scrolls-mana-stones/C12_08_remove_curse_scroll.png"
  });
+ // The workshop and every owned stone use the same presentation. Slot and
+ // level are presentation-only: no normalization of saved items or bonuses.
+ function enhancementStoneSlot(item){
+  const t=item?.stoneType||item?.stone_type||{},slot=String(t.slot||item?.slot||"").toLowerCase();
+  if(slot==="weapon"||slot==="armor")return slot;
+  const id=String(typeof t==="string"?t:t.id||item?.stoneTypeId||item?.stone_type_id||"").toLowerCase(),m=id.match(/(?:[._-])(weapon|armor)$/);
+  return m?m[1]:"";
+ }
  function enhancementStoneArtPath(item){
-  const stone=item?.stoneType||item?.stone_type||{},branch=String(stone.branch_id||stone.branchId||item?.branchId||"").toLowerCase(),classId=String(stone.class_id||stone.classId||item?.classId||"").toLowerCase();
-  const color=classId==="dragonkin"?(branch==="fire_dragon"?"red":branch==="ice_dragon"?"blue":"violet"):
-   classId==="assassin"?(branch==="bleed"?"red":branch==="poison"?"green":"yellow"):
-   classId==="bishop"?(branch==="exorcism"?"white":branch==="healing"?"green":"yellow"):
-   classId==="destroyer"?(branch==="fists"?"orange":branch==="greatsword"?"red":"indigo"):
-   classId==="elemental"?(branch==="darkness"?"indigo":branch==="water"?"blue":"orange"):
-   classId==="duelist"?(branch==="dual_swords"?"yellow":branch==="rapier"?"white":"blue"):
-   classId==="shaman"?(branch==="spirits"?"violet":branch==="dark_gods"?"indigo":"green"):"blue";
-  const files={red:"C18_01_red_crystal.png",orange:"C18_02_orange_crystal.png",yellow:"C18_03_yellow_crystal.png",green:"C18_04_green_crystal.png",blue:"C18_05_blue_crystal.png",indigo:"C18_06_indigo_crystal.png",violet:"C18_07_violet_crystal.png",white:"C18_08_white_crystal.png"};
-  return NEW_ITEM_ART_ROOT+"10-materials/03-crystals/"+(files[color]||files.blue);
+  const slot=enhancementStoneSlot(item),armor=slot==="armor",high=Number(item?.level)>=3;
+  if(!slot)return NEW_ITEM_ART_ROOT+"10-materials/03-crystals/C18_07_violet_crystal.png";
+  return NEW_ITEM_ART_ROOT+"10-materials/"+(high?"03-crystals/"+(armor?"C18_05_blue_crystal.png":"C18_01_red_crystal.png"):"01-ores-gems/"+(armor?"C15_10_sapphire.png":"C15_09_ruby.png"));
+ }
+ function enhancementStoneArtwork(item,loading="lazy"){
+  const slot=enhancementStoneSlot(item),l=Math.max(1,Math.floor(Number(item?.level)||1)),icon=slot==="weapon"?"attack":slot==="armor"?"defense":"";
+  return '<span class="tb-dev-stone-art" data-level="'+l+'" data-stone-slot="'+esc(slot||"market")+'"><img class="tb-dev-stone-picture" src="'+esc(enhancementStoneArtPath(item))+'" alt="" loading="'+(loading==="eager"?"eager":"lazy")+'" decoding="async">'+(icon?'<img class="tb-dev-stone-emblem" src="./assets/ui/stats-ref/ico-'+icon+'.png" alt="">':'')+'</span>';
  }
  function newSemanticItemArtPath(item){
   const type=String(item?.type||item?.itemId||item?.id||"").toLowerCase(),value=[type,item?.name,item?.title,item?.description].filter(Boolean).join(" ").toLowerCase().replace(/[_-]/g," ");
@@ -393,6 +398,7 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
   return key==="refine_10"?"+10%":"+20%";
  }
  function customItemImageHtml(path,classes,item){
+  if(item?.type==="enhancement_stone"){const level=Math.max(1,Math.floor(Number(item.level)||1));return '<div class="tb-item-art-wrap tb-item-stone-wrap">'+enhancementStoneArtwork(item)+'<span class="tb-item-stone-level" aria-label="Уровень '+level+'">'+level+'</span></div>';}
   const badge=itemArtVariantLabel(item);
   return '<div class="tb-item-art-wrap"><img class="tb-custom-item-art '+(classes||'')+'" src="'+path+'" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=&#39;./assets/relics/rune.png&#39;">'+(badge?'<span class="tb-item-art-badge">'+badge+'</span>':'')+'</div>';
  }
@@ -7325,9 +7331,8 @@ function accountSettingsMarkup(){
   const recipe=recipes.find(x=>x.id===developmentPick.recipe)||recipes[0]||null;if(recipe)developmentPick.recipe=recipe.id;
   const isMerge=developmentPick.mode==="merge",stone=isMerge?selected?.item:recipe?{type:"enhancement_stone",stoneType:recipe,level:1}:null,type=stone?.stoneType||{},level=Number(stone?.level)||1;
   const title=String(type.name||"Камень усиления").split(" · ")[0],slot=type.slot==="weapon"?"Камень оружия":type.slot==="armor"?"Камень брони":"Камень усиления";
-  // Workshop visual convention only: weapons are ruby/red and armor sapphire/blue.
-  const gemPath=item=>{const armor=item.stoneType?.slot==="armor",high=Number(item.level)>=3;return "./assets/item-art/10-materials/"+(high?"03-crystals/"+(armor?"C18_05_blue_crystal.png":"C18_01_red_crystal.png"):"01-ores-gems/"+(armor?"C15_10_sapphire.png":"C15_09_ruby.png"));};
-  const art=(item,result=false)=>{const t=item?.stoneType||{},l=Math.max(1,Number(item?.level)||1),icon=t.slot==="weapon"?"attack":t.slot==="armor"?"defense":"";return '<span class="tb-dev-stone-art" data-level="'+l+'"><img class="tb-dev-stone-picture" src="'+esc(gemPath(item))+'" alt="" loading="eager" decoding="async">'+(icon?'<img class="tb-dev-stone-emblem" src="./assets/ui/stats-ref/ico-'+icon+'.png" alt="">':'')+'</span>';};
+  // Exact same authored stone art, emblem and tier as the inventory.
+  const art=item=>enhancementStoneArtwork(item,"eager");
   const resourceArt=type=>'<img class="tb-dev-resource-art" src="./assets/ui/visual210/hero/material-'+({craft_material:'core',refine_stone:'refine',chisel:'chisel'}[type])+'.webp" alt="">';
   const resource=(type,label,value,description)=>'<details class="tb-dev-resource"><summary aria-label="'+esc(label+": "+value+" — описание")+'">'+resourceArt(type)+'<span>'+label+' <b>'+value.toLocaleString("ru-RU")+'</b></span></summary><p>'+esc(description)+'</p></details>';
   const resources='<section class="tb-dev-resources" aria-label="Ресурсы мастерской">'+resource("craft_material","Ядра",materials,"Ядра монстров — расходуются на создание камней. Цена одного камня первого уровня: "+recipeCost+" ядер.")+resource("refine_stone","Камни заточки",count("refine_stone"),"Используются при заточке экипировки во вкладке «Вещи».")+resource("chisel","Долота",count("chisel"),"Открывают дополнительное гнездо для камня в предмете экипировки.")+'</section>';

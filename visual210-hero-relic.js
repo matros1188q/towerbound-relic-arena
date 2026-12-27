@@ -93,7 +93,7 @@ function material(el,type){
 }
 function materials(scope,c){
  const bag=new Map((c.bag||[]).filter(i=>i&&i.id!=null).map(i=>[String(i.id),i]));
- for(const tile of scope.querySelectorAll('.tb-inv-tile[data-item-select]')){const item=bag.get(String(tile.dataset.itemSelect));if(item&&materialAsset(item.type))material(tile,item.type)}
+ for(const tile of scope.querySelectorAll('.tb-inv-tile[data-item-select]')){const item=bag.get(String(tile.dataset.itemSelect));if(item?.type==='enhancement_stone'){if(tile.hasAttribute('data-tbv2137-material')){tile.removeAttribute('data-tbv2137-material');tile.querySelector(':scope > .tbv2137-material-art')?.remove();}}else if(item&&materialAsset(item.type))material(tile,item.type)}
  for(const el of scope.querySelectorAll('.tb-craft-main-card .tb-craft-material-summary .tb-craft-resource-art'))material(el,'craft_material');
  // The canonical craft screen contains exactly two resource summaries: core
  // and the explicitly rendered refinement stone panel (not a generic text parse).

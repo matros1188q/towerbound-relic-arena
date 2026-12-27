@@ -2,8 +2,8 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const {createEngine}=require('../rpg-rework-v2.js'),balance=require('../configs/balance/bundle.json').configs;
 const src=fs.readFileSync(require.resolve('../rpg-rework-ui.js'),'utf8'),slice=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)));
-const ctx={balance,esc:s=>String(s??'').replace(/[<>&"']/g,''),inventoryIconHtml:x=>'<img data-type="'+x.type+'">',enhancementStoneArtPath:()=>'/assets/item-art/10-materials/03-crystals/C18_01_red_crystal.png'};
-vm.createContext(ctx);vm.runInContext(slice('function stoneTypeIdentity(','function rarityClass(')+slice('let developmentPick=','function openProfileTab(')+'\nglobalThis.draw=developmentWorkshopMarkup;globalThis.pick=()=>developmentPick;',ctx);
+const ctx={balance,esc:s=>String(s??'').replace(/[<>&"']/g,''),inventoryIconHtml:x=>'<img data-type="'+x.type+'">',NEW_ITEM_ART_ROOT:'./assets/item-art/'};
+vm.createContext(ctx);vm.runInContext(slice('function enhancementStoneSlot(','function newSemanticItemArtPath(')+slice('function stoneTypeIdentity(','function rarityClass(')+slice('let developmentPick=','function openProfileTab(')+'\nglobalThis.draw=developmentWorkshopMarkup;globalThis.pick=()=>developmentPick;',ctx);
 const e=createEngine(structuredClone(balance),{random:()=>.4}),id=e.createCharacter('QA','assassin').id,c=e.state.characters[0],types=balance.equipment.stone_types,weapon=types.find(x=>x.id==='assassin.bleed.weapon'),armor=types.find(x=>x.id==='assassin.bleed.armor');c.branch='bleed';ctx.engine=e;
 c.bag=[{id:'m',type:'craft_material',quantity:100},{id:'r',type:'refine_stone',quantity:0},{id:'ch',type:'chisel',quantity:2},{id:'locked',type:'enhancement_stone',stoneType:weapon,level:1,quantity:3,locked:true},{id:'a',type:'enhancement_stone',stoneType:weapon,level:1,quantity:12},{id:'b',type:'enhancement_stone',stoneType:weapon,level:2,quantity:2},{id:'max',type:'enhancement_stone',stoneType:armor,level:5,quantity:5}];
 const before=JSON.stringify(c.bag),markup=ctx.draw(c);assert.equal(JSON.stringify(c.bag),before,'render is non-mutating');
