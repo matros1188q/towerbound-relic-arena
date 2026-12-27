@@ -343,6 +343,11 @@ const LIRA_DIARY=[
  {id:'the_last_choice',stage:220,title:'Перед последней дверью',text:'За последними печатями остаётся не сокровище, а выбор. Можно попытаться переписать договор, остаться рядом, вернуть Лире свободу или сохранить печать. Ни один путь не отменяет пройденного вместе, но каждый определит, кем Мирель станет после Башни.',hint:'Путь к развязке'},
  {id:'mirel',stage:250,title:'Мирель',text:'Настоящее имя Лиры возвращено. За ним — не новая маска и не чужое пророчество, а человек, который слишком долго жил внутри договора. Теперь исход зависит от решения героя и самой Мирель. Башня больше не сможет выбрать за них.',hint:'Имя и финал'}
 ];
+function diaryState(c){
+ const read=new Set(Array.isArray(c.progression?.liraDiaryRead)?c.progression.liraDiaryRead:[]),reached=Math.max(Number(c?.progress?.highestEver)||0,Number(c?.progress?.currentStage)||1);
+ const available=LIRA_DIARY.filter(x=>reached>=x.stage),unread=available.filter(x=>!read.has(x.id));
+ return {read,available,unread,ordered:[...unread,...available.filter(x=>read.has(x.id))]};
+}
 function render(){
  if(!overlay)return;
  const c=active();
@@ -407,11 +412,6 @@ function liraRelationshipMarkup(c){
  '<details class="tbp-lira-map-part"><summary>Сцены отношений · '+m.scenes.filter(s=>s.status==='seen').length+' / '+m.scenes.length+'</summary><ul>'+rows(m.scenes,s=>'<li data-lira-scene="'+esc(s.id)+'"><span>Этаж '+s.stage+' · доверие '+s.trust+'<small>Открытие сцены не означает, что ответ уже выбран.</small></span><b>'+esc(statusText[s.status])+'</b></li>')+'</ul></details>'+
  '<details class="tbp-lira-map-part"><summary>Последствия решений · '+m.receipts.length+' последних записей</summary><ul>'+rows(m.receipts,r=>'<li data-lira-route-seq="'+r.seq+'"><span>Этаж '+r.stage+' · '+esc(r.label)+(r.answer?'<small>Ответ на эту тему: '+esc(loreText(r.answer))+'</small>':'')+'</span><b>'+esc(statusText[r.status])+'</b></li>')+'</ul><p>Только действия, подтверждённые в экспедиции. Принятый вызов стражу не считается победой; повторение темы не означает новый бонус доверия.</p></details>'+
  '<details class="tbp-lira-map-part" open><summary>Четыре исхода истории</summary><ul>'+check(m.prerequisites.stage250,'Текущий этаж 250')+check(m.prerequisites.chapter175,'Сцена истории 175 открыта')+check(m.prerequisites.chapter250,'Сцена истории 250 открыта')+'</ul><p>'+esc(m.chosenEnding?'Финальный выбор уже сделан. Другие исходы не были выбраны.':m.unknownEnding?'Сохранённый финал не распознан. Не будем приписывать герою другой исход.':'Когда выполнены сюжетные условия, в финальном разговоре на карте предлагаются варианты в зависимости от фактического доверия.')+'</p><div class="tbp-lira-map-endings">'+m.endings.map(e=>'<article data-lira-ending="'+esc(e.status==='chosen'?e.id:'hidden')+'" data-ending-status="'+esc(e.status==='chosen'?'chosen':'hidden')+'"><b>'+esc(e.status==='chosen'?e.label:'Неизвестный исход')+'</b><small>'+esc(e.status==='chosen'?'ОТКРЫТО':'Будет раскрыт только после выбора')+'</small>'+(e.status==='chosen'&&e.consequence?'<p>'+esc(loreText(e.consequence))+'</p>':'')+'</article>').join('')+'</div></details></section>';
-}
-function diaryState(c){
- const read=new Set(Array.isArray(c.progression?.liraDiaryRead)?c.progression.liraDiaryRead:[]),reached=Math.max(Number(c?.progress?.highestEver)||0,Number(c?.progress?.currentStage)||1);
- const available=LIRA_DIARY.filter(x=>reached>=x.stage),unread=available.filter(x=>!read.has(x.id));
- return {read,available,unread,ordered:[...unread,...available.filter(x=>read.has(x.id))]};
 }
 const LORE_ART='./assets/ui/lore-exact/';
 // Existing authored art only. Keys are stable diary IDs (not display titles).
