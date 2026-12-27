@@ -150,7 +150,10 @@ function go(id,selector){
  setTimeout(()=>{
   if(old!==key||focusId!==id)return;
   tick();
-  if(selector)reveal($(selector));
+  if(selector){
+   const el=$(selector);reveal(el);
+   if(el&&bar&&!bar.hidden&&el.getBoundingClientRect().bottom>=bar.getBoundingClientRect().top)bar.classList.add('way-top');
+  }
   if(here!==id&&!state.seen.includes(id)){note='Раздел пока недоступен. Можно перейти дальше.';paint()}
  },380);
 }
@@ -220,10 +223,18 @@ function unseen(){return route().filter(p=>!state.seen.includes(p.id)).sort((a,b
 function count(){return route().length-unseen().length+' / '+route().length}
 function list(){
  drawer?.remove();drawer=document.createElement('dialog');drawer.id='tbWayList';drawer.setAttribute('aria-label','Путеводитель');
- drawer.innerHTML='<header><b>Путеводитель · '+count()+'</b><button data-way="close" aria-label="Закрыть">×</button></header><main><h3>Сейчас доступно</h3>'+
- (jobs.map((j,i)=>'<button data-job="'+i+'"><strong>!</strong> '+j.title+' ›</button>').join('')||'<p>Новых дел нет</p>')+
- '<h3>Знакомство с игрой</h3><button data-way="tour">'+(state.tour?'Приостановить подсказки':unseen().length?'Продолжить знакомство':'Пройти заново')+'</button>'+
- route().map(p=>'<button data-route="'+p.id+'"><b>'+(state.seen.includes(p.id)?'✓ ':'◇ ')+p.title+'</b><small>'+p.hint+'</small></button>').join('')+'</main>';
+ const sections={map:'Карта',profile:'Герой',progress:'Прогресс',community:'Общение',shop:'Магазин',account:'Опции'};
+ const available=route(),left=unseen(),upcoming=left[0];
+ const groups=Object.entries(sections).map(([root,name])=>{
+  const rows=available.filter(p=>p.root===root),done=rows.filter(p=>state.seen.includes(p.id)).length;
+  return '<details'+(upcoming?.root===root?' open':'')+'><summary>'+name+'<span>'+done+' / '+rows.length+'</span></summary>'+
+    rows.map(p=>'<button data-route="'+p.id+'"'+(here===p.id?' aria-current="page"':'')+'><b>'+(state.seen.includes(p.id)?'✓ ':'◇ ')+p.title+'</b><small>'+p.hint+'</small></button>').join('')+'</details>';
+ }).join('');
+ const caption=state.tour?'Приостановить экскурсию':!left.length?'Пройти заново':state.invite?'Начать экскурсию':'Продолжить экскурсию';
+ drawer.innerHTML='<header><b>Путеводитель</b><button data-way="close" aria-label="Закрыть">×</button></header><main>'+
+ '<section class="way-chapter"><small>Лира · посещено '+count()+'</small><progress max="'+available.length+'" value="'+(available.length-left.length)+'"></progress><button data-way="tour">'+caption+' ›</button></section>'+
+ '<h3>Сейчас доступно</h3>'+(jobs.map((j,i)=>'<button data-job="'+i+'"><strong>!</strong> '+j.title+' ›</button>').join('')||'<p>Новых дел нет</p>')+
+ '<h3>Разделы игры</h3>'+groups+'</main>';
  const entries=jobs.slice();
  drawer.onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -252,11 +263,12 @@ function paint(){
  const bottom=Math.max(6,Math.round(innerHeight-$('#tbGlobalBottomNav').getBoundingClientRect().top)+4)+'px';
  if(bar.style.getPropertyValue('--way-bottom')!==bottom)bar.style.setProperty('--way-bottom',bottom);
  bar.hidden=!open;
+ if(open&&bar.dataset.page!==here){bar.dataset.page=here;bar.classList.remove('way-top');}
  if(sig===stamp)return;
  stamp=sig;
  bar.classList.toggle('folded',!open);
  const badge=jobs.length?' <em>! '+jobs.length+'</em>':'';
- bar.innerHTML=open?'<div><button data-way="list">Лира · '+count()+badge+'</button><button data-way="move" aria-label="Переместить подсказку">↕</button><button data-way="pause" aria-label="Свернуть подсказки">×</button></div><p>'+(note||(next?current?.hint||'Я покажу, где находятся основные разделы.':'Все доступные разделы пройдены!'))+'</p>'+
+ bar.innerHTML=open?'<div><button data-way="list">'+(current?.title||"Лира")+' · '+count()+badge+'</button><button data-way="move" aria-label="Переместить подсказку" title="Переместить">↕</button><button data-way="pause" aria-label="Свернуть подсказки">×</button></div><p>'+(note||(next?current?.hint||'Я покажу, где находятся основные разделы.':'Все доступные разделы пройдены!'))+'</p>'+
  (note?'<button data-way="later">Отложить этот шаг</button>':'')+(next?'<button data-way="next">'+(note?'Повторить · ':'Дальше · ')+next.title+' ›</button>':'<button data-way="pause">Завершить</button>'):
  '<button data-way="list">Путеводитель'+badge+'</button>';
 }
@@ -278,8 +290,10 @@ function tick(){
  }
  jobs=actions(ctx);
  for(const launch of all('[data-way-launch]')){
-  const label=(state.invite&&!state.paused?'Лира · Начать знакомство':'Путеводитель · '+count())+(jobs.length?' · Дел '+jobs.length:'');
-  if(launch.textContent!==label)launch.textContent=label;
+  const label=(state.invite&&!state.paused?'Лира · Путеводитель':'Путеводитель')+' · '+count();
+  let caption=launch.querySelector('.way-label');
+  if(!caption){caption=document.createElement('span');caption.className='way-label';launch.replaceChildren(caption)}
+  if(caption.textContent!==label)caption.textContent=label;
  }
  badgeTargets();paint();
 }

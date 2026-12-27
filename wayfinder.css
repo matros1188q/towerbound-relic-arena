@@ -25,3 +25,29 @@ body .tb-way-mark>.tb-way-dot,#tbGlobalBottomNav .tb-way-mark>.tb-way-dot{positi
 #tbWay [data-way="move"]{margin-left:auto;font-size:20px;min-width:40px;text-align:center}
 #tbWay:not(.folded){max-height:47dvh;overflow:auto;overscroll-behavior:contain}
 #tbRpg button[data-way-launch]{display:block!important;box-sizing:border-box;width:96%;min-height:44px;margin:6px auto;padding:10px 24px;border:1px solid #aa8555;border-radius:9px;color:#ffe1a3;background:linear-gradient(115deg,#442628,#1e1723);font:700 15px Georgia,serif;text-align:center;cursor:pointer}
+
+#tbWayList{background:radial-gradient(ellipse at 15% 0%,#42252a 0,transparent 45%),linear-gradient(145deg,#241a23,#0e0b10 80%);border:1px solid #d3a25d;box-shadow:inset 0 0 0 3px #201314,inset 0 0 0 4px #724c2a,0 12px 40px #000b}
+#tbWayList header{padding:7px 12px 5px 17px;color:#ffe1a3;font-size:21px}
+#tbWayList main{padding:10px 15px 20px;box-sizing:border-box;max-height:calc(80dvh - 60px)}
+#tbWayList .way-chapter{background:linear-gradient(90deg,transparent 0,#170e15d9 28%,#170e15 47%),url('./assets/lira/smirk.jpg') left 25% / 34% auto no-repeat;border-radius:8px;box-shadow:inset 0 0 0 1px #ae8551;padding:10px 10px 10px 30%}
+#tbWayList .way-chapter small{margin:0;color:#ffe5ab;font-weight:600}
+#tbWayList progress{display:block;width:100%;height:6px;appearance:none;-webkit-appearance:none;margin:7px 0 11px;background:#423130;border:none}
+#tbWayList progress::-webkit-progress-bar{background:#423130}
+#tbWayList progress::-webkit-progress-value{background:linear-gradient(90deg,#9b421e,#ffc571)}
+#tbWayList button[data-way=tour],#tbWay:not(.folded)>button[data-way=next]{background:linear-gradient(#922729,#500d12);color:#fff1cf;border-color:#deb26d;text-align:center;margin:0;text-shadow:0 1px 3px #000}
+#tbWayList details{margin:6px 0;border-radius:8px;border:1px solid #785639;background:#20161c;overflow:hidden}
+#tbWayList summary{padding:13px 10px;font:700 16px Georgia;cursor:pointer;background:linear-gradient(120deg,#442b25,#21161c);color:#ffde9a}
+#tbWayList summary span{float:right;font:600 13px/18px system-ui}
+#tbWayList button[data-route]{border:none;border-top:1px solid #62492f;border-radius:0;margin:0;padding:11px 12px}
+#tbWayList button[data-route] small{font-size:13px;line-height:1.45}
+#tbWayList button[aria-current=page]{box-shadow:inset 3px 0 #f6bd65;background:#352329}
+#tbWayList button[data-job]{display:flex;gap:8px;align-items:center;background:linear-gradient(115deg,#342527,#1a141b)}
+#tbWayList [data-way=close],#tbWay div button{min-width:44px;min-height:44px}
+#tbWay div button:first-child{min-width:0;flex:1;overflow-wrap:anywhere;font:700 15px Georgia}
+#tbWay:not(.folded)>button{min-height:44px}
+#tbWay:not(.folded){padding:0 10px 9px;border-color:#ce9958;background:linear-gradient(130deg,#372329,#191119 70%)}
+#tbWay div button:last-child,#tbWay [data-way=move]{width:44px;flex-shrink:0}
+#tbWay div button:last-child,#tbWayList [data-way=close]{font-size:25px}
+#tbWayList button:active,#tbWay button:active{filter:brightness(1.35)}
+#tbWayList .tb-way-dot{pointer-events:none}
+#tbRpg button[data-way-launch]>.tb-way-dot{top:50%!important;transform:translateY(-50%);right:10px!important}

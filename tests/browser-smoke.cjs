@@ -436,6 +436,43 @@ async function journey(type,name,viewport,url,lite=false){
    await page.locator('[data-achievement-claim="'+achievementFixture.id+'"]').click();
    await page.waitForFunction(id=>window.TowerboundRework.state.characters[0].achievements.includes(id),achievementFixture.id,{timeout:5000});
    assert.equal(await page.evaluate(()=>window.TowerboundRework.state.characters[0].silver),achievementFixture.silver+achievementFixture.reward,name+' claims a completed achievement reward exactly once');
+   if(viewport.width===390&&name==='Chromium'){
+    const launch=page.locator('#tbRpg [data-way-launch]').first();
+    const capture=async label=>{
+     const image=await page.screenshot({type:'jpeg',quality:57,scale:'css'});
+     const chunks=image.toString('base64').match(/.{1,6400}/g);
+     chunks.forEach((v,i)=>console.log('WAYSHOT '+label+' '+i+' '+v));
+    };
+    await page.evaluate(()=>document.querySelectorAll('details').forEach(d=>d.open=false));
+    await launch.evaluate(n=>n.scrollIntoView({block:'center'}));
+    await page.waitForTimeout(380);
+    await capture('map');
+    await launch.click({timeout:4000});
+    const guide=page.locator('#tbWayList');
+    await guide.waitFor({timeout:4000});
+    for(const [width,height] of [[320,568],[375,812],[440,956],[390,844]]){
+     await page.setViewportSize({width,height});
+     await page.waitForTimeout(220);
+     const metrics=await guide.evaluate(d=>{
+      const r=d.getBoundingClientRect(),m=d.querySelector('main');
+      return {right:r.right,bottom:r.bottom,width:innerWidth,height:innerHeight,overflow:m.scrollWidth-m.clientWidth,
+       clickable:[...d.querySelectorAll('button[data-way]')].every(e=>{const box=e.getBoundingClientRect();return e.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2))})}
+     });
+     console.log('WAYTEST',width,JSON.stringify(metrics));
+     if(width===440||width===320)await capture('list'+width);
+     assert(metrics.right<=metrics.width+1&&metrics.bottom<=metrics.height+1&&metrics.overflow<=1&&metrics.clickable);
+    }
+    await guide.locator('[data-way="tour"]').click({timeout:4000});
+    const tip=page.locator('#tbWay');
+    await tip.waitFor({timeout:4000});
+    await page.locator('#tbGlobalBottomNav [data-nav-tab=profile]').click({timeout:4000});
+    await page.evaluate(()=>window.TowerboundReworkUI.openProfileTab('gear'));
+    await page.waitForTimeout(420);await capture('gear');
+    await tip.locator('[data-way=move]').click({timeout:4000});
+    await tip.locator('[data-way=pause]').first().click({timeout:4000});
+    await tip.waitFor({state:'hidden',timeout:3000});
+    await page.locator('#tbGlobalBottomNav [data-nav-tab=map]').click({timeout:4000});
+   }
    await page.locator('[data-action="bottom-profile"]').click();
    const profileTabIds=await page.evaluate(()=>[...new Set([...document.querySelectorAll('[data-tab]')].map(e=>e.dataset.tab))]);
    for(const tab of ['stats','talents','skills','gear','craft'])assert.ok(profileTabIds.includes(tab),name+' exposes profile destination '+tab);
