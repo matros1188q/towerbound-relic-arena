@@ -123,7 +123,7 @@
  // Manual and automatic play agree on branch card identity and actual price.
  function cardContext(card,effects,cost){
   const e=effects||{};
-  return {cardClass:card?.classId||card?.class_id||"common",cardBranch:card?.branchId||card?.branch_id||card?.specializationId||null,cardCost:num(cost),
+  return {cardWeak:num(e.weak),cardArea:num(e.damageAll)>0,cardClass:card?.classId||card?.class_id||"common",cardBranch:card?.branchId||card?.branch_id||card?.specializationId||null,cardCost:num(cost),
    cardElement:String(e.element||e.damageType||card?.damageType||""),cardMagic:!!e.magic||card?.type==="spell"||["fire","ice","dark","lightning","water","earth","arcane"].includes(String(e.damageType||card?.damageType||"")),
    cardHits:Math.max(1,num(e.hits)),cardPower:!!(card?.isPower||card?.type==="power"),
    cardBlock:num(e.block),cardHeal:num(e.heal),cardPoison:num(e.poison),cardBleed:num(e.bleed),cardBurn:num(e.burn)};
@@ -176,6 +176,27 @@
     if(Array.isArray(ctx.uniqueItemTactics)&&ctx.uniqueItemTactics.includes(slot)&&!ctx.used[id])rules.push({id,...trait,once:true,equipment:true,run:()=>trait.run(masteryHit)});
    }
   }
+  const t=ctx.target,action=(ctx.intent||t?.intent)?.type;
+  // Only counter a visible action. Boss enrage and damage deadlines take priority.
+  function tactic(id,name,text,hit){
+   rules.push({id:"response:"+id,name,text,once:true,run:()=>hit});
+  }
+  if(t&&ctx.cardWeak>0&&last(ctx)==="defense"&&!t.stunned&&
+    ["heal","shield_ally","summon_minion","boss_summon","boss_guard","boss_mirror"].includes(action)){
+   tactic("break","Срыв","Слабость после защиты отменяет действие цели",{interrupt:true});
+  }
+  if(ctx.kind==="defense"&&["boss_heavy","boss_double","boss_quake"].includes(action)&&last(ctx)==="skill")
+   tactic("brace","Упор","Защита после навыка против мощного удара даёт +6 базовой брони",{blockBonus:6});
+  if(attack(ctx)){
+   if((t.role==="tank"||action==="boss_guard")&&ctx.cardMagic)
+    tactic("pierce","Пробой","Магия против танка или подготовки щита · +20% урона",{damageBonus:.2});
+   if((t.role==="healer"||action==="boss_drain")&&ctx.cardHits>1)
+    tactic("hunt","Охота","Серия ударов по лекарю или при подготовке вампиризма · +25%",{damageBonus:.25});
+   if((t.role==="poison"||t.role==="bleed")&&last(ctx)==="skill")
+    tactic("clean","Точный удар","После навыка по отравителю или кровопускателю · +20%",{damageBonus:.2});
+   if(ctx.cardArea&&ctx.others>0&&["boss_summon","summon_minion"].includes(action))
+    tactic("wave","Разгон","Массовый удар во время призыва · +25%",{damageBonus:.25});
+  }
   const release=finisher(ctx);
   if(release)rules.push(release);
   for(const rule of rules){
@@ -189,6 +210,7 @@
    for(const spread of (hit.spreads||[hit.spread]))if(spread&&spread.amount>0)result.spreads.push(spread);
    result.healPercent+=num(hit.healPercent);result.energy+=num(hit.energy);result.draw+=num(hit.draw);
    result.onKillEnergy+=num(hit.onKill?.energy);result.overhealToBlock=result.overhealToBlock||!!hit.overhealToBlock;
+   if(hit.interrupt)result.interrupt=true;
    result.once.push(rule.id);
   }
   result.damageBonus=Math.min(MAX_DAMAGE_BONUS,result.damageBonus);
@@ -197,6 +219,7 @@
  // Short label for a card in hand: the signature first, then the damage bonus.
  function label(result){
   if(!result?.list.length)return "";
+  if(result.interrupt)return "Срыв действия";
   const spend=result.list.find(item=>item.id.startsWith("release:"));
   if(spend)return "−"+statusNames[FINISHERS[spend.id.slice(8)][1]]+(result.damageBonus?" +"+pct(result.damageBonus)+"%":" +5 брони");
   const main=result.list.find(item=>item.mastery)||result.list.find(item=>item.signature)||result.list[0];
