@@ -1158,6 +1158,10 @@ async function nativeCinematicReceiptJourney(browser,name,url){
  }
 }
 async function mobileDialogsAndTomes(page,name){
+    const tapCenter=async locator=>{
+      const {x,y,width,height}=await locator.boundingBox({timeout:8000});
+      await page.touchscreen.tap(x+width/2,y+height/2);
+    };
     const answer=()=>page.evaluate(()=>Promise.race([window.__ask,new Promise((_,reject)=>setTimeout(()=>reject(Error("Dialog did not settle")),3500))]));
     await page.evaluate(()=>{
      window.__ask=window.TowerboundDialog.ask('Мастерская','Создать слово','Израсходовать эти 3 камня?\\nКамень брони · ур. 2 ×2\\nКамень рынка · ур. 1 ×1');
@@ -1165,14 +1169,14 @@ async function mobileDialogsAndTomes(page,name){
     const modal=page.locator('dialog.tb-scroll-dialog[open]');
     assert.equal(await modal.locator('.td-item').count(),2);
     assert(await modal.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&[...e.querySelectorAll('button')].every(b=>{const r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})));
-    await modal.locator('.td-cancel').click({timeout:3000});
+    await tapCenter(modal.locator('.td-cancel'));
     assert.equal(await answer(),false);
     await page.evaluate(()=>{window.__ask=window.TowerboundDialog.ask('Задание гильдии','Принять','Победи 12 противников')});
-    await modal.locator('.td-accept').click({timeout:3000});
+    await tapCenter(modal.locator('.td-accept'));
     assert.equal(await answer(),true);
     await page.evaluate(()=>{window.__ask=window.TowerboundDialog.ask('Название колоды','Сохранить','Имя','Пример')});
     await modal.locator('input').fill('Новая колода');
-    await modal.locator('.td-accept').click({timeout:3000});
+    await tapCenter(modal.locator('.td-accept'));
     assert.equal(await answer(),'Новая колода');
     console.log("THEMED_DIALOGS_OK");
     await page.emulateMedia({reducedMotion:'no-preference'});
@@ -1196,7 +1200,7 @@ async function mobileDialogsAndTomes(page,name){
      }));
      console.log('TOME_STOP_DELAY',name,delay);
      assert(delay>=490);
-     await page.locator('.tm-dialog [data-tm=close]').click({timeout:3000});
+     await tapCenter(page.locator('.tm-dialog [data-tm=close]'));
      await page.locator('.tm-dialog').waitFor({state:'detached',timeout:3000});
     }finally{await page.emulateMedia({reducedMotion:'reduce'})}
 }
