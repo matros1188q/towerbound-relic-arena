@@ -1187,16 +1187,21 @@ async function mobileDialogsAndTomes(page,name){
       describe:()=>({}),refresh:()=>{},volume:()=>0
      }));
      const delay=await page.evaluate(()=>new Promise((resolve,reject)=>{
-      const track=document.querySelector('.tm-track'),spin=track.getAnimations()[0];
-      const timer=setTimeout(()=>reject(Error('Tome animation did not settle')),9000);
+      const track=document.querySelector('.tm-track');
+      const timer=setTimeout(()=>reject(Error('Tome animation did not settle: '+[track.isConnected,track.style.transform,document.visibilityState,stopped,document.querySelector('.tm-dialog')?.innerText.slice(0,90)])),16000);
       let stopped;
       const observer=new MutationObserver(()=>{
+       if(stopped===undefined&&track.dataset.stopped==='true'&&track.isConnected){
+        stopped=performance.now();
+        const pos=new DOMMatrix(getComputedStyle(track).transform).m41;
+        if(Math.abs(pos+3050)>0.1)reject(Error('Tome off center: '+pos));
+       }
        if(!document.querySelector('.tm-book'))return;
        observer.disconnect();clearTimeout(timer);
        resolve(stopped===undefined?-1:performance.now()-stopped);
       });
       observer.observe(document.querySelector('.tm-dialog'),{subtree:true,childList:true});
-      spin.finished.then(()=>{stopped=performance.now()},reject);
+      observer.observe(track,{attributes:true,attributeFilter:['data-stopped']});
      }));
      console.log('TOME_STOP_DELAY',name,delay);
      assert(delay>=490);

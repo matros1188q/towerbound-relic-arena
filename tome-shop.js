@@ -97,15 +97,24 @@ function show({account,buy,describe,last,volume,refresh}){
   panel('<h3>Колесо томов</h3><div class="tm-window"><div class="tm-track">'+strip.map(i=>'<div>'+art(i)+'<small>'+count(tomes[i][1])+'</small></div>').join("")+'</div><p>Алмазы · '+account.diamonds+'</p>',btn('skip','Пропустить'));
   d.querySelector('header b').textContent='Тайная библиотека';
   const track=d.querySelector('.tm-track');
-  if(short||!track.animate){book();return}
-  const spin=track.animate([{transform:'translateX(-250px)'},{transform:'translateX(-3050px)'}],{duration:3800,easing:'cubic-bezier(.12,.58,.14,1)',fill:'forwards'});
-  // Wait for the actual last frame, even when frames are throttled or playback pauses.
-  function settled(){
+  // Paint the final position before starting the reward delay, including on mobile Safari.
+  track.style.transition='none';
+  let started;
+  function roll(now){
    if(!d.open||!track.isConnected)return;
-   timer=setTimeout(()=>{if(d.open&&track.isConnected)book()},500);
+   if(started===undefined)started=now;
+   const t=short?1:Math.min(1,Math.max(0,(now-started)/3800));
+   const remaining=(1-t)**3;
+   track.style.transform='translateX('+(-3050+2800*remaining)+'px)';
+   if(t<1){requestAnimationFrame(roll);return}
+   track.dataset.stopped='true';
+   requestAnimationFrame(()=>{
+    if(!d.open||!track.isConnected)return;
+    timer=setTimeout(()=>{if(d.open&&track.isConnected)book()},500);
+   });
   }
-  if(spin.finished)spin.finished.then(settled,settled);
-  else {spin.onfinish=settled;spin.oncancel=settled;}
+  track.style.transform='translateX(-250px)';
+  requestAnimationFrame(roll);
  }catch(err){close();throw err}
 }
 w.TowerTomes={markup,draw,award,show};
