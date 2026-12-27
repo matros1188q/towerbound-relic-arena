@@ -999,7 +999,7 @@ async function nativeMobMotionJourney(browser,name,url){
   // Avoid screenshot capture while the WebKit compositor is servicing the enemy queue.
   // The actual moving frame is already captured above; keep the two cleanup gates strict.
   try{
-   await page.waitForFunction(round=>{const b=window.TowerboundBalanceQA.snapshot().battle;return b?.round>round&&b.actorType==='player'&&!b.busy&&!b.paused;},before.round,{timeout:30000,polling:150});
+   await page.waitForFunction(round=>{const b=window.TowerboundBalanceQA.snapshot().battle;return b?.round>round&&b.actor?.type==='player'&&b.isPlayerTurn===true&&!b.busy&&!b.paused&&!b.enemyQueueState;},before.round,{timeout:30000,polling:150});
    await page.waitForFunction(()=>!document.querySelector('.tb-mob-motion-rig[data-mob-pose="attack"]'),null,{timeout:6000,polling:100});
   }catch(e){console.error('MOB_CLEANUP_DIAG',name,JSON.stringify(await page.evaluate(()=>({battle:window.TowerboundBalanceQA.snapshot().battle,actor:window.TowerboundMobMotion.status(),hidden:document.hidden,focused:document.hasFocus(),button:document.querySelector('#endturn')?.textContent,rigs:document.querySelectorAll('.tb-mob-motion-rig').length}))));throw e;}
   const shot=path.join(root,'artifacts','council-'+name+'-mob-motion-after-receipt.png');
