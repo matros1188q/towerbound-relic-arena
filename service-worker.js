@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1834';
+const CACHE = 'towerbound-v1835';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -1322,17 +1322,26 @@ self.addEventListener('push', event => {
 self.addEventListener('notificationclick', event => {
   event.notification.close();
   event.waitUntil((async () => {
-    const appBase = self.registration.scope;
+    const appBase = new URL(self.registration.scope);
+    // GitHub Pages may host multiple games on the same origin. A TowerBound
+    // notification must neither navigate nor focus another game's window.
+    const inScope = value => {
+      try {
+        const url = new URL(value, appBase);
+        return url.origin === appBase.origin && url.pathname.startsWith(appBase.pathname);
+      } catch (_) { return false; }
+    };
     let destination = new URL('./', appBase);
-    try {
-      const requested = new URL(event.notification.data?.url || './', appBase);
-      if (requested.origin === self.location.origin) destination = requested;
-    } catch (_) {}
+    const requested = event.notification.data?.url || './';
+    if (inScope(requested)) destination = new URL(requested, appBase);
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const client of windows) {
-      if (!client.url || !client.url.startsWith(self.location.origin)) continue;
-      if (typeof client.navigate === 'function') await client.navigate(destination.href);
-      if (typeof client.focus === 'function') return client.focus();
+      if (!client.url || !inScope(client.url)) continue;
+      try {
+        const navigated = typeof client.navigate === 'function' ? await client.navigate(destination.href) : null;
+        const target = navigated && typeof navigated.focus === 'function' ? navigated : client;
+        if (typeof target.focus === 'function') return await target.focus();
+      } catch (_) { /* A closed or replaced window cannot block the next one. */ }
     }
     return self.clients.openWindow(destination.href);
   })());
