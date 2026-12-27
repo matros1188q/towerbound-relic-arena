@@ -1826,7 +1826,7 @@ function beginExpeditionBattle(plan,voiceFresh=false){
   const explorationNames={1:"Порог печатей",2:"Пепельные руины",3:"Залы собора",4:"Кузнечный зал",5:"Владения бездны"};
   const background=mark?"assets/ui/sections/reward-treasure-chest.jpg":world==="reflection"?"assets/ui/asset-polish/events/portal.webp":chapter===4?"assets/ui/sections/forge-lava-hall.jpg":map.biome?.background||location.src;
   let intelligence=null;try{const profile=livingEvolutionProfile(c,map);if(profile)intelligence=window.TowerboundLivingEvolution.describe(map,choices,profile.data);}catch(error){console.warn("[TowerBound] route intelligence unavailable",error);}
-  const html=V.render({map,current,choices,selected,portrait:characterPortrait(c),background,location:explorationNames[chapter]||location.name,route,goal,detail,intelligence,trials,special:specialEventReady,canSwitch:current?.status==="cleared"&&!map.completed,bossName:gate?.name||"Врата",hp:Number(c.run.playerHp),maxHp:engine.maxHp(c)});
+  const html=V.render({map,current,choices,selected,portrait:characterPortrait(c),background,location:explorationNames[chapter]||location.name,route,goal,detail,intelligence,trials,special:specialEventReady,canSwitch:current?.status==="cleared"&&!map.completed,bossName:gate?.name||"Врата",hp:Number(c.run.playerHp),maxHp:engine.maxHp(c),panel:existingOverlay?.dataset.livingPanel||""});
   if(existingOverlay?.isConnected){
    const parsed=document.createElement("template");parsed.innerHTML=html;
    const next=parsed.content.firstElementChild;
@@ -1840,7 +1840,9 @@ function beginExpeditionBattle(plan,voiceFresh=false){
      const ref=[...next.querySelectorAll(".tb-lt-card")].find(x=>x.dataset.livingChoice===card.dataset.livingChoice);
      if(ref)card.querySelector("em").textContent=ref.querySelector("em").textContent;
     }
-    for(const selector of [".tb-lt-route",".tb-lt-intelligence",".tb-lt-trials",".tb-lt-goal",".tb-lt-enter",".tb-lt-footer>small"]){
+    const sceneRoom=existingOverlay.querySelector(".tb-lt-scene-room"),newRoom=next.querySelector(".tb-lt-scene-room");
+    if(sceneRoom&&newRoom){if(sceneRoom.getAttribute("src")!==newRoom.getAttribute("src"))sceneRoom.setAttribute("src",newRoom.getAttribute("src"));sceneRoom.dataset.roomType=newRoom.dataset.roomType;}
+    for(const selector of [".tb-lt-route",".tb-lt-scene-copy",".tb-lt-intelligence",".tb-lt-trials",".tb-lt-goal",".tb-lt-enter",".tb-lt-footer>small"]){
      const from=next.querySelector(selector),to=existingOverlay.querySelector(selector);
      if(from&&to){to.innerHTML=from.innerHTML;if(selector===".tb-lt-enter"){const id=from.getAttribute("data-expedition-node");if(id)to.setAttribute("data-expedition-node",id);else to.removeAttribute("data-expedition-node");to.disabled=from.disabled;}}
     }
@@ -1854,10 +1856,15 @@ function beginExpeditionBattle(plan,voiceFresh=false){
   const overlay=document.createElement("div");overlay.className="tb-expedition-overlay tb-living-tower";
   overlay.innerHTML=html;
   overlay.addEventListener("click",event=>{
-   const button=event.target?.closest?.("button[data-living-choice],button[data-living-world],button[data-living-oath],button[data-living-ritual],button[data-living-story],button[data-faction-join]");
+   const button=event.target?.closest?.("button[data-living-choice],button[data-living-world],button[data-living-oath],button[data-living-ritual],button[data-living-story],button[data-faction-join],button[data-living-panel]");
    if(!button||button.disabled||!overlay.isConnected||live()!==c||c.run.expeditionMap!==map||document.querySelector(".tb-map-event-overlay,.tb-rest-node-overlay,.tb-victory-overlay"))return;
    event.preventDefault();event.stopPropagation();
-   if(button.hasAttribute("data-living-ritual")){
+   if(button.hasAttribute("data-living-panel")){
+    const panel=button.dataset.livingPanel;
+    if(!["route","events","runes","factions","faction:wardens","faction:archivists","faction:hunters"].includes(panel))return;
+    overlay.dataset.livingPanel=panel==="route"?"":panel;
+    renderLivingExpeditionMap(c,map,specialEventReady,overlay,false);return;
+   }else if(button.hasAttribute("data-living-ritual")){
     if(livingPreview?.id!=="boss"||trainingSession||guildRaid||dailyBossSession||towerFloorSession||battle)return;
     const offer=engine.livingRitualOffer?.(c.id);if(!offer)return;
     const result=engine.completeLivingRitual?.(c.id);if(!result)return;

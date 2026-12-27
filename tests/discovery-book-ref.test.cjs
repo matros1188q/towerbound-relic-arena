@@ -1,0 +1,27 @@
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const {createEngine}=require('../rpg-rework-v2.js'),balance=require('../configs/balance/bundle.json').configs,cards=require('../cards-expansion.js').cards;
+const E=createEngine(structuredClone(balance),{now:()=>Date.now(),random:()=>0}),hero=E.createCharacter('QA','assassin'),c=E.state.characters.find(x=>x.id===hero.id);
+E.registerDiscoveryCatalog(cards);
+const fixture={day:86400000,DAY:86400000,Date,engine:E,window:{TowerboundCards:{database:cards},TowerboundReworkUI:{discoveryIconHtml:(kind,row)=>'<img src="'+kind+'/'+row.id+'">' }},overlay:{innerHTML:'',querySelector:()=>null},metaTopBar:()=>'<header></header>',statIcons:{lock:'<svg></svg>',floors:'<svg></svg>',time:'<svg></svg>'},esc:v=>String(v??'').replace(/[<>&"']/g,''),render:()=>{}};
+vm.createContext(fixture);const s=fs.readFileSync(require.resolve('../progression-24.js'),'utf8'),start=s.indexOf('let discoveryCategory='),end=s.indexOf('// One authored catalog',start);vm.runInContext(s.slice(start,end)+'\nglobalThis.api={rows:discoveryBookRows,render:renderDiscoveryScreen,cell:discoveryCell,rec:updateDiscoveryReceipts,recent:discoveryRecent,set:(key,id)=>{discoveryCategory=key;discoveryDetail=id||null;},fresh:()=>discoveryFresh};',fixture);
+const A=fixture.api,book=()=>E.getDiscoveryBook(c.id);
+const equipped=()=>A.rows(book(),'equipment');
+assert.equal(equipped().length,315);assert.equal(new Set(equipped().map(x=>x.id)).size,315);assert.equal(equipped().filter(x=>x.classId==='assassin').length,45);
+A.render(c);assert.equal((fixture.overlay.innerHTML.match(/class="tb-discovery-cell rarity-/g)||[]).length,45);assert.doesNotMatch(fixture.overlay.innerHTML,/is-fresh/);
+const item=E.rollLoot(c,{type:'normal'},20,true,false)[0];assert(item);const key=[item.classId,item.rarity,item.slot].join('|'),entry=equipped().find(x=>x.id===key);assert(entry.found&&entry.metadata.floor===20);
+A.render(c);assert.match(fixture.overlay.innerHTML,/is-fresh/,'actual new receipt emits one discovery pulse');A.render(c);assert.doesNotMatch(fixture.overlay.innerHTML,/is-fresh/,'same receipt never pulses again');
+A.set('equipment','equipment:'+key);A.render(c);assert.match(fixture.overlay.innerHTML,/Добыча в Башне/);assert.match(fixture.overlay.innerHTML,/>20<\/dd>/);const before=JSON.stringify(E.state.account.equipmentCollection);
+assert(E.canSalvageItem(c.id,item.id).allowed);E.salvageItem(c.id,item.id,{confirmed:true});assert(!c.bag.some(x=>x.id===item.id));A.render(c);assert.equal(JSON.stringify(E.state.account.equipmentCollection),before);assert(equipped().find(x=>x.id===key).found,'archive survives losing equipment');
+const slots=['weapon','chest','head','boots','hands','amulet','offhand','ring','belt'];for(const slot of slots){const id='set-'+slot;c.bag.push({id,slot,type:'equipment',classId:'assassin',rarity:'Богоподобная',stats:{attack:1},name:slot});assert(E.recordEquipmentDiscovery(c.id,id,{source:'loot',floor:250}));}
+A.set('equipment');A.render(c);assert.match(fixture.overlay.innerHTML,/Полные комплекты 1\/35/);
+const unknown=cards.bleed_x_heavy,known=cards.bleed_x_armed;c.deck=[{...structuredClone(known),instanceId:'actual'}];E.recordCardDiscovery(c.id,known.id,{kind:'obtained',source:'reward',floor:20,instanceId:'actual'});
+E.state.account.unlockedCards=[unknown.id];E.recordCardDiscovery(c.id,unknown.id,{kind:'accessed',source:'merchant_access'});
+const rows=A.rows(book(),'cards'),found=rows.find(x=>x.id===known.id),access=rows.find(x=>x.id===unknown.id),locked=rows.find(x=>!x.revealed);
+assert(found.found&&found.revealed);assert(!access.found&&access.revealed);assert.equal(access.status,'Доступ открыт');
+assert.match(A.cell(locked),/back-classic.webp/);assert.doesNotMatch(A.cell(locked),new RegExp(locked.id));assert(!A.cell(locked).includes(cards[locked.id].name),'locked name not exposed');
+c.run.pendingRelicChoices=['steel_heart'];E.claimRelic(c.id,'steel_heart');const r=A.rows(book(),'relics').find(x=>x.id==='steel_heart');assert(r.found&&r.description.includes('10 брони'));assert.equal(A.rows(book(),'relics').length,Object.keys(E.RELICS_DATABASE).length);
+A.set('relics','relics:steel_heart');A.render(c);assert.match(fixture.overlay.innerHTML,/Награда за босса/);assert.match(fixture.overlay.innerHTML,/10 брони/);assert.match(fixture.overlay.innerHTML,/Неизвестен/);
+const old=JSON.stringify(E.state.account.discoveryBook);A.render(c);assert.equal(JSON.stringify(E.state.account.discoveryBook),old,'presentation is read-only');
+assert(!A.recent({metadata:{source:'restored_owned',firstAt:null}}));
+console.log('PASS 315 real archetypes / 45 per class, actual first receipt and pulse once, retained archive, accessed vs obtained, locked card back no spoilers, real relic effect and receipt');

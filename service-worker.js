@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1772';
+const CACHE = 'towerbound-v1773';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -303,9 +303,10 @@ const SHELL = [
   './living-tower-evolution.js?v=1704',
   './living-tower-combat-rules.js?v=1666',
   './living-tower-adventures.js?v=1674',
-  './living-tower-view.js?v=894a9b93a',
+  './living-tower-view.js?v=1773',
   './aaa-onboarding.css?v=1707',
   './living-tower.css?v=1704',
+  './living-reference.css?v=1773',
   './gothic-art.css?v=1662',
   './towerbound-reference-map-assets.css?v=15',
   './art/assets/TowerBound_UI_Assets/map-custom/map-node-sprite.jpg',
@@ -833,7 +834,7 @@ const SHELL = [
   './assets/audio/gameplay/enemy-sfx-resolver.js?v=1754',
   './aaa-tower-ambience.js?v=1754',
   './aaa-gameplay-sfx.js?v=1754',
-  './rpg-rework-ui.js?v=1772',
+  './rpg-rework-ui.js?v=1773',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',
@@ -850,7 +851,7 @@ const SHELL = [
   './assassin-2d-rig.js?v=1684',
   './class-2d-rigs.js?v=1684',
   './assets/vfx/physical-slash.svg',
-  './progression-24.js?v=1772',
+  './progression-24.js?v=1773',
   './social-endgame.js?v=1768',
   './citadel.css?v=1760',
   './citadel-night-shell.css?v=1766',
@@ -863,7 +864,9 @@ const SHELL = [
   './development-workshop-ref.css?v=1772',
   './hero-hall.css?v=1772',
   './lore-exact.css?v=1772',
-  './character-deck-reference.css?v=1772',
+  './progress-exact.css?v=1773',
+  './discovery-book-ref.css?v=1773',
+  './character-deck-reference.css?v=1773',
   './assets/ui/citadel.webp',
   './towerbound-friends.js?v=1767',
   './endgame-systems.js?v=1763',
