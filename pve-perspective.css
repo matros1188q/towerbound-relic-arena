@@ -133,8 +133,10 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new
 @media(prefers-reduced-motion:no-preference){html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-perspective-pve .new-enemy-img[class*="tb-enemy-attack-"]{animation:tbPerspectiveEnemyLunge .42s ease-in-out!important}html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-perspective-pve .new-enemy-img.tb-enemy-hit-react:not(.tb-actor-death){animation:tbPerspectiveEnemyHit .3s ease-out!important}}
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-perspective-pve .tb-perspective-footer .tb-log-title{width:100%!important;max-width:none!important;overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;text-align:center!important;font-size:9px!important;letter-spacing:0!important}
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap.tb-perspective-pve .new-hero-stage-img{pointer-events:auto!important}
-@keyframes tbRearPerspectiveIdle{0%,100%{translate:0 0;scale:1}50%{translate:0 -1.2%;scale:1.006}}
-@media(prefers-reduced-motion:no-preference){html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-perspective-pve .new-hero-stage[data-hero-rear="true"] .new-hero-stage-img:not([class*="tb-attack-"]):not(.tb-hero-hit-react):not(.tb-actor-death):not(.tb-hero-victory-pose){animation:tbRearPerspectiveIdle 3.2s ease-in-out infinite!important}}
+/* Resting breath is grounded at the sole line; no repeated hovering. Three
+   gentle cycles are bounded and resume only after the actual combat pose. */
+@keyframes tbRearPerspectiveIdle{0%,100%{translate:0 0;scale:1 1}42%{translate:0 0;scale:1.006 1.012}70%{translate:0 0;scale:1.003 1.006}}
+@media(prefers-reduced-motion:no-preference){html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-perspective-pve .new-hero-stage[data-hero-rear="true"] .new-hero-stage-img:not([class*="tb-attack-"]):not(.tb-hero-hit-react):not(.tb-actor-death):not(.tb-hero-victory-pose){animation:tbRearPerspectiveIdle 3.6s ease-in-out 3!important;transform-origin:50% 97%!important}}
 
 /* Native, bounded magic trail: actual accepted card, no extra viewport canvas. */
 .tb-rear-cast-effect{position:fixed;z-index:1000010;display:block;pointer-events:none;opacity:0;will-change:transform,opacity}
@@ -258,4 +260,16 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new
 }
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap.tb-perspective-pve>:is(.tb-ve-particles,.tb-visual-embers){
  position:absolute!important;inset:0!important;display:none!important;pointer-events:none!important;contain:strict!important;
+}
+
+@keyframes tbGroundedHeroVictory{
+ 0%{opacity:.55;scale:.98 .98;rotate:-1deg}
+ 24%{opacity:1;scale:1.012 1.035;rotate:0deg}
+ 62%{opacity:1;scale:1.004 1.012;rotate:.4deg}
+ 100%{opacity:1;scale:1 1;rotate:0deg}
+}
+@media(prefers-reduced-motion:no-preference){
+ html body:not(.tbp-low-effects):not(.tbv2199-low) .tb-cine-victory .tb-victory-hero-art{
+  animation:tbGroundedHeroVictory 1.05s ease-out both!important;transform-origin:50% 100%!important;
+ }
 }

@@ -11,9 +11,9 @@ test('all approved rear art profiles resolve with ordered joint geometry',()=>{
 test('attack has independent torso and head rotation, lower body stays fixed',()=>{
  for(const classId of ['assassin','destroyer','dragonkin','bishop','duelist','elemental','shaman']){
   const frames=S.poseFrames(classId,'attack','');
-  assert.equal(frames.torso.length,5);assert.equal(frames.head.length,5);
+  assert.ok(frames.torso.length>=5);assert.ok(frames.head.length>=5);assert.ok(frames.torso.every((f,i)=>i===0||f.offset>frames.torso[i-1].offset));
   assert.ok(frames.torso.some(f=>f.transform!=='none'));
-  assert.notDeepEqual(frames.torso,frames.head);assert.equal(frames.torso[4].transform,'none');
+  assert.notDeepEqual(frames.torso,frames.head);assert.equal(frames.torso.at(-1).transform,'none');
  }
 });
 test('enemy unknown art stays readable via fallback, humanoid profile allows joints',()=>{

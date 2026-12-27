@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1807';
+const CACHE = 'towerbound-v1808';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -246,7 +246,7 @@ const SHELL = [
   './visual210-final-polish.js?v=1',
   './visual210-final-polish.css?v=1647',
   // visual210 phase 4 end
-  './arena-light.js?v=1802',
+  './arena-light.js?v=1808',
   './tactical-council.css?v=1',
   './mobile-home-layout.css?v=4',
   './community-shared-reference-pass.css?v=1',
@@ -774,16 +774,16 @@ const SHELL = [
   './pve-world-art.css?v=1755',
   './chronicle-shop-art.css?v=1757',
   './pve-perspective.js?v=1807',
-  './aaa-perspective-motion.js?v=1799',
+  './aaa-perspective-motion.js?v=1808',
   './pve-cinema.js?v=1799',
-  './aaa-perspective-motion.css?v=1707',
+  './aaa-perspective-motion.css?v=1808',
   './pve-cinema.css?v=1799',
   './assets/ui/visual210/symbols/idol.webp',
   './assets/ui/main-menu/v2/swords-crossed.png',
   './assets/ui/visual210/symbols/fireball.webp',
   './assets/ui/visual210/symbols/lightning.webp',
   './assets/ui/visual210/symbols/nature.webp',
-  './pve-perspective.css?v=1802',
+  './pve-perspective.css?v=1808',
   './assets/ui/pve-perspective-hud/hud-wing.webp',
   './assets/ui/pve-perspective-hud/hud-medallion.webp',
   './assets/ui/pve-perspective-hud/draw-deck.webp',
@@ -836,7 +836,7 @@ const SHELL = [
   './assets/audio/gameplay/enemy-sfx-resolver.js?v=1754',
   './aaa-tower-ambience.js?v=1754',
   './aaa-gameplay-sfx.js?v=1754',
-  './rpg-rework-ui.js?v=1807',
+  './rpg-rework-ui.js?v=1808',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',

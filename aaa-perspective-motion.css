@@ -11,5 +11,5 @@ html body #tbRpg#tbRpg .tb-perspective-pve img.tb-aaa-segment-original{
 @media(prefers-reduced-motion:reduce){.tb-perspective-pve .tb-aaa-motion-rig{display:none!important}html body #tbRpg#tbRpg .tb-perspective-pve img.tb-aaa-segment-original{opacity:1!important;}}
 /* Only traced visible arm silhouettes are separated; their whole weapon
    remains in the arm mask. Nested cut masks remove original distal pixels. */
-.tb-perspective-pve .tb-aaa-motion-arm{z-index:3}
+.tb-perspective-pve .tb-aaa-motion-arm,.tb-perspective-pve .tb-aaa-motion-rigid-weapon{z-index:3}
 .tb-perspective-pve .tb-aaa-motion-cut{z-index:0}

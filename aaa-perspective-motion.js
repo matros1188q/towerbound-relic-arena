@@ -20,10 +20,59 @@ const ARMS=Object.freeze({
  'female-duelist-dual_swords':{pivot:[64,23],points:[[58,14],[78,15],[86,30],[100,64],[100,87],[91,82],[73,61],[68,54],[66,48],[64,39],[60,31],[58,22]]},
  'male-elemental':{pivot:[64,25],points:[[58,17],[78,16],[88,31],[94,51],[90,59],[81,60],[75,55],[71,48],[68,40],[63,32],[58,25]]},
  'male-destroyer':{pivot:[66,23],points:[[58,14],[83,13],[89,28],[96,53],[88,64],[74,65],[73.5,55],[70,51],[68.5,46],[69,39],[65,32],[58,23]]},
- 'female-destroyer-fists':{pivot:[65,20],points:[[55,12],[80,10],[88,26],[88,30],[100,34],[100,57],[81,58],[80,52],[76,45],[70,39],[65,34],[63,28],[58,23],[55,20]]}
+ 'female-destroyer-fists':{pivot:[65,20],points:[[55,12],[80,10],[88,26],[88,30],[100,34],[100,57],[81,58],[80,52],[76,45],[70,39],[65,34],[63,28],[58,23],[55,20]]},
+ // Additional separated limb silhouettes traced over the actual rear assets.
+ 'female-assassin-execution':{pivot:[66,20],points:[[59,15],[69,13],[75,19],[73,31],[74,36],[76,40],[78,50],[85,54],[85,61],[100,84],[100,91],[89,83],[75,61],[72,58],[69,54],[70,50],[67,45],[64,37],[62,29],[59,22]]},
+ 'male-destroyer-greatsword':{pivot:[54,18],points:[[44,12],[53,9],[65,15],[68,28],[64,34],[68,42],[70,52],[78,54],[76,62],[100,91],[100,99],[85,94],[66,67],[62,65],[60,59],[59,54],[57,46],[55,38],[52,30],[48,24]]},
+ 'male-destroyer-fists':{pivot:[70,20],points:[[61,11],[76,9],[88,15],[86,27],[80,31],[84,35],[96,31],[100,45],[93,50],[100,60],[88,65],[77,60],[73,50],[70,45],[68,35],[65,27],[61,22]]},
+ 'male-elemental-darkness':{pivot:[71,20],points:[[58,14],[80,14],[88,23],[80,28],[81,33],[87,38],[98,45],[99,55],[92,57],[81,51],[76,41],[70,33],[64,26],[60,20]]},
+ 'male-elemental-earth':{pivot:[70,20],points:[[58,14],[80,14],[86,21],[80,30],[81,34],[88,39],[96,45],[100,47],[100,55],[92,57],[86,53],[80,45],[73,37],[68,29],[62,23]]},
+ 'male-elemental-water':{pivot:[70,19],points:[[58,14],[80,13],[86,24],[81,31],[83,35],[90,37],[99,46],[99,55],[90,58],[86,53],[81,47],[76,40],[70,32],[63,25]]},
+ 'male-duelist-rapier':{side:"left",pivot:[45,20],points:[[38,14],[52,13],[54,25],[46,38],[43,46],[39,53],[42,55],[43,63],[35,63],[3,92],[0,92],[8,82],[32,59],[31,55],[33,50],[35,42],[37,32],[38,24]]},
+ 'female-duelist-rapier':{side:"left",pivot:[40,23],points:[[33,16],[47,15],[49,23],[43,32],[40,36],[40,43],[35,51],[37,57],[33,62],[5,98],[0,99],[5,85],[26,60],[26,54],[28,49],[29,40],[31,32],[32,24]]},
+ 'male-dragonkin-fire_dragon':{side:"left",pivot:[44,23],points:[[40,18],[53,19],[53,27],[46,36],[43,43],[42,51],[40,55],[48,59],[42,64],[34,65],[8,90],[0,93],[0,85],[27,58],[27,53],[31,48],[31,42],[34,35],[35,28]]},
+ 'female-dragonkin-fire_dragon':{side:"left",pivot:[46,23],points:[[37,18],[53,19],[53,27],[46,36],[44,43],[42,51],[40,55],[47,58],[43,62],[34,65],[9,96],[0,99],[0,87],[10,68],[16,61],[10,56],[10,49],[12,44],[22,43],[26,49],[31,44],[34,36],[37,29]]}
 });
 // Only silhouettes inspected in native contact/follow-through are released.
-const RELEASED_ARM_PROFILES=new Set(['male-assassin','male-assassin-bleed','male-assassin-poison','male-assassin-execution','male-duelist','male-duelist-dual_swords','female-duelist-dual_swords','male-elemental','male-destroyer','female-destroyer-fists']);
+const RELEASED_ARM_PROFILES=new Set(Object.keys(ARMS));
+// Hand calibrated on every current approved rear silhouette: body axis, belt
+// position, neck, left/right head edges. Weapon tips must not bias the axis.
+const HERO_GEOMETRY=Object.freeze({
+ 'female-assassin':[51,49,22,36,66],'female-assassin-bleed':[51,49,23,34,65],'female-assassin-execution':[51,42,21,38,66],'female-assassin-poison':[50,48,23,34,65],
+ 'male-assassin':[49,47,24,38,62],'male-assassin-bleed':[51,42,20,37,64],'male-assassin-execution':[50,42,20,37,65],'male-assassin-poison':[50,42,20,37,65],
+ 'female-bishop':[56,49,29,43,69],'female-bishop-buffs':[56,48,26,42,68],'female-bishop-exorcism':[56,48,26,42,69],'female-bishop-healing':[56,48,26,42,68],
+ 'male-bishop':[52,51,29,41,65],'male-bishop-buffs':[59,49,20,48,69],'male-bishop-exorcism':[58,49,20,47,69],'male-bishop-healing':[58,49,20,47,69],
+ 'female-dragonkin':[56,45,20,40,73],'female-dragonkin-black_dragon':[57,46,19,43,75],'female-dragonkin-fire_dragon':[57,46,19,43,75],'female-dragonkin-ice_dragon':[57,46,19,43,75],
+ 'male-dragonkin':[53,48,21,40,66],'male-dragonkin-black_dragon':[58,45,21,43,74],'male-dragonkin-fire_dragon':[61,45,22,46,77],'male-dragonkin-ice_dragon':[61,45,22,45,77],
+ 'female-destroyer':[55,41,18,42,68],'female-destroyer-fists':[51,43,18,38,64],'female-destroyer-greatsword':[51,43,18,38,64],'female-destroyer-wand_shield':[47,42,18,35,62],
+ 'male-destroyer':[51,47,20,39,65],'male-destroyer-fists':[50,43,17,37,62],'male-destroyer-greatsword':[39,44,17,28,53],'male-destroyer-wand_shield':[39,44,18,28,54],
+ 'female-duelist':[53,42,18,41,65],'female-duelist-dual_swords':[50,42,17,38,62],'female-duelist-rapier':[57,42,18,45,70],'female-duelist-sword_shield':[54,42,18,42,67],
+ 'male-duelist':[52,43,19,40,65],'male-duelist-dual_swords':[51,43,17,39,63],'male-duelist-rapier':[64,43,17,51,76],'male-duelist-sword_shield':[47,43,18,35,61],
+ 'female-elemental':[47,45,23,35,62],'female-elemental-darkness':[47,43,22,34,61],'female-elemental-earth':[47,43,22,34,61],'female-elemental-water':[48,43,22,35,62],
+ 'male-elemental':[51,45,20,39,63],'male-elemental-darkness':[50,43,15,38,62],'male-elemental-earth':[50,43,15,38,62],'male-elemental-water':[50,43,15,38,62],
+ 'female-shaman':[50,46,22,37,64],'female-shaman-dark_gods':[40,45,21,26,55],'female-shaman-nature':[41,45,23,27,56],'female-shaman-spirits':[41,46,24,27,56],
+ 'male-shaman':[51,47,24,39,64],'male-shaman-dark_gods':[64,48,22,50,78],'male-shaman-nature':[67,49,25,53,81],'male-shaman-spirits':[60,49,24,46,73]
+});
+// Full-height shafts occupy distinct outer strips. These are rigid children of
+// the moving upper body, not invented independently articulated wrists.
+const WEAPON_STRIPS=Object.freeze({
+ 'female-bishop':[[16,0],[34,0],[34,23],[29,36],[30,43],[30,96],[22,99],[20,42],[20,26],[16,18]],
+ 'female-bishop-buffs':[[1,0],[24,0],[23,20],[17,28],[17,98],[8,98],[8,27],[1,19]],
+ 'female-bishop-exorcism':[[1,0],[24,0],[23,20],[17,28],[17,98],[8,98],[8,27],[1,19]],
+ 'female-bishop-healing':[[1,0],[24,0],[23,20],[17,28],[17,98],[8,98],[8,27],[1,19]],
+ 'male-bishop':[[11,0],[32,0],[32,20],[26,29],[25,98],[16,98],[16,29],[11,22]],
+ 'male-bishop-buffs':[[0,0],[29,0],[27,21],[18,29],[18,98],[8,98],[8,28],[0,20]],
+ 'male-bishop-exorcism':[[0,0],[29,0],[27,21],[18,29],[18,98],[8,98],[8,28],[0,20]],
+ 'male-bishop-healing':[[0,0],[29,0],[27,21],[18,29],[18,98],[8,98],[8,28],[0,20]],
+ 'female-elemental':[[73,0],[90,0],[90,19],[84,28],[85,88],[78,91],[77,28],[73,19]],
+ 'female-elemental-darkness':[[74,0],[94,0],[94,20],[85,30],[85,92],[79,92],[78,30],[74,20]],
+ 'female-elemental-earth':[[74,0],[94,0],[94,20],[85,30],[85,92],[79,92],[78,30],[74,20]],
+ 'female-elemental-water':[[74,0],[94,0],[94,20],[85,30],[85,92],[79,92],[78,30],[74,20]],
+ 'female-shaman':[[66,2],[90,2],[90,26],[81,39],[78,60],[75,96],[66,96],[69,58],[73,35],[68,26]],
+ 'female-shaman-dark_gods':[[73,0],[100,0],[100,31],[89,36],[85,44],[75,78],[65,78],[73,55],[77,42],[78,30],[70,24]],
+ 'female-shaman-nature':[[68,0],[98,0],[96,30],[83,37],[76,60],[70,97],[60,97],[66,58],[72,35],[67,26]],
+ 'female-shaman-spirits':[[76,0],[100,0],[98,26],[88,40],[80,57],[72,82],[71,98],[59,98],[70,56],[79,35],[74,25]]
+});
 const CLASSES=Object.freeze({
  assassin:{kind:'dagger',symbol:'blood',color:'#ef7189',wind:-7,strike:11,follow:4,head:-4,hip:.53,neck:.25}, 
  destroyer:{kind:'shockwave',symbol:'axe',color:'#ffcb86',wind:-8,strike:9,follow:3,head:-3,hip:.52,neck:.22},
@@ -54,6 +103,11 @@ function profileFor(src,options={}){
  if(!bounds)bounds=[10,4,90,96]; 
  const [left,top,right,bottom]=bounds,span=right-left,height=bottom-top;
  if(span<15||height<35)return null;
+ if(hero&&HERO_GEOMETRY[key]){
+  const [cx,hip,neck,headLeft,headRight]=HERO_GEOMETRY[key],arm=RELEASED_ARM_PROFILES.has(key)?ARMS[key]:null;
+  const weapon=!arm&&WEAPON_STRIPS[key]?{points:WEAPON_STRIPS[key]}:null;
+  return {cx,hip,neck,headLeft,headRight,bottom,hero,key,heroGeometry:true,arm,weapon};
+ }
  const x=CLASSES[who]||{hip:.54,neck:.24},cx=(left+right)/2;
  // Staff/shield silhouettes extend laterally. Only the central hood/head is 
  // isolated; outer pixels are owned by the torso, never independently severed.
@@ -74,11 +128,62 @@ const ARM_BEATS=Object.freeze({
  'destroyer.greatsword':[[.28,-10],[.55,13],[.78,5]],
  'destroyer.fists':[[.17,-6],[.35,11],[.57,5],[.70,1]],
  'destroyer.wand_shield':[[.20,-3],[.45,7],[.72,2]],
+ 'bishop.buffs':[[.25,4],[.46,-5],[.68,-2]],'bishop.healing':[[.30,6],[.51,-4],[.75,-1]],'bishop.exorcism':[[.24,4],[.43,-8],[.67,-3]],
+ 'dragonkin.black_dragon':[[.27,-8],[.50,10],[.76,3]],'dragonkin.fire_dragon':[[.23,-8],[.47,12],[.72,4]],'dragonkin.ice_dragon':[[.24,-5],[.49,8],[.78,1]],
+ 'elemental.darkness':[[.26,6],[.48,-11],[.73,-3]],'elemental.earth':[[.30,-6],[.55,9],[.80,3]],'elemental.water':[[.20,4],[.37,-7],[.56,6],[.76,2]],
+ 'shaman.dark_gods':[[.28,-7],[.53,10],[.78,4]],'shaman.nature':[[.24,4],[.50,-6],[.75,-2]],'shaman.spirits':[[.23,5],[.45,-8],[.70,-3]],
  assassin:[[.21,-7],[.41,12],[.68,3]],duelist:[[.22,-7],[.44,11],[.71,3]],destroyer:[[.27,-10],[.52,13],[.77,5]],
  bishop:[[.28,-4],[.49,8],[.71,2]],dragonkin:[[.24,-8],[.46,12],[.73,4]],elemental:[[.25,-5],[.49,10],[.72,5]],shaman:[[.27,-7],[.51,10],[.76,3]]
 });
 const transform=(deg,x=0,y=0)=>deg||x||y?'translate('+x+'%, '+y+'%) rotate('+deg+'deg)':'none';
-function poseFrames(classId,mode,branch,enemy=false){
+// Timing of anticipation/contact/follow-through and the actual upper body
+// angles differ for every class/discipline. Values stay in the local rig;
+// boots never translate, and asymmetric staff silhouettes use less travel.
+const HERO_STYLE=Object.freeze({
+ assassin:[.18,.38,.72,-7,11,3,1.3,1], 'assassin.bleed':[.14,.33,.79,-6,9,3,1.1,2], 'assassin.poison':[.18,.39,.70,-4,8,2,1.6,0], 'assassin.execution':[.29,.55,.80,-10,12,5,1.2,0],
+ bishop:[.28,.51,.76,4,-6,-2,-.6,0], 'bishop.buffs':[.31,.53,.78,5,-4,-1,-.4,0], 'bishop.healing':[.32,.56,.81,4,-5,1,-.3,0], 'bishop.exorcism':[.23,.46,.74,5,-9,-3,-.9,0],
+ dragonkin:[.25,.48,.75,-6,10,3,1.0,0], 'dragonkin.black_dragon':[.31,.53,.79,-7,10,4,.9,0], 'dragonkin.fire_dragon':[.27,.49,.76,-8,12,4,1.2,0], 'dragonkin.ice_dragon':[.22,.47,.79,-5,8,1,.6,0],
+ destroyer:[.28,.53,.80,-8,10,3,1.3,0], 'destroyer.fists':[.15,.35,.72,-7,10,3,1.5,2], 'destroyer.greatsword':[.34,.59,.84,-10,12,5,1.3,0], 'destroyer.wand_shield':[.20,.46,.74,-4,7,2,.6,0],
+ duelist:[.16,.37,.70,-5,9,-2,1.6,0], 'duelist.dual_swords':[.15,.34,.76,-7,10,-3,1.3,2], 'duelist.rapier':[.17,.40,.73,-3,7,1,1.9,0], 'duelist.sword_shield':[.22,.45,.77,-5,7,2,.9,0],
+ elemental:[.29,.52,.78,4,-8,-2,-.6,0], 'elemental.darkness':[.32,.55,.80,6,-10,-3,-.8,0], 'elemental.earth':[.32,.59,.83,-6,7,3,.8,0], 'elemental.water':[.20,.40,.75,3,-7,2,-.5,1],
+ shaman:[.27,.51,.78,-5,7,3,.8,0], 'shaman.dark_gods':[.31,.55,.80,-7,10,4,.9,0], 'shaman.nature':[.26,.50,.78,4,-6,-1,-.4,0], 'shaman.spirits':[.24,.47,.77,5,-8,-2,-.6,0]
+});
+function heroPoseFrames(classId,mode,branch,options={}){
+ const p=effectProfile(classId,branch),key=classId+'.'+branch,
+  [windAt,hitAt,settleAt,wind,contact,follow,reach,series]=HERO_STYLE[key]||HERO_STYLE[classId];
+ const step=(o,deg,x=0,y=0)=>({offset:o,transform:transform(deg,x,y)}),zero=()=>step(0,0),end=()=>step(1,0),
+  light=['assassin','duelist'].includes(classId),heavy=['destroyer','dragonkin'].includes(classId),caster=['bishop','elemental','shaman'].includes(classId),
+  rigid=options.rigid ? .82 : 1,side=options.armSide==='left'?-1:1,torso=(o,deg,x=0,y=0)=>step(o,clamp(deg*rigid,-11,11),x*rigid,y),arm=(o,deg)=>step(o,clamp(deg*side,-14,14));
+ const pair=(torsoKeys,headKeys,armKeys)=>({torso:[zero(),...torsoKeys,end()],head:[zero(),...headKeys,end()],arm:[zero(),...armKeys,end()]});
+ if(mode==='evade')return pair(
+  [torso(.16,-4,-.3,.5),torso(.35,light?-11:heavy?-7:-9,-1.7,1.8),torso(.59,-5,-.6,.6),torso(.83,1,0,0)],
+  [step(.20,3,-.3,.5),step(.40,light?8:6,-.4,.9),step(.67,2,0,.2)],
+  [arm(.18,-4),arm(.39,-11),arm(.70,-3)]);
+ if(mode==='hit')return pair(
+  [torso(.14,heavy?-3:-5,-.7,.3),torso(.31,light?-8:heavy?-5:-7,-1.1,.8),torso(.58,2,.3,0),torso(.80,-1)],
+  [step(.23,4,0,.1),step(.42,heavy?4:6,-.3,.4),step(.71,-1)],
+  [arm(.18,-3),arm(.36,-6),arm(.67,2)]);
+ if(mode==='block')return pair(
+  [torso(.19,heavy?-3:-5,-.4,.4),torso(.40,heavy?-6:-7,-.6,1),torso(.66,-4,-.2,.5),torso(.85,1)],
+  [step(.23,3,0,.3),step(.47,5,0,.6),step(.74,1)],
+  [arm(.20,-7),arm(.43,-11),arm(.68,-6)]);
+ if(mode==='support')return pair(
+  [torso(.20,caster?3:-3,-.2,.3),torso(.43,caster?-5:4,caster?-.3:.4,-.6),torso(.67,caster?-3:2,0,-.2),torso(.84,1)],
+  [step(.26,-2,0,.1),step(.48,caster?-4:3,0,-.2),step(.76,1)],
+  [arm(.23,caster?5:-4),arm(.48,caster?-8:7),arm(.75,2)]);
+ const strength=mode==='ultimate'?1.13:mode==='finisher'?1.08:1;
+ const torsoKeys=[torso(windAt,wind*strength,-.5,.4),torso(hitAt,contact*strength,reach,-1)];
+ if(series){
+  const turn=hitAt+(settleAt-hitAt)*.36,second=hitAt+(settleAt-hitAt)*.73;
+  torsoKeys.push(torso(turn,series===2?-3:2,.25,.3),torso(second,contact*.75,reach*.72,-.55));
+ }
+ torsoKeys.push(torso(settleAt,follow*strength,reach*.36,-.25),torso(Math.min(.96,settleAt+(1-settleAt)*.55),-.8,0,0));
+ const headKeys=[step(Math.min(windAt+.04,hitAt-.03),-p.head*.55,0,.1),step(hitAt+.025,p.head*.95,.2,-.25),step(settleAt+.02,p.head*.25,.05,0)];
+ const beats=ARM_BEATS[key]||ARM_BEATS[classId]||[[.25,-5],[.5,9],[.75,3]];
+ return pair(torsoKeys,headKeys,beats.map(([offset,rotation])=>arm(offset,rotation*strength)));
+}
+function poseFrames(classId,mode,branch,enemy=false,options={}){
+ if(!enemy&&CLASSES[classId])return heroPoseFrames(classId,mode,branch,options);
  const p=effectProfile(classId,branch)||{wind:-4,strike:6,follow:2,head:-2};
  const dir=enemy?-1:1, frame=(offset,deg,x,y)=>({offset,transform:transform(deg*dir,x*dir,y)});
  // Shoulder/waist lean with grounded boots; no whole-sprite slide or false hit.
@@ -119,6 +224,11 @@ function armHole(arm){
  const shape='polygon(evenodd,0% 0%,100% 0%,100% 100%,0% 100%,0% 0%,'+out.map(pair).join(',')+','+pair(out[0])+',0% 0%)';
  return w.CSS?.supports?.('clip-path',shape)?shape:null;
 }
+function weaponHole(weapon){
+ const points=weapon?.points;if(!points||points.length<4)return null;
+ const shape='polygon(evenodd,0% 0%,100% 0%,100% 100%,0% 100%,0% 0%,'+points.map(pair).join(',')+','+pair(points[0])+',0% 0%)';
+ return w.CSS?.supports?.('clip-path',shape)?shape:null;
+}
 function makeLayer(parent,src,cls,mask,origin,cut){
  const n=d.createElement(cut?'span':'i');n.className='tb-aaa-motion-part '+cls;
  n.style.clipPath=mask;n.style.transformOrigin=origin;parent.append(n);
@@ -137,7 +247,7 @@ function attach(img,profile){
  img.classList.add('tb-aaa-segment-original');
  const box=objectRect(img,parent);if(!box){img.classList.remove('tb-aaa-segment-original');return null;}
  Object.assign(node.style,{left:box.x+'px',top:box.y+'px',width:box.width+'px',height:box.height+'px',zIndex:w.getComputedStyle(img).zIndex||'2'});
- const source=img.currentSrc||img.src,p=profile,h=px(p.hip),n=px(p.neck),l=px(p.headLeft),r=px(p.headRight),overlap=px(Math.max(0,p.hip-2.8)),cut=p.arm?armHole(p.arm):null;
+ const source=img.currentSrc||img.src,p=profile,h=px(p.hip),n=px(p.neck),l=px(p.headLeft),r=px(p.headRight),overlap=px(Math.max(0,p.hip-(p.heroGeometry?4:2.8))),cut=p.arm?armHole(p.arm):p.weapon?weaponHole(p.weapon):null;
  const low=makeLayer(node,source,'tb-aaa-motion-legs','polygon(0 '+overlap+',100% '+overlap+',100% 100%,0 100%)','50% '+h,cut);
  const upper=d.createElement('span');upper.className='tb-aaa-motion-upper';upper.style.transformOrigin=px(p.cx)+' '+h;node.append(upper);
  // Notched torso preserves both sides of long weapons near the head. Lower
@@ -145,15 +255,16 @@ function attach(img,profile){
  const mask='polygon(0 0,'+l+' 0,'+l+' '+n+','+r+' '+n+','+r+' 0,100% 0,100% '+h+',0 '+h+')';
  makeLayer(upper,source,'tb-aaa-motion-torso',mask,px(p.cx)+' '+h,cut);
  const head=makeLayer(upper,source,'tb-aaa-motion-head','polygon('+l+' 0,'+r+' 0,'+r+' '+px(p.neck+1.5)+','+l+' '+px(p.neck+1.5)+')',px(p.cx)+' '+n);
- const arm=cut?makeLayer(upper,source,'tb-aaa-motion-arm',polygon(p.arm.points),pair(p.arm.pivot)):null;
- if(arm)node.dataset.rigMode='articulated-arm';
+ const arm=cut&&p.arm?makeLayer(upper,source,'tb-aaa-motion-arm',polygon(p.arm.points),pair(p.arm.pivot)):null;
+ const weapon=cut&&p.weapon?makeLayer(upper,source,'tb-aaa-motion-rigid-weapon',polygon(p.weapon.points),px(p.cx)+' '+h):null;
+ if(arm)node.dataset.rigMode='articulated-arm';else if(weapon)node.dataset.rigMode='articulated-weapon';
  parent.append(node);const opacityValue=img.style.getPropertyValue('opacity'),opacityPriority=img.style.getPropertyPriority('opacity');img.style.setProperty('opacity','0','important');const a={node,clips:[],head,upper,low,arm,timer:0,opacityValue,opacityPriority};active.set(img,a);painted++;return a;
 }
 function onAnimation(e){
  const img=e.target;if(!img?.matches?.(selector)||blocked())return;
  const hero=img.classList.contains('new-hero-stage-img'),parent=img.parentElement,name=String(e.detail?.className||'');
- const attack=hero?name.startsWith('tb-attack-'):name.startsWith('tb-enemy-attack-'),hit=/tb-(?:hero|enemy)-hit-react/.test(name),evade=hero&&name==='tb-hero-evade';
- if(!attack&&!hit&&!evade){if(/death|victory/.test(name))stop(img);return;}
+ const attack=hero?name.startsWith('tb-attack-'):name.startsWith('tb-enemy-attack-'),hit=/tb-(?:hero|enemy)-hit-react/.test(name),evade=hero&&name==='tb-hero-evade',support=hero&&name==='tb-hero-support';
+ if(!attack&&!hit&&!evade&&!support){if(/death|victory/.test(name))stop(img);return;}
  // If the original receipt is already half spent, preserve native fallback
  // rather than adding a late pose to a slow mobile frame.
  if(finite(e.detail?.elapsed)>Math.max(160,finite(e.detail?.duration,400)*.5))return;
@@ -171,20 +282,22 @@ function onAnimation(e){
   return;
  }
  const a=attach(img,profile);if(!a)return;
- const mode=evade?'evade':attack?'attack':'hit',frames=poseFrames(classId,mode,branch,!hero);
+ const technique=hero?String(img.dataset?.tbTechnique||''):'';
+ const mode=evade?'evade':support?'support':attack?'attack':hero&&technique==='block'?'block':'hit',motionMode=hero&&attack&&['ultimate','finisher'].includes(technique)?technique:mode,frames=poseFrames(classId,motionMode,branch,!hero,{armSide:profile.arm?.side||'right',rigid:!!profile.weapon});
  const duration=clamp(finite(e.detail?.duration,attack?600:400),250,850),elapsed=clamp(finite(e.detail?.elapsed),0,duration-50);
  try{for(const [part,keys] of [[a.upper,frames.torso],[a.head,frames.head],...(a.arm?[[a.arm,frames.arm]]:[])]){
   const clip=part.animate(keys,{duration,easing:'linear',fill:'both'});clip.currentTime=Math.max(elapsed,attack?duration*.10:0);a.clips.push(clip);
  }}catch(_){stop(img);return;}
- a.node.dataset.rigPose=mode;a.node.dataset.rigClass=classId||e.detail?.morphology||'enemy';
+ a.node.dataset.rigPose=mode;if(hero)a.node.dataset.rigTechnique=motionMode;a.node.dataset.rigClass=classId||e.detail?.morphology||'enemy';
  a.timer=setTimeout(()=>stop(img),Math.max(50,duration-elapsed)+70);
 }
 function evade(img){if(!img?.isConnected||blocked())return false;onAnimation({target:img,detail:{className:'tb-hero-evade',duration:460,elapsed:0}});return true;}
+function support(img){if(!img?.isConnected||blocked())return false;onAnimation({target:img,detail:{className:'tb-hero-support',duration:560,elapsed:0}});return true;}
 function sync(host){
  if(host!==lastHost){prune();lastHost=host;}
  if(!host||blocked())clear();
 }
 function status(){prune();return {active:active.size,cap:CAP,painted,canvas:0,maxParts:CAP*4};}
 if(d){d.addEventListener('tb:combat-animation',onAnimation,true);d.addEventListener('visibilitychange',()=>{if(d.hidden)clear()});w.addEventListener?.('pagehide',clear);motion?.addEventListener?.('change',()=>{if(blocked())clear()});w.addEventListener?.('resize',clear,{passive:true});}
-return Object.freeze({profileFor,poseFrames,effectProfile,evade,sync,clear,status});
+return Object.freeze({profileFor,poseFrames,effectProfile,evade,support,sync,clear,status});
 });

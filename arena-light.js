@@ -98,6 +98,8 @@
   // This method is called only after the actual played-card receipt.
   if(hero()?.closest('.tb-perspective-pve')){
    if(low()||d.hidden)return false;
+   // Only the accepted support-card receipt reaches this path, after actual effects.
+   if(support)w.TowerboundAAASpriteMotion?.support?.(hero());
    w.TowerboundPveCinema?.noteCast();const node=d.createElement('i');node.className='tb-rear-cast-effect '+(support?'tb-rear-support':'tb-rear-trail');
    node.setAttribute('aria-hidden','true');node.style.setProperty('--rear-cast-color',c);
    const fromX=a.x,fromY=a.y-a.h*.05,toX=b.x,toY=b.y,dx=toX-fromX,dy=toY-fromY;
