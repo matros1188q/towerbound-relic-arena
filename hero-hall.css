@@ -60,3 +60,16 @@
 #tbRpg#tbRpg .tb-hall-lock{display:block;width:17px;height:20px;background:center/contain no-repeat url('./assets/ui/visual210/foundation/icon-lock.svg');filter:drop-shadow(0 1px 2px #000);z-index:3;pointer-events:none}
 #tbRpg#tbRpg .tb-hall-choose.is-chosen{background:#1b2814!important;color:#c5f09b!important;border-color:#799955!important;opacity:1!important}
 #tbRpg#tbRpg .tb-hall-chest-link{background:radial-gradient(ellipse at 85% 50%,#5f2225,#211017 65%,#110f13)!important;border-color:#c49a5e!important}
+/* Each familiar shares only the scene frame. Environments are existing TowerBound arena art;
+   owl is a trimmed original silhouette, bat/raven/golem use existing full transparent sprites. */
+#tbRpg#tbRpg .tb-hall-summon-scene[data-creature="owl"]{background:linear-gradient(0deg,#0b1422 0%,transparent 24%),url('./assets/arenas/vault-09.webp') center top/cover no-repeat;--hall-rune:#8ec3ed;--hall-spark:#c8e5ff}
+#tbRpg#tbRpg .tb-hall-summon-scene[data-creature="raven"]{background:linear-gradient(0deg,#101726 0%,transparent 23%),url('./assets/arenas/vault-21.webp') center 50%/cover no-repeat;--hall-rune:#909adf;--hall-spark:#b3b4ff}
+#tbRpg#tbRpg .tb-hall-summon-scene[data-creature="bat"]{background:linear-gradient(0deg,#110e1a 0%,transparent 25%),url('./assets/arenas/vault-47.webp') center 53%/cover no-repeat;--hall-rune:#9575c4;--hall-spark:#d6adff}
+#tbRpg#tbRpg .tb-hall-summon-scene[data-creature="golem"]{background:linear-gradient(0deg,#18140c 0%,transparent 23%),url('./assets/arenas/vault-04.webp') center 52%/cover no-repeat;--hall-rune:#70d7f0;--hall-spark:#88e3ff}
+#tbRpg#tbRpg .tb-hall-summon-scene:not([data-creature="wolf"]) .tb-hall-runes{border-color:var(--hall-rune);box-shadow:0 0 12px var(--hall-rune),inset 0 0 16px #b4d7f82e;opacity:.63}
+#tbRpg#tbRpg .tb-hall-summon-scene:not([data-creature="wolf"]) .tb-hall-runes:after{border-color:var(--hall-rune)}
+#tbRpg#tbRpg .tb-hall-summon-scene:not([data-creature="wolf"]) .tb-hall-sparks{background:radial-gradient(circle at 12% 38%,var(--hall-spark) 0 1px,transparent 2.7px),radial-gradient(circle at 76% 21%,var(--hall-spark) 0 1px,transparent 3px),radial-gradient(circle at 87% 68%,var(--hall-spark) 0 1px,transparent 2.8px),radial-gradient(circle at 34% 72%,var(--hall-spark) 0 1px,transparent 2.8px)}
+#tbRpg#tbRpg .tb-hall-summon-scene[data-creature="owl"] .tb-hall-creature{inset:2% 12% 4%;width:76%!important;height:94%!important;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 5px 5px #03070cbf)}
+#tbRpg#tbRpg .tb-hall-summon-scene[data-creature="raven"] .tb-hall-creature{inset:3% 12% 15%;width:76%!important;height:82%!important;object-fit:contain;object-position:center center;filter:drop-shadow(0 8px 8px #000b)}
+#tbRpg#tbRpg .tb-hall-summon-scene[data-creature="bat"] .tb-hall-creature{inset:8% 10% 12%;width:80%!important;height:80%!important;object-fit:contain;object-position:center center;filter:drop-shadow(0 8px 7px #000c)}
+#tbRpg#tbRpg .tb-hall-summon-scene[data-creature="golem"] .tb-hall-creature{inset:2% 13% 5%;width:74%!important;height:93%!important;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 5px 7px #000d)}

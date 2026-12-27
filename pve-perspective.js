@@ -25,82 +25,52 @@ function el(d,cls,tag='div'){const n=d.createElement(tag);n.className=cls;return
 // These geometry constraints are deliberately local to the new scene. Old
 // formation and footer styles exist in several earlier theme releases.
 function setLayout(node,props){if(!node)return;for(const [key,value] of Object.entries(props))node.style.setProperty(key,String(value),'important');}
-function slotBox(slot,count,safePercent=51){
- // Every actor gets a disjoint horizontal lane. With five foes paired rows
- // are level, regardless of each PNG's native aspect ratio or transparent margins.
- if(count<=5){
-  const main=slot==='main',high=slot?.endsWith('-high'),left=slot?.startsWith('left');
-  if(main)return {left:count===1?'14%':'29%',right:count===1?'14%':'29%',top:'0%',bottom:'0%',width:'auto',height:'auto'};
-  const twoRows=count>=4;
-  // The left energy/hero HUD and the right card-history rail occupy the
-  // lower field. Reserve the rail's maximum 47% plus clearance from the
-  // start, so side actors never jump or disappear as history grows.
-  // Keep the main opponent's center lane and original scale unchanged.
-  const safeSide=safePercent/(twoRows?82:75),start=twoRows?(high?0:50):18,span=twoRows?50:82;
-  return {left:left?'0%':'auto',right:left?'auto':'0%',top:(start*safeSide)+'%',bottom:'auto',width:'28%',height:(span*safeSide)+'%'};
- }
- const rows=Math.ceil(count/3),mainIndex=rows>2?4:1;
- const cells=Array.from({length:rows*3},(_,i)=>i).filter(i=>i!==mainIndex);
- const ordinal={left:0,right:1,'left-high':2,'right-high':3}[slot]??Number(String(slot).split('-').at(-1));
- const cell=slot==='main'?mainIndex:cells[Math.max(0,ordinal)]??cells.at(-1);
- return {left:(cell%3)*(100/3)+'%',right:'auto',top:Math.floor(cell/3)*100/rows+'%',bottom:'auto',width:(100/3-1)+'%',height:100/rows+'%'};
+function slotBox(slot,count){
+ const ordinal=count===2&&slot==='right'?1:({main:0,left:1,right:2,'left-high':3,'right-high':4}[slot]??(Number(String(slot).split('-').at(-1))+1));
+ const layouts={
+  1:[[52,7,44,74]],
+  2:[[47,2,43,46],[55,49,43,46]],
+  3:[[43,0,35,33],[62,33,36,33],[45,66,35,33]],
+  4:[[31,1,33,45],[66,1,33,45],[31,48,33,45],[66,48,33,45]],
+  5:[[4,0,30,38],[35,0,30,38],[66,0,30,38],[33,32,31,40],[66,32,31,40]]
+ };
+ const rows=Math.ceil(count/3),row=Math.floor(ordinal/3),col=ordinal%3,box=layouts[count]?.[ordinal]||[3+col*32,row*68/rows,30,68/rows-1];
+ const [left,top,width,height]=box;return{left:left+'%',right:'auto',top:top+'%',bottom:'auto',width:width+'%',height:height+'%'};
 }
 function positionActors(enemies,form){
- // The compact objective strip and a short viewport reduce the real field
- // height; a fixed safe percentage can therefore still cover the lower
- // left foe. Reserve the actual hero HUD + energy medallion and the maximum
- // history rail before using the side lanes. No actor is moved as history grows.
- const field=enemies.parentElement,fieldBox=field?.getBoundingClientRect(),fieldHeight=fieldBox?.height||0;
- const heroHud=field?.querySelector('.new-hero-side');
- const heroHudHeight=heroHud?.getBoundingClientRect().height||0;
- const energy=field?.querySelector('.tb-pve-side-energy');
- const energyHeight=energy?.getBoundingClientRect().height||54;
- // The energy position is initially a percentage and then snaps to the
- // hero panel on rAF. Use both current and eventual geometry, whichever
- // reserves more space, to prevent a short-field first-frame overlap.
- const energyTop=energy?.getBoundingClientRect().top;
- const historyTop=field?.querySelector('.tb-card-history-rail')?.getBoundingClientRect().top;
- const leftReserve=Math.max(Math.max(68,Math.ceil(heroHudHeight)+21)+energyHeight+8,Number.isFinite(energyTop)?fieldBox.bottom-energyTop+8:0);
- const rightReserve=Math.max(fieldHeight*.47+12,Number.isFinite(historyTop)?fieldBox.bottom-historyTop+8:0);
- const safePercent=fieldHeight?Math.max(18,Math.min(51,100*(fieldHeight-Math.max(leftReserve,rightReserve))/fieldHeight)):51;
- setLayout(enemies,{'display':'block','position':'absolute','inset':form.count>5?'0 0 '+(100-safePercent)+'% 0':form.count>=4?'0 0 18% 0':'0 0 25% 0','grid-area':'auto','grid-template-columns':'none','grid-template-rows':'none','width':'auto','height':'auto','min-height':'0','max-height':'none','min-width':'0','max-width':'none','margin':'0','padding':'0','overflow':'visible','transform':'none','pointer-events':'none'});
+ enemies.closest('.tb-reference-combat')?.classList.toggle('tb-dense-enemies',form.count>=6);
+ setLayout(enemies,{display:'block',position:'absolute',inset:'0 0 0 0',width:'auto',height:'auto','min-height':'0','max-height':'none',margin:'0',padding:'0',overflow:'visible',transform:'none','pointer-events':'none'});
  for(const actor of enemies.querySelectorAll(':scope>.new-enemy-item')){
-  const slot=actor.dataset.perspectiveSlot,main=slot==='main',box=slotBox(slot,form.count,safePercent);
-  setLayout(actor,{...box,'position':'absolute','display':'block','grid-area':'auto','grid-column':'auto','grid-row':'auto','min-width':'0','max-width':'none','min-height':'0','max-height':'none','padding':'0','margin':'0','transform':'none','overflow':'visible','pointer-events':'auto','z-index':main?3:2});
-  const art=actor.querySelector('.new-enemy-img'),size=Number(actor.dataset.worldEnemyScale)||100;
-  setLayout(art,{'position':'absolute','left':((100-size)/2)+'%','right':'auto','top':'auto','bottom':'0','width':size+'%','height':'75%','min-width':'0','max-width':'none','min-height':'0','max-height':'100%','margin':'0','object-fit':'contain','object-position':'center bottom','pointer-events':'auto','visibility':'visible','opacity':'1','z-index':'2','transform':'none'});
+  const box=slotBox(actor.dataset.perspectiveSlot,form.count);
+  setLayout(actor,{...box,position:'absolute',display:'block','grid-area':'auto','min-width':'0','max-width':'none','min-height':'0','max-height':'none',padding:'0',margin:'0',transform:'none',overflow:'visible','pointer-events':'auto','z-index':3});
+  const art=actor.querySelector('.new-enemy-img');
+  setLayout(art,{position:'absolute',left:'0',right:'auto',top:'27px',bottom:'0',width:'100%',height:'calc(100% - 27px)','max-width':'none','min-height':'0','max-height':'100%',margin:'0','object-fit':'contain','object-position':'center bottom','pointer-events':'auto',visibility:'visible',opacity:'1','z-index':'2',transform:'none'});
  }
 }
-function orderControls(bottom,footer){const forecast=bottom.querySelector('.tb-perspective-forecast'),stats=bottom.querySelector('.new-stats-row'),hand=bottom.querySelector('#cardHand');setLayout(forecast,{order:'0'});setLayout(stats,{order:'1','grid-area':'auto'});setLayout(hand,{order:'2','grid-area':'auto'});setLayout(footer,{order:'3','display':'grid','grid-template-columns':'49px minmax(0,1fr) 59px','grid-template-rows':'46px','grid-template-areas':'none','gap':'5px','padding':'0','margin':'0','height':'46px','min-height':'46px','max-height':'46px','flex':'0 0 46px'});
- for(const [selector,column] of [['.new-hero-potions',1],['#endturn',2],['.new-log-row',3]])setLayout(footer.querySelector(selector),{'grid-area':'auto','grid-column':String(column),'grid-row':'1','width':'100%','min-width':'0','max-width':'none','height':'46px','min-height':'46px','max-height':'46px','order':'0','position':'relative','inset':'auto','transform':'none','margin':'0'});
+function orderControls(bottom,footer){if(!footer)return;setLayout(footer,{order:'3',display:'grid','grid-template-columns':'66px minmax(0,1fr) 91px','grid-template-rows':'58px',gap:'5px',padding:'0',margin:'0',height:'58px','min-height':'58px','max-height':'58px',flex:'0 0 58px'});
+ for(const [selector,column] of [['.new-hero-potions',1],['#endturn',2],['.tb-reference-piles',3]])setLayout(footer.querySelector(selector),{'grid-area':'auto','grid-column':String(column),'grid-row':'1',width:'100%','min-width':'0','max-width':'none',height:'58px','min-height':'58px','max-height':'58px',order:'0',position:'relative',inset:'auto',transform:'none',margin:'0'});
 }
+const historyDisclosure=new WeakMap();
 const HUD_ART='./assets/ui/pve-perspective-hud/';
 function icon(d,key){const i=d.createElement('img');i.className='tb-perspective-hud-art';i.src=HUD_ART+key+'.webp';i.alt='';i.setAttribute('aria-hidden','true');return i;}
-function makeConsole(bottom,forecast,stats){
- if(!forecast||!stats||bottom.querySelector('.tb-perspective-console'))return;
- const d=bottom.ownerDocument,consolePanel=el(d,'tb-perspective-console','section'),controls=stats.querySelector('.new-deck-controls'),discard=controls?.querySelector('#discardCount'),draw=controls?.querySelector('#deckCount'),deck=controls?.querySelector('[data-deck-viewer]'),total=deck?.querySelector('#deckViewerCount'),energy=stats.querySelector('.tb-energy-orb');
- if(!controls||!discard||!draw||!deck||!total||!energy)return;
- consolePanel.setAttribute('aria-label','Цель и ресурсы боя');
- const left=el(d,'tb-console-pile tb-console-discard'),leftText=el(d,'tb-console-pile-text'),leftLabel=d.createElement('small');leftLabel.textContent='СБРОС';leftText.append(leftLabel,discard);left.append(icon(d,'discard-deck'),leftText);
- const right=el(d,'tb-console-pile-text'),deckLabel=d.createElement('small'),counts=el(d,'tb-console-deck-count');deckLabel.textContent='КОЛОДА';counts.append(draw,d.createTextNode(' / '),total);right.append(deckLabel,counts);deck.replaceChildren(right,icon(d,'draw-deck'));deck.classList.add('tb-console-pile','tb-console-draw');deck.setAttribute('aria-label','Открыть колоду и сброс');
- energy.classList.add('tb-console-energy','tb-pve-side-energy');
- const field=bottom.closest('.new-battle-wrap')?.querySelector('.new-battle-middle');
- const rail=field?.querySelector('.tb-card-history-rail');
- if(field&&rail){
-  const piles=el(d,'tb-pve-side-piles','div');piles.setAttribute('aria-label','Колода и сброс');piles.append(deck,left);rail.prepend(piles);field.append(energy);stats.remove();
-  // The number is centered on the medallion itself, with a separate caption
-  // below. No resource occupies a vertical row of the card hand.
-  setLayout(energy,{'position':'absolute','display':'block','left':'7px','right':'auto','top':'auto','bottom':'calc(34% + 13px)','width':'54px','min-width':'54px','max-width':'54px','height':'54px','min-height':'54px','max-height':'54px','padding':'0','margin':'0','overflow':'visible','transform':'none','z-index':'10'});
-  setLayout(energy.querySelector('.tb-energy-orb-value'),{'position':'absolute','display':'block','left':'50%','right':'auto','top':'50%','bottom':'auto','transform':'translate(-50%,-50%)','translate':'none','font':'700 19px/1 Georgia','width':'max-content','min-width':'0','max-width':'none','white-space':'nowrap','word-break':'normal','overflow-wrap':'normal','text-align':'center','margin':'0','padding':'0'});
-  setLayout(energy.querySelector('small'),{'position':'absolute','display':'block','left':'50%','right':'auto','top':'auto','bottom':'-11px','transform':'translateX(-50%)','translate':'none','font':'700 8px/1 system-ui','width':'max-content','min-width':'0','max-width':'none','white-space':'nowrap','word-break':'normal','overflow-wrap':'normal','letter-spacing':'0','text-align':'center','margin':'0','padding':'2px 4px'});
-  requestAnimationFrame(()=>{if(!energy.isConnected)return;const hero=field.querySelector('.new-hero-side');if(hero){const h=hero.getBoundingClientRect().height;setLayout(energy,{bottom:Math.max(68,Math.ceil(h)+21)+'px'});}});
-  consolePanel.classList.add('tb-pve-side-console');
- }else{stats.classList.add('tb-perspective-resource-row');stats.append(left,energy,deck);controls.remove();consolePanel.append(stats);}
- const hp=el(d,'tb-console-foe-hp','span');hp.setAttribute('aria-hidden','true');forecast.querySelector('.tb-perspective-forecast-right')?.append(hp);
- consolePanel.prepend(forecast);bottom.prepend(consolePanel);
+function makeConsole(bottom,forecast,stats,hud,footer,top,b){
+ if(!forecast||!stats||!hud||!footer||!top)return;
+ const d=bottom.ownerDocument,controls=stats.querySelector('.new-deck-controls'),discard=controls?.querySelector('#discardCount'),draw=controls?.querySelector('#deckCount'),deck=controls?.querySelector('[data-deck-viewer]'),total=deck?.querySelector('#deckViewerCount'),energy=stats.querySelector('.tb-energy-orb');
+ if(controls&&discard&&draw&&deck&&total){
+  const piles=el(d,'tb-reference-piles'),drop=el(d,'tb-reference-discard','button'),deckNode=el(d,'tb-reference-draw');
+  deckNode.append(icon(d,'draw-deck'),draw);deck.replaceChildren(deckNode,total);deck.classList.add('tb-reference-deck');deck.setAttribute('aria-label','Открыть колоду и сброс');drop.type='button';drop.setAttribute('data-deck-viewer','');drop.setAttribute('aria-label','Открыть сброс');drop.append(icon(d,'discard-deck'),discard);piles.append(deck,drop);footer.append(piles);
+ }
+ const hp=el(d,'tb-console-foe-hp','span');hp.setAttribute('aria-hidden','true');forecast.querySelector('.tb-perspective-forecast-right')?.append(hp);top.append(forecast);setLayout(forecast,{'grid-column':'1/-1','grid-row':'3',height:'50px','min-height':'50px','max-height':'50px',position:'relative',inset:'auto'});
+ if(energy)hud.append(energy);
+ const block=el(d,'tb-reference-block');const shield=icon(d,'draw-deck');shield.src='./assets/ui/main-menu/v2/shield-ornate-dark.png';block.append(shield);const n=d.createElement('b');n.textContent=String(Math.max(0,Math.round(Number(b?.cardBlock)||0)));block.append(n);block.setAttribute('aria-label','Броня '+n.textContent);hud.append(block);
+ const resource=hud.querySelector('.new-hero-resource-text');if(resource)hud.append(resource);
+ bottom.prepend(hud);stats.remove();
+ const log=footer.querySelector('.new-log-row');if(log)top.querySelector('.new-battle-actions')?.append(log);
+ const rail=top.closest('.new-battle-wrap')?.querySelector('.tb-card-history-rail');
+ if(rail){const history=el(d,'tb-reference-history','details'),summary=d.createElement('summary');summary.textContent='История карт';history.append(summary,rail);history.open=historyDisclosure.get(b)===true;summary.addEventListener('click',event=>{event.preventDefault();history.open=!history.open;historyDisclosure.set(b,history.open);});top.append(history);}
 }
 function preview(arena,title,card,value,detail){const p=arena?.querySelector('.tb-perspective-forecast');if(!p)return;for(const [k,v] of Object.entries({title,card,value,detail})){const n=p.querySelector('[data-pve-preview="'+k+'"]');if(n)n.textContent=v||'';}p.classList.toggle('is-forecast',title==='ПРОГНОЗ');}
-function resetPreview(arena,target){if(!arena?.classList.contains('tb-perspective-pve'))return;preview(arena,'ЦЕЛЬ',target?.name||arena.querySelector('.new-enemy-item.selected .new-enemy-name')?.textContent?.trim()||'Выбери противника',target?Math.ceil(Number(target.hp)||0)+' / '+Math.ceil(Number(target.maxHp)||0)+' ОЗ':'','Выбери карту');arena.querySelector('.tb-console-foe-hp')?.style.setProperty('--foe-hp',Math.max(0,Math.min(100,100*(Number(target?.hp)||0)/Math.max(1,Number(target?.maxHp)||1)))+'%');}
+function resetPreview(arena,target){if(!arena?.classList.contains('tb-perspective-pve'))return;preview(arena,'ЦЕЛЬ',target?.name||arena.querySelector('.new-enemy-item.selected .new-enemy-name')?.textContent?.trim()||'Выбери противника',target?Math.ceil(Number(target.hp)||0)+' / '+Math.ceil(Number(target.maxHp)||0)+' ОЗ':'',target?.intent?.label||target?.telegraph?.label||'Выбери карту');arena.querySelector('.tb-console-foe-hp')?.style.setProperty('--foe-hp',Math.max(0,Math.min(100,100*(Number(target?.hp)||0)/Math.max(1,Number(target?.maxHp)||1)))+'%');}
 // Reuse TowerBound's already approved illustrated icon set. Intent type is
 // the actual planned action, not the enemy's class or a guessed damage value.
 function intentArt(intent){
@@ -122,28 +92,28 @@ function polishIntent(node,enemy){
  // Original text and title are authoritative, decorative legacy icon only superseded.
  node.append(icon,text);
 }
+const silhouetteCache=new Map();
+function silhouetteBounds(art){
+ const key=art.currentSrc||art.src;if(silhouetteCache.has(key))return silhouetteCache.get(key);
+ if(!art.naturalWidth||!art.naturalHeight)return null;
+ let result={minX:0,maxX:1,minY:0,maxY:1,footX:.5};
+ try{const c=art.ownerDocument.createElement('canvas');c.width=48;c.height=64;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(art,0,0,48,64);const pixels=ctx.getImageData(0,0,48,64).data;let minX=48,minY=64,maxX=-1,maxY=-1;for(let y=0;y<64;y++)for(let x=0;x<48;x++)if(pixels[(y*48+x)*4+3]>100){minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}
+  if(maxY>=0){let footMin=48,footMax=-1;for(let y=Math.max(minY,maxY-8);y<=maxY;y++)for(let x=0;x<48;x++)if(pixels[(y*48+x)*4+3]>100){footMin=Math.min(footMin,x);footMax=Math.max(footMax,x);}result={minX:minX/48,maxX:(maxX+1)/48,minY:minY/64,maxY:(maxY+1)/64,footX:footMax>=0?(footMin+footMax+1)/96:(minX+maxX+1)/96};}
+ }catch(_){}
+ if(silhouetteCache.size>=128)silhouetteCache.clear();silhouetteCache.set(key,result);return result;
+}
 function anchorEnemyPlate(actor){
- const plate=actor.querySelector('.tb-perspective-enemy-plate'),art=actor.querySelector('.new-enemy-img');
- if(!plate||!art)return;
- const align=()=>{
-  if(!actor.isConnected)return;
-  // Paired captions share the row's top edge; art begins directly below
-  // its caption in a dedicated non-overlapping slot.
-  plate.style.setProperty('top','0px','important');
-  const box=actor.getBoundingClientRect(),clearance=Math.min(Math.max(24,plate.offsetHeight+3),Math.max(20,box.height-24));
-  const main=actor.dataset.perspectiveSlot==='main',compact=Number(actor.closest('.new-enemies-side')?.dataset.perspectiveCount)>5;
-  if(main&&!compact){
-   const reserve=Math.max(24,box.height*.23),height=Math.max(24,box.height-clearance-reserve);
-   art.style.setProperty('top',clearance+'px','important');art.style.setProperty('bottom','auto','important');art.style.setProperty('height',height+'px','important');art.style.setProperty('object-position','center center','important');
-   actor.style.setProperty('--tb-actor-marker-top',(clearance+height*.48)+'px');
-  }else{
-   const height=Math.max(24,box.height-clearance);art.style.setProperty('height',height+'px','important');art.style.setProperty('top',clearance+'px','important');art.style.setProperty('bottom','auto','important');art.style.setProperty('object-position','center top','important');
-   const actual=art.naturalWidth&&art.naturalHeight?Math.min(height,box.width*art.naturalHeight/art.naturalWidth):height;
-   actor.style.setProperty('--tb-actor-marker-top',(clearance+actual*.48)+'px');
-  }
+ const plate=actor.querySelector('.tb-perspective-enemy-plate'),art=actor.querySelector('.new-enemy-img');if(!plate||!art)return;
+ const align=()=>{if(!actor.isConnected)return;const box=actor.getBoundingClientRect(),clearance=Math.min(30,Math.max(20,box.height*.2));setLayout(art,{top:clearance+'px',bottom:'auto',height:Math.max(15,box.height-clearance-5)+'px','object-position':'center bottom'});
+  const rect=art.getBoundingClientRect(),bounds=silhouetteBounds(art)||{minX:0,maxX:1,minY:0,maxY:1,footX:.5};
+  const ratio=art.naturalWidth&&art.naturalHeight?Math.min(rect.width/art.naturalWidth,rect.height/art.naturalHeight):1;
+  const w=art.naturalWidth?art.naturalWidth*ratio:rect.width,h=art.naturalHeight?art.naturalHeight*ratio:rect.height;
+  const x=rect.left-box.left+(rect.width-w)/2,y=rect.top-box.top+rect.height-h;
+  const footX=x+w*bounds.footX,footY=y+h*bounds.maxY,headY=y+h*bounds.minY;
+  actor.style.setProperty('--tb-foot-x',footX+'px');actor.style.setProperty('--tb-foot-y',footY+'px');actor.style.setProperty('--tb-ring-w',Math.max(23,Math.min(110,w*(bounds.maxX-bounds.minX)*.8))+'px');
+  setLayout(plate,{top:Math.max(0,headY-29)+'px',left:footX+'px'});
  };
- align();if(!art.complete)art.addEventListener('load',align,{once:true});
- if(actor.ownerDocument.defaultView)actor.ownerDocument.defaultView.requestAnimationFrame(align);
+ align();if(!art.complete)art.addEventListener('load',align,{once:true});actor.ownerDocument.defaultView?.requestAnimationFrame(align);
 }
 function polishTop(arena){
  const bar=arena.querySelector('.new-battle-top'),round=bar?.querySelector('.new-round-label'),row=bar?.querySelector('.tb-initiative-row'),actions=bar?.querySelector('.new-battle-actions');if(!bar||!round||!row||!actions)return;
@@ -151,15 +121,15 @@ function polishTop(arena){
  let strip=bar.querySelector('.tb-world-objective-row');
  if(objective.length&&!strip){strip=el(bar.ownerDocument,'tb-world-objective-row');strip.append(...objective);bar.append(strip);}
  arena.classList.toggle('tb-world-has-objective',!!strip);
- setLayout(bar,{'display':'grid','grid-template-columns':'minmax(0,1fr) auto','grid-template-rows':strip?'36px 39px 24px':'36px 39px','grid-template-areas':'none','gap':'2px','align-items':'center','overflow':'hidden','position':'relative'});
+ setLayout(bar,{'display':'grid','grid-template-columns':'minmax(0,1fr) auto','grid-template-rows':strip?'36px 31px 50px 22px':'36px 31px 50px','grid-template-areas':'none','gap':'2px','align-items':'center','overflow':'visible','position':'relative'});
  setLayout(round,{'grid-area':'auto','grid-column':'1','grid-row':'1','position':'relative','inset':'auto','width':'100%','max-width':'100%','height':'36px','min-height':'36px','z-index':'4','pointer-events':'auto','margin':'0'});
  setLayout(actions,{'grid-area':'auto','grid-column':'2','grid-row':'1','position':'relative','inset':'auto','z-index':'4','justify-self':'end','height':'36px','margin':'0'});
- setLayout(row,{'grid-area':'auto','grid-column':'1/-1','grid-row':'2','position':'relative','inset':'auto','transform':'none','display':'flex','width':'100%','height':'39px','min-height':'39px','max-height':'39px','overflow-x':'auto','overflow-y':'hidden','z-index':'2','margin':'0','padding':'0 2px'});
- if(strip)setLayout(strip,{'grid-column':'1/-1','grid-row':'3','position':'relative','height':'24px','display':'flex','gap':'5px','overflow-x':'auto','overflow-y':'hidden','min-width':'0','max-width':'100%','align-items':'center'});
+ setLayout(row,{'grid-area':'auto','grid-column':'1/-1','grid-row':'2','position':'relative','inset':'auto','transform':'none','display':'flex','width':'100%','height':'31px','min-height':'31px','max-height':'31px','overflow-x':'auto','overflow-y':'hidden','z-index':'2','margin':'0','padding':'0 2px'});
+ if(strip)setLayout(strip,{'grid-column':'1/-1','grid-row':'4','position':'relative','height':'22px','display':'flex','gap':'5px','overflow-x':'auto','overflow-y':'hidden','min-width':'0','max-width':'100%','align-items':'center'});
 }
 function mount(arena,b,location){
  if(!arena?.classList.contains('tb-perspective-pve'))return false;
- const d=arena.ownerDocument,field=arena.querySelector('.new-battle-middle'),enemies=field?.querySelector('.new-enemies-side'),hud=field?.querySelector('.new-hero-side'),bottom=arena.querySelector('.new-battle-bottom');if(!field||!enemies||!hud||!bottom)return false;
+ arena.classList.add('tb-reference-combat');const d=arena.ownerDocument,field=arena.querySelector('.new-battle-middle'),enemies=field?.querySelector('.new-enemies-side'),hud=field?.querySelector('.new-hero-side'),bottom=arena.querySelector('.new-battle-bottom');if(!field||!enemies||!hud||!bottom)return false;
  const round=arena.querySelector('.new-round-label');if(round&&location&&!round.querySelector('.tb-perspective-location')){const label=el(d,'tb-perspective-location','small'),name=el(d,'tb-perspective-round','b');label.textContent='ЭТАЖ '+Number(b.stage||1)+' · '+location;name.textContent=round.textContent;round.replaceChildren(label,name);setLayout(round,{'display':'flex','flex-direction':'column','justify-content':'center','align-items':'center','gap':'2px','height':'36px','min-height':'36px','max-height':'36px','padding':'2px 4px','overflow':'hidden','line-height':'1.1'});}
  polishTop(arena);const form=formation(b?.enemies);enemies.dataset.perspectiveCount=String(form.count);
  for(const actor of enemies.querySelectorAll(':scope>.new-enemy-item')){
@@ -181,17 +151,19 @@ function mount(arena,b,location){
  }
  if(!bottom.querySelector('.tb-perspective-footer')){
   const footer=el(d,'tb-perspective-footer'),commands=hud.querySelector('.tb-battle-hero-actions'),potion=commands?.querySelector('.new-hero-potions'),end=commands?.querySelector('#endturn'),set=commands?.querySelector('.tb-battle-set-mark'),log=bottom.querySelector('.new-log-row'),energy=hud.querySelector('.tb-energy-orb'),stats=bottom.querySelector('.new-stats-row');
-  if(set)hud.append(set);if(potion)footer.append(potion);if(end)footer.append(end);if(log)footer.append(log);if(energy&&stats)stats.append(energy);
+  if(set)hud.append(set);if(potion){const cd=potion.querySelector('.tb-potion-cooldown'),empty=potion.querySelector('.tb-no-potions');if(cd){const full=cd.textContent;cd.title=full;const match=full.match(/^Через (\d+) этажей$/);if(empty)cd.textContent='Нет зелий';else if(match)cd.textContent=match[1]+' эт.';else if(full.length>16)cd.textContent='Недоступно';}if(empty){empty.textContent='×0';empty.setAttribute('aria-label','Нет зелий');}footer.append(potion);}if(end)footer.append(end);if(log)footer.append(log);if(energy&&stats)stats.append(energy);
   if(commands&&!commands.children.length)commands.remove();
   const forecast=el(d,'tb-perspective-forecast','section');forecast.setAttribute('aria-live','polite');const left=el(d,'tb-perspective-forecast-left'),right=el(d,'tb-perspective-forecast-right');
   for(const [parent,key,tag] of [[left,'title','small'],[left,'card','b'],[right,'value','b'],[right,'detail','small']]){const n=d.createElement(tag);n.dataset.pvePreview=key;parent.append(n);}forecast.append(left,right);
-  bottom.prepend(forecast);bottom.append(footer);makeConsole(bottom,forecast,stats);
+  bottom.append(footer);makeConsole(bottom,forecast,stats,hud,footer,arena.querySelector('.new-battle-top'),b);
  }
  orderControls(bottom,bottom.querySelector('.tb-perspective-footer'));
  // Measure after the console has relocated the energy and footer; before
  // that point the legacy HUD contains controls no longer present in battle.
  positionActors(enemies,form);
  for(const actor of enemies.querySelectorAll(':scope>.new-enemy-item'))anchorEnemyPlate(actor);
+ const selected=enemies.querySelector('.new-enemy-item.selected'),top=arena.querySelector('.new-battle-top');
+ if(selected&&top){const details=el(d,'tb-reference-target-detail','details'),summary=d.createElement('summary');summary.textContent='Подробнее о цели';details.append(summary);const panel=el(d,'tb-reference-target-content');for(const selector of ['.new-enemy-threat','.new-enemy-tactic','.new-enemy-countdown','.tb-boss-phase','.tb-boss-break-meter','.new-enemy-statuses','.tb-announced-card']){const node=selected.querySelector(selector);if(node&&node.textContent.trim())panel.append(node.cloneNode(true));}const actual=selected.querySelector('.new-enemy-intent');if(actual){const p=d.createElement('p');p.textContent=actual.getAttribute('aria-label')||actual.textContent;panel.prepend(p);}details.append(panel);top.append(details);}
  resetPreview(arena,b?.enemies?.find(x=>x.index===b.targetIndex&&x.alive&&x.hp>0));return true;
 }
 return Object.freeze({APPROVED,SPECIALIZED,rearArt,active,formation,slotBox,intentArt,mount,preview,resetPreview});

@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1773';
+const CACHE = 'towerbound-v1774';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -303,10 +303,11 @@ const SHELL = [
   './living-tower-evolution.js?v=1704',
   './living-tower-combat-rules.js?v=1666',
   './living-tower-adventures.js?v=1674',
-  './living-tower-view.js?v=1773',
+  './living-tower-view.js?v=1774',
   './aaa-onboarding.css?v=1707',
   './living-tower.css?v=1704',
-  './living-reference.css?v=1773',
+  './living-reference.css?v=1774',
+  './combat-reference-layout.css?v=1774',
   './gothic-art.css?v=1662',
   './towerbound-reference-map-assets.css?v=15',
   './art/assets/TowerBound_UI_Assets/map-custom/map-node-sprite.jpg',
@@ -768,10 +769,10 @@ const SHELL = [
   './assets/ui/pve-foreground/frost.webp',
   './assets/ui/pve-foreground/water.webp',
   './assets/ui/pve-foreground/void.webp',
-  './pve-world-art.js?v=1754',
+  './pve-world-art.js?v=1754-fam3',
   './pve-world-art.css?v=1755',
   './chronicle-shop-art.css?v=1757',
-  './pve-perspective.js?v=1767',
+  './pve-perspective.js?v=1774',
   './aaa-perspective-motion.js?v=1709',
   './pve-cinema.js?v=48a9c31db',
   './aaa-perspective-motion.css?v=1707',
@@ -834,7 +835,7 @@ const SHELL = [
   './assets/audio/gameplay/enemy-sfx-resolver.js?v=1754',
   './aaa-tower-ambience.js?v=1754',
   './aaa-gameplay-sfx.js?v=1754',
-  './rpg-rework-ui.js?v=1773',
+  './rpg-rework-ui.js?v=1774',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',
@@ -862,7 +863,7 @@ const SHELL = [
   './map-gates-redesign.css?v=1770',
   './equipment-forge-exact.css?v=1771',
   './development-workshop-ref.css?v=1772',
-  './hero-hall.css?v=1772',
+  './hero-hall.css?v=1774',
   './lore-exact.css?v=1772',
   './progress-exact.css?v=1773',
   './discovery-book-ref.css?v=1773',

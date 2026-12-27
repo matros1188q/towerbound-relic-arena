@@ -39,3 +39,103 @@ html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference .tb-lt-footer 
 html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference.is-reflection .tb-lt-footer .tb-lt-enter{border-color:#d6a64e!important;background:url('./assets/ui/living-reference/button-left.webp') left center/auto 100% no-repeat,url('./assets/ui/living-reference/button-right.webp') right center/auto 100% no-repeat,linear-gradient(180deg,#ae75d6,#66368c 48%,#36234b)!important;box-shadow:inset 0 0 0 2px #67431a,inset 0 0 9px #e8adff!important}
 html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference .tb-lt-footer .tb-lt-enter:disabled{opacity:.55!important}
 .tb-living-tower .tb-lt-faction-link span{width:53%;gap:5px}.tb-living-tower .tb-lt-faction-link span b{font-size:clamp(22px,6.1vw,28px)!important;line-height:.99!important}.tb-living-tower .tb-lt-faction-link span small{font-size:11px!important}.tb-living-tower .tb-lt-faction-link img{width:63%;object-position:center}
+
+/* When there is a real fork, the choices themselves become the illustrated
+   vertical scene cards. A single direction retains its fullscreen scene.
+   Preview-only selection toggles the existing .selected class, so the layout
+   follows the real preview ID without committing the graph or new handlers. */
+html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference:is([data-lt-choice-count="2"],[data-lt-choice-count="3"]) .tb-lt-content{
+ display:flex!important;flex-direction:column!important;gap:6px!important;min-height:0!important;overflow:hidden!important;
+}
+.tb-living-tower .tb-lt-reference:is([data-lt-choice-count="2"],[data-lt-choice-count="3"]) .tb-lt-route{order:0}
+html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference:is([data-lt-choice-count="2"],[data-lt-choice-count="3"]) .tb-lt-choices{
+ order:1;display:flex!important;flex-direction:row!important;align-items:flex-end!important;gap:6px!important;
+ flex:1 1 0!important;height:auto!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:0!important;width:100%!important;overflow:hidden!important;
+}
+html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference:is([data-lt-choice-count="2"],[data-lt-choice-count="3"]) .tb-lt-choices>.tb-lt-card{
+ position:relative!important;isolation:isolate;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-end!important;
+ gap:3px!important;min-width:0!important;width:auto!important;flex:.88 1 0!important;min-height:0!important;height:calc(100% - 18px)!important;max-height:none!important;
+ padding:8px 5px 7px!important;margin:0!important;overflow:hidden!important;transform:none!important;
+ border:1px solid #b98f54!important;border-radius:7px!important;background:#24191c!important;
+ box-shadow:inset 0 0 0 2px #553c24,0 2px 6px #000b!important;color:#ffe9c3!important;
+}
+html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference:is([data-lt-choice-count="2"],[data-lt-choice-count="3"]) .tb-lt-choices>.tb-lt-card.selected{
+ height:100%!important;flex:1.24 1 0!important;border:2px solid var(--lt-reference-light)!important;
+ box-shadow:inset 0 0 0 1px var(--lt-reference-accent),0 0 8px var(--lt-reference-accent)!important;
+}
+html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference[data-lt-choice-count="2"] .tb-lt-choices>.tb-lt-card{flex:.85 1 0!important}
+html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference[data-lt-choice-count="2"] .tb-lt-choices>.tb-lt-card.selected{flex:1.15 1 0!important}
+html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference:is([data-lt-choice-count="2"],[data-lt-choice-count="3"]) .tb-lt-card-image{
+ display:block!important;position:absolute!important;inset:0!important;z-index:-1!important;width:100%!important;height:100%!important;
+ min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;border-radius:0!important;
+ margin:0!important;padding:0!important;background:none!important;overflow:hidden!important;
+}
+html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference:is([data-lt-choice-count="2"],[data-lt-choice-count="3"]) .tb-lt-card-image img{
+ display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+ object-fit:cover!important;object-position:center 42%!important;margin:0!important;filter:none!important;mask-image:none!important;
+}
+html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference:is([data-lt-choice-count="2"],[data-lt-choice-count="3"]) .tb-lt-card-image::after{
+ content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0b070a5e 0%,transparent 25%,#0d08100a 43%,#110b11a6 66%,#130c13f7 85%,#110b12 100%);pointer-events:none;
+}
+html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference:is([data-lt-choice-count="2"],[data-lt-choice-count="3"]) .tb-lt-card .tb-lt-risk{
+ display:block!important;position:absolute!important;top:7px!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;
+ z-index:2!important;width:max-content!important;max-width:95%!important;padding:4px 5px!important;
+ border:1px solid #a48a61!important;border-radius:4px!important;color:#fff0d1!important;background:#21160ee6!important;
+ font:700 clamp(9px,2.4vw,11px)/1.1 Georgia,serif!important;white-space:nowrap!important;text-shadow:0 1px 3px #000!important;
+}
+html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference:is([data-lt-choice-count="2"],[data-lt-choice-count="3"]) .tb-lt-card .tb-lt-risk.safe{background:#203917e5!important;border-color:#94b66a!important;color:#f0ffce!important}
+html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference:is([data-lt-choice-count="2"],[data-lt-choice-count="3"]) .tb-lt-card .tb-lt-risk:is(.fight,.danger){background:#591c12e8!important;border-color:#ec9b6b!important;color:#ffe0c4!important}
+html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference:is([data-lt-choice-count="2"],[data-lt-choice-count="3"]) .tb-lt-card>b{
+ display:block!important;position:relative!important;z-index:1!important;grid-column:auto!important;align-self:stretch!important;
+ min-width:0!important;min-height:0!important;height:auto!important;margin:0!important;padding:0!important;white-space:normal!important;
+ font:700 clamp(15px,4.35vw,22px)/1.04 Georgia,serif!important;text-align:center!important;overflow-wrap:anywhere!important;
+ color:#fff0cc!important;text-shadow:0 2px 4px #000!important;
+}
+html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference[data-lt-choice-count="3"] .tb-lt-card>b{font-size:clamp(14px,3.8vw,18px)!important}
+html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference:is([data-lt-choice-count="2"],[data-lt-choice-count="3"]) .tb-lt-card>small{
+ display:block!important;position:relative!important;z-index:1!important;min-width:0!important;max-height:none!important;
+ padding:0!important;margin:0!important;text-align:center!important;color:#e5d4bd!important;font:400 11px/1.12 Georgia,serif!important;white-space:normal!important;overflow-wrap:anywhere;
+}
+html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference:is([data-lt-choice-count="2"],[data-lt-choice-count="3"]) .tb-lt-card>small.tb-lt-choice-price{display:none!important}
+html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference:is([data-lt-choice-count="2"],[data-lt-choice-count="3"]) .tb-lt-card>small.tb-lt-choice-warning{display:block!important;color:#ffd69c!important}
+html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference:is([data-lt-choice-count="2"],[data-lt-choice-count="3"]) .tb-lt-card>em{
+ display:block!important;position:relative!important;z-index:1!important;align-self:stretch!important;grid-column:auto!important;
+ padding:3px 1px 0!important;margin:0!important;min-height:0!important;max-height:none!important;
+ border-top:1px solid #c99f674d!important;color:var(--lt-reference-light)!important;
+ font:700 10px/1.15 Georgia,serif!important;text-align:center!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
+}
+html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference:is([data-lt-choice-count="2"],[data-lt-choice-count="3"]) .tb-lt-scene{
+ order:2;display:block!important;flex:0 0 clamp(80px,11.8vh,112px)!important;min-height:80px!important;max-height:none!important;height:auto!important;
+ border:1px solid var(--lt-reference-accent)!important;border-radius:6px!important;margin:0!important;overflow:hidden!important;
+ background:#181017!important;
+}
+html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference:is([data-lt-choice-count="2"],[data-lt-choice-count="3"]) .tb-lt-scene-room{
+ position:absolute!important;inset:0 auto 0 0!important;width:34%!important;height:100%!important;z-index:-2!important;object-fit:cover!important;
+ object-position:center 45%!important;mask-image:linear-gradient(90deg,#000 76%,transparent)!important;
+}
+html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference:is([data-lt-choice-count="2"],[data-lt-choice-count="3"]) .tb-lt-scene-wash{
+ background:linear-gradient(90deg,transparent 11%,#160f16b8 37%,#160f17f5 74%)!important;
+}
+html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference:is([data-lt-choice-count="2"],[data-lt-choice-count="3"]) .tb-lt-scene-copy{
+ display:flex!important;flex-direction:column!important;justify-content:center!important;gap:3px!important;position:absolute!important;
+ inset:0 0 0 32%!important;width:auto!important;height:100%!important;padding:5px 7px!important;background:none!important;text-align:left!important;
+}
+html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference:is([data-lt-choice-count="2"],[data-lt-choice-count="3"]) .tb-lt-scene-copy h3{font:700 clamp(16px,4.7vw,21px)/1.05 Georgia,serif!important;color:#ffe5b6!important;white-space:normal!important}
+html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference:is([data-lt-choice-count="2"],[data-lt-choice-count="3"]) .tb-lt-scene-copy p{font:400 11px/1.15 Georgia,serif!important;color:#eadac5!important;white-space:normal!important}
+html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference:is([data-lt-choice-count="2"],[data-lt-choice-count="3"]) .tb-lt-goal{order:3;flex:0 0 auto!important;white-space:normal!important;overflow-wrap:anywhere!important}
+.tb-living-tower .tb-lt-reference:is([data-lt-choice-count="2"],[data-lt-choice-count="3"]) .tb-lt-rune-summary{order:4}
+.tb-living-tower .tb-lt-reference:is([data-lt-choice-count="2"],[data-lt-choice-count="3"]) .tb-lt-utilities{order:5}
+@media(max-height:810px){
+ html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference:is([data-lt-choice-count="2"],[data-lt-choice-count="3"]) .tb-lt-content{gap:4px!important}
+ html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference:is([data-lt-choice-count="2"],[data-lt-choice-count="3"]) .tb-lt-scene{flex-basis:80px!important}
+ html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference:is([data-lt-choice-count="2"],[data-lt-choice-count="3"]) .tb-lt-choices>.tb-lt-card{height:calc(100% - 12px)!important;padding:6px 4px 5px!important}
+ html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference:is([data-lt-choice-count="2"],[data-lt-choice-count="3"]) .tb-lt-choices>.tb-lt-card.selected{height:100%!important}
+ html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference:is([data-lt-choice-count="2"],[data-lt-choice-count="3"]) .tb-lt-card>small{font-size:10px!important}
+}
+
+/* Preserve whole room context in the selected miniature; the tall cards keep
+   a painted scene as their full backdrop without scaling up story icons. */
+html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference:is([data-lt-choice-count="2"],[data-lt-choice-count="3"]) .tb-lt-scene-room{
+ object-fit:contain!important;object-position:center center!important;
+}
