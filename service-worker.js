@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1800';
+const CACHE = 'towerbound-v1801';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -836,7 +836,7 @@ const SHELL = [
   './assets/audio/gameplay/enemy-sfx-resolver.js?v=1754',
   './aaa-tower-ambience.js?v=1754',
   './aaa-gameplay-sfx.js?v=1754',
-  './rpg-rework-ui.js?v=1800',
+  './rpg-rework-ui.js?v=1801',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',
