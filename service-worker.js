@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1801';
+const CACHE = 'towerbound-v1802';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -246,7 +246,7 @@ const SHELL = [
   './visual210-final-polish.js?v=1',
   './visual210-final-polish.css?v=1647',
   // visual210 phase 4 end
-  './arena-light.js?v=1800',
+  './arena-light.js?v=1802',
   './tactical-council.css?v=1',
   './mobile-home-layout.css?v=4',
   './community-shared-reference-pass.css?v=1',
@@ -783,7 +783,7 @@ const SHELL = [
   './assets/ui/visual210/symbols/fireball.webp',
   './assets/ui/visual210/symbols/lightning.webp',
   './assets/ui/visual210/symbols/nature.webp',
-  './pve-perspective.css?v=1701',
+  './pve-perspective.css?v=1802',
   './assets/ui/pve-perspective-hud/hud-wing.webp',
   './assets/ui/pve-perspective-hud/hud-medallion.webp',
   './assets/ui/pve-perspective-hud/draw-deck.webp',
@@ -836,7 +836,7 @@ const SHELL = [
   './assets/audio/gameplay/enemy-sfx-resolver.js?v=1754',
   './aaa-tower-ambience.js?v=1754',
   './aaa-gameplay-sfx.js?v=1754',
-  './rpg-rework-ui.js?v=1801',
+  './rpg-rework-ui.js?v=1802',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',

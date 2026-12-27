@@ -140,8 +140,8 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new
 .tb-rear-cast-effect{position:fixed;z-index:1000010;display:block;pointer-events:none;opacity:0;will-change:transform,opacity}
 .tb-rear-trail{transform-origin:0 50%;background:linear-gradient(90deg,transparent 0%,var(--rear-cast-color) 45%,#fff5dc 83%,transparent);border-radius:100%;box-shadow:0 0 7px var(--rear-cast-color),0 0 13px var(--rear-cast-color);animation:tbRearCastTrail var(--rear-cast-duration,.62s) ease-out both}
 .tb-rear-support{border:2px solid var(--rear-cast-color);border-radius:50%;background:radial-gradient(circle,transparent 35%,var(--rear-cast-color) 72%,transparent 75%);box-shadow:0 0 9px var(--rear-cast-color);animation:tbRearCastSupport var(--rear-cast-duration,.62s) ease-out both}
-@keyframes tbRearCastTrail{0%{opacity:0;transform:rotate(var(--rear-cast-angle)) scaleX(.08)}22%{opacity:1}55%{opacity:.95;transform:rotate(var(--rear-cast-angle)) scaleX(1)}100%{opacity:0;transform:rotate(var(--rear-cast-angle)) scaleX(1)}}
-@keyframes tbRearCastSupport{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}20%{opacity:.9}100%{opacity:0;transform:translate(-50%,-50%) scale(1.7)}}
+@keyframes tbRearCastTrail{0%{opacity:.7;transform:rotate(var(--rear-cast-angle)) scaleX(.35)}22%{opacity:1}55%{opacity:.95;transform:rotate(var(--rear-cast-angle)) scaleX(1)}100%{opacity:0;transform:rotate(var(--rear-cast-angle)) scaleX(1)}}
+@keyframes tbRearCastSupport{0%{opacity:.65;transform:translate(-50%,-50%) scale(.8)}20%{opacity:.9}100%{opacity:0;transform:translate(-50%,-50%) scale(1.7)}}
 @media(prefers-reduced-motion:reduce){.tb-rear-cast-effect{display:none!important}}
 /* Approved winged medallion: no opaque boxed columns; preserve the real live counts and deck action. */
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap.tb-perspective-pve .tb-perspective-console{

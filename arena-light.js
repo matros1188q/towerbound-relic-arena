@@ -103,7 +103,7 @@
    const fromX=a.x,fromY=a.y-a.h*.05,toX=b.x,toY=b.y,dx=toX-fromX,dy=toY-fromY;
    if(support){node.style.left=toX+'px';node.style.top=toY+'px';node.style.width='54px';node.style.height='54px';}
    else{node.style.left=fromX+'px';node.style.top=fromY+'px';node.style.width=Math.max(16,Math.hypot(dx,dy))+'px';node.style.height='8px';node.style.setProperty('--rear-cast-angle',Math.atan2(dy,dx)+'rad');}
-   const duration=fast?300:620;node.style.setProperty('--rear-cast-duration',duration+'ms');node.style.animationPlayState='paused';d.body.append(node);
+   const duration=fast?300:620;node.style.setProperty('--rear-cast-duration',duration+'ms');node.style.animation='none';node.style.opacity='.8';node.style.transform=support?'translate(-50%,-50%) scale(.8)':'rotate('+Math.atan2(dy,dx)+'rad) scaleX(.35)';d.body.append(node);
    while(d.querySelectorAll('.tb-rear-cast-effect').length>1)d.querySelector('.tb-rear-cast-effect')?.remove();
    // Slow WebKit can spend the whole trail duration redrawing the articulated
    // hero before a single frame is shown. Begin on the next painted frame,
@@ -111,7 +111,7 @@
    const hardExpiry=setTimeout(()=>node.remove(),FIRST_FRAME_GRACE+duration+100);
    requestAnimationFrame(()=>requestAnimationFrame(()=>{
     if(!node.isConnected||d.hidden||low()||reduce.matches){clearTimeout(hardExpiry);node.remove();return;}
-    node.style.animationPlayState='running';clearTimeout(hardExpiry);setTimeout(()=>node.remove(),duration+100);
+    node.style.removeProperty('animation');node.style.removeProperty('opacity');node.style.removeProperty('transform');clearTimeout(hardExpiry);setTimeout(()=>node.remove(),duration+100);
    }));
    return true;
   }
