@@ -98,10 +98,10 @@ assert.match(ui,/function recoverPlayerTurn\(/,'battle runtime has a recovery pa
 assert.match(ui,/Number\(effects\.damageMissingHp\)>0\)&&!target/,'dynamic missing-health damage cannot be spent without a live target');
 assert.match(ui,/Number\(effects\.damagePerEnergy\)>0[\s\S]*?Number\(effects\.damageMissingHp\)>0/,'X-cost and missing-health cards show calculated damage in inspection');
 assert.match(ui,/status_slime:\{id:"status_slime"[^\n]*effects:\{selfDiscard:true\}/,'self-discard status is a one-energy card');
-assert.match(ui,/c\.hand\.splice\(index,1\);[\s\S]*?if\(card\.exhaust\|\|card\.upgradedExhaust\)c\.exhaustPile\.push\(originalCard\);else c\.discard\.push\(originalCard\)/,'playing a self-discard card consumes it into the discard pile');
+assert.match(ui,/c\.hand\.splice\(index,1\);[\s\S]*?if\(window\.TowerboundRunDeck\?\.singleUse\(originalCard\)\)c\.exhaustPile\.push\(originalCard\);else if\(card\.exhaust\|\|card\.upgradedExhaust\)c\.exhaustPile\.push\(originalCard\);else\{markResourceRecycleSpent\(originalCard\);c\.discard\.push\(originalCard\);\}/,'playing a self-discard card consumes the original; encounter-only and exhaust cards are never recycled');
 
 assert.match(ui,/else if\(!battle\.guildRaid\)c\.currentEnergy-=cost/,'playing a card deducts its calculated energy cost outside guild raids');
-assert.match(ui,/c\.hand\.splice\(index,1\);[\s\S]*?if\(card\.exhaust\|\|card\.upgradedExhaust\)c\.exhaustPile\.push\(originalCard\);else c\.discard\.push\(originalCard\)/,'a played card moves from hand into discard or exhaust');
+assert.match(ui,/c\.hand\.splice\(index,1\);[\s\S]*?if\(window\.TowerboundRunDeck\?\.singleUse\(originalCard\)\)c\.exhaustPile\.push\(originalCard\);else if\(card\.exhaust\|\|card\.upgradedExhaust\)c\.exhaustPile\.push\(originalCard\);else\{markResourceRecycleSpent\(originalCard\);c\.discard\.push\(originalCard\);\}/,'a played card moves from hand into discard or exhaust and records resource reuse');
 assert.match(ui,/for\(const key of \["poison","bleed","burn","weak","vulnerable"\]\)[\s\S]*?enemy\[key\]=Math\.max/,'poison and bleed effects persist on the targeted enemy object');
 assert.match(ui,/function endPlayerTurn\(\)[\s\S]*?scheduleEnemyTurnQueue\(queue,0,queueToken,500\)/,'ending a player turn launches the enemy attack queue');
 assert.match(ui,/if\(\(battle\.playerDamageBuffTurns\|\|0\)>0\)battle\.playerDamageBuffTurns--/,'temporary player damage buffs expire after their turns');
@@ -109,7 +109,7 @@ assert.match(ui,/if\(\(battle\.enemyDamageReductionTurns\|\|0\)>0\)battle\.enemy
 assert.match(ui,/if\(\(battle\.playerWeakTurns\|\|0\)>0\)battle\.playerWeakTurns--/,'temporary player weakness expires after its turns');
 
 
-// Expansion cards: structure, effect handlers and placeholder art.
+// Expansion cards: structure, effect handlers and actual installed artwork.
 const perBranch={};
 for(const [key,card] of expansionEntries){
  assert.equal(card.id,key,'expansion key matches id: '+key);
@@ -121,8 +121,8 @@ for(const [key,card] of expansionEntries){
  assert.ok(classes[card.classId],'expansion card belongs to a playable class: '+key);
  assert.ok(classes[card.classId].branches.map(branch=>typeof branch==='string'?branch:branch.id).includes(card.branchId),'expansion card branch exists for its class: '+key);
  const imagePath=card.image.replace('./','');
- assert.ok(fs.existsSync(path.join(root,imagePath)),'expansion card art or placeholder exists: '+imagePath);
- assert.ok(card.placeholderArt===imagePath.endsWith('.svg'),'placeholderArt flag matches the image: '+key);
+ assert.ok(fs.existsSync(path.join(root,imagePath)),'installed expansion artwork exists: '+imagePath);
+ assert.equal(card.placeholderArt,false,'no expansion placeholder: '+key);assert.match(imagePath,/\.png$/,'real installed PNG artwork: '+key);
  perBranch[card.branchId]=(perBranch[card.branchId]||0)+1;
 }
 for(const [classId,classData] of Object.entries(classes))for(const branch of classData.branches){const id=typeof branch==='string'?branch:branch.id;assert.ok(perBranch[id]>=22,id+' has at least 22 expansion cards');}

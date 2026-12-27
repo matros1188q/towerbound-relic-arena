@@ -11,8 +11,8 @@ async function create(classId,branch,stage){
  const ctx={console:{...console,error:(...args)=>{errors.push(args.map(x=>String(x)).join(" "));console.error(...args)}},document,navigator:{},location:{search:''},localStorage:{getItem:()=>null,setItem:noop},setTimeout:noop,clearTimeout:noop,setInterval:noop,clearInterval:noop,requestAnimationFrame:noop,addEventListener:noop,scrollTo:noop,matchMedia:()=>({matches:false,addEventListener:noop}),fetch:async()=>({json:async()=>({})}),URLSearchParams, __TB_BALANCE_TEST_MODE:true,__TB_BALANCE_SYNC_TURNS:true,TowerboundReworkReady:Promise.resolve(engine),TowerboundRework:engine,TowerboundSaveManager:{save:noop,load:()=>null}};
  let seed=([...classId+branch+stage].reduce((n,c)=>n*31+c.charCodeAt(0),12345)>>>0)||1;const seededMath=Object.create(Math);seededMath.random=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return(seed>>>0)/4294967296};ctx.Math=seededMath;
  ctx.window=ctx;vm.createContext(ctx);
- for(const file of ['combat-tactics','combat-combos','cards-expansion','cards-battle-mods','combat-objectives','combat-depth','card-unlocks','deck-synergy'])vm.runInContext(read(file+'.js'),ctx);
- vm.runInContext(read('rpg-rework-ui.js').replace(' boot();',' window.depthHooks={state:()=>battle,plan:planEnemyIntents,save,restore:character=>{const restored=restoreSavedBattle(character);if(restored)screen="battle";return restored},phase:updateBossPhase,enemyTurn,damage:damagePlayerHp,profile:bossProfile,portrait:enemyPortrait,markup:bossPhaseMarkup,forecast:forecastBossIntent,hit:applyTargetDamage,planHit:planTargetDamage,preview:previewCardOutcome,render};boot();'),ctx);
+ for(const file of ['combat-tactics','combat-combos','cards-expansion','cards-battle-mods','combat-objectives','combat-depth','card-unlocks','deck-synergy','run-deck-systems'])vm.runInContext(read(file+'.js'),ctx);
+ vm.runInContext(read('rpg-rework-ui.js').replace(' boot();',' window.depthHooks={state:()=>battle,plan:planEnemyIntents,save,restore:character=>{const restored=restoreSavedBattle(character);if(restored)screen="battle";return restored},phase:updateBossPhase,enemyTurn,damage:damagePlayerHp,profile:bossProfile,portrait:enemyPortrait,markup:bossPhaseMarkup,forecast:forecastBossIntent,hit:applyTargetDamage,planHit:planTargetDamage,preview:previewCardOutcome,guard:bossGuardAmount,render};boot();'),ctx);
  await new Promise(setImmediate);const qa=ctx.TowerboundBalanceQA;
  qa.createCharacter('Артур',classId);
  if(branch)qa.prepareSpecialization(branch,stage>=250?100:stage>=120?70:10);
@@ -32,8 +32,8 @@ test('shared detached resolver and actual hit consume regular shield then plate,
 });
 test('remaining plate and broken marker reload exactly, guard reduced but no extra attack or phase shield change',async()=>{
  const {h,b,e,c}=await bone();h.hit(e,9,'physical');assert.equal(e.armorPartHp,8);h.save();assert.equal(h.restore(c),true);let cur=h.state(),enemy=cur.enemies.find(x=>x.type==='boss');assert.equal(enemy.armorPartHp,8);h.hit(enemy,8,'physical');assert.equal(enemy.armorPartBroken,true);h.save();assert.equal(h.restore(c),true);cur=h.state();enemy=cur.enemies.find(x=>x.type==='boss');assert.equal(enemy.armorPartBroken,true);assert.equal(enemy.armorPartHp,0);
- enemy.intent={type:'boss_guard',turn:(enemy.turnsTaken||0)+1,amount:5};const hp=c.run.playerHp;h.enemyTurn(enemy);assert.equal(enemy.shield,5);assert.equal(c.run.playerHp,hp);
- enemy.hp=39;h.phase(enemy);assert.equal(enemy.phase,3);assert.equal(enemy.shield,17);assert.equal(enemy.armorPartHp,0);assert.equal(enemy.armorPartBroken,true);
+ enemy.intent={type:'boss_guard',turn:(enemy.turnsTaken||0)+1,amount:5};const hp=c.run.playerHp;assert.equal(h.guard(enemy),4,"campaign guard 7.5% × broken plate 50%, rounded");h.enemyTurn(enemy);assert.equal(enemy.shield,4);assert.equal(c.run.playerHp,hp);
+ enemy.hp=39;h.phase(enemy);assert.equal(enemy.phase,3);assert.equal(enemy.shield,16);assert.equal(enemy.armorPartHp,0);assert.equal(enemy.armorPartBroken,true);
 });
 test('regular boss nonbone remains unchanged and existing per-hit raw cap unchanged',async()=>{
  const {h,e,engine}=await bone(20);assert.equal(e.shield,17);assert.ok(!e.armorPartHp);assert.equal(engine.capBossDamage(e,1000,59),60);assert.equal(engine.capBossDamage(e,1000,79,'ultimate'),80);h.hit(e,5,'physical');assert.equal(e.shield,12);
@@ -53,7 +53,16 @@ test('live card preview accounts for actual armor loss and is pure',async()=>{
  qa.playCard(0);assert.equal(e.armorPartBroken,true);assert.equal(e.hp,26);assert.equal(e.shield,12);
 });
 test('detached burn breaks part before a frozen guard, live guard uses same reduction; temporary modes excluded',async()=>{
- const {h,b,e,c}=await bone();h.hit(e,5,'physical');e.burn=12;e.resistance=null;e.weakness=null;b.isPlayerTurn=true;const snapshot=JSON.stringify(e),f=h.forecast(e,c);assert.equal(f.enemy.armorPartBroken,true);assert.equal(JSON.stringify(e),snapshot);
- h.hit(e,12,'fire');e.burn=0;e.intent={type:'boss_guard',turn:(e.turnsTaken||0)+1,amount:10};const hp=c.run.playerHp;h.enemyTurn(e);assert.equal(e.shield,5);assert.equal(c.run.playerHp,hp);
+ const {h,b,e,c}=await bone();h.hit(e,5,'physical');e.burn=12;e.resistance=null;e.weakness=null;b.isPlayerTurn=true;const snapshot=JSON.stringify(e),f=h.forecast(e,c);assert.equal(f.enemy.armorPartBroken,true);assert.equal(h.guard(f.enemy),4,"forecast uses reduced guard after burn destroys plate");assert.equal(JSON.stringify(e),snapshot);
+ h.hit(e,12,'fire');e.burn=0;e.intent={type:'boss_guard',turn:(e.turnsTaken||0)+1,amount:10};const hp=c.run.playerHp;h.enemyTurn(e);assert.equal(e.shield,4);assert.equal(c.run.playerHp,hp);
  for(const mode of ['guildRaid','dailyBoss','towerFloor']){const fixture=await create('assassin','bleed',30),target=fixture.h.state().enemies[0];fixture.h.state()[mode]=true;Object.assign(target,{maxHp:100,hp:69,shield:0,phase:1});fixture.h.phase(target);assert.equal(target.shield,12);assert.equal(target.armorPartHp,undefined);}
+});
+
+test('campaign guard amount halves on broken bone plate, respects 18% total barrier cap; old temporary modes unchanged',async()=>{
+ const {h,b,e}=await bone();
+ h.hit(e,5,'physical');assert.equal(e.shield,12);assert.equal(h.guard(e),6,'unbroken guard 8 capped by 18 total');
+ h.hit(e,12,'physical');assert.equal(e.armorPartBroken,true);assert.equal(h.guard(e),4,'100 × .075 × .5 = 3.75, rounded 4');
+ e.shield=17;assert.equal(h.guard(e),1);e.shield=18;assert.equal(h.guard(e),0);
+ const old=await create('assassin','bleed',30),target=old.h.state().enemies[0];
+ Object.assign(target,{maxHp:100,shield:0});old.h.state().dailyBoss=true;assert.equal(old.h.guard(target),10,'temporary mode retains legacy 10% guard');
 });

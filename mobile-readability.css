@@ -258,3 +258,11 @@ html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-deck-hub .tb-d
   padding-bottom:52px!important;scroll-padding-bottom:52px!important;
  }
 }
+
+/* The detail frame was enlarged, but a legacy 52 px maximum still shrank
+   the actual item image to the size of an inventory thumbnail. Use the
+   existing illustrated item asset at a proportionate detail size only. */
+html body #tbRpg#tbRpg .tb-item-detail-overlay .tb-item-detail-art img{
+ width:100%!important;height:100%!important;max-width:130px!important;max-height:130px!important;
+ object-fit:contain!important;object-position:center!important;
+}

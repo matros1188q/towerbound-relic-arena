@@ -1,8 +1,10 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=process.env.TB_ROOT||path.resolve(__dirname,'..'),source=fs.readFileSync(path.join(root,'visual210-ornaments.js'),'utf8'),css=fs.readFileSync(path.join(root,'visual210-ornaments.css'),'utf8');
-const files=[...new Set([...css.matchAll(/url\(['"]\.\/assets\/ui\/visual210\/ornaments\/([^'"]+)['"]\)/g)].map(m=>m[1]))];assert.equal(files.length,30);
-for(const f of files)assert.ok(fs.statSync(path.join(root,'assets/ui/visual210/ornaments',f)).size>20,f);
+// Current art shares the same actual seven class crests across stats and combat.
+const files=[...new Set([...css.matchAll(/url\(['"](\.\/assets\/[^'"]+)['"]\)/g)].map(m=>m[1]))];assert.equal(files.length,23);
+for(const f of files)assert.ok(fs.statSync(path.join(root,f)).size>20,f);
+for(const id of ['assassin','bishop','dragonkin','destroyer','elemental','duelist','shaman']){const crest='./assets/ui/visual210/creation/crest-'+id+'.webp';assert.ok(files.includes(crest),id+' crest exists');assert.equal(css.split(crest).length-1,2,id+' shared actual crest used on stats and resource');}
 assert.doesNotMatch(css,/tbGlobalBottomNav|\.tb-bottom-nav|\.tb-sheet-tabs|backdrop-filter|@keyframes|will-change/);
 assert.doesNotMatch(source,/localStorage|indexedDB|TowerboundCloud|\.rpc\(|\.fetch\(|\.click\(|preventDefault|stopPropagation|innerHTML|setTimeout|requestAnimationFrame|getBoundingClientRect/);
 let observe;
@@ -30,4 +32,4 @@ const wrong=node('.tb-hs-block','battle'),notBattle=node('#classResourceDisplay'
 assert.equal(Object.keys(wrong.dataset).length,0);assert.equal(Object.keys(notBattle.dataset).length,0);assert.equal(Object.keys(unrelated.dataset).length,0);
 engine.state.activeCharacterId='b';const bishop=node('.tb-hs-block','profile');update(bishop);assert.equal(bishop.dataset.v210Watermark,'bishop');
 engine.state.activeCharacterId='unknown';const absent=node('.tb-hs-block','profile');update(absent);assert.equal(absent.dataset.v210Watermark,undefined);
-console.log('Visual210 ornaments: 30 referenced local art files, all seven actual class/resource mappings, no fake energy for raid, no layout reads, no protected navigation or state writes; all pass.');
+console.log('Visual210 ornaments: 23 referenced local art files (shared real class crests), all seven actual class/resource mappings, no fake energy for raid, no layout reads, no protected navigation or state writes; all pass.');

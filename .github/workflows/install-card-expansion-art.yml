@@ -6,7 +6,6 @@ on:
       - ".github/workflows/install-card-expansion-art.yml"
       - "art-inbox/towerbound_462_separate_cards.zip"
       - "tools/install-card-expansion-art.cjs"
-      - "tests/card-expansion-art.test.cjs"
   workflow_dispatch:
 
 permissions:
@@ -35,6 +34,7 @@ jobs:
           node-version: 22
 
       - name: Extract and attach all card artwork
+        if: hashFiles('art-inbox/towerbound_462_separate_cards.zip') != ''
         run: node tools/install-card-expansion-art.cjs
 
       - name: Verify every card has its correct PNG
@@ -45,6 +45,7 @@ jobs:
           node tests/card-system-audit.cjs
 
       - name: Commit art assets and generated card data
+        if: hashFiles('art-inbox/towerbound_462_separate_cards.zip') != ''
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -59,6 +60,7 @@ jobs:
           fi
 
       - name: Trigger the standard GitHub Pages deployment
+        if: hashFiles('art-inbox/towerbound_462_separate_cards.zip') != ''
         uses: actions/github-script@v7
         with:
           script: |

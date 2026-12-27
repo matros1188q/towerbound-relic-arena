@@ -347,3 +347,23 @@ html body #socPanel#socPanel .soc-window[data-soc-tab="pass"] .tb-pass-season-ri
  background-size:4644.44444% 3582.85714%!important;background-position:14.344% 12.059%;background-repeat:no-repeat!important;
 }
 }
+
+/* Keep the actual nickname inside its row. The legal 24-character name may
+ * wrap; only long-name rows grow while ordinary reference rows remain 39px. */
+@layer citadel {
+html body #socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-row{
+ grid-template-rows:minmax(0,1fr)!important;align-items:center!important;align-content:center!important;
+}
+html body #socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-row .tb-rank-player{
+ min-height:0!important;align-self:center!important;display:flex!important;flex-direction:column!important;justify-content:center!important;padding:0!important;margin:0!important;
+}
+html body #socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-row .tb-rank-player>strong{
+ margin:0!important;padding:0!important;line-height:1.1!important;
+}
+html body #socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-row.has-long-name{
+ height:auto!important;min-height:39px!important;grid-template-rows:auto!important;
+}
+html body #socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-row.has-long-name .tb-rank-player>strong{
+ white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;line-height:1.15!important;
+}
+}

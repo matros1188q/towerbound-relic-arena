@@ -58,7 +58,7 @@ test('held real card claims legacy deal marker and cancels only known WAAPI deal
  const root=process.env.TB_TEST_ROOT||path.join(__dirname,'..'),old=fs.readFileSync(path.join(root,'animations-v1.js'),'utf8'),a=old.indexOf('let handN=0;'),b=old.indexOf('/* ---- 2.',a);
  assert.ok(a>=0&&b>a);
  let scheduled=0;node.animate=()=>scheduled++;other.animate=()=>scheduled++;
- const context={reduce:false,$:()=>({querySelectorAll:()=>[node,other]})};
+ const context={reduce:false,$:()=>({querySelectorAll:()=>[node,other],closest:()=>null})};
  vm.createContext(context);vm.runInContext(old.slice(a,b)+'\nhand();',context);
  assert.equal(scheduled,1,'only untouched sibling gets legacy deal');assert.equal(other.dataset.tbxDeal,'1');
 });

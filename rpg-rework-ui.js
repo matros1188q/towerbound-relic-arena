@@ -551,6 +551,7 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
   modal.style.setProperty("--tb-item-vv-left",(Math.max(0,Number(vp?.offsetLeft)||0))+"px");
  }
  function openItemDetailModal(modal,close){
+  window.TowerboundLocaleSocial?.apply(modal);
   fitItemDetailViewport();
   if(!itemViewportListening){
    itemViewportListening=true;
@@ -3084,7 +3085,7 @@ function beginStage(){
   if(recentPurchases.has(key))return false;
   recentPurchases.set(key,now);return true;
  }
- function useBattlePotion(itemId){if(trainingSession?.challenge){notify("В испытании зелья недоступны");return false;}if(battle?.pendingCardChoice)return false;try{const c=live();if(!c||!battle)throw new Error("Бой больше не активен");if(battle.actor?.type!=="player"||battle.paused||battle.busy||battle.isCardAnimating)throw new Error("Зелье можно использовать только в свой ход");if(battle.potionUsedThisTurn)throw new Error("В этом ходу зелье уже использовано");const beforeHp=Number(c.run.playerHp)||0;engine.useHealingPotion(c.id,itemId);applyTreePotionHealing(c,beforeHp);if(c.run.playerHp>beforeHp){visualStatusPulse("heal",c.run.playerHp-beforeHp);playSfx("heal");}battle.potionUsedThisTurn=true;if(battle.trialObjective)battle.trialPotionUsed=true;if(battle.objectiveStats)battle.objectiveStats.potionUsed=true;save();render();notify("Зелье использовано");return true;}catch(error){notify(error.message||"Не удалось использовать зелье");return false;}}
+ function useBattlePotion(itemId){if(trainingSession?.challenge){notify("В испытании зелья недоступны");return false;}if(battle?.pendingCardChoice)return false;try{const c=live();if(!c||!battle)throw new Error("Бой больше не активен");if(battle.actor?.type!=="player"||battle.paused||battle.busy||battle.isCardAnimating)throw new Error("Зелье можно использовать только в свой ход");if(battle.potionUsedThisTurn)throw new Error("В этом ходу зелье уже использовано");const beforeHp=Number(c.run.playerHp)||0,baseHealing=engine.potionHealAmount(c.id,itemId);engine.useHealingPotion(c.id,itemId);applyTreePotionHealing(c,beforeHp,baseHealing);if(c.run.playerHp>beforeHp){visualStatusPulse("heal",c.run.playerHp-beforeHp);playSfx("heal");}battle.potionUsedThisTurn=true;if(battle.trialObjective)battle.trialPotionUsed=true;if(battle.objectiveStats)battle.objectiveStats.potionUsed=true;save();render();notify("Зелье использовано");return true;}catch(error){notify(error.message||"Не удалось использовать зелье");return false;}}
  function toggleShamanFreeMode(){if(battle?.pendingCardChoice)return false;const c=live();if(!c||!battle||c.classId!=="shaman"||Number(c.totem)<3||battle.actor?.type!=="player"||battle.paused||battle.busy||battle.isCardAnimating){notify("Бесплатная карта доступна шаману при трёх тотемах в свой ход");return false;}battle.shamanFreeMode=!battle.shamanFreeMode;save();render();notify(battle.shamanFreeMode?"Следующая карта бесплатна · 3 тотема":"Бесплатный режим отменён");return true;}
  function speakCreationSelection(event){
   if(!dialogOpen||screen!=="characters"||!window.TowerboundCloud?.signedIn||!window.TowerboundCloud?.savesReady)return;
@@ -3359,7 +3360,7 @@ function beginStage(){
    case "toggle-mute":try{engine.saveSettings({sound_enabled:settings().sound_enabled===false});syncMusic();save();render();notify(settings().sound_enabled===false?"Звук выключен":"Звук включён");}catch(error){notify(error.message||"Не удалось изменить звук");}break;
    case "push-notifications":requestPushNotifications();break;
    case "pause":if(battle){if(!battle.paused)flushPendingCardAction();if(!battle)break;battle.paused=!battle.paused;if(battle.paused)clearPendingTurnTimer();else if(battle.enemyQueueState)resumeEnemyTurnQueue(120);save();render();}break;
-   case "potion":try{engine.useHealingPotion(live().id);save();render();notify("Зелье использовано");}catch(error){notify(error.message);}break;
+   case "potion":useBattlePotion();break;
    case "new":if(!window.TowerboundCloud?.signedIn){notify("Сначала войди в игровой аккаунт");return;}if(!window.TowerboundCloud?.savesReady){notify("Облачное сохранение ещё загружается");return;}if(engine.state.characters.length>=balance.account.max_characters){notify("Достигнут лимит персонажей");return;}dialogOpen=true;creationGender="male";creationName="";selectedClass="assassin";render();speakCreationSelection(event);break;
    case "close":dialogOpen=false;render();break;
    case "confirm-create":creationName=root.querySelector("#name")?.value??creationName;createModernCharacter();break;
@@ -4550,11 +4551,11 @@ function esc(value){return String(value===undefined||value===null?"":value).repl
   refine_guard:{name:"Печать кузнеца",description:"Сохраняет уровень предмета при одной неудачной заточке."},
   stone_cache:{name:"Сундук камней усиления",description:"Даёт 3 камня усиления для выбранной специализации. Сначала выбери ветку."},
   extra_socket:{name:"Алмазный резец",description:"Добавляет 1 гнездо первому надетому предмету, у которого есть свободное место."},
-  pity_token:{name:"Звезда судьбы",description:"Подводит счётчик гарантии к следующему боссу: его легендарная добыча становится гарантированной."},
+  pity_token:{name:"Звезда судьбы",description:"Гарантирует легендарный предмет с ближайшего подходящего босса обычной Башни на 150–250-м этаже, пока не собраны все части комплекта. Только ручной бой, без быстрого маршрута. Заряд сохраняется до подходящего босса."},
   megaphone:{name:"Рупор",description:"Позволяет отправить одно сообщение в мировой чат. Покупается в магазине алмазов."}
  });
  const itemTypeDescriptions={
-  healing_potion:"В бою восстанавливает 35% максимального здоровья. Используй в свой ход или назначь зелье в пояс.",
+  healing_potion:"В бою восстанавливает 35% максимального здоровья. Используй в свой ход или назначь зелье в пояс. Не чаще раза в 5 этажей; один раз против одной цели.",
   craft_material:"Ядро поверженных существ. Используется для ковки камней усиления и создания экипировки.",
   chisel:"Инструмент мастера: открывает дополнительное гнездо в экипировке, чтобы установить камень усиления.",
   secret_chest:"Сундук Ордена, найденный в тайной комнате. Внутри — материалы для улучшения экипировки.",
@@ -4617,7 +4618,7 @@ function esc(value){return String(value===undefined||value===null?"":value).repl
   const uniqueDescription=uniqueEquipmentDescription(item);if(uniqueDescription)return uniqueDescription;
   if(item.type==="healing_potion"){
    const percent=Math.round((Number(item.healFraction)||0.35)*100);
-   return "В бою восстанавливает "+percent+"% максимального здоровья. Используй в свой ход или назначь зелье в пояс.";
+   return "В бою восстанавливает "+percent+"% максимального здоровья. Используй в свой ход или назначь зелье в пояс. Не чаще раза в 5 этажей; один раз против одной цели.";
   }
   if(item.type==="enhancement_stone")return stoneDescription(item)||item.description||itemTypeDescriptions.enhancement_stone;
   const catalog=SHOP_ITEM_DETAILS[item.itemId||item.type];
@@ -6378,7 +6379,7 @@ function talentBonusDescription(talent,rank){
  function readTreeCache(character){if(!character)return Object.create(null);const ranks=character.talentTree?.ranks||{},cache=Object.create(null);for(const node of treeNodes(character)){const rank=Math.max(0,Number(ranks[node.id])||0);if(!rank||!node.effect)continue;for(const [key,value] of Object.entries(node.effect)){const amount=Number(value)||0;if(amount)cache[key]=(Number(cache[key])||0)+amount*rank;}}return cache;}
  function rebuildTreeCache(character){if(!character)return Object.create(null);ensureTalentTreeState(character);const cache=readTreeCache(character);try{Object.defineProperty(character,"_treeCache",{value:cache,writable:true,configurable:true,enumerable:false});}catch(_){character._treeCache=cache;}return cache;}
  function treeEffect(c,key){const cache=c?._treeCache;if(cache&&Object.prototype.hasOwnProperty.call(cache,key))return Number(cache[key])||0;if(cache)return 0;const ranks=ensureTalentTreeState(c).ranks;return treeNodes(c).reduce((v,n)=>v+(Number(n.effect?.[key])||0)*(Number(ranks[n.id])||0),0);}
-  function applyTreePotionHealing(c,beforeHp){const modifier=treeEffect(c,"potionHealingMultiplier");const base=Math.round(engine.maxHp(c)*(Number(balance?.healing?.potion_heal_fraction)||0));const desired=Math.max(0,Math.round(base*Math.max(0,1+modifier)));c.run.playerHp=Math.min(engine.maxHp(c),Math.max(0,Number(beforeHp)||0)+desired);return Math.max(0,c.run.playerHp-(Number(beforeHp)||0));}
+  function applyTreePotionHealing(c,beforeHp,baseHealing){const modifier=treeEffect(c,"potionHealingMultiplier");const base=Math.max(0,Number(baseHealing)||0);const desired=Math.max(0,Math.round(base*Math.max(0,1+modifier)));c.run.playerHp=Math.min(engine.maxHp(c),Math.max(0,Number(beforeHp)||0)+desired);return Math.max(0,c.run.playerHp-(Number(beforeHp)||0));}
  function treeBranchSpent(c,branch){const ranks=ensureTalentTreeState(c).ranks;return treeNodes(c).filter(n=>n.branch===branch).reduce((v,n)=>v+(Number(ranks[n.id])||0),0);}
  function treeStatus(c,n){const ranks=ensureTalentTreeState(c).ranks,rank=Number(ranks[n.id])||0;if(rank>=n.maxRank)return"maxed";if(rank)return"owned";const totalSpent=Object.values(ranks).reduce((a,b)=>a+(Number(b)||0),0);return(n.branch==="core"||(n.connections||[]).some(id=>Number(ranks[id])>0))&&totalSpent>=(Number(n.requiredBranchPoints)||0)?"available":"locked";}
  function purchaseTreeNode(id){const c=live();if(!c||!talentTreeConfig)return;const n=treeNodes(c).find(x=>x.id===id);if(!n)return;const state=ensureTalentTreeState(c),rank=Number(state.ranks[id])||0,spent=Object.values(state.ranks).reduce((a,b)=>a+(Number(b)||0),0);if(c.level<7||treePointsEarned(c.level)<=spent||rank>=n.maxRank||treeStatus(c,n)==="locked"){notify("Узел пока недоступен");return;}state.ranks[id]=rank+1;rebuildTreeCache(c);save();render();notify("Талант улучшен: "+n.name);}
@@ -7418,7 +7419,7 @@ function deckCardDetailMarkup(c,pick,model){
   refine_guard:{name:"Печать кузнеца",description:"Сохраняет уровень предмета при одной неудачной заточке",group:"Мастерская кузнеца"},
   stone_cache:{name:"Сундук камней усиления",description:"Даёт 3 камня усиления для выбранной специализации. Сначала выбери ветку",group:"Мастерская кузнеца"},
   extra_socket:{name:"Алмазный резец",description:"Добавляет 1 гнездо первому надетому предмету, у которого есть свободное место",group:"Мастерская кузнеца"},
-  pity_token:{name:"Звезда судьбы",description:"Подводит счётчик гарантии к следующему боссу: его легендарная добыча становится гарантированной",group:"Благословения добычи"},
+  pity_token:{name:"Звезда судьбы",description:"Гарантирует легендарный предмет с ближайшего подходящего босса 150–250-го этажа при наличии незаполненного слота комплекта. Заряд сохраняется до такого босса",group:"Благословения добычи"},
   megaphone:{name:"Рупор",description:"Отправляет одно сообщение в мировой чат. Тратится при отправке",group:"Подготовка к походу"},
  });
  const SHOP_ACTIVE_IDS=new Set([
@@ -7541,6 +7542,9 @@ function deckCardDetailMarkup(c,pick,model){
  }
 
  function shopOverlayMarkup(){
+  const markup=shopOverlayMarkupRaw();return window.TowerboundLocaleSocial?.markup(markup)??markup;
+ }
+ function shopOverlayMarkupRaw(){
   const c=live();if(!c)return "";
   if(shopOverlayCurrency==="event"||shopOverlayCurrency==="exchange")return chronicleShopMarkup(c,shopOverlayCurrency);
   const store=shopOverlayCurrency,cfg=balance.economy?.[store+"_store"]||{},money=store==="silver"?(Number(c.silver)||0):(Number(engine.state.account?.diamonds)||0);
@@ -7567,7 +7571,7 @@ function deckCardDetailMarkup(c,pick,model){
   const tabsMarkup='<nav class="tb-shop-tabs" role="tablist" aria-label="Разделы магазина">'+tabs.map(([k,l,ic])=>'<button type="button" role="tab" data-shop-tab="'+k+'" class="'+(shopFilter===k?"is-active":"")+'" aria-selected="'+(shopFilter===k)+'"><img src="./assets/ui/screens-rebuild/shop-tab-'+ic+'.png" alt=""><span>'+l+'</span></button>').join("")+'</nav>';
   const groups=Object.keys(grouped).sort((a,b)=>groupOrder.indexOf(a)-groupOrder.indexOf(b)).filter(group=>shopFilter==="all"||groupKeys[group]===shopFilter).map(group=>{
    const items=grouped[group];
-   return '<section class="tb-shop-group"><div class="tb-shop-group-heading"><div class="tb-shop-group-title"><h3>'+esc(group)+'</h3><p>'+esc(groupDescriptions[group]||"Товары торговой лавки")+'</p></div><small>'+items.length+' '+(items.length===1?'ТОВАР':items.length<5?'ТОВАРА':'ТОВАРОВ')+'</small></div><div class="tb-shop-grid">'+items.map(item=>'<article class="tb-shop-item"><div class="tb-shop-item-art-frame">'+shopProductIconHtml({id:item.id,type:item.id})+'</div><div class="tb-shop-item-copy"><div class="tb-shop-item-title"><b>'+esc(item.meta.name)+'</b></div><p>'+esc(item.meta.description)+'</p></div><span class="tb-shop-item-tag">'+esc(shopProductTag(item.id))+'</span><div class="tb-shop-item-buy"><strong><img src="'+curIcon+'" alt="">'+item.price.toLocaleString("ru-RU")+'</strong><button type="button" data-shop-buy="'+esc(item.id)+'" data-shop-store="'+store+'" '+(money<item.price||item.stackFull?"disabled":"")+'>'+(item.stackFull?"СТОПКА ПОЛНА":money<item.price?"НЕ ХВАТАЕТ":"КУПИТЬ")+'</button></div></article>').join("")+'</div></section>';
+   return '<section class="tb-shop-group"><div class="tb-shop-group-heading"><div class="tb-shop-group-title"><h3>'+esc(group)+'</h3><p>'+esc(groupDescriptions[group]||"Товары торговой лавки")+'</p></div><small>'+items.length+' '+(items.length===1?'ТОВАР':items.length<5?'ТОВАРА':'ТОВАРОВ')+'</small></div><div class="tb-shop-grid">'+items.map(item=>'<article class="tb-shop-item"><div class="tb-shop-item-art-frame">'+shopProductIconHtml({id:item.id,type:item.id})+'</div><div class="tb-shop-item-copy"><div class="tb-shop-item-title"><b>'+esc(item.meta.name)+'</b></div><p>'+esc(item.meta.description)+'</p></div><span class="tb-shop-item-tag">'+esc(shopProductTag(item.id))+'</span><div class="tb-shop-item-buy"><strong><img src="'+curIcon+'" alt="">'+item.price.toLocaleString(window.TowerboundLocale?.getLanguage()==="en"?"en-US":"ru-RU")+'</strong><button type="button" data-shop-buy="'+esc(item.id)+'" data-shop-store="'+store+'" '+(money<item.price||item.stackFull?"disabled":"")+'>'+(item.stackFull?"СТОПКА ПОЛНА":money<item.price?"НЕ ХВАТАЕТ":"КУПИТЬ")+'</button></div></article>').join("")+'</div></section>';
   }).join("");
   const now=new Date(),mid=new Date(now);mid.setHours(24,0,0,0);
   const left=Math.max(0,Math.floor((mid-now)/1000)),pad=n=>String(n).padStart(2,"0"),timer=pad(Math.floor(left/3600))+":"+pad(Math.floor(left%3600/60))+":"+pad(left%60);
@@ -7579,7 +7583,7 @@ function deckCardDetailMarkup(c,pick,model){
    shopDiag?.trace("VIP cosmetics");
    try{premiumMarkup+=cosmeticStoreMarkup();}catch(error){shopDiag?.trace("VIP cosmetic error "+shopRenderErrorCode(error));throw error;}
   }
-  return '<div class="tb-shop-overlay" role="dialog" aria-modal="true" aria-label="Магазин Башни"><div class="tb-shop-panel"><header class="tb-shop-hero"><img class="tb-shop-title-img" src="./assets/ui/screens-rebuild/shop-ribbon.png" alt="Магазин"><button type="button" class="tb-shop-close" data-shop-close aria-label="Закрыть магазин">×</button><div class="tb-shop-wallet"><span>'+(store==="silver"?"Серебро":"Кристаллы")+'</span><b><img src="'+curIcon+'" alt="">'+money.toLocaleString("ru-RU")+'</b></div></header>'+tabsMarkup+'<div class="tb-shop-update"><span>Обновление ассортимента через <b>'+timer+'</b></span></div><div class="tb-shop-body">'+catsMarkup+'<div class="tb-shop-content">'+(groups||'<p class="tb-shop-empty">В этой лавке пока нет доступных товаров.</p>')+premiumMarkup+'</div></div><footer class="tb-shop-footer">Зелья и усиления попадают в рюкзак — активируй их перед боем или заточкой. Материалы кузницы открывают реальные улучшения экипировки.</footer></div></div>';
+  return '<div class="tb-shop-overlay" role="dialog" aria-modal="true" aria-label="Магазин Башни"><div class="tb-shop-panel"><header class="tb-shop-hero"><img class="tb-shop-title-img" src="./assets/ui/screens-rebuild/shop-ribbon.png" alt="Магазин"><button type="button" class="tb-shop-close" data-shop-close aria-label="Закрыть магазин">×</button><div class="tb-shop-wallet"><span>'+(store==="silver"?"Серебро":"Кристаллы")+'</span><b><img src="'+curIcon+'" alt="">'+money.toLocaleString(window.TowerboundLocale?.getLanguage()==="en"?"en-US":"ru-RU")+'</b></div></header>'+tabsMarkup+'<div class="tb-shop-update"><span>Обновление ассортимента через <b>'+timer+'</b></span></div><div class="tb-shop-body">'+catsMarkup+'<div class="tb-shop-content">'+(groups||'<p class="tb-shop-empty">В этой лавке пока нет доступных товаров.</p>')+premiumMarkup+'</div></div><footer class="tb-shop-footer">Зелья и усиления попадают в рюкзак. Зелья используй в свой ход, усиления активируй перед боем или заточкой. Материалы кузницы открывают реальные улучшения экипировки.</footer></div></div>';
  }
 
 
@@ -8205,7 +8209,7 @@ root.addEventListener("change",event=>{
    usePotion:()=>{
     const c=live();if(!c||!battle||battle.actor?.type!=="player"||battle.potionUsedThisTurn)return false;
     const potion=(c.bag||[]).find(item=>item.type==="healing_potion"&&Number(item.quantity)>0);if(!potion)return false;
-    const before=Number(c.run.playerHp)||0;try{engine.useHealingPotion(c.id,potion.id);applyTreePotionHealing(c,before);battle.potionUsedThisTurn=true;return true;}catch(error){return false;}
+    const before=Number(c.run.playerHp)||0;try{const baseHealing=engine.potionHealAmount(c.id,potion.id);engine.useHealingPotion(c.id,potion.id);applyTreePotionHealing(c,before,baseHealing);battle.potionUsedThisTurn=true;return true;}catch(error){return false;}
    },
    claimBestRelic:()=>{
     const c=live();if(!c)return{claimed:false,reason:"character-missing"};

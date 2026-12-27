@@ -880,7 +880,7 @@
 /* Native mobile controls must retain the reference's dark legible surface.
  * Keep the selected value and the real native picker; only replace its chrome. */
 @layer citadel {
-#socPanel[data-tab="duels"] .tbct-social-pane .tbf-gift-row select {
+#socPanel[data-tab="duels"] .tbct-social-pane :is(.tbf-gift-row,.tbf-ghost-card) select {
  -webkit-appearance:none!important;appearance:none!important;color-scheme:dark;
  color:#f6ebd5!important;background-color:#100c0b!important;
  background-image:linear-gradient(45deg,transparent 50%,#d6b77c 50%),linear-gradient(135deg,#d6b77c 50%,transparent 50%)!important;
@@ -888,7 +888,7 @@
  background-size:6px 6px!important;background-repeat:no-repeat!important;
  padding-right:27px!important;
 }
-#socPanel[data-tab="duels"] .tbct-social-pane .tbf-gift-row select option {
+#socPanel[data-tab="duels"] .tbct-social-pane :is(.tbf-gift-row,.tbf-ghost-card) select option {
  color:#f6ebd5;background:#100c0b;
 }
 /* Request rows use text actions, not the two square friend-list icons.

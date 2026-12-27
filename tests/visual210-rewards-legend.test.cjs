@@ -5,7 +5,7 @@ const source=fs.readFileSync(process.env.TB_LEGEND_SOURCE||path.join(root,'anima
 const css=fs.readFileSync(process.env.TB_LEGEND_CSS||path.join(root,'visual210-rewards.css'),'utf8');
 const body=source.slice(source.indexOf('function victory(){'),source.indexOf('/* ---- 2. Refine feedback'));
 test('legacy rarity effects defer to actual phase2 row metadata, not localized name inference',()=>{
- const ov={dataset:{},classList:{add(){}}},row=actual=>({hasAttribute:s=>actual&&s==='data-v210-loot-rarity',textContent:'Легендарная экипировка',style:{setProperty(){}},dataset:{}}),modern=row(true),old=row(false),timers=[];
+ const ov={dataset:{},classList:{add(){},contains:()=>false}},row=actual=>({hasAttribute:s=>actual&&s==='data-v210-loot-rarity',textContent:'Легендарная экипировка',style:{setProperty(){}},dataset:{}}),modern=row(true),old=row(false),timers=[];
  vm.runInNewContext(body+'\nvictory();',{reduce:false,$:s=>s==='.tb-victory-overlay'?ov:null,$$:s=>s==='.tb-victory-loot li'?[modern,old]:[],setTimeout:(fn,ms)=>timers.push(ms)});
  assert.equal(modern.dataset.tbxR,undefined);assert.equal(old.dataset.tbxR,'legendary');assert.deepEqual(timers,[1120,700]);
 });

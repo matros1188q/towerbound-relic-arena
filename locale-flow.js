@@ -124,9 +124,13 @@ L.register({}, {
   "ОТМЕНА": "CANCEL",
   "ПОДТВЕРДИТЬ": "CONFIRM",
   "ЭТАЖ БАШНИ:": "TOWER FLOOR:",
+  "МОЩЬ": "POWER",
+  "Общение": "Social",
+  "Опции": "Options",
   "Товар недоступен": "Item unavailable"
 });
 L.registerPatterns([
+ [/^(\d+)% ОЗ$/u,'$1% HP'],
  [/^(.+) · ур\. (\d+)$/u,(_,name,n)=>L.text(name)+' · lv. '+n],
  [/^ПОДТВЕРДИТЬ:$/u,'CONFIRM:'],
  [/^Ещё (\d+) дн\.$/u,(_,n)=>n+' '+(n==='1'?'day':'days')+' left'],

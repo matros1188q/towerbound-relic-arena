@@ -157,7 +157,8 @@ for(const classId of classes){
  assert.match(ui,/function playSfx\(kind\)[\s\S]*?AudioContext[\s\S]*?catalogue=\{click:[\s\S]*?hit:[\s\S]*?crit:[\s\S]*?hurt:/,"Web Audio feedback covers click, hit, critical and player damage");
  assert.match(ui,/toggle\("sound_enabled"/,"settings expose a persisted sound toggle");
  assert.match(ui,/toggle\("music_enabled"/,"settings expose a persisted music toggle");
- assert.match(ui,/showFloatingText\("player","-"\+incoming,"#ff596b"\);playSfx\("hurt"\)/,"enemy attacks display player damage and play a hurt sound");
+ assert.match(ui,/damagePlayerHp\(c,incoming\);[\s\S]*?if\(incoming>0\)\{[\s\S]*?showFloatingText\("player","-"\+incoming,"#ff596b"\)/,"enemy attacks route actual HP damage and display a floating number");
+ assert.match(ui,/function damagePlayerHp\(c,amount\)\{[\s\S]*?if\(before>after&&battle\)playSfx\("hurt"\)/,"central damage handler plays hurt exactly on actual HP loss");
  assert.match(css,/tb-floating-damage\.is-damage\{color:#fff!important/,"ordinary floating damage is white");
  assert.match(ui,/root\.classList\.add\("tb-death-shaking"\)/,'death applies screen shake unless disabled');
  assert.match(ui,/function handleBattleKeys\([\s\S]*?event\.key==="Tab"[\s\S]*?\^\[1-9\]\$[\s\S]*?playCard\(handIndex,window\.TowerboundHaptics\?\.ticket\(event\)\)/,'keyboard supports target cycling and playing hand cards with keys 1–9');
@@ -188,6 +189,6 @@ for(const classId of classes){
  assert.equal(materialChest.type,"materials","daily chest can award crafting materials");
  assert.equal(testEngine.getChar(first.id).bag.find(item=>item.type==="craft_material")?.quantity,10,"material reward grants ten crafting materials");
 }
-assert.match(combatUi,/if\(effect==="stun"\)\{notify\("РЁВ · атака противника прервана"\);\}/,'Destroyer roar cancels one incoming hit without stunning a second enemy turn');
+assert.match(combatUi,/if\(effect==="stun"\)\{playSfx\("stun"\);notify\("РЁВ · атака противника прервана"\);\}/,'Destroyer roar cancels one incoming hit without stunning a second enemy turn');
 assert.doesNotMatch(combatUi,/if\(effect==="stun"\)\{attacker\.stunned=true/,'Destroyer roar does not apply a second-turn stun after cancelling the current hit');
 console.log('Combat runtime regression passed: 7 counters, telegraphs, boss phases, enemy stats, elemental matchups, 7 procs, combos and cross-target proc persistence.');

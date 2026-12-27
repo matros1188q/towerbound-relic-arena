@@ -930,6 +930,16 @@ async function councilJourney(type,name,url){
       if(rear&&activeImg?.className.includes('tb-attack-')&&pose?.animationName.includes('tbRearPerspectiveAttack')&&pose.translate!=='none'&&Math.abs(parseFloat(pose.translate.split(' ')[1]||'0'))>.5){
        window.councilRearFrame={translate:pose.translate,scale:pose.scale,animation:pose.animationName};
       }
+      // Articulated rear attacks temporarily hide the original PNG and move
+      // its actual clipped, visible WAAPI pieces. Sample those painted parts
+      // rather than requiring translate on the deliberately frozen source.
+      if(rear&&activeImg?.classList.contains('tb-aaa-segment-original')&&window.councilMotionDiag.motionEvent?.startsWith('tb-attack-')){
+       const rig=activeImg.parentElement?.querySelector('.tb-aaa-motion-rig'),rect=rig?.getBoundingClientRect();
+       if(rig&&rig.dataset.rigPose==='attack'&&rect.width>20&&rect.height>20&&getComputedStyle(rig).display!=='none'){
+        const parts=[...rig.querySelectorAll('.tb-aaa-motion-upper,.tb-aaa-motion-part')].map(part=>{const style=getComputedStyle(part),matrix=style.transform;let moved=false;try{const m=new DOMMatrixReadOnly(matrix);moved=!m.isIdentity;}catch(_){}return{part:part.className,matrix,moved,visible:style.display!=='none'&&Number(style.opacity)>.12,art:style.backgroundImage};});
+        if(parts.some(part=>part.moved&&part.visible)&&parts.some(part=>part.visible&&part.art!=='none'))window.councilRearFrame={mode:'articulated',attackEvent:window.councilMotionDiag.motionEvent,serial:rig.dataset.rigSerial,parts:parts.filter(part=>part.moved&&part.visible)};
+       }
+      }
       if(rear){const effect=document.querySelector('.tb-rear-cast-effect'),cs=effect&&getComputedStyle(effect),box=effect?.getBoundingClientRect();if(effect&&box.width>5&&box.height>2&&Number(cs.opacity)>.12&&cs.backgroundImage!=='none'){window.councilRearEffect={width:box.width,height:box.height,opacity:cs.opacity,gradient:cs.backgroundImage};if(window.councilRearFrame)return;}}
       const canvas=document.querySelector('#tbStrikeLight');
       if(canvas?.width&&canvas.height){
@@ -955,7 +965,7 @@ async function councilJourney(type,name,url){
     if(result.rear){
      try{await page.waitForFunction(()=>!!window.councilRearFrame&&!!window.councilRearEffect,null,{timeout:10000});}catch(e){console.error('REAR_MOTION_DIAG',name,id,JSON.stringify(await page.evaluate(()=>({diag:window.councilMotionDiag,pose:window.councilRearFrame,effect:window.councilRearEffect,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,body:document.body.className}))));throw e;}
      const {pose,effect}=await page.evaluate(()=>({pose:window.councilRearFrame,effect:window.councilRearEffect}));
-     assert.match(pose.animation,/tbRearPerspectiveAttack/,name+' genuine rear attack pose '+id);
+     if(pose.mode==='articulated'){assert.match(pose.attackEvent,/^tb-attack-/,name+' accepted articulated attack '+id);assert.ok(pose.parts.some(part=>part.moved&&part.visible),name+' visible articulated pose '+id);}else assert.match(pose.animation,/tbRearPerspectiveAttack/,name+' genuine rear attack pose '+id);
      assert.ok(effect.width>5&&Number(effect.opacity)>.12&&effect.gradient!=='none',name+' actual painted native cast '+id);
      console.log(name,id,'accepted native pose/cast',JSON.stringify({pose,effect}));
      await page.locator('.tb-rear-cast-effect').waitFor({state:'detached',timeout:5000});

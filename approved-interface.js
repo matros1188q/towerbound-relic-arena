@@ -99,7 +99,8 @@ function store(overlay){
  if(update&&!q(update,'.tb-approved-shop-title')){
    const title=make('div','tb-approved-shop-title');
    const vip=!!q(cats,'[data-shop-currency="diamond"].is-active');
-   title.append(make('span','',vip?'ПРЕМИАЛЬНАЯ ЛАВКА':'ТОРГОВЫЙ ЗАЛ БАШНИ'),make('strong','',vip?'Редкости и сокровища':q(cats,'[data-shop-currency="exchange"].is-active')?'Обмен ресурсов':q(cats,'[data-shop-currency="event"].is-active')?'Магазин событий':'Подготовься к походу'));
+   const label=value=>window.TowerboundLocaleSocial?.text(value)??value;
+   title.append(make('span','',label(vip?'ПРЕМИАЛЬНАЯ ЛАВКА':'ТОРГОВЫЙ ЗАЛ БАШНИ')),make('strong','',label(vip?'Редкости и сокровища':q(cats,'[data-shop-currency="exchange"].is-active')?'Обмен ресурсов':q(cats,'[data-shop-currency="event"].is-active')?'Магазин событий':'Подготовься к походу')));
    update.prepend(title);
  }
  const chest=q(content,'.tb-familiar-chest');
