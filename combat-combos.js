@@ -130,6 +130,35 @@
  }
 
  function spendBlock(block,combo){return Math.max(0,num(block)-num(combo?.blockCost));}
+ // Spend a prepared status with a paid finisher, or keep it for later turns.
+ const FINISHERS=Object.freeze({
+  bleed:["Рваная рана","bleed","heavy"],poison:["Вскрыть яд","poison","multi"],execution:["Приговор","vulnerable","heavy"],
+  exorcism:["Изгнание","vulnerable","magic"],healing:["Отпущение","weak","shelter"],buffs:["Суд света","vulnerable","multi"],
+  fire_dragon:["Вспышка","burn","heavy"],ice_dragon:["Ледяная броня","weak","shelter"],black_dragon:["Чёрная желчь","poison","heavy"],
+  fists:["Шквал","bleed","multi"],greatsword:["Раскол","vulnerable","heavy"],wand_shield:["Рунный щит","weak","shelter"],
+  darkness:["Ночь","weak","magic"],water:["Прилив","weak","heavy"],earth:["Обвал","vulnerable","guard"],
+  dual_swords:["Ножницы","bleed","multi"],sword_shield:["Ответ щитом","weak","guard"],rapier:["Укол","vulnerable","cheap"],
+  spirits:["Помощь духов","weak","shelter"],dark_gods:["Жертва","poison","magic"],nature:["Дикий огонь","burn","multi"]
+ });
+ const conditions={
+  heavy:["атака за 2+ энергии",c=>attack(c)&&c.cardCost>=2],
+  multi:["серия ударов одной картой",c=>attack(c)&&c.cardHits>1],
+  magic:["магическая атака",c=>attack(c)&&c.cardMagic],
+  guard:["атака при наличии брони",c=>attack(c)&&c.playerBlock>0],
+  cheap:["атака за 1 энергию",c=>attack(c)&&c.cardCost===1],
+  shelter:["защита",c=>c.kind==="defense"]
+ };
+ const statusNames={bleed:"кровотечение",weak:"слабость",vulnerable:"уязвимость",burn:"горение",poison:"яд"};
+ function finisher(ctx){
+  const entry=FINISHERS[ctx.branch];
+  if(!entry||ctx.cardBranch!==ctx.branch||ctx.cardCost<1||ctx.cardClass!==ctx.classId)return null;
+  const [name,key,mode]=entry, [when,test]=conditions[mode];
+  if(!test(ctx)||!ctx.target?.[key])return null;
+  const defense=mode==="shelter",bonus=defense?{blockBonus:5}:{damageBonus:.32};
+  return {id:"release:"+ctx.branch,name,once:true,signature:true,
+   text:when+" · расходуется "+statusNames[key]+" цели · "+(defense?"+5 базовой брони":"+32% урона"),
+   run:()=>({...bonus,consume:[key]})};
+ }
  function evaluate(input){
   const ctx={history:[],used:{},others:0,...input};
   const result={list:[],damageBonus:0,blockBonus:0,add:{},consume:[],spreads:[],healPercent:0,energy:0,draw:0,onKillEnergy:0,overhealToBlock:false,blockCost:0,once:[]};
@@ -147,9 +176,12 @@
     if(Array.isArray(ctx.uniqueItemTactics)&&ctx.uniqueItemTactics.includes(slot)&&!ctx.used[id])rules.push({id,...trait,once:true,equipment:true,run:()=>trait.run(masteryHit)});
    }
   }
+  const release=finisher(ctx);
+  if(release)rules.push(release);
   for(const rule of rules){
    if(rule.once&&ctx.used[rule.id])continue;
    const hit=rule.run(ctx);if(!hit)continue;
+   if(rule===release&&(result.consume.includes(hit.consume[0])||result.damageBonus+num(hit.damageBonus)>MAX_DAMAGE_BONUS))continue;
    result.list.push({id:rule.id,name:rule.name,text:rule.text,signature:!!rule.signature,mastery:!!rule.mastery,equipment:!!rule.equipment});
    result.damageBonus+=num(hit.damageBonus);result.blockBonus+=num(hit.blockBonus);result.blockCost+=num(hit.blockCost);
    for(const [key,value] of Object.entries(hit.add||{}))result.add[key]=num(result.add[key])+value;
@@ -165,12 +197,14 @@
  // Short label for a card in hand: the signature first, then the damage bonus.
  function label(result){
   if(!result?.list.length)return "";
+  const spend=result.list.find(item=>item.id.startsWith("release:"));
+  if(spend)return "−"+statusNames[FINISHERS[spend.id.slice(8)][1]]+(result.damageBonus?" +"+pct(result.damageBonus)+"%":" +5 брони");
   const main=result.list.find(item=>item.mastery)||result.list.find(item=>item.signature)||result.list[0];
   const more=result.list.length>1?" +"+(result.list.length-1):"";
   return main.name+more+(result.damageBonus>0?" · +"+pct(result.damageBonus)+"%":"");
  }
  function describe(result){if(!result?.list?.length)return "";return result.list.map(item=>item.text||item.name).join(" · ");}
- const api=Object.freeze({COMMON,SIGNATURES,MASTERIES,DOCTRINES,GEAR_MASTERY,strategyGuide,cardContext,spendBlock,evaluate,label,describe});
+ const api=Object.freeze({FINISHERS,COMMON,SIGNATURES,MASTERIES,DOCTRINES,GEAR_MASTERY,strategyGuide,cardContext,spendBlock,evaluate,label,describe});
  root.TowerboundCombos=api;
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);
