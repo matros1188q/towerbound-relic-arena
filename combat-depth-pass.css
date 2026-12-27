@@ -188,3 +188,12 @@ html body #tbRpg .tb-aaa-combined .tb-aaa-phase-inline em i.is-past{background:#
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-perspective-pve .new-enemy-item.tb-boss-enemy .tb-aaa-phase{display:none!important}
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-perspective-pve .tb-aaa-combined{grid-template-columns:55% minmax(0,1fr)!important;gap:2px!important}
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-perspective-pve .tb-aaa-combined>span:first-child{white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;font:700 8px/1 Georgia,serif!important;letter-spacing:-.02em!important;}
+
+/* Enemy transformations: use existing silhouettes, emphasize the new forms
+   without covering their name, intention or hit targets. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap.tb-perspective-pve .new-enemy-item.tb-fused-enemy .new-enemy-img{
+ filter:drop-shadow(0 0 7px rgba(243,151,77,.65)) drop-shadow(0 0 3px #8f4cba);
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap.tb-perspective-pve .new-enemy-item.tb-revived-enemy .new-enemy-img{
+ filter:drop-shadow(0 0 6px rgba(140,193,142,.6)) saturate(.72);
+}

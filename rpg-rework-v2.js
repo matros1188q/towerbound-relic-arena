@@ -1517,11 +1517,20 @@
    }
    return{xp:gained.amount,silver,loot:clone(loot)};
   }
+  // Fused participants remain canonical reward slots, but only their leader is targetable.
+  // The absorbed slot is payable only after its original partner is defeated.
+  function fusionLeaderFor(stage,index){
+   const mobs=stage?.mobs||[],leader=mobs[index]?.fusionLeaderIndex;
+   return Number.isInteger(leader)&&leader>=0&&leader<index&&mobs[leader]?.fusionPartnerIndex===index?leader:null;
+  }
+  function stageTargetable(stage,index){
+   return !!stage?.mobs?.[index]&&!(stage.killedIndices||[]).includes(index)&&fusionLeaderFor(stage,index)===null;
+  }
   function currentEnemy(character){
    if(!character.run.stage)throw new Error("Сейчас нет активного боя");
    const stage=character.run.stage,killed=new Set(stage.killedIndices||[]);
    const requested=stage.targetIndex??stage.enemyIndex;
-   const index=stage.mobs[requested]&&!killed.has(requested)?requested:stage.mobs.findIndex((_,i)=>!killed.has(i));
+   const index=stageTargetable(stage,requested)?requested:stage.mobs.findIndex((_,i)=>stageTargetable(stage,i));
    return index<0?null:stage.mobs[index];
   }
   function selectTarget(characterId,index){
@@ -1529,7 +1538,7 @@
    if(!stage)throw new Error("Сейчас нет активного боя");
    if(!Number.isInteger(index)||index<0||index>=stage.mobs.length)throw new Error("Неверная цель");
    const killed=new Set(stage.killedIndices||[]);
-   if(killed.has(index))index=stage.mobs.findIndex((_,i)=>!killed.has(i));
+   if(!stageTargetable(stage,index))index=stage.mobs.findIndex((_,i)=>stageTargetable(stage,i));
    if(index<0)return null;
    stage.targetIndex=index;stage.enemyIndex=index;
    stage.potionSlotUsed=(stage.potionUsedTargets||[]).includes(index);
@@ -1549,7 +1558,13 @@
    stage.killedIndices=Array.isArray(stage.killedIndices)?stage.killedIndices:[];
    stage.potionUsedTargets=Array.isArray(stage.potionUsedTargets)?stage.potionUsedTargets:[];
    const snapshot=stage.uiBattleSnapshot&&Array.isArray(stage.uiBattleSnapshot.enemies)?stage.uiBattleSnapshot:null;
-   const deadIndexes=snapshot?snapshot.enemies.map((enemy,position)=>({enemy,index:Number.isInteger(enemy?.index)?enemy.index:position})).filter(({enemy,index})=>enemy&&index>=0&&index<stage.mobs.length&&(enemy.alive===false||enemy.dead===true||Number(enemy.hp)<=0)).map(({index})=>index).filter((index,position,all)=>all.indexOf(index)===position).sort((a,b)=>a-b):[];
+   const snapshotDead=(enemy)=>!!enemy&&(enemy.alive===false||enemy.dead===true||Number(enemy.hp)<=0);
+   const deadIndexes=stage.mobs.map((_,index)=>index).filter(index=>{
+    const leader=fusionLeaderFor(stage,index),source=leader===null?index:leader;
+    // A leader's defeat authorizes exactly both original rewards, even after an
+    // interrupted write between paying the leader and paying its absorbed ally.
+    return (leader!==null&&stage.killedIndices.includes(leader))||!!snapshot&&snapshotDead(snapshot.enemies.find(enemy=>enemy?.index===source)||(snapshot.enemies[source]?.index==null?snapshot.enemies[source]:null));
+   });
    const processed=[];
    for(const index of deadIndexes){
     if(index<0||index>=stage.mobs.length||stage.killedIndices.includes(index))continue;
@@ -1562,7 +1577,7 @@
    }
    const current=character.run.stage;
    if(!current)return{active:false,completed:true,targetIndex:null,processed};
-   const aliveIndexes=current.mobs.map((_,i)=>i).filter(i=>!current.killedIndices.includes(i));
+   const aliveIndexes=current.mobs.map((_,i)=>i).filter(i=>stageTargetable(current,i));
    if(!aliveIndexes.length)return{active:false,completed:!current.expedition,encounterComplete:!!current.expedition,targetIndex:null,processed};
    const preferred=snapshot?.targetIndex??current.targetIndex??current.enemyIndex;
    const targetIndex=aliveIndexes.includes(preferred)?preferred:aliveIndexes[0];
@@ -1633,6 +1648,8 @@
    const baseInterval=Number.isFinite(configuredInterval)&&configuredInterval>0?configuredInterval:1;
    hp=Math.max(1,Math.round(hp*Math.max(.1,Number(enemy?.trialHpMultiplier)||1)));
    damage=Math.max(1,Math.round(damage*Math.max(.1,Number(enemy?.trialDamageMultiplier)||1)));
+   if(enemy?.fusedEnemy===true)damage=Math.max(1,Math.round(damage*1.5));
+   else if(Number.isInteger(enemy?.revivedFromIndex))damage=Math.max(1,Math.round(damage*.75));
    if(enemy?.trailNemesisId||enemy?.trailHuntId){hp=Math.max(1,Math.round(hp*1.15));damage=Math.max(1,Math.round(damage*1.08));}
    const safeSpeedMultiplier=Number.isFinite(speedMultiplier)&&speedMultiplier>0?speedMultiplier:1;
    const attackInterval=baseInterval/safeSpeedMultiplier;
@@ -2114,6 +2131,12 @@
    if(!enemy)throw new Error("Эта цель больше не активна");
    stageData.killedIndices=stageData.killedIndices||[];
    if(stageData.killedIndices.includes(targetIndex))throw new Error("Этот противник уже повержен");
+   const mergedLeader=fusionLeaderFor(stageData,targetIndex);
+   if(mergedLeader!==null&&!stageData.killedIndices.includes(mergedLeader))throw new Error("Слияние ещё не повержено");
+   // A necromancer's echo is a combat-only enemy. Its original reward, already
+   // paid to a unique canonical index, must never be earned a second time.
+   const revival=stageData.enemyTransformV1?.revivalRecord;
+   const rewardless=Number.isInteger(enemy.revivedFromIndex)&&enemy.revivedFromIndex>=0&&enemy.revivedFromIndex<targetIndex&&stageData.killedIndices.includes(enemy.revivedFromIndex)&&revival?.index===targetIndex&&revival?.from===enemy.revivedFromIndex;
    if(stageData.autoReplay)return finishAutoReplayEnemy(character,stageData,targetIndex);
    const secret=currentSecretFloorNode(character);
    if(secret||stageData.secretFloorNodeId){
@@ -2123,9 +2146,9 @@
    const firstClear=stage>character.progress.highestEver;
    const use2x=flags.speed2===undefined?!!character.run.speed2:!!flags.speed2;
    const multiplier=xpMultiplier(character,stage,{speed2:use2x}),quickExpedition=!!stageData.expedition&&stageData.expeditionRoute==="swift";
-   const gained=quickExpedition&&!stageData.expeditionFinal?{amount:0}:awardXp(character,quickExpedition?Math.max(1,Math.round(enemyXp(enemy,stage)*multiplier*(enemy.type==="boss"?.5:.25))):enemyXp(enemy,stage)*multiplier*(flags.overkillBonus?1.1:1));
-   const loot=quickExpedition?[]:rollLoot(character,enemy,stage,firstClear,false);
-   const materials=[],dropBuff=activeBuff(character,"drop"),dropMultiplier=(dropBuff?dropBuff.multiplier:1)*(1+Math.max(0,Number(character.guildDailyBonus?.drop_bonus_percent)||0)/100)*(1+Math.max(0,Number(character.guildBuffs?.drop)||0)*.02),eligibility=quickExpedition?{chisel:false,enhancementStone:false,craftMaterials:0,refineStone:false,armorScroll:false,weaponScroll:false}:dropEligibility(enemy,stage,character.heroic);
+   const gained=rewardless||quickExpedition&&!stageData.expeditionFinal?{amount:0}:awardXp(character,quickExpedition?Math.max(1,Math.round(enemyXp(enemy,stage)*multiplier*(enemy.type==="boss"?.5:.25))):enemyXp(enemy,stage)*multiplier*(flags.overkillBonus?1.1:1));
+   const loot=rewardless||quickExpedition?[]:rollLoot(character,enemy,stage,firstClear,false);
+   const materials=[],dropBuff=activeBuff(character,"drop"),dropMultiplier=(dropBuff?dropBuff.multiplier:1)*(1+Math.max(0,Number(character.guildDailyBonus?.drop_bonus_percent)||0)/100)*(1+Math.max(0,Number(character.guildBuffs?.drop)||0)*.02),eligibility=rewardless||quickExpedition?{chisel:false,enhancementStone:false,craftMaterials:0,refineStone:false,armorScroll:false,weaponScroll:false}:dropEligibility(enemy,stage,character.heroic);
    const addMaterial=item=>{
     if(item.type==="craft_material"){
      const chunks=addCraftMaterialStack(character,item.quantity,{foundRunId:character.run.id,bossLoot:item.bossLoot});
@@ -2134,7 +2157,7 @@
     }else{character.bag.push(item);character.run.foundItemIds.push(item.id);materials.push(item);}
     character.stats.items_found=(character.stats.items_found||0)+1;
    };
-   const pursuitReward=trailWin(character,stageData,enemy);
+   const pursuitReward=rewardless?null:trailWin(character,stageData,enemy);
    if(pursuitReward)addMaterial({id:id(),type:"craft_material",quantity:pursuitReward.quantity,foundRunId:character.run.id,bossLoot:false});
    if(eligibility.chisel&&random()<Math.min(1,balance.equipment.chisel_drop_chance*dropMultiplier))
     addMaterial({id:id(),type:"chisel",quantity:1,foundRunId:character.run.id,bossLoot:enemy.type==="boss"});
@@ -2157,7 +2180,7 @@
    const autoResult=character.level>=2?equipBest(character.id,{fillEmpty:true}):{equipped:0};
    const equippedIds=new Set((character.gear||[]).filter(Boolean).map(item=>item.id));
    for(const item of loot){if(item.type==="equipment")item.disposition=item.autoSalvaged?"salvaged":equippedIds.has(item.id)?"equipped":"bag";else if(item.type==="auto_salvage")item.disposition="salvaged";else item.disposition="bag";}
-   character.stats.kills++;
+   if(!rewardless)character.stats.kills++;
    if(enemy.type==="boss"){character.stats.boss_kills=(character.stats.boss_kills||0)+1;if(!potionUsed)character.stats.potionless_bosses=(character.stats.potionless_bosses||0)+1;}
    const silverBuff=activeBuff(character,"silver"),rewardMultiplier=runModifiers(character).reduce((value,modifier)=>value*(modifier.reward_silver_multiplier||1),1);
    const accountBonus=1+Math.max(0,accountLevel()-1)*balance.account.xp_silver_bonus_per_level;
@@ -2168,16 +2191,15 @@
     if(effect?.type==="elite_gold_multiplier"&&enemy.type==="elite")return value*Math.max(1,Number(effect.value)||1);
     return value;
    },1);
-   const silverBase=stageSilver(stage,enemy.type),firstClearStageBonus=firstClear&&(!stageData.expedition||!!stageData.expeditionFinal)&&stageData.killedIndices.length+1>=stageData.mobs.length?stageSilver(stage,"normal")*Math.max(0,Number(balance.economy?.silver_drop?.first_clear_stage_bonus)||0):0;
+   const silverBase=rewardless?0:stageSilver(stage,enemy.type),firstClearStageBonus=firstClear&&(!stageData.expedition||!!stageData.expeditionFinal)&&stageData.killedIndices.length+1>=stageData.mobs.length?stageSilver(stage,"normal")*Math.max(0,Number(balance.economy?.silver_drop?.first_clear_stage_bonus)||0):0;
    const silver=Math.round((silverBase+firstClearStageBonus)*accountBonus*(silverBuff?silverBuff.multiplier:1)*rewardMultiplier*relicGoldMultiplier);
    character.silver+=silver;
    if(enemy.type==="elite"){recordDailyProgress(character.id,"elite_kills",1);recordWeeklyProgress(character,"elite_kills",1);}
    if(enemy.type==="boss")recordWeeklyProgress(character,"boss_kills",1);
    if(enemy.type==="elite"||enemy.type==="boss")recordWeeklyProgress(character,"elite_boss_kills",1);
-   recordWeeklyProgress(character,"kills",1);
-   character.resource=Math.min(character.resourceMax,character.resource+(resourceConfig.regeneration?.kill||5));
+   if(!rewardless){recordWeeklyProgress(character,"kills",1);character.resource=Math.min(character.resourceMax,character.resource+(resourceConfig.regeneration?.kill||5));}
    stageData.killedIndices.push(targetIndex);
-   recordArtisanDrop(character,stageData,stage,enemy,firstClear,materials);
+   if(!rewardless)recordArtisanDrop(character,stageData,stage,enemy,firstClear,materials);
    const encounterComplete=stageData.killedIndices.length>=stageData.mobs.length,done=encounterComplete&&(!stageData.expedition||!!stageData.expeditionFinal);
    const victoryCores=bossFirstClearReward(stageData,firstClear,done,character.run.dailyChallengeActive||character.run.id==="training");
    let bossFirstClear=null;
@@ -2193,14 +2215,14 @@
    // a fresh cloud baseline at explicit enrollment; legacy stats are not backfilled.
    if(character.run.active&&character.run.id!=="training"&&!stageData.temporaryEncounterType&&!stageData.autoReplay&&!character.run.dailyChallengeActive){
     const type=enemy.type,qualifies=({assassin:true,bishop:done,dragonkin:type==="boss",destroyer:type==="elite",elemental:type==="normal",duelist:encounterComplete&&!(stageData.potionUsedTargets||[]).length,shaman:type==="elite"||type==="boss"})[character.classId];
-    if(qualifies){
+    if(qualifies&&(!rewardless||character.classId==="bishop"||character.classId==="duelist")){
      const old=character.guildTaskV1;
      if(old===undefined)character.guildTaskV1=1;
      else if(Number.isSafeInteger(old)&&old>=0&&old<1000000000)character.guildTaskV1=old+1;
     }
    }
    if(secret&&encounterComplete)character.secretFloorReceipts=[...secretFloorReceipts(character),Number(stage)].sort((a,b)=>a-b);
-   const nextTarget=stageData.mobs.findIndex((item,index)=>!stageData.killedIndices.includes(index));
+   const nextTarget=stageData.mobs.findIndex((item,index)=>stageTargetable(stageData,index));
    stageData.enemyIndex=done?stageData.mobs.length:nextTarget;
    if(!done){
     if(stageData.targetIndex===targetIndex)stageData.targetIndex=nextTarget;

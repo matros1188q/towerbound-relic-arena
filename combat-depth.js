@@ -92,7 +92,7 @@
   "warden-39":profile("Предвидение","balanced","boss_adaptive_veil",null,1)
  });
  const NON_ATTACK=new Set(["heal","sabotage","boss_guard","summon_minion","shield_ally","stunned",
-  "adaptive_brace","adaptive_cleanse","boss_adaptive_shell","boss_adaptive_rally","boss_adaptive_mend","boss_adaptive_purge","boss_adaptive_veil","boss_adaptive_jam"]);
+  "adaptive_brace","adaptive_cleanse","enemy_fuse","enemy_fuse_wait","enemy_revive","boss_adaptive_shell","boss_adaptive_rally","boss_adaptive_mend","boss_adaptive_purge","boss_adaptive_veil","boss_adaptive_jam"]);
  const int=(value,cap=20)=>Math.max(0,Math.min(cap,Math.floor(Number(value)||0)));
  function normalBossHistory(raw){
   if(!raw||typeof raw!=="object"||!["attacks","defenses","skills","block","played"].every(k=>typeof raw[k]==="number"&&Number.isFinite(raw[k])&&raw[k]>=0))return null;

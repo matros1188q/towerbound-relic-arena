@@ -81,7 +81,7 @@
   let value=1;
   const rest=others(enemy,enemies);
   if(rest.some(item=>alive(item)&&item.tactic==="warlord"))value*=1.3;
-  if(enemy.tactic==="avenger")value*=1+.3*rest.filter(item=>!alive(item)).length;
+  if(enemy.tactic==="avenger")value*=1+.3*rest.filter(item=>!alive(item)&&!item.fusionDormant).length;
   if(enemy.tactic==="executioner"&&((Number(player?.poisonStacks)||0)>0||(Number(player?.playerBleed)||0)>0))value*=1.6;
   return value*(linkedRupture(enemy,enemies)?LINK_MULTIPLIER:1);
  }
@@ -129,7 +129,7 @@
   switch(enemy.tactic){
    case "guardian":compact=survivors.length?"Оберег −40%":"Нет союзников";break;
    case "warlord":compact=survivors.length?"Знамя +30%":"Нет союзников";break;
-   case "avenger":compact="Ярость +"+30*rest.filter(item=>!alive(item)).length+"%";break;
+   case "avenger":compact="Ярость +"+30*rest.filter(item=>!alive(item)&&!item.fusionDormant).length+"%";break;
    case "summoner":compact="Призыв "+Math.min(MAX_SUMMONS,Number(enemy.summonsUsed)||0)+"/"+MAX_SUMMONS;break;
    case "executioner":compact=poisoned?"Казнь +60%":"Казнь условно";break;
    case "shielder":compact=enemy.intent?.type==="shield_ally"?"Щит +"+(Number(enemy.intent.amount)||0):"Щитоносец";break;

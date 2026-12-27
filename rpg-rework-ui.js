@@ -814,7 +814,7 @@ function enforceReadableText(){
  }
  function loadBattleEnemy(index){
   const c=live(),stage=c.run.stage;
-  if(!battle.enemies){battle.arcaneHuntDiscount=engine.getRunModifierPlan(c.id).activeIds.includes("arcane_hunt")?1:0;battle.enemies=stage.mobs.map((mob,i)=>{const stats=engine.cardEnemyStats(c.id,battle.stage,mob,supportOptions(c,battle)),hp=Math.max(1,Math.round(stats.hp*(window.TowerboundDeckSynergy?window.TowerboundDeckSynergy.enemyHpMultiplier(balance,mob):1)));const enemy={...mob,index:i,id:"enemy-"+i,hp,maxHp:hp,alive:true,maxPhases:4,shield:0,turnsTaken:0,poison:0,bleed:0,burn:0,weak:0,vulnerable:0};if(mob.mechanic==="shield")trackStatusValue(enemy,"shield",Math.round(hp*balance.elite_mechanics.shield.absorb_fraction),statusSourceName(enemy)+" · начальный барьер");if(stage.autoReplay&&stage.killedIndices?.includes(i)){enemy.hp=0;enemy.alive=false;enemy.dead=true;}return enemy;});index=stage.targetIndex??0;}
+  if(!battle.enemies){battle.arcaneHuntDiscount=engine.getRunModifierPlan(c.id).activeIds.includes("arcane_hunt")?1:0;battle.enemies=stage.mobs.map((mob,i)=>{const stats=engine.cardEnemyStats(c.id,battle.stage,mob,supportOptions(c,battle)),hp=Math.max(1,Math.round(stats.hp*(window.TowerboundDeckSynergy?window.TowerboundDeckSynergy.enemyHpMultiplier(balance,mob):1)));const enemy={...mob,index:i,id:"enemy-"+i,hp,maxHp:hp,alive:true,maxPhases:4,shield:0,turnsTaken:0,poison:0,bleed:0,burn:0,weak:0,vulnerable:0};if(mob.mechanic==="shield")trackStatusValue(enemy,"shield",Math.round(hp*balance.elite_mechanics.shield.absorb_fraction),statusSourceName(enemy)+" · начальный барьер");if(stage.autoReplay&&stage.killedIndices?.includes(i)){enemy.hp=0;enemy.alive=false;enemy.dead=true;}return enemy;});restoreEnemyTransforms(c,battle);index=stage.targetIndex??0;}
   window.TowerboundTactics?.projectLinkedDeaths?.(stage,battle.enemies);
   if(index===undefined||index===null||!battle.enemies[index]?.alive)index=battle.enemies.findIndex(enemy=>enemy.alive&&enemy.hp>0);
   if(index<0)return;
@@ -2496,6 +2496,14 @@ function beginStage(){
  }
  function unrecordedDefeatedEnemies(character,state=battle){
   const stage=character?.run?.stage,killed=new Set(stage?.killedIndices||[]);
+  // An absorbed original enemy only dies with its fused leader. Keep rewards
+  // separate and in canonical index order; not on the fusion animation.
+  for(const enemy of state?.enemies||[]){
+   const leader=stage?.mobs?.[enemy.index]?.fusionLeaderIndex;
+   if(!Number.isInteger(leader)||stage?.mobs?.[leader]?.fusionPartnerIndex!==enemy.index)continue;
+   const owner=state.enemies.find(unit=>unit.index===leader);
+   if(killed.has(leader)||owner&&owner.hp<=0){enemy.hp=0;enemy.alive=false;enemy.dead=true;delete enemy.fusionDormant;}
+  }
   return (state?.enemies||[]).filter(enemy=>enemy&&Number.isFinite(Number(enemy.hp))&&enemy.hp!=null&&Number(enemy.hp)<=0&&Number.isInteger(enemy.index)&&stage?.mobs?.[enemy.index]&&!killed.has(enemy.index));
  }
  function finishTrainingEnemy(){
@@ -3128,7 +3136,7 @@ function beginStage(){
    const attackInterval=Math.max(1,Number(target.attackIntervalTurns||target.turnInterval||(target.type==="boss"?2:3)));
    const attackCountdown=Math.max(1,attackInterval-((Number(target.turnsTaken)||0)%attackInterval));
    const countdownMarkup=(target.type==="boss"||target.type==="elite")?'<div class="new-enemy-countdown">Атака через: '+attackCountdown+'</div>':"";
-   const bossIdentity=target.type==="boss"?bossProfile(target):null,phaseMarkup=bossIdentity?bossPhaseMarkup(target):"",enemyName=bossIdentity?.name||target.name||balance.mobs.roles[target.role]?.name||"Враг",intentDetails=intent+(target.intent?.bossDetails?" · "+target.intent.bossDetails:"")+(target.intent?.adaptiveDetails?" · "+target.intent.adaptiveDetails:"")+(target.intent?.eliteDetails?" · "+target.intent.eliteDetails:""),intentUrgent=!!target.intent?.bossFatal||!!target.intent?.eliteTactic;
+   const bossIdentity=target.type==="boss"?bossProfile(target):null,phaseMarkup=bossIdentity?bossPhaseMarkup(target):"",enemyName=bossIdentity?.name||target.name||balance.mobs.roles[target.role]?.name||"Враг",intentDetails=intent+(TRANSFORM_ACTIONS.has(target.intent?.type)?" · Убей участника ритуала или оглуши его до действия.":"")+(target.fusedEnemy?" · Слитый демон: +50% силы удара, сотрясение каждый третий ход.":Number.isInteger(target.revivedFromIndex)?" · Восставший: 40% ОЗ погибшего, кровоточащие удары, без повторной добычи.":"")+(target.intent?.bossDetails?" · "+target.intent.bossDetails:"")+(target.intent?.adaptiveDetails?" · "+target.intent.adaptiveDetails:"")+(target.intent?.eliteDetails?" · "+target.intent.eliteDetails:""),intentUrgent=!!target.intent?.bossFatal||!!target.intent?.eliteTactic||TRANSFORM_ACTIONS.has(target.intent?.type);
    const breakPercent=target.type==="boss"?Math.min(100,Math.floor((Number(battle.bossBreak)||0)/Math.max(1,Number(target.maxHp)||1)*500)):0;
    const breakGoal=Math.ceil(Math.max(1,Number(target.maxHp)||1)*.2);
    const breakDetail="Разлом: нанеси "+breakGoal+" урона здоровью босса (20% макс. ОЗ) за один ход. При заполнении оглушит босса на его следующий ход. Шкала сбрасывается в конце хода; смертельный срок не отменяет.";
@@ -3138,7 +3146,7 @@ function beginStage(){
    const statuses=["poison","bleed","burn","weak","vulnerable","shield","stunned","reflectTurns"].map(key=>combatStatusMarkup("enemy",key,target,targetIndex)).join("")+(target.champion&&target.mechanic==="reflect"?'<span class="new-enemy-status"><span data-tb-art-token="mirror" aria-hidden="true"></span> Отражает 15% урона</span>':target.champion&&target.mechanic==="teleport"&&Number(target.teleportCharges??1)>0?'<span class="new-enemy-status"><span data-tb-art-token="seal" aria-hidden="true"></span> Уклонится от следующего удара</span>':target.champion&&target.mechanic==="summon"&&!target.eliteSummoned?'<span class="new-enemy-status"><span data-tb-art-token="ghost" aria-hidden="true"></span> Готовит призыв прислужников</span>':target.champion&&target.mechanic==="berserk"?'<span class="new-enemy-status"><span data-tb-art-token="fire" aria-hidden="true"></span> Ярость при здоровье ниже 30%</span>':target.champion&&target.mechanic==="poison"?'<span class="new-enemy-status"><span data-tb-art-token="poison" aria-hidden="true"></span> Ядовитые атаки</span>':"");
    const tactic=window.TowerboundTactics?.tacticState(target,battle.enemies,battle),link=window.TowerboundTactics?.linkState?.(target,battle.enemies),tacticText=tactic?tactic.name+" · "+tactic.compact+" · "+tactic.detail:"",linkText=link?link.name+" · "+link.detail:"";
    const tacticMarkup=tactic||link?'<div class="new-enemy-tactic'+(link?' tb-rune-bond':'')+'"'+(link?' data-rune-link="'+(link.broken?'broken':'bound')+'"':'')+' title="'+esc([tacticText,linkText].filter(Boolean).join(" · "))+'" aria-label="'+esc([tacticText,linkText].filter(Boolean).join(" · "))+'">'+(link?'<b>✧ '+esc(link.broken?"Разрыв связи +15% ↔":"Связь рун · гибель +15% ↔")+'</b>':'')+(tactic?'<b>'+tactic.icon+' '+esc((target.livingEcho?'Эхо · ':'')+tactic.compact)+'</b>':'')+'</div>':"";
-   return '<div class="new-enemy-item'+(trio?(target===primaryEnemy?" tb-formation-main":flanks[0]===target?" tb-formation-upper":" tb-formation-lower"):"")+(targetIndex===battle.targetIndex?" selected":"")+(target.type==="boss"?" tb-boss-enemy":"")+(target.type==="elite"?" tb-elite-enemy":"")+(Number(target.poison)>0?" tb-status-poison":"")+(Number(target.bleed)>0?" tb-status-bleed":"")+(Number(target.burn)>0?" tb-status-burn":"")+(Number(target.weak)>0?" tb-status-weak":"")+(Number(target.vulnerable)>0?" tb-status-vulnerable":"")+(isSummoner?" tb-summoner-main":"")+(isSummonedMob?" tb-summoned-mob tb-summoned-mob-"+summonSlot:"")+((target.pendingAttack||attackCountdown===1)?" tb-telegraph":"")+'" data-boss-phase="'+(target.type==="boss"?Math.max(1,Number(target.phase)||1):0)+'" data-boss-archetype="'+esc(bossIdentity?.id||"")+'" data-enemy-role="'+esc(target.role||"normal")+'" data-enemy-id="'+esc(animationEnemyId(target).toLowerCase().replace(/[^a-z0-9-]/g,""))+'" data-target="'+targetIndex+'" role="button" tabindex="0" aria-pressed="'+(targetIndex===battle.targetIndex?'true':'false')+'">'+
+   return '<div class="new-enemy-item'+(trio?(target===primaryEnemy?" tb-formation-main":flanks[0]===target?" tb-formation-upper":" tb-formation-lower"):"")+(targetIndex===battle.targetIndex?" selected":"")+(target.type==="boss"?" tb-boss-enemy":"")+(target.type==="elite"?" tb-elite-enemy":"")+(target.fusedEnemy?" tb-fused-enemy":Number.isInteger(target.revivedFromIndex)?" tb-revived-enemy":"")+(Number(target.poison)>0?" tb-status-poison":"")+(Number(target.bleed)>0?" tb-status-bleed":"")+(Number(target.burn)>0?" tb-status-burn":"")+(Number(target.weak)>0?" tb-status-weak":"")+(Number(target.vulnerable)>0?" tb-status-vulnerable":"")+(isSummoner?" tb-summoner-main":"")+(isSummonedMob?" tb-summoned-mob tb-summoned-mob-"+summonSlot:"")+((target.pendingAttack||attackCountdown===1)?" tb-telegraph":"")+'" data-boss-phase="'+(target.type==="boss"?Math.max(1,Number(target.phase)||1):0)+'" data-boss-archetype="'+esc(bossIdentity?.id||"")+'" data-enemy-role="'+esc(target.role||"normal")+'" data-enemy-id="'+esc(animationEnemyId(target).toLowerCase().replace(/[^a-z0-9-]/g,""))+'" data-target="'+targetIndex+'" role="button" tabindex="0" aria-pressed="'+(targetIndex===battle.targetIndex?'true':'false')+'">'+
     '<img src="'+esc(enemyPortrait(target))+'" class="new-enemy-img" alt="'+esc(enemyName)+'">'+
      '<div class="new-enemy-name" title="'+esc([enemyName,affinity].filter(Boolean).join(" · "))+'">'+(weaknessIcon?'<span aria-label="'+esc(affinity||"Уязвимость")+'">'+artPolishLabel(weaknessIcon)+'</span>':"")+esc(enemyName)+(targetIndex===battle.targetIndex&&resistanceIcon&&target.resistance!==target.weakness?'<span title="'+esc(affinity)+'" aria-label="'+esc(affinity)+'">−'+artPolishLabel(resistanceIcon)+'</span>':"")+'</div>'+
     threatMarkup+tacticMarkup+countdownMarkup+phaseMarkup+breakMarkup+(campaignBattle(c)&&target.type!=="boss"&&target.index===battle.targetIndex&&battle.enemies.length<=3?'<span class="tb-pressure">'+esc(stanceText(target))+'</span>':"")+'<div class="new-enemy-intent" data-boss-urgent="'+(intentUrgent?'true':'false')+'" aria-label="'+esc(intentDetails)+'" title="'+esc(intentDetails)+'">'+artPolishLabel(intent)+'</div>'+(perspective?announcedEnemyCardMarkup(target):"")+
@@ -4778,9 +4786,104 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
   for(const enemy of state.enemies||[]){const chosen=choices[enemy.index];if(chosen)enemy.adaptiveLastPlannedTurn=chosen.turn;}
   state.adaptiveMobPlan={round,choices};return choices;
  }
+ // One announced transformation per kind and encounter. Only real ordinary
+ // campaign opponents qualify; no bosses, elite/linked mechanics or side modes.
+ const TRANSFORM_ACTIONS=new Set(["enemy_fuse","enemy_fuse_wait","enemy_revive"]);
+ const FUSION_FAMILIES=[{ids:["shadow-goblin","ash-imp"],name:"Пепельный демон",art:"ash-imp"},{ids:["abyss-knight","void-hunter"],name:"Слияние Бездны",art:"void-hunter"}];
+ const NECROMANCERS=new Set(["plague-witch","soul-harvester"]);
+ const transformationNames={"shadow-goblin":"Теневой гоблин","ash-imp":"Пепельный бес","ash-wolf":"Пепельный волк","plague-witch":"Ведьма чумы","cursed-alchemist":"Проклятый алхимик","abyss-knight":"Рыцарь Бездны","void-hunter":"Охотник Бездны","soul-harvester":"Жнец душ"};
+ function transformName(e){return transformationNames[e?.mobId]||e?.name||balance.mobs.roles[e?.role]?.name||"Павший";}
+ function transformationEligible(c,state){
+  const stage=c?.run?.stage;
+  return !!stage&&campaignBattle(c)&&!state?.endlessChallenge&&!stage.autoReplay&&!stage.secretFloorNodeId&&!stage.boss&&!state.alternativeWin&&!state.prisonerRescue&&!state.enemies.some(e=>e.type==="boss")&&Number(state.stage)>=15;
+ }
+ function ordinaryTransformEnemy(e){
+  return !!e&&e.type==="normal"&&e.role!=="saboteur"&&!e.champion&&!e.mechanic&&!e.trailNemesisId&&!e.trailHuntId&&!e.livingEcho&&!e.summoned&&!e.fusedEnemy&&!e.fusionDormant&&!Number.isInteger(e.revivedFromIndex)&&!Number.isInteger(e.linkPartnerIndex)&&!["summoner","bomber"].includes(e.tactic)&&/^enemy-[0-9]+$/.test(String(e.id||""));
+ }
+ function planEnemyTransformations(c,state){
+  if(!transformationEligible(c,state))return {};
+  const stage=c.run.stage,record=stage.enemyTransformV1||(stage.enemyTransformV1={});
+  const round=Math.max(1,Number(state.round)||1);
+  if(record.round===round)return record.plans||{};
+  if(state.actor?.type!=="player"||state.isPlayerTurn===false||state.enemyQueueState||Number(state.cardsPlayedThisTurn)>0||(state.turnCards||[]).length)return {};
+  const plans={};record.round=round;record.plans=plans;
+  if(round<2)return plans;
+  const living=state.enemies.filter(e=>ordinaryTransformEnemy(e)&&e.alive&&e.hp>0);
+  if(!record.fusionAttempted){
+   for(const family of FUSION_FAMILIES){
+    const pair=living.filter(e=>family.ids.includes(e.mobId)&&!e.stunned).sort((a,b)=>a.index-b.index).slice(0,2);
+    if(pair.length!==2)continue;
+    const [leader,mate]=pair;record.fusionAttempted=true;
+    plans[leader.index]={type:"enemy_fuse",targetIndex:mate.index,fusionArtId:family.art,fusionName:family.name};
+    plans[mate.index]={type:"enemy_fuse_wait",targetIndex:leader.index};
+    break;
+   }
+  }
+  if(!record.revivalAttempted&&stage.mobs.length<7&&state.enemies.length<7&&!state.enemies.some(e=>e.alive&&e.type==="elite"&&e.mechanic==="summon"&&!e.eliteSummoned)){
+   const caster=living.find(e=>NECROMANCERS.has(e.mobId)&&!e.stunned&&!plans[e.index]);
+   const corpse=state.enemies.filter(e=>ordinaryTransformEnemy(e)&&!e.alive&&e.hp<=0&&stage.killedIndices.includes(e.index)&&!stage.mobs[e.index]?.fusionPartnerIndex&&!Number.isInteger(stage.mobs[e.index]?.fusionLeaderIndex)).sort((a,b)=>b.maxHp-a.maxHp||a.index-b.index)[0];
+   if(caster&&corpse){record.revivalAttempted=true;plans[caster.index]={type:"enemy_revive",targetIndex:corpse.index,reviveHp:Math.max(1,Math.ceil(corpse.maxHp*.4))};}
+  }
+  return plans;
+ }
+ function transformActionLabel(intent,enemyList){
+  if(!TRANSFORM_ACTIONS.has(intent.type))return null;
+  const target=enemyList.find(e=>e.index===intent.targetIndex);
+  if(intent.type==="enemy_fuse")return "СЛИЯНИЕ → "+(target?.alive&&!target.stunned?transformName(target):"сорвано");
+  if(intent.type==="enemy_fuse_wait")return "РИТУАЛ · слияние";
+  return "ВОСКРЕШЕНИЕ · "+(target?transformName(target):"нет цели")+" · "+Number(intent.reviveHp||0)+" ОЗ";
+ }
+ function combineEnemyPair(c,state,leader,mate,plan,recover=false){
+  if(!leader||!mate||!leader.alive||leader.hp<=0||!mate.alive||mate.hp<=0||mate.stunned||leader.stunned||leader.index>=mate.index)return false;
+  const stage=c.run.stage;
+  if(!recover&&(!transformationEligible(c,state)||!ordinaryTransformEnemy(leader)||!ordinaryTransformEnemy(mate)))return false;
+  if(!recover){
+   stage.mobs[leader.index].fusionPartnerIndex=mate.index;stage.mobs[leader.index].fusionArtId=plan.fusionArtId;stage.mobs[leader.index].fusionName=plan.fusionName;
+   stage.mobs[mate.index].fusionLeaderIndex=leader.index;
+  }
+  const combinedHp=Math.max(1,Math.round(Number(leader.hp)+Number(mate.hp))),combinedMax=Math.max(combinedHp,Math.round((Number(leader.maxHp)+Number(mate.maxHp))*1.12));
+  Object.assign(leader,{fusedEnemy:true,fusionArtId:plan.fusionArtId,fusionName:plan.fusionName,name:plan.fusionName,weakness:plan.fusionArtId==="ash-imp"?"ice":"fire",resistance:plan.fusionArtId==="ash-imp"?"fire":"dark",role:"normal",tactic:null,maxHp:combinedMax,hp:combinedHp,shield:Math.max(0,Number(leader.shield)||0)+Math.max(0,Number(mate.shield)||0),statMultiplier:Math.max(Number(leader.statMultiplier)||1,Number(mate.statMultiplier)||1)*1.4});
+  for(const key of ["poison","bleed","burn"])leader[key]=Math.max(0,Number(leader[key])||0)+Math.max(0,Number(mate[key])||0);
+  for(const key of ["weak","vulnerable","slowTurns","slowReduction"])leader[key]=Math.max(Number(leader[key])||0,Number(mate[key])||0);
+  delete leader.enemyCardDeck;delete leader.enemyCardLastPlayed;delete leader.adaptiveLastPlannedTurn;
+  Object.assign(mate,{fusionDormant:true,alive:false,dead:false,tactic:null,pendingAttack:false,pendingAction:null,intent:null});
+  if(state.targetIndex===mate.index){engine.selectTarget(c.id,leader.index);state.targetIndex=leader.index;state.enemy=leader;}
+  if(state.targetIndex===leader.index){state.enemyHp=leader.hp;state.enemyMax=leader.maxHp;state.shield=leader.shield||0;state.enemyStats=engine.cardEnemyStats(c.id,state.stage,leader,supportOptions(c,state));}
+  return true;
+ }
+ function applyEnemyTransformation(c,enemy,intent){
+  const state=battle,stage=c.run.stage,record=stage?.enemyTransformV1;
+  if(!TRANSFORM_ACTIONS.has(intent?.type))return false;
+  if(!transformationEligible(c,state)||!record||record.round!==state.round||record.plans?.[enemy.index]?.resolved||record.plans?.[enemy.index]?.type!==intent.type||Number(record.plans[enemy.index].targetIndex)!==Number(intent.targetIndex))return true;
+  record.plans[enemy.index].resolved=true;
+  const target=state.enemies.find(e=>e.index===intent.targetIndex);
+  if(intent.type==="enemy_fuse_wait"){decayEnemyDebuffs(enemy);return true;}
+  let message="Ритуал сорван";
+  if(intent.type==="enemy_fuse"&&!record.fusionCancelled&&combineEnemyPair(c,state,enemy,target,intent)){
+   message="СЛИЯНИЕ · "+enemy.name+" · усиленная атака, две награды после победы";
+   showFloatingText(enemy,"СЛИЯНИЕ","#d9a3ff");
+  }
+  if(intent.type==="enemy_revive"&&!record.revivalRecord&&target&&ordinaryTransformEnemy(target)&&!target.alive&&target.hp<=0&&stage.killedIndices.includes(target.index)&&stage.mobs.length<7&&state.enemies.length===stage.mobs.length){
+   const index=stage.mobs.length,hp=Math.max(1,Math.ceil(Number(target.maxHp)*.4));
+   const mob={index,type:"normal",role:"bleed",mobId:target.mobId,name:"Восставший: "+transformName(target),weakness:target.weakness,resistance:target.resistance,statMultiplier:(Number(stage.mobs[target.index]?.statMultiplier)||1)*.75,revivedFromIndex:target.index,revivedHp:hp};
+   record.revivalRecord={index,from:target.index};stage.mobs.push(mob);stage.count=stage.mobs.length;
+   state.enemies.push({...mob,id:"revived-"+index,hp,maxHp:hp,alive:true,shield:0,turnsTaken:0,poison:0,bleed:0,burn:0,weak:0,vulnerable:0});state.count=state.enemies.length;
+   message="ВОСКРЕШЕНИЕ · "+mob.name+" · кровоточащие атаки, без повторной добычи";
+  }
+  notify(message);logCombatEvent(message,"#d9a3ff");decayEnemyDebuffs(enemy);return true;
+ }
+ function restoreEnemyTransforms(c,state){
+  const stage=c.run.stage;if(!stage?.enemyTransformV1)return;
+  for(const unit of state.enemies){
+   if(stage.killedIndices.includes(unit.index)){unit.hp=0;unit.alive=false;unit.dead=true;continue;}
+   if(Number.isInteger(unit.revivedFromIndex)&&!unit.fusedEnemy&&Number(unit.revivedHp)>0){unit.hp=unit.maxHp=unit.revivedHp;unit.id="revived-"+unit.index;}
+   const source=stage.mobs[unit.index],mate=state.enemies[source?.fusionPartnerIndex];
+   if(!unit.fusedEnemy&&mate)combineEnemyPair(c,state,unit,mate,{fusionArtId:source.fusionArtId,fusionName:source.fusionName},true);
+  }
+ }
  function planEnemyIntents(){
   if(!battle)return;
-  const c=live(),D=window.TowerboundCombatDepth,enemyList=battle.enemies||[],mobPlan=mobAdaptivePlan(c,battle);
+  const c=live(),D=window.TowerboundCombatDepth,enemyList=battle.enemies||[],mobPlan=mobAdaptivePlan(c,battle),transformPlan=planEnemyTransformations(c,battle);
   const labelHits=hits=>hits.map(x=>Math.max(0,x)).join("+");
   const inEnemyQueue=!!battle.enemyQueueState&&!battle.isPlayerTurn;
   const remaining=inEnemyQueue?new Set((battle.enemyQueueState.indices||[]).slice(Math.max(0,Number(battle.enemyQueueState.cursor)||0))):null;
@@ -4821,9 +4924,12 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
    if(!frozen&&enemy.type!=="boss"&&mobPlan[enemy.index]?.turn===turn)intent={...mobPlan[enemy.index]};
    if(!frozen&&bossReactionEnabled(c,battle)&&!trainingSession&&window.TowerboundEliteTactics)intent=window.TowerboundEliteTactics.plan(enemy,intent);
    if(!frozen&&bossReactionEnabled(c,battle)&&!trainingSession&&window.TowerboundEnemyCards){const mirrorCards=window.TowerboundEnemyCards.isMirror(enemy)?[...(c.deck||[]),...(c.hand||[]),...(c.discard||[]),...(c.exhaustPile||[])].filter(card=>CARD_DATABASE[card?.id]&&!isBattleTemporaryCard(card)):null;intent=window.TowerboundEnemyCards.plan(enemy,battle.stage,intent,mirrorCards,bossForecast?{phase:bossForecast.selectionPhase,addsSummoned:bossForecast.selectionAdds}:undefined);}
+   if(!frozen&&enemy.fusedEnemy)intent={type:turn%3===0?"boss_quake":"attack",turn};
+   if(!frozen&&Number.isInteger(enemy.revivedFromIndex))intent={type:"bleed",turn};
+   if(!frozen&&transformPlan[enemy.index]&&!transformPlan[enemy.index].resolved)intent={...transformPlan[enemy.index],turn};
    if(intent.adaptive)intent.adaptiveDetails=window.TowerboundTactics?.ADAPTIVE_HELP?.[intent.adaptive]?.text||"";
    if(intent.type==="boss_guard"&&(bossForecast||intent.enemyMirrorCard||intent.eliteTactic))intent.amount=bossGuardAmount(bossForecast?.enemy||enemy);
-   intent.label=enemyActionBaseLabel(intent);
+   intent.label=transformActionLabel(intent,enemyList)||enemyActionBaseLabel(intent);
    if(intent.adaptive&&["heal","shield_ally","adaptive_brace","adaptive_cleanse"].includes(intent.type)){
     const info=window.TowerboundTactics.adaptiveSupport(intent,enemy,enemyList),ally=info.target,amount=intent.type==='shield_ally'||intent.type==='adaptive_brace'?campaignBarrierGain(ally,info.amount):info.amount;
     intent.amount=amount;intent.announcedTargetIndex=intent.targetIndex;
@@ -4849,7 +4955,7 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
     intent.bossFatal=!!(bossForecast.fatalTurn||bossForecast.fatalDeadline);intent.bossDetails=bossIntentEffects(intent,bossForecast);const guide=window.TowerboundEnemyCards?.bossPhaseGuide(enemy.bossArchetype,bossForecast.attackPhase,intent);if(guide)intent.bossDetails=[intent.bossDetails,"Тактика: "+guide.advice].filter(Boolean).join(" · ");
     if(intent.bossMiniPhase){const deck=enemy.enemyCardDeck?.bossMini,card=intent.enemyMirrorCard||window.TowerboundEnemyCards?.get(intent.enemyCardId);intent.bossDetails=[intent.bossDetails,"Колода фазы "+intent.bossMiniPhase+": "+(card?.name||"приём")+" · "+(deck?.hand?.length||0)+" в руке, "+(deck?.draw?.length||0)+" в доборе"].filter(Boolean).join(" · ");}
    }
-   const hits=(bossForecast&&(forecastEnemy.hp<=0||bossForecast.fatalTurn)||["adaptive_brace","adaptive_cleanse"].includes(intent.type))?[]:window.TowerboundCombatDepth.strikeSequence(forecastEnemy,intent.type,enemyStrike(c,forecastEnemy,intent.type,turn),bossAnatomyEnabled(c,battle)).map(hit=>mitigatedStrike(c,{...forecastEnemy,intent},hit,1,engine.getCombatStats(c)));
+   const hits=(bossForecast&&(forecastEnemy.hp<=0||bossForecast.fatalTurn)||["adaptive_brace","adaptive_cleanse"].includes(intent.type)||TRANSFORM_ACTIONS.has(intent.type))?[]:window.TowerboundCombatDepth.strikeSequence(forecastEnemy,intent.type,enemyStrike(c,forecastEnemy,intent.type,turn),bossAnatomyEnabled(c,battle)).map(hit=>mitigatedStrike(c,{...forecastEnemy,intent},hit,1,engine.getCombatStats(c)));
    intent.damage=hits.reduce((sum,hit)=>sum+hit,0);intent.hits=hits;
    if(bossForecast?.fatalTurn)intent.label="☠ ЯРОСТЬ · СМЕРТЬ";
    else if(bossForecast&&forecastEnemy.hp<=0)intent.label="☠ Эффекты добьют";
@@ -5035,7 +5141,7 @@ function esc(value){return String(value===undefined||value===null?"":value).repl
  function enemyPortrait(target){
   if(target?.type==="boss"&&engine.gateFor?.(target,battle?.stage))return wardenArt(target.mobId);
   if(target?.type!=="boss"&&!target?.champion&&/^sentry-(?:[0-9]|1[0-9])$/.test(target?.mobId))return wardenArt(target.mobId);
-  const key=String(target?.mobId||target?.id||target?.name||"").toLowerCase().replace(/_/g,"-");
+  const key=String(target?.fusionArtId||target?.mobId||target?.id||target?.name||"").toLowerCase().replace(/_/g,"-");
   if(target?.type==="boss"||target?.role==="boss"){
    const archetype=bossArchetypeForStage(battle?.stage);
    if((!target?.name||target.name==="Босс")&&bossPortraitsById[archetype.id])return CHARACTER_ART_ROOT+bossPortraitsById[archetype.id];
@@ -5839,6 +5945,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
 
 function enemyTurn(enemy){const mark=cardHistoryFrames.length;try{return enemyTurnActual(enemy);}finally{finishCardHistorySince(mark);}}
 function enemyTurnActual(enemy){
+  if(enemy?.fusionDormant)return;
   if(!battle||!enemy||enemy.alive!==true||Number(enemy.hp)<=0){if(enemy){enemy.alive=false;enemy.dead=true;enemy.hp=0;enemy.pendingAttack=false;enemy.pendingAction=null;}return;}
   if(enemy.intent?.enemyCardId&&enemy.enemyCardLastPlayed?.turn===enemy.intent.turn&&Number(enemy.turnsTaken)===Number(enemy.intent.turn))return;
   const c=live();enemy.turnsTaken=(enemy.turnsTaken||0)+1;enemy.pendingAttack=false;if(enemy.type==="boss")logCombatEvent("Босс готовит атаку · фаза "+(enemy.phase||1),"#ffb36b");
@@ -5849,7 +5956,9 @@ function enemyTurnActual(enemy){
    if(battle.bossTurns>15){damagePlayerHp(c,c.run.playerHp);showPlayerDamageFlash();notify("ЯРОСТЬ БОССА · Время вышло");endFromDamage("boss-deadline");return;}
   }
   if(enemy.type==="boss"&&bossReactionEnabled(c,battle)){const receipt=window.TowerboundCombatDepth?.recordBossReaction?.(enemy,enemy.intent);if(receipt)Object.assign(enemy,receipt);}
+  if(enemy.stunned&&(enemy.intent?.type==="enemy_fuse"||enemy.intent?.type==="enemy_fuse_wait")){const rec=c.run.stage?.enemyTransformV1;if(rec){rec.fusionCancelled=true;if(rec.plans?.[enemy.index])rec.plans[enemy.index].resolved=true;}}
   if(enemy.stunned){enemy.stunned=false;decayEnemyDebuffs(enemy);notify("Враг оглушён · ход пропущен");return;}
+  if(applyEnemyTransformation(c,enemy,enemy.intent))return;
   if(enemy.intent?.enemyCardId&&window.TowerboundEnemyCards){if(!window.TowerboundEnemyCards.accept(enemy,enemy.intent)){decayEnemyDebuffs(enemy);return;}if(typeof beginEnemyCardHistory==="function")beginEnemyCardHistory(enemy);}
   if(enemy.type!=="boss"&&enemy.intent?.adaptive&&["heal","shield_ally","adaptive_brace","adaptive_cleanse"].includes(enemy.intent.type)){
    const intent=enemy.intent,support=window.TowerboundTactics.adaptiveSupport(intent,enemy,battle.enemies),target=support.target,amount=intent.type==='shield_ally'||intent.type==='adaptive_brace'?campaignBarrierGain(target,support.amount):support.amount,name=window.TowerboundTactics.ADAPTIVE_HELP[intent.adaptive]?.name||"Тактика";
