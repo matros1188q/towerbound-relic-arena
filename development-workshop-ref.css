@@ -84,3 +84,31 @@ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-profile-content:has(>.t
 #tbRpg .tb-v2[data-screen="profile"] .tb-dev-grid:not(.tb-dev-recipes) .tb-dev-cell{min-height:91px}
 #tbRpg .tb-v2[data-screen="profile"] .tb-dev-grid:not(.tb-dev-recipes) .tb-dev-cell>.tb-dev-stone-art{height:clamp(45px,13vw,58px)}
 #tbRpg .tb-v2[data-screen="profile"] .tb-dev-grid:not(.tb-dev-recipes) .tb-dev-level{padding:3px 4px!important}
+
+/* Quiet local forge lighting: one ember layer and a gem glint; no canvas or layout animation. */
+#tbRpg .tb-dev-workshop:not(.tb-dev-motion-off) .tb-dev-scene:not(.tb-dev-empty)::after{
+ content:"";position:absolute;inset:20% 8% 30%;z-index:-1;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 80%,#e1792335,transparent 58%),radial-gradient(circle at 23% 68%,#ffb65b 0 1px,transparent 2px),radial-gradient(circle at 69% 63%,#ffdc89 0 1px,transparent 2px),radial-gradient(circle at 47% 41%,#ffa44c 0 1px,transparent 2px);
+ animation:tbDevEmbers 4.8s ease-in-out infinite;
+}
+#tbRpg .tb-dev-workshop:not(.tb-dev-motion-off) .tb-dev-flow>.tb-dev-output>.tb-dev-stone-art::after{
+ content:"";position:absolute;left:45%;top:32%;width:21%;height:21%;pointer-events:none;
+ background:radial-gradient(ellipse,#fff5c9b0,transparent 67%);
+ animation:tbDevGlint 3.8s ease-in-out infinite;
+}
+#tbRpg .tb-dev-flow{position:relative}
+#tbRpg .tb-dev-success-fx{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:clip}
+#tbRpg .tb-dev-fusion-stone{position:absolute!important;width:36px!important;height:36px!important;object-fit:contain;opacity:0}
+#tbRpg .tb-dev-fusion-result{position:absolute;transform:translate(-50%,-50%);opacity:0}
+#tbRpg .tb-dev-fusion-flash{position:absolute;inset:-12%;background:radial-gradient(ellipse,#fff9bd 0%,#ffce6190 26%,#ec8e2220 57%,transparent 73%);opacity:0;pointer-events:none}
+#tbRpg .tb-dev-fusion-result>.tb-dev-stone-art{height:100%!important;width:100%!important}
+@keyframes tbDevEmbers{0%,100%{opacity:.33;transform:translateY(4px)}50%{opacity:.82;transform:translateY(-7px)}}
+@keyframes tbDevGlint{0%,100%{opacity:.14;transform:scale(.72)}45%{opacity:.85;transform:scale(1.1)}}
+@media(prefers-reduced-motion:reduce){
+ #tbRpg .tb-dev-workshop .tb-dev-scene::after,#tbRpg .tb-dev-workshop .tb-dev-output>.tb-dev-stone-art::after,#tbRpg .tb-dev-success-fx,#tbRpg .tb-dev-success-fx *{animation:none!important;display:none!important}
+}
+
+/* Workshop tier silhouettes use approved existing crystals and distinguishable frames. */
+#tbRpg .tb-v2[data-screen="profile"] .tb-dev-workshop .tb-dev-stone-art[data-level="3"]::before{background-image:url("./assets/ui/hero-select/stone_slot_square_orange.png");inset:2% 14%;opacity:.94}
+#tbRpg .tb-v2[data-screen="profile"] .tb-dev-workshop .tb-dev-stone-art[data-level="4"]::before{background-image:url("./assets/ui/hero-select/stone_slot_crest_shield.png");inset:0 10%;opacity:.95}
+#tbRpg .tb-v2[data-screen="profile"] .tb-dev-workshop .tb-dev-stone-art[data-level="5"]::before{background-image:url("./assets/ui/main-menu/v2/gem-medal.png");inset:0 1%;opacity:1;filter:drop-shadow(0 0 6px #ffc956ae)}

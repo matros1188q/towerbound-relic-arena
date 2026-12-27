@@ -65,3 +65,19 @@ html body #tbProgressionOverlay .tbp-modal.tbp-meta .tb-lore-exact :is(.tb-lore-
 #tbProgressionOverlay .tbp-meta .tb-lore-name-details summary::-webkit-details-marker{display:none}
 #tbProgressionOverlay .tbp-meta .tb-lore-name-details summary::before{content:"›";display:inline-block;margin-right:5px;color:#edc37e;transform:rotate(0deg)}
 #tbProgressionOverlay .tbp-meta .tb-lore-name-details[open] summary::before{transform:rotate(90deg)}
+
+/* Animate only a changed diary entry, never a list toggle or a same-page save.
+   New content is immediately present and interactive, with no transition timer. */
+@media (prefers-reduced-motion:no-preference){
+ #tbProgressionOverlay .tb-lore-exact-diary.next-page .tb-lore-paper,
+ #tbProgressionOverlay .tb-lore-exact-diary.previous-page .tb-lore-paper{
+  animation:tbLoreTurn .32s cubic-bezier(.22,.68,.35,1) both;
+  transform-origin:left center;
+ }
+ #tbProgressionOverlay .tb-lore-exact-diary.previous-page .tb-lore-paper{transform-origin:right center;animation-name:tbLoreTurnBack}
+ #tbProgressionOverlay .tb-lore-exact-diary.next-page .tb-lore-diary-art,
+ #tbProgressionOverlay .tb-lore-exact-diary.previous-page .tb-lore-diary-art{animation:tbLoreArtTurn .24s ease-out both}
+}
+@keyframes tbLoreTurn{from{transform:perspective(850px) rotateY(-7deg) translateX(5px);opacity:.45}to{transform:none;opacity:1}}
+@keyframes tbLoreTurnBack{from{transform:perspective(850px) rotateY(7deg) translateX(-5px);opacity:.45}to{transform:none;opacity:1}}
+@keyframes tbLoreArtTurn{from{opacity:.5;transform:translateY(3px)}to{opacity:1;transform:none}}

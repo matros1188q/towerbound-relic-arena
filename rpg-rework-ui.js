@@ -3269,8 +3269,8 @@ function beginStage(){
   if(t.dataset.bagSort!==undefined){bagSort=({power:"upgrade",upgrade:"rarity",rarity:"level",level:"name",name:"power"})[bagSort]||"power";renderWithScrollSave();return;}
   if(t.dataset.salvage){try{const c=live();if(!c)throw new Error("Персонаж не найден");const permission=engine.canSalvageItem(c.id,t.dataset.salvage);if(!permission.allowed)throw new Error(permission.reason);if(permission.needsConfirmation&&!window.confirm("Разобрать ценный предмет? Установленные улучшения будут утрачены."))return;const result=engine.salvageItem(c.id,t.dataset.salvage,{confirmed:permission.needsConfirmation===true});selectedItemId=null;stonePickerItemId=null;save();renderWithScrollSave();notify("Предмет разобран · материалов: "+Number(result.quantity||0));}catch(error){notify(error.message||"Не удалось разобрать предмет");}return;}
   if(t.dataset.itemLock){try{const c=live();if(!c)throw new Error("Персонаж не найден");const item=engine.setItemLock(c.id,t.dataset.itemLock);save();renderWithScrollSave();notify(item.locked?"Предмет защищён от разбора и автоэкипировки":"Защита предмета снята");}catch(error){notify(error.message);}return;}
-  if(t.dataset.craftStone){try{const c=live();if(!c)throw new Error("Персонаж не найден");const types=balance.equipment.stone_types||[];const stoneType=types.find(entry=>entry.id===t.dataset.craftStone)||(t.dataset.craftStone==="1"?types.find(entry=>entry.class_id===c.classId&&entry.branch_id===c.branch&&entry.slot==="weapon"):null);if(!stoneType)throw new Error("Для текущей специализации нет подходящего камня");const fx=captureRewardVisual(t),stone=engine.craftStone(c.id,stoneType);selectedItemId=stone.id;save();renderWithScrollSave();playSfx("forge");rewardVisual("craft-stone",fx);notify("Камень создан: "+stoneType.name);}catch(error){notify(error.message||"Не удалось создать камень");}return;}
-  if(t.dataset.merge){try{const c=live(),stone=c?.bag?.find(entry=>entry.id===t.dataset.merge);if(!stone||stone.type!=="enhancement_stone")throw new Error("Камень не найден");if(stone.locked)throw new Error("Камень защищён. Сначала сними защиту");const fx=captureRewardVisual(t),result=engine.mergeStones(c.id,stone.stoneType,Number(stone.level)||1);selectedItemId=result.id;save();renderWithScrollSave();playSfx("enhance");rewardVisual("merge",fx);notify("Слияние завершено · камень уровня "+result.level);}catch(error){notify(error.message||"Не удалось объединить камни");}return;}
+  if(t.dataset.craftStone){try{const c=live();if(!c)throw new Error("Персонаж не найден");const types=balance.equipment.stone_types||[];const stoneType=types.find(entry=>entry.id===t.dataset.craftStone)||(t.dataset.craftStone==="1"?types.find(entry=>entry.class_id===c.classId&&entry.branch_id===c.branch&&entry.slot==="weapon"):null);if(!stoneType)throw new Error("Для текущей специализации нет подходящего камня");const fx=captureRewardVisual(t),workshop=captureWorkshopMotion(t,"create"),stone=engine.craftStone(c.id,stoneType);selectedItemId=stone.id;save();renderWithScrollSave();playSfx("forge");if(workshop)playWorkshopMotion(workshop);else rewardVisual("craft-stone",fx);notify("Камень создан: "+stoneType.name);}catch(error){notify(error.message||"Не удалось создать камень");}return;}
+  if(t.dataset.merge){try{const c=live(),stone=c?.bag?.find(entry=>entry.id===t.dataset.merge);if(!stone||stone.type!=="enhancement_stone")throw new Error("Камень не найден");if(stone.locked)throw new Error("Камень защищён. Сначала сними защиту");const fx=captureRewardVisual(t),workshop=captureWorkshopMotion(t,"merge"),result=engine.mergeStones(c.id,stone.stoneType,Number(stone.level)||1);selectedItemId=result.id;save();renderWithScrollSave();playSfx("enhance");if(workshop)playWorkshopMotion(workshop);else rewardVisual("merge",fx);notify("Слияние завершено · камень уровня "+result.level);}catch(error){notify(error.message||"Не удалось объединить камни");}return;}
   if(t.dataset.refineItem){try{const c=live(),item=(c.gear||[]).find(entry=>entry&&entry.id===t.dataset.refineItem)||c.bag.find(entry=>entry.id===t.dataset.refineItem);if(!item)throw new Error("Предмет не найден");if(Number(item.refine||0)>=Number(balance.equipment.refine_max))throw new Error("Максимальная заточка достигнута");const preview=engine.previewEquipmentOperation(c.id,{kind:"refine",itemId:item.id});if(!preview.ok)throw new Error(preview.error);if(preview.failure?.destroyed&&!window.confirm("Шанс уничтожения предмета "+Math.round((1-preview.chance)*100)+"%. Продолжить?"))return;const result=engine.refine(c.id,item.id);if(result.destroyed){refinementHistoryOpen=true;selectedItemId=null;stonePickerItemId=null;stonePreviewId=null;invDetailOpen=false;}save();renderWithScrollSave();if(result.destroyed)requestAnimationFrame(()=>root.querySelector('[data-refinement-history="global"]')?.scrollIntoView?.({block:"start"}));playSfx(result.success?"refine-success":"refine-failure");liraGameplay(c,result.success?(Number(result.refine)===20?"refine-max":"refine-success"):"refine-fail",result,()=>live()===c&&!battle,true);notify(result.success?"Заточка успешна · +"+result.refine:"Заточка не удалась"+(result.destroyed?" · предмет уничтожен":" · уровень "+result.refine));}catch(error){notify(error.message);}return;}
   if(t.dataset.addSocket){try{engine.addSocket(live().id,t.dataset.addSocket);save();renderWithScrollSave();playSfx("forge");notify("Новое гнездо создано · теперь можно вставить камень");}catch(error){notify(error.message);}return;}
   if(t.dataset.openInventoryChest!==undefined){try{
@@ -7144,6 +7144,50 @@ function accountSettingsMarkup(){
  }
  // UI-only selection; never persists a recipe, inventory mutation or another hero's selection.
  let developmentPick={owner:null,mode:null,key:null,recipe:null};
+ // Motion is purely a presentation of a completed engine operation.
+ function workshopMotionEnabled(){return !document.hidden&&engine.state.account.settings?.disable_particles!==true&&!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;}
+ function captureWorkshopMotion(button,mode){
+  try{
+   if(!workshopMotionEnabled()||!button.closest(".tb-dev-workshop"))return null;
+   const flow=button.closest(".tb-dev-scene")?.querySelector(".tb-dev-flow"),source=flow?.querySelector(".tb-dev-input .tb-dev-stone-art img"),result=flow?.querySelector(".tb-dev-output .tb-dev-stone-art");
+   return source&&result?{mode,src:source.src,result:result.cloneNode(true),hero:live()?.id}:null;
+  }catch(_){return null;}
+ }
+ function playWorkshopMotion(receipt){
+  try{
+   if(!workshopMotionEnabled()||live()?.id!==receipt.hero)return;
+   const flow=root.querySelector(".tb-dev-workshop .tb-dev-flow"),input=flow?.querySelector(".tb-dev-input .tb-dev-stone-art"),output=flow?.querySelector(".tb-dev-output .tb-dev-stone-art");
+   if(!flow||!input||!output)return;
+   flow.querySelector(".tb-dev-success-fx")?.remove();
+   const box=flow.getBoundingClientRect(),a=input.getBoundingClientRect(),b=output.getBoundingClientRect(),layer=document.createElement("span");
+   layer.className="tb-dev-success-fx";layer.dataset.operation=receipt.mode;layer.setAttribute("aria-hidden","true");
+   const x=a.x+a.width/2-box.x,y=a.y+a.height/2-box.y,dx=b.x+b.width/2-box.x,dy=b.y+b.height/2-box.y;
+   for(let i=0;i<(receipt.mode==="merge"?5:1);i++){
+    const gem=document.createElement("img"),angle=i*2*Math.PI/5;gem.src=receipt.src;gem.alt="";gem.className="tb-dev-fusion-stone";
+    const sx=x+(receipt.mode==="merge"?Math.cos(angle)*25:0),sy=y+(receipt.mode==="merge"?Math.sin(angle)*22:0);
+    gem.style.left=sx+"px";gem.style.top=sy+"px";gem.style.setProperty("--dx",dx-sx+"px");gem.style.setProperty("--dy",dy-sy+"px");layer.append(gem);
+   }
+   const reward=document.createElement("span");reward.className="tb-dev-fusion-result";reward.style.left=dx+"px";reward.style.top=dy+"px";reward.style.width=b.width+"px";reward.style.height=b.height+"px";const flash=document.createElement("span");flash.className="tb-dev-fusion-flash";reward.append(flash,receipt.result);layer.append(reward);
+   flow.append(layer);
+   // Bound the first-frame wait; then drive only opacity/transform on seven
+   // tiny nodes. This avoids stalled CSS timelines in software WebKit.
+   const deadline=Date.now()+5000,stale=setTimeout(()=>layer.remove(),5000);
+   requestAnimationFrame(()=>{
+    if(!layer.isConnected||!workshopMotionEnabled()||live()?.id!==receipt.hero||Date.now()>deadline){clearTimeout(stale);layer.remove();return;}
+    clearTimeout(stale);layer.classList.add("is-playing");
+    const start=performance.now(),gems=[...layer.querySelectorAll(".tb-dev-fusion-stone")],clamp=n=>Math.max(0,Math.min(1,n));
+    const tick=()=>{
+     if(!layer.isConnected||!workshopMotionEnabled()||live()?.id!==receipt.hero){clearInterval(timer);layer.remove();return;}
+     const elapsed=performance.now()-start,t=clamp(elapsed/720),ease=t*t*(3-2*t);
+     for(const gem of gems){const dx=parseFloat(gem.style.getPropertyValue("--dx")),dy=parseFloat(gem.style.getPropertyValue("--dy"));gem.style.transform="translate3d(calc(-50% + "+dx*ease+"px),calc(-50% + "+dy*ease+"px),0) scale("+(.6-.44*ease)+")";gem.style.opacity=String(Math.min(clamp(t/.18),clamp((1-t)/.28)));}
+     const q=clamp((elapsed-640)/680);reward.style.opacity=String(Math.min(clamp(q/.25),clamp((1-q)/.25)));reward.style.transform="translate(-50%,-50%) scale("+(.75+.25*q+.28*Math.sin(Math.PI*q))+")";
+     flash.style.opacity=String(.86*Math.min(clamp(q/.22),clamp((1-q)/.78)));flash.style.transform="scale("+(.5+.85*q)+")";
+     if(elapsed>=1320){clearInterval(timer);layer.remove();}
+    };
+    const timer=setInterval(tick,32);tick();
+   });
+  }catch(_){}
+ }
  function developmentWorkshopMarkup(c){
   if(developmentPick.owner!==c.id)developmentPick={owner:c.id,mode:null,key:null,recipe:null};
   const bag=Array.isArray(c.bag)?c.bag:[],qty=x=>Math.max(0,Math.floor(Number(x.quantity??1)||0));
@@ -7165,7 +7209,8 @@ function accountSettingsMarkup(){
   const recipe=recipes.find(x=>x.id===developmentPick.recipe)||recipes[0]||null;if(recipe)developmentPick.recipe=recipe.id;
   const isMerge=developmentPick.mode==="merge",stone=isMerge?selected?.item:recipe?{type:"enhancement_stone",stoneType:recipe,level:1}:null,type=stone?.stoneType||{},level=Number(stone?.level)||1;
   const title=String(type.name||"Камень усиления").split(" · ")[0],slot=type.slot==="weapon"?"Камень оружия":type.slot==="armor"?"Камень брони":"Камень усиления";
-  const gemPath=item=>{const color=enhancementStoneArtPath(item).match(/_(red|orange|yellow|green|blue|indigo|violet|white)_crystal/)[1],files={red:"C15_09_ruby.png",orange:"C15_16_amber.png",yellow:"C15_12_topaz.png",green:"C15_11_emerald.png",blue:"C15_10_sapphire.png",indigo:"C15_13_amethyst.png",violet:"C15_13_amethyst.png",white:"C15_14_diamond.png"},name=item.stoneType?.slot==="armor"?files.blue:files[color];return "./assets/item-art/10-materials/01-ores-gems/"+name;};
+  // Workshop visual convention only: weapons are ruby/red and armor sapphire/blue.
+  const gemPath=item=>{const armor=item.stoneType?.slot==="armor",high=Number(item.level)>=3;return "./assets/item-art/10-materials/"+(high?"03-crystals/"+(armor?"C18_05_blue_crystal.png":"C18_01_red_crystal.png"):"01-ores-gems/"+(armor?"C15_10_sapphire.png":"C15_09_ruby.png"));};
   const art=(item,result=false)=>{const t=item?.stoneType||{},l=Math.max(1,Number(item?.level)||1),icon=t.slot==="weapon"?"attack":t.slot==="armor"?"defense":"";return '<span class="tb-dev-stone-art" data-level="'+l+'"><img class="tb-dev-stone-picture" src="'+esc(gemPath(item))+'" alt="" loading="eager" decoding="async">'+(icon?'<img class="tb-dev-stone-emblem" src="./assets/ui/stats-ref/ico-'+icon+'.png" alt="">':'')+'</span>';};
   const resourceArt=type=>'<img class="tb-dev-resource-art" src="./assets/ui/visual210/hero/material-'+({craft_material:'core',refine_stone:'refine',chisel:'chisel'}[type])+'.webp" alt="">';
   const resource=(type,label,value,description)=>'<details class="tb-dev-resource"><summary aria-label="'+esc(label+": "+value+" — описание")+'">'+resourceArt(type)+'<span>'+label+' <b>'+value.toLocaleString("ru-RU")+'</b></span></summary><p>'+esc(description)+'</p></details>';
@@ -7188,7 +7233,7 @@ function accountSettingsMarkup(){
   }else recipeMarkup='<section class="tb-dev-scene tb-dev-empty"><h2>'+(isMerge?"Камней пока нет":"Нет доступного рецепта")+'</h2><p>'+(isMerge?"Создай камень или найди его в Башне.":c.branch?"Для этой специализации нет рецепта.":"Выбери специализацию героя, чтобы открыть создание камней.")+'</p></section>';
   const recipeGrid=!isMerge&&recipes.length?'<h3 class="tb-dev-heading">Рецепты</h3><div class="tb-dev-grid tb-dev-recipes">'+recipes.map(t=>'<button type="button" class="tb-dev-cell'+(t.id===recipe?.id?' is-selected':'')+'" data-action="development-recipe" data-key="'+esc(t.id)+'" aria-pressed="'+(t.id===recipe?.id)+'">'+art({type:"enhancement_stone",stoneType:t,level:1})+'<b>'+esc(t.slot==="weapon"?"Оружие":"Броня")+'</b><small>'+esc(t.name.split(" · ")[0])+'</small></button>').join("")+'</div>':"";
   const grid=rows.length?'<div class="tb-dev-grid">'+rows.map(g=>'<button type="button" class="tb-dev-cell'+(g.key===selected?.key?' is-selected':'')+'" data-action="development-stone" data-key="'+esc(g.key)+'" aria-pressed="'+(g.key===selected?.key)+'" aria-label="'+esc((g.item.stoneType?.name||"Камень усиления")+" · уровень "+levelOf(g)+" · "+g.count+" шт.")+'">'+art(g.item)+'<b class="tb-dev-level">Ур. '+levelOf(g)+' ×'+g.count+'</b>'+(g.usable<g.count?'<i>Защищено '+(g.count-g.usable)+'</i>':"")+'</button>').join("")+'</div>':'<p class="tb-dev-no-stones">Камней усиления пока нет.</p>';
-  return '<section class="tb-dev-workshop">'+resources+toggles+recipeMarkup+recipeGrid+'<h3 class="tb-dev-heading">Мои камни</h3>'+grid+'<button type="button" class="tb-dev-more" data-action="open-workshop">Другие рецепты мастерской ›</button></section>';
+  return '<section class="tb-dev-workshop'+(engine.state.account.settings?.disable_particles===true?' tb-dev-motion-off':'')+'">'+resources+toggles+recipeMarkup+recipeGrid+'<h3 class="tb-dev-heading">Мои камни</h3>'+grid+'<button type="button" class="tb-dev-more" data-action="open-workshop">Другие рецепты мастерской ›</button></section>';
  }
  function openProfileTab(tab){
   if(trainingSession)return finishTraining("abort");

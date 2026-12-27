@@ -399,13 +399,28 @@ function diaryState(c){
  return {read,available,unread,ordered:[...unread,...available.filter(x=>read.has(x.id))]};
 }
 const LORE_ART='./assets/ui/lore-exact/';
-const loreDiaryImages=['./assets/lira/smirk.jpg',LORE_ART+'observer.webp','./assets/ui/visual210/lira/broken-seal.webp','./assets/ui/visual210/lira/winter-garden.webp','./assets/ui/visual210/lira/closed-door.webp','./assets/ui/visual210/lira/red-thread.webp','./assets/ui/visual210/lira/heart-seal.webp','./assets/chapters/image_4.jpeg','./assets/lira/annoyed.jpg','./assets/ui/visual210/lira/threshold.webp','./assets/lira/flirt.jpg'];
+// Existing authored art only. Keys are stable diary IDs (not display titles).
+const loreDiaryImages=Object.freeze({
+ first_whisper:'./assets/lira/smirk.jpg',
+ the_observer:LORE_ART+'observer.webp',
+ the_bargain:'./assets/ui/visual210/lira/heart-seal.webp',
+ the_garden:'./assets/ui/visual210/lira/winter-garden.webp',
+ the_name:'./assets/ui/visual210/lira/closed-door.webp',
+ the_sister:'./assets/ui/visual210/lira/red-thread.webp',
+ the_seals:'./assets/ui/visual210/lira/broken-seal.webp',
+ elian:'./assets/backgrounds/archive-hall.webp',
+ the_truth:'./assets/lira/annoyed.jpg',
+ the_last_choice:'./assets/ui/visual210/lira/threshold.webp',
+ mirel:'./assets/lira/flirt.jpg'
+});
 
 function liraDiaryMarkup(c){
  const d=diaryState(c),x=d.available.find(x=>x.id===loreEntry)||d.ordered[0];
  if(!x)return '<p>Пока дневник пуст.</p>';
  const list='<div class="tb-lore-exact-list">'+d.ordered.map(y=>'<button type="button" data-lore-entry="'+y.id+'" aria-current="'+(y===x)+'"><b>'+esc(diaryTitle(y))+'</b><small>Этаж '+y.stage+' · '+(d.read.has(y.id)?'Прочитано':'Не прочитано')+'</small></button>').join('')+'</div>';
- return '<section class="tb-lore-exact-diary"><img class="tb-lore-diary-art" src="'+loreDiaryImages[LIRA_DIARY.indexOf(x)]+'" onerror="this.onerror=null;this.src=\'./assets/ui/lore-exact/hero.webp\'" alt=""><article class="tb-lore-paper"><h2>'+esc(diaryTitle(x))+'</h2><h4>Этаж '+x.stage+'</h4><p>'+esc(loreText(x.text))+'</p>'+(d.read.has(x.id)?'<small>Запись сохранена</small>':'<button data-tbp="read-lira-diary:'+x.id+'">Прочитать и сохранить</button>')+'<button class="tb-lore-all" data-lore-list>Все записи · '+d.available.filter(y=>d.read.has(y.id)).length+' из '+LIRA_DIARY.length+' прочитано</button></article>'+(loreList?list:'')+'</section>';
+ const page=LIRA_DIARY.indexOf(x),previous=overlay?.querySelector('.tb-lore-exact-diary')?.dataset.diaryPage;
+ const turn=previous!=null&&Number(previous)!==page?(Number(previous)<page?' next-page':' previous-page'):'';
+ return '<section class="tb-lore-exact-diary'+turn+'" data-diary-page="'+page+'"><img class="tb-lore-diary-art" src="'+loreDiaryImages[x.id]+'" onerror="this.onerror=null;this.src=\'./assets/ui/lore-exact/hero.webp\'" alt=""><article class="tb-lore-paper"><h2>'+esc(diaryTitle(x))+'</h2><h4>Этаж '+x.stage+'</h4><p>'+esc(loreText(x.text))+'</p>'+(d.read.has(x.id)?'<small>Запись сохранена</small>':'<button data-tbp="read-lira-diary:'+x.id+'">Прочитать и сохранить</button>')+'<button class="tb-lore-all" data-lore-list>Все записи · '+d.available.filter(y=>d.read.has(y.id)).length+' из '+LIRA_DIARY.length+' прочитано</button></article>'+(loreList?list:'')+'</section>';
 }
 function livingLoreMarkup(c){
  const fragments=window.TowerboundLivingAdventures?.getLoreFragments?.(c)||[];
