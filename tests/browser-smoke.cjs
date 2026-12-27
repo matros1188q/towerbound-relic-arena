@@ -1245,6 +1245,7 @@ async function specialBattleJourney(browser,name,url){
    console.log('SPECIAL_BATTLE',name,mode,JSON.stringify(geometry));
    for(const [sel,r] of Object.entries(geometry))assert(r&&r[0]>=-1&&r[1]<=845&&r[1]>r[0]&&r[2]>0,mode+' '+sel);
    assert(geometry['#cardHand'][1]<=geometry['.tb-perspective-footer .new-end-turn'][0]+2);
+   if(mode==='guildRaid'){assert.equal(await page.locator('#endturn').count(),0);assert.match(await page.locator('.tb-perspective-footer .tb-raid-card-count').innerText(),/0\s*\/\s*3/);}
    if(mode==='portal'){
     await page.locator('[data-action="training-exit"]').click({timeout:5000});
     await page.locator('.tb-reference-combat').waitFor({state:'detached',timeout:5000});

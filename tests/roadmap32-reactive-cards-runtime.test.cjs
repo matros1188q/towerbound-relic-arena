@@ -105,7 +105,8 @@ async function fixture(kind,{upgraded=false,count=3,mode="manual"}={}){
    const card={...JSON.parse(JSON.stringify(definition)),instanceId:'test-all-'+definition.id};if(upgrade!=='base')card[upgrade]=true;
    const ch={...f.c,classId:card.classId,branch:card.branchId},before=JSON.stringify(card),choices=f.h.options(card,ch,f.target,f.b);
    assert.deepEqual(Array.from(choices,x=>x.id),['default','interrupt']);assert.equal(choices[0].view,card);assert.equal(choices[1].view.effects.stun,1);assert.equal(JSON.stringify(card),before);
-   for(const key of ['guildRaid','dailyBoss','towerFloor']){const restricted={...f.b,[key]:true};assert.deepEqual(Array.from(f.h.options(card,ch,f.target,restricted),x=>x.id),['default']);}
+   for(const key of ['guildRaid','endlessChallenge']){const restricted={...f.b,[key]:true};assert.deepEqual(Array.from(f.h.options(card,ch,f.target,restricted),x=>x.id),['default']);}
+   for(const key of ['dailyBoss','towerFloor']){const side={...f.b,[key]:true};assert.deepEqual(Array.from(f.h.options(card,ch,f.target,side),x=>x.id),['default','interrupt']);}
   }
  });
  await check('training exercises same reactive resolver without modifying original hero',async()=>{

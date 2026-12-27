@@ -865,7 +865,7 @@ function enforceReadableText(){
  }
  function campaignBarrierGain(target,requested,state=battle){
   const amount=Math.max(0,Math.round(Number(requested)||0));
-  if(target?.type!=="boss"||!mainCampaignCards(live(),state))return amount;
+  if(target?.type!=="boss"||!originalEnemyPacing(live(),state))return amount;
   // Boss guards remain meaningful, but repeated guard cards cannot build
   // an impenetrable second health bar that kills defensive builds by timeout.
   return Math.min(amount,Math.max(0,Math.round(target.maxHp*.18)-Math.max(0,Number(target.shield)||0)));
@@ -875,7 +875,7 @@ function enforceReadableText(){
   target.shield=Math.max(0,Number(target.shield)||0)+amount;
   if(amount>0)tagPhasePlate(target,state,previous,phase,amount);
  }
- function bossGuardAmount(target){const fraction=target?.type==="boss"&&mainCampaignCards(live(),battle)?.075:.1;return campaignBarrierGain(target,Math.max(1,Math.round(target.maxHp*fraction*(bossPlateState(target)?.armorPartBroken ? .5 : 1))));}
+ function bossGuardAmount(target){const fraction=target?.type==="boss"&&originalEnemyPacing(live(),battle)?.075:.1;return campaignBarrierGain(target,Math.max(1,Math.round(target.maxHp*fraction*(bossPlateState(target)?.armorPartBroken ? .5 : 1))));}
  function applyTargetDamage(target,rawDamage,damageType,options){
   options=options||{};const hpBefore=Math.max(0,Number(target.hp)||0),shieldBefore=Math.max(0,Number(target.shield)||0),c=live(),result=planTargetDamage(target,rawDamage,damageType,battle,options),{damage,dealt,multiplier,used}=result;
   if(target.mirrorRound!==result.mirrorRound)target.mirrorRound=result.mirrorRound;

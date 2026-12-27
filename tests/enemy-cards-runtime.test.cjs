@@ -80,6 +80,6 @@ function setup(t,stage,roles,history=P){
  assert.equal(enemy.intent.enemyCardId,'enemy_ch2_06');heal.h.enemyTurn(enemy);assert.equal(b.enemies[1].hp,42);
  const stun=await create('assassin','poison');b=setup(stun,1,[{role:'poison'}],null);enemy=b.enemies[0];enemy.stunned=true;
  stun.h.enemyTurn(enemy);assert.ok(!enemy.enemyCardLastPlayed);assert.equal(enemy.enemyCardDeck.energy,2);
- const daily=await create('assassin','poison');b=setup(daily,1,[{role:'normal'}],null);b.dailyBoss=true;daily.h.plan();assert.ok(!b.enemies[0].intent.enemyCardId);
- console.log('60 enemy cards · live execution, save/reload, once-only, adaptive support, stun and daily isolation PASS');
+ const daily=await create('assassin','poison');b=setup(daily,1,[{role:'normal'}],null);b.dailyBoss=true;daily.h.plan();assert.ok(b.enemies[0].intent.enemyCardId);delete b.dailyBoss;b.guildRaid=true;daily.h.plan();assert.ok(!b.enemies[0].intent.enemyCardId);
+ console.log('60 enemy cards · live execution, save/reload, once-only, adaptive support, stun and side encounter deck and raid isolation PASS');
 })().catch(error=>{console.error(error);process.exitCode=1;});

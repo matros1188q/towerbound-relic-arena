@@ -206,7 +206,19 @@ document.addEventListener('submit',async e=>{
  const f=e.target.closest('#socPanel [data-guild-form]');if(!f)return;e.preventDefault();if(busy)return;busy=true;
  try{if(f.dataset.guildForm==='create')await createGuild();if(f.dataset.guildForm==='chat')await sendMessage();}catch(err){notify(errorText(err));}finally{busy=false;}
 },true);
-function startPolling(){clearInterval(pollTimer);pollTimer=setInterval(async()=>{if(!cloud()?.signedIn)return;const panel=$('#socPanel');if(!panel||panel.dataset.tab!=='guild'||panel.hidden||!panel.getClientRects().length)return;const now=Date.now(),due=view==='chat'?5000:(view==='members'||view==='boss')?15000:30000;if(now-lastPresence<due||loadTask||now<nextLoadAt)return;try{await load(false);if(taskVisible()&&!busy)await loadTasks();if(now-lastRevisionCheck>60000)await syncServerRevision();if($('#socPanel')!==panel||panel.dataset.tab!=='guild'||panel.hidden||!panel.getClientRects().length)return;const main=panel.querySelector('main');if(main&&!main.querySelector('input:focus,textarea:focus')){const content=render();main.innerHTML=content;}}catch(e){console.warn('[guild] refresh failed; backing off',e)}},5000);}
+// A background snapshot refresh must update live values without collapsing the
+// rules, losing the reader's scroll position or replacing a pending action.
+function refreshPollingPane(panel,main){
+ const oldView=main.querySelector('[data-guild-view]')?.dataset.guildView;
+ const details=[...main.querySelectorAll('details')].map((el,index)=>({index,title:el.querySelector('summary')?.textContent?.trim()||'',open:el.open,focused:document.activeElement===el.querySelector('summary')}));
+ const scroll=[];for(let el=main;el;el=el.parentElement){if(el.scrollHeight>el.clientHeight||el.scrollWidth>el.clientWidth||el===main||el===panel)scroll.push([el,el.scrollTop,el.scrollLeft]);if(el===panel)break;}
+ main.innerHTML=render();
+ if(oldView&&oldView===main.querySelector('[data-guild-view]')?.dataset.guildView){
+  const next=[...main.querySelectorAll('details')];for(const row of details){const el=next[row.index],summary=el?.querySelector('summary');if(!el||(summary?.textContent?.trim()||'')!==row.title)continue;el.open=row.open;if(row.focused)summary?.focus({preventScroll:true});}
+  for(const [el,top,left] of scroll){el.scrollTop=top;el.scrollLeft=left;}
+ }
+}
+function startPolling(){clearInterval(pollTimer);pollTimer=setInterval(async()=>{if(!cloud()?.signedIn)return;const panel=$('#socPanel');if(!panel||panel.dataset.tab!=='guild'||panel.hidden||!panel.getClientRects().length)return;const now=Date.now(),due=view==='chat'?5000:(view==='members'||view==='boss')?15000:30000;if(now-lastPresence<due||loadTask||busy||now<nextLoadAt)return;try{await load(false);if(taskVisible()&&!busy)await loadTasks();if(now-lastRevisionCheck>60000)await syncServerRevision();if($('#socPanel')!==panel||panel.dataset.tab!=='guild'||panel.hidden||!panel.getClientRects().length)return;const main=panel.querySelector('main');if(main&&!busy&&!main.querySelector('input:focus,textarea:focus'))refreshPollingPane(panel,main);}catch(e){console.warn('[guild] refresh failed; backing off',e)}},5000);}
 window.addEventListener('towerbound-auth-change',()=>{clearTasks();snapshot=null;inside=false;load().then(()=>renderSocial()).catch(()=>syncShortcut());});document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTasks();if(view==='tasks')renderSocial();}else if(cloud()?.signedIn&&snapshot?.member)load().then(()=>{if(taskVisible())loadTasks();}).catch(()=>{});});
 window.addEventListener('offline',()=>{clearTasks();if(taskVisible()){taskState.key=taskContext()?.key;taskState.error='Нет подключения. Задания скрыты до обновления.';renderSocial();}});
 window.addEventListener('online',()=>{if(taskVisible())loadTasks();});

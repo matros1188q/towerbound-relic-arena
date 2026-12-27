@@ -225,7 +225,7 @@ html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-map-gates-page .tb-gates-pr
 html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-map-gates-page .tb-gates-progress>em:nth-of-type(3){left:89.8%!important}
 html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-map-gates-page .tb-gates-progress>em.is-lit:nth-of-type(n+2){border:1px solid #fff2aa!important;background:radial-gradient(#fff5b4,#ffb141 50%,#ab5326)!important;box-shadow:0 0 7px #ff8e31!important}
 html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-map-gates-page .tb-gates-progress-label{
- display:flex!important;align-items:center!important;justify-content:center!important;position:absolute!important;left:39.5%!important;top:46.7%!important;width:21%!important;height:4.7%!important;white-space:nowrap!important;overflow:visible!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;position:absolute!important;left:50%!important;top:46.7%!important;width:max-content!important;min-width:21%!important;max-width:48%!important;transform:translateX(-50%)!important;box-sizing:border-box!important;padding:0 6px!important;height:4.7%!important;white-space:nowrap!important;overflow:visible!important;
  background:#322d30!important;background-image:var(--tb-gates-reference)!important;background-repeat:no-repeat!important;background-size:855.11811% 13163.63636%!important;background-position:50.99062% 33.26374%!important;font:700 clamp(10px,2.85vw,13px)/1 Georgia,"Times New Roman",serif!important;letter-spacing:0!important;text-shadow:0 1px 2px #000!important;color:#fff1cf!important
 }
 /* The frame is one slice, while every art glyph and number is rendered in its own stat cell. */

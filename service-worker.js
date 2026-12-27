@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1828';
+const CACHE = 'towerbound-v1830';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -774,7 +774,7 @@ const SHELL = [
   './pve-world-art.js?v=1754-fam3',
   './pve-world-art.css?v=1755',
   './chronicle-shop-art.css?v=1757',
-  './pve-perspective.js?v=1810',
+  './pve-perspective.js?v=1830',
   './mob-motion.js?v=1812',
   './mob-motion.css?v=1812',
   './boss-motion.js?v=1816',
@@ -788,7 +788,7 @@ const SHELL = [
   './assets/ui/visual210/symbols/fireball.webp',
   './assets/ui/visual210/symbols/lightning.webp',
   './assets/ui/visual210/symbols/nature.webp',
-  './pve-perspective.css?v=1812',
+  './pve-perspective.css?v=1830',
   './assets/ui/pve-perspective-hud/hud-wing.webp',
   './assets/ui/pve-perspective-hud/hud-medallion.webp',
   './assets/ui/pve-perspective-hud/draw-deck.webp',
@@ -841,7 +841,7 @@ const SHELL = [
   './assets/audio/gameplay/enemy-sfx-resolver.js?v=1754',
   './aaa-tower-ambience.js?v=1754',
   './aaa-gameplay-sfx.js?v=1754',
-  './rpg-rework-ui.js?v=1828',
+  './rpg-rework-ui.js?v=1830',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',
@@ -866,7 +866,7 @@ const SHELL = [
   './citadel-pass-rating.css?v=1790',
   './citadel-endgame-tower.css?v=1770',
   './arena-page-redesign.css?v=1827',
-  './map-gates-redesign.css?v=1770',
+  './map-gates-redesign.css?v=1830',
   './equipment-forge-exact.css?v=1826',
   './development-workshop-ref.css?v=1795',
   './hero-hall.css?v=1790',
@@ -882,7 +882,7 @@ const SHELL = [
   './towerbound-cloud.js?v=1754',
   './towerbound-online.js?v=1790',
   './towerbound-guild.css?v=8',
-  './towerbound-guild.js?v=1821',
+  './towerbound-guild.js?v=1830',
   './towerbound-chat.css?v=4',
   './towerbound-chat.js?v=1797',
   './configs/talents_tree.json',

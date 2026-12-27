@@ -7,10 +7,10 @@ for(const gender of ['male','female'])for(const cls of ['assassin','bishop','des
  assert.match(art,new RegExp('assets/characters/rear/'+gender+'-'+cls+'\\.webp$'));
  assert(fs.existsSync(path.join(root,art)),'approved rear art exists');
  assert(P.active({classId:cls,gender},{stage:37},false));
- assert(!P.active({classId:cls,gender},{guildRaid:true},false));
- assert(!P.active({classId:cls,gender},{dailyBoss:true},false));
- assert(!P.active({classId:cls,gender},{towerFloor:true},false));
- assert(!P.active({classId:cls,gender},{stage:37},true));
+ assert(P.active({classId:cls,gender},{guildRaid:true},false));
+ assert(P.active({classId:cls,gender},{dailyBoss:true},false));
+ assert(P.active({classId:cls,gender},{towerFloor:true},false));
+ assert(P.active({classId:cls,gender},{stage:37},true));
 }
 assert.equal(Object.keys(P.APPROVED).length,14);
 for(const k of ['hud-wing','hud-medallion','draw-deck','discard-deck'])assert(fs.existsSync(path.join(root,'assets/ui/pve-perspective-hud/'+k+'.webp')),'approved HUD asset '+k);
@@ -29,4 +29,4 @@ assert.deepEqual(P.formation([{index:0,type:'normal'},{index:1,type:'elite'}]),{
 assert.equal(P.slotBox('left-high',5).top,P.slotBox('right-high',5).top);
 assert.equal(P.slotBox('left',5).top,P.slotBox('right',5).top);
 for(let count=6;count<=12;count++){const f=P.formation(Array.from({length:count},(_,index)=>({index,type:'normal'}))),boxes=Object.values(f.slots).map(slot=>P.slotBox(slot,count));assert.equal(new Set(boxes.map(b=>b.left+'|'+b.top)).size,count,'unique slot for each actor at count '+count);}
-console.log('Perspective art registry, ordinary PvE gating, stable enemy formation PASS');
+console.log('Perspective art registry, approved ordinary and side encounter assets, stable enemy formation PASS');

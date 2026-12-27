@@ -65,6 +65,6 @@ function setup(t,stage,roles,history=P){
  intent=api.plan(fixture,50,{type:'boss_heavy',turn:2,phaseSurge:true},[guard]);assert.equal(intent.enemyCardId,'enemy_ch1_02','phase surge retains original boss card');
  const ordinary={id:'normal',type:'normal',turnsTaken:0};
  assert.ok(!api.plan(ordinary,1,{type:'attack',turn:1},[guard]).enemyMirrorCard);
- const disabled=await create('assassin','poison');let b=setup(disabled,1,[{tactic:'mirror'}],null);b.dailyBoss=true;disabled.h.plan();assert.ok(!b.enemies[0].intent.enemyMirrorCard);
+ const disabled=await create('assassin','poison');let b=setup(disabled,1,[{tactic:'mirror'}],null);b.dailyBoss=true;disabled.h.plan();assert.ok(b.enemies[0].intent.enemyMirrorCard);delete b.dailyBoss;b.guildRaid=true;disabled.h.plan();assert.ok(!b.enemies[0].intent.enemyMirrorCard);
  console.log('Mirror cards: actual champion uses attack, guard and poison; real journal, stable snapshot and boss phase safety PASS');
 })().catch(error=>{console.error(error);process.exitCode=1;});

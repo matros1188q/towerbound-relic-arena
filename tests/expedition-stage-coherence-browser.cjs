@@ -46,7 +46,7 @@ runNative({domain:'expedition-stage-coherence',fixture:async({page,hero,dismiss,
  assert.match(await page.locator('.tb-living-tower').innerText(),/ЭТАЖ\s*2/);
  phase('reopen home and preserve original route');
  await tap('.tb-living-tower [data-action="expedition-back"]');
- await tap('.tb-home-start-button');
+ await tap('.tb-gates-start[data-action="start"]');
  await page.locator('.tb-living-tower').waitFor();
  assert.deepEqual(await read(),before);
  phase('recover a persisted mismatched map without changing the engine stage');
@@ -58,7 +58,7 @@ runNative({domain:'expedition-stage-coherence',fixture:async({page,hero,dismiss,
   c.run.expeditionMap=A.createMap(5,String(c.id)+':5:'+String(c.run.id)+':attempt:0',{});
   TowerboundSaveManager.save(TowerboundRework.state);
  });
- await tap('.tb-home-start-button');
+ await tap('.tb-gates-start[data-action="start"]');
  await page.locator('.tb-living-tower').waitFor();
  const recovered=await read();
  assert.equal(recovered.stage,2);assert.equal(recovered.map,2);assert.equal(recovered.selected,2);
@@ -74,4 +74,9 @@ runNative({domain:'expedition-stage-coherence',fixture:async({page,hero,dismiss,
  const fresh=await read();
  assert.equal(fresh.stage,5);assert.equal(fresh.map,5);assert.equal(fresh.selected,5);
  assert.match(await page.locator('.tb-living-tower').innerText(),/ЭТАЖ\s*5/);
+ phase('late-floor progress plaque stays wide enough for its actual label');
+ await tap('.tb-living-tower [data-action="expedition-back"]');
+ await page.evaluate(()=>{const c=TowerboundRework.state.characters[0];c.run.stage=null;c.run.expeditionMap=null;c.run.active=false;c.progress.currentStage=250;c.progress.highestEver=249;TowerboundReworkUI.showMap();});
+ const label=page.locator('.tb-gates-progress-label');await label.waitFor();assert.match(await label.innerText(),/250\s*\/\s*250/);
+ const plaque=await label.evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth,text:el.innerText}));assert(plaque.scroll<=plaque.width+1,JSON.stringify(plaque));
 }});

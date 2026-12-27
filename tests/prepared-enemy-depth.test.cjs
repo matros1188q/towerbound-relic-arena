@@ -64,10 +64,11 @@ async function create(stage=20){
  elite.h.plan();assert.equal(foe.intent.type,"boss_heavy");assert.match(foe.intent.eliteDetails,/Прерывание/);
  const eliteCard=elite.hand(),heroBefore=elite.c.run.playerHp;
  assert.ok(elite.h.preview(eliteCard,foe,null,false,"interrupt")?.reaction?.preparedAttack);
- for(const key of ["guildRaid","dailyBoss","towerFloor","endlessChallenge"]){
+ for(const key of ["guildRaid","endlessChallenge"]){
   const restricted={...elite.b,[key]:true};
   assert.deepEqual(Array.from(elite.h.options(eliteCard,elite.c,foe,restricted),o=>o.id),["default"]);
  }
+ for(const key of ["dailyBoss","towerFloor"]){const side={...elite.b,[key]:true};assert.deepEqual(Array.from(elite.h.options(eliteCard,elite.c,foe,side),o=>o.id),["default","interrupt"]);}
  elite.h.resolve(0,"interrupt");assert.equal(foe.stunned,true);assert.equal(foe.preparedAttackInterrupted,true);
  elite.h.enemyTurn(foe);assert.equal(elite.c.run.playerHp,heroBefore);
  // Early severe wounds trigger real tactical support, but budget remains one move.

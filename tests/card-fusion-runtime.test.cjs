@@ -55,7 +55,8 @@ async function create(classId,branch){
  function move(f,id){let card=f.c.hand.find(x=>x.id===id);if(card)return card;const i=f.c.deck.findIndex(x=>x.id===id);assert.ok(i>=0);card=f.c.deck.splice(i,1)[0];f.c.hand.push(card);return card;}
  const fire=move(d,'dragonkin_flame'),ice=move(d,'dragonkin_frost');dc.currentEnergy=3;assert.equal(d.h.planFusion(fire,ice,dc,db).id,'tb_fusion_steam');
  const poison=await create('assassin',null),pa=move(poison,'assassin_poison_blade'),pb=move(poison,'assassin_bleed');assert.equal(poison.h.planFusion(pa,pb,poison.c,poison.h.state()).id,'tb_fusion_venom');
- for(const key of ['guildRaid','dailyBoss','towerFloor','endlessChallenge','pendingCardChoice']){db[key]=true;assert.equal(d.h.planFusion(fire,ice,dc,db),null,key);delete db[key]}
+ for(const key of ['guildRaid','endlessChallenge','pendingCardChoice']){db[key]=true;assert.equal(d.h.planFusion(fire,ice,dc,db),null,key);delete db[key]}
+ for(const key of ['dailyBoss','towerFloor']){db[key]=true;assert.equal(d.h.planFusion(fire,ice,dc,db).id,'tb_fusion_steam',key);delete db[key]}
  dc.run.stage.autoReplay=true;assert.equal(d.h.planFusion(fire,ice,dc,db),null);delete dc.run.stage.autoReplay;
  fire.battleGenerated=true;assert.equal(d.h.planFusion(fire,ice,dc,db),null);delete fire.battleGenerated;
  fire.sourceType='equipment';assert.equal(d.h.planFusion(fire,ice,dc,db),null);delete fire.sourceType;
