@@ -141,10 +141,13 @@ function complement(pieces){
 const cap=1;let active=null,painted=0,lastHost=null,idleTimer=0,sceneEpoch=0;
 const seen=new WeakMap(),motion=w.matchMedia?.('(prefers-reduced-motion: reduce)');
 const blocked=()=>!d||d.hidden||motion?.matches||d.body?.matches?.('.tbp-low-effects,.tbv2199-low')||w.TowerboundRework?.state?.account?.settings?.disable_particles===true||typeof w.Element?.prototype.animate!=='function';
+const FREEZE_KEYS=['animation-name','translate','scale','rotate'];
+function freeze(img){return FREEZE_KEYS.map(key=>{const before=[key,img.style.getPropertyValue(key),img.style.getPropertyPriority(key)];img.style.setProperty(key,'none','important');return before;});}
+function thaw(img,values){for(const [key,value,priority] of values||[]){if(value)img.style.setProperty(key,value,priority);else img.style.removeProperty(key);}}
 function stop(){
  const a=active;if(!a)return;active=null;w.clearTimeout(a.timer);
  for(const c of a.clips){try{c.cancel()}catch(_){}}
- a.rig.remove();a.img.classList.remove('tb-mob-segment-original');if(a.opacity)a.img.style.setProperty('opacity',a.opacity,a.priority);else a.img.style.removeProperty('opacity');
+ a.rig.remove();a.img.classList.remove('tb-mob-segment-original');thaw(a.img,a.frozen);if(a.opacity)a.img.style.setProperty('opacity',a.opacity,a.priority);else a.img.style.removeProperty('opacity');
 }
 function cancelIdle(){if(idleTimer)w.clearTimeout(idleTimer);idleTimer=0;}
 function clear(){sceneEpoch++;cancelIdle();stop();}
@@ -167,8 +170,8 @@ function attach(img,p,mode,detail={}){
  // owns the one mob slot. An idle also cannot create a third concurrent rig.
  const otherActive=(Number(w.TowerboundAAASpriteMotion?.status?.().active)||0)+(Number(w.TowerboundBossMotion?.status?.().active)||0);
  if(otherActive>=2||mode==='idle'&&(active||otherActive>0))return false;
- stop();img.classList.add('tb-mob-segment-original');
- const box=objectRect(img,parent);if(!box){img.classList.remove('tb-mob-segment-original');return false;}
+ stop();img.classList.add('tb-mob-segment-original');const frozen=freeze(img);
+ const box=objectRect(img,parent);if(!box){thaw(img,frozen);img.classList.remove('tb-mob-segment-original');return false;}
  const rig=d.createElement('span');rig.className='tb-mob-motion-rig';rig.dataset.mobPose=mode;rig.dataset.mobIdentity=p.key;rig.setAttribute('aria-hidden','true');
  Object.assign(rig.style,{left:box.x+'px',top:box.y+'px',width:box.width+'px',height:box.height+'px',zIndex:w.getComputedStyle(img).zIndex||'2'});
  const source=img.currentSrc||img.src,parts=[];
@@ -179,7 +182,7 @@ function attach(img,p,mode,detail={}){
  }else for(const item of p.pieces)parts.push(layer(rig,source,polygon(item.points),item.pivot,item.name));
  parent.append(rig);const opacity=img.style.getPropertyValue('opacity'),priority=img.style.getPropertyPriority('opacity');img.style.setProperty('opacity','0','important');
  const frames=poseFrames(p,mode,img.dataset.tbReaction),duration=mode==='idle'?1550:clamp(Number(detail.duration)||600,260,850),elapsed=mode==='idle'?0:clamp(Number(detail.elapsed)||0,0,duration-70);
- active={img,rig,clips:[],opacity,priority,mode,source,timer:0};painted++;
+ active={img,rig,clips:[],opacity,priority,frozen,mode,source,timer:0};painted++;
  try{for(let i=0;i<parts.length;i++){const clip=parts[i].animate(frames[i],{duration,easing:'linear',fill:'both'});clip.currentTime=Math.max(elapsed,mode==='attack'?duration*.09:0);active.clips.push(clip);}}
  catch(_){stop();return false;}
  const current=active;current.timer=w.setTimeout(()=>{if(active===current){stop();if(mode!=='idle'&&lastHost)scheduleIdle(lastHost);}},Math.max(50,duration-elapsed)+70);

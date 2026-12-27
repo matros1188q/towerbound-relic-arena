@@ -50,10 +50,10 @@ function makeFixture(){
 }
 test('real accepted event splits one mob, keeps original pixels hidden, and cleans every temporary part',()=>{
  const f=makeFixture(),a=f.actor('ash-wolf','assets/characters/enemies/ash-wolf.png'),b=f.actor('spider-matron','assets/characters/enemies/spider-matron.png');
- f.receipt(a.img,'1');assert.equal(f.M.status().active,1);assert.ok(a.img.classList.contains('tb-mob-segment-original'));assert.equal(a.parent.children.length,2);
+ a.img.style.setProperty('animation-name','previous-idle');f.receipt(a.img,'1');assert.equal(a.img.style.getPropertyValue('animation-name'),'none','source pose must be frozen before geometry is read');assert.equal(f.M.status().active,1);assert.ok(a.img.classList.contains('tb-mob-segment-original'));assert.equal(a.parent.children.length,2);
  const rig=a.parent.children.at(-1);assert.ok(rig.children.length>=3);assert.ok(f.animations.length>=2);assert.ok(f.animations.every(a=>a.keys.some(k=>k.transform!=='none')));
  f.receipt(a.img,'1');assert.equal(f.M.status().painted,1,'same receipt cannot restart a pose');
- f.receipt(b.img,'2');assert.equal(f.M.status().active,1);assert.equal(a.parent.children.length,1);assert.equal(a.img.classList.contains('tb-mob-segment-original'),false);
+ f.receipt(b.img,'2');assert.equal(f.M.status().active,1);assert.equal(a.parent.children.length,1);assert.equal(a.img.classList.contains('tb-mob-segment-original'),false);assert.equal(a.img.style.getPropertyValue('animation-name'),'previous-idle','cleanup restores exactly the original inline animation');
  f.advance(1000);assert.equal(f.M.status().active,0);assert.equal(b.parent.children.length,1);assert.equal(b.img.classList.contains('tb-mob-segment-original'),false);
  f.media.matches=true;f.receipt(a.img,'3');assert.equal(f.M.status().active,0);
  f.media.matches=false;f.receipt(a.img,'4',500);assert.equal(f.M.status().active,0,'stale receipt must not attach');

@@ -48,7 +48,17 @@ function hit(actor,amount,type,fatal,fast,crit,max,receipt){
  const strong=!!(crit||fatal||(max>0&&amount/max>=.2));
  const boss=!!actor?.classList?.contains('tb-boss-enemy'),finish=finishProfile(fatal,boss,receipt);
  if(strong&&!blocked()&&!fast)zoom=Date.now();
- if(fatal&&!blocked()&&b.src){stats.ghost++;const ghost=add('ghost',{x:b.left+b.width/2,y:b.top+b.height/2},{src:b.src,width:Math.min(b.width,260),height:Math.min(b.height,390),ms:fast?420:finish==='boss'?1060:finish==='execution'?900:800,color});if(ghost){ghost.dataset.cineFinish=fast?'normal':finish;if(!boss&&finish==='normal'){const p=w.TowerboundMobMotion?.profileFor(b.src,actor?.dataset?.enemyId);if(p)ghost.dataset.cineMobDeath=p.death;}}}
+ if(fatal&&!blocked()&&b.src){
+  stats.ghost++;const p={x:b.left+b.width/2,y:b.top+b.height/2},duration=fast?420:boss?1060:finish==='execution'?900:800;
+  let ghost=null;const bossRig=w.TowerboundBossMotion;
+  if(boss&&bossRig?.supports(b.src)){
+   const exact=bossRig.ghostBounds?.(actor)||b,size=Math.min(1,260/exact.width,390/exact.height);
+   ghost=add('ghost',{x:exact.left+exact.width/2,y:exact.top+exact.height/2},{width:exact.width*size,height:exact.height*size,ms:duration,color});
+   if(ghost&&!bossRig.decorateDeath(ghost,b.src,fast)){remove(ghost);ghost=null;}
+  }
+  if(!ghost)ghost=add('ghost',p,{src:b.src,width:Math.min(b.width,260),height:Math.min(b.height,390),ms:duration,color});
+  if(ghost){ghost.dataset.cineFinish=fast?'normal':finish;if(!boss&&finish==='normal'){const p=w.TowerboundMobMotion?.profileFor(b.src,actor?.dataset?.enemyId);if(p)ghost.dataset.cineMobDeath=p.death;}}
+ }
  else if(!blocked()&&crit){const p=criticalProfile(type),size=fast?52:Math.round(clamp(Math.min(b.width,b.height)*.68,54,94));const impact=add('critical',b,{color:p.color,width:size,height:size,ms:fast?240:530});if(impact){impact.dataset.cineCritical=p.shape;stats.critical++;}}
  else if(!blocked())add(type==='physical'||type==='bleed'?'slash':'ring',b,{color,width:strong?74:46,height:type==='physical'||type==='bleed'?6:strong?74:46,ms:fast?230:430});
  if(finish==='execution')stats.execution++;
@@ -94,7 +104,7 @@ function alignWound(actor,p,r){
  const url='url("'+String(p.src).replace(/["\\\r\n]/g,'')+'")';mark.style.maskImage=url;mark.style.webkitMaskImage=url;
 }
 function sync(host,b,c,maxHp,src,chapter){
- if(!host||!b){rig()?.sync(null);w.TowerboundMobMotion?.sync(null);scene=null;roster.clear();hand.clear();armor.clear();armorContacts.clear();evadeSerial++;bossPhase=0;return;}
+ if(!host||!b){rig()?.sync(null);w.TowerboundMobMotion?.sync(null);w.TowerboundBossMotion?.sync(null,null);scene=null;roster.clear();hand.clear();armor.clear();armorContacts.clear();evadeSerial++;bossPhase=0;return;}
  rig()?.sync(host);
  const fresh=scene!==b,oldRoster=roster,oldHand=hand,phaseBefore=bossPhase;
  if(fresh){clear();scene=b;bossPhase=0;zoom=0;lastBoss=null;oldRoster.clear();oldHand.clear();armor.clear();}
@@ -122,7 +132,7 @@ function sync(host,b,c,maxHp,src,chapter){
   let btn=a.querySelector('.tb-cine-target-info');if(!btn){btn=d.createElement('button');btn.className='tb-cine-target-info';btn.type='button';btn.textContent='i';btn.setAttribute('aria-label','Информация: '+(e.name||'противник'));btn.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();detail(a,e);});a.querySelector('.tb-perspective-enemy-plate')?.append(btn);}
   if(!fresh&&!oldRoster.has(key)){const show=()=>{if(!a.isConnected||blocked())return;const p=box(a);if(p){stats.summon++;add('portal',{x:p.x,y:p.top+p.height*.85},{src:'./assets/ui/arena-tournament/timer.webp',width:100,height:100,color:'#c69af3',ms:750});a.classList.add('tb-cine-summoned');setTimeout(()=>a.classList.remove('tb-cine-summoned'),650);}};w.requestAnimationFrame(show);}
  }
- roster=next;armor=nextArmor;armorContacts.clear();
+ roster=next;armor=nextArmor;armorContacts.clear();w.TowerboundBossMotion?.sync(host,b);
  const nextHand=new Set(),cards=[...host.querySelectorAll('#cardHand [data-card-play]')];for(let i=0;i<cards.length;i++){const card=c?.hand?.[i],key=String(card?.instanceId||card?.uid||'')||String(card?.id||'')+'|'+i;nextHand.add(key);if(!fresh&&!oldHand.has(key)&&!blocked()){cards[i].classList.add('tb-cine-drawn');stats.draw++;}}
  hand=nextHand;
  w.TowerboundMobMotion?.sync(host);

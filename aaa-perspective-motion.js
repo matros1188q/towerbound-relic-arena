@@ -263,6 +263,7 @@ function attach(img,profile){
 function onAnimation(e){
  const img=e.target;if(!img?.matches?.(selector)||blocked())return;
  const hero=img.classList.contains('new-hero-stage-img'),parent=img.parentElement,name=String(e.detail?.className||'');
+ if(!hero&&parent?.classList.contains('tb-boss-enemy')&&w.TowerboundBossMotion?.supports(img.currentSrc||img.src))return;
  // Inspected nonboss creature anatomy has its own one-rig controller.
  if(!hero&&!parent?.classList.contains('tb-boss-enemy')&&w.TowerboundMobMotion?.supports(img.currentSrc||img.src,parent?.dataset.enemyId))return;
  const attack=hero?name.startsWith('tb-attack-'):name.startsWith('tb-enemy-attack-'),hit=/tb-(?:hero|enemy)-hit-react/.test(name),evade=hero&&name==='tb-hero-evade',support=hero&&name==='tb-hero-support';

@@ -931,14 +931,15 @@ async function advancedCombatJourney(browser,name,url){
    }else{
     assert.equal(before.part?.id,'staff','stage 20 is the actual Ash Patriarch archetype');
     const hud=page.locator('.new-enemy-item[data-target="'+before.target+'"] .tb-boss-break-meter.tb-aaa-combined-part [data-boss-armor-part]');
-    await hud.waitFor({state:'visible',timeout:6000});assert.match(await hud.innerText(),/Посох патриарха/);await shot('before');
+    const readablePart=async()=>{const layout=await hud.evaluate(el=>{const range=document.createRange();range.selectNodeContents(el);const text=range.getBoundingClientRect(),box=el.getBoundingClientRect();return{text:text.width,width:box.width,left:text.left>=box.left-1,right:text.right<=box.right+1};});assert.ok(layout.width>0&&layout.text<=layout.width+1&&layout.left&&layout.right,'complete boss part durability is readable without clipping '+JSON.stringify(layout));};
+    await hud.waitFor({state:'visible',timeout:6000});assert.equal(await hud.innerText(),'Посох '+before.part.hp+'/'+before.part.max);assert.match(await hud.getAttribute('aria-label'),/Посох патриарха/);await readablePart();await shot('before');
     await card(0).tap({timeout:6000});
     const choice=page.locator('#tbCardChoice [data-card-choice="part"]');await choice.waitFor({state:'visible',timeout:6000});assert.match(await choice.innerText(),/Посох патриарха/);await shot('choice');
     await choice.tap({timeout:6000});
     await page.waitForFunction(()=>{const s=window.TowerboundBalanceQA.snapshot();return s.battle?.cardsPlayedThisTurn===1&&!s.battle.isCardAnimating&&!s.battle.pendingCardChoice;},null,{timeout:8000});
     const state=await snapshot(),boss=state.battle.enemies.find(e=>e.index===before.target);
     assert.equal(state.character.currentEnergy,1);assert.equal(boss.hp,before.hp,'part strike must not damage boss HP');assert.equal(boss.anatomyPartId,before.part.id);assert.ok(boss.anatomyPartHp<before.part.hp,'actual part durability decreases');
-    await hud.waitFor({state:'visible',timeout:6000});assert.match(await hud.innerText(),boss.anatomyPartHp===0?/Посох сломан/:new RegExp('Посох патриарха '+boss.anatomyPartHp+'/'));
+    await hud.waitFor({state:'visible',timeout:6000});assert.equal(await hud.innerText(),boss.anatomyPartHp===0?'Посох сломан':'Посох '+boss.anatomyPartHp+'/'+before.part.max);assert.match(await hud.getAttribute('aria-label'),/Посох патриарха/);await readablePart();
     await shot('result');
    }
    assert.deepEqual(errors,[]);console.log(name+' native '+kind+' at 440×'+height+' PASS');

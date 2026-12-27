@@ -4684,11 +4684,12 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
   warning=globalLeft<=1?"СМЕРТЬ на следующем ходу босса":phaseLeft<=1?"СМЕРТЬ в конце этого раунда":"До смерти: "+left+" ход. · лимит 16 ходов босса";
   const plate=bossPlateState(target),plateLabel=plate?(plate.armorPartBroken?"Нагрудник разрушен · защита −50%":"Костяной нагрудник "+plate.armorPartHp+"/"+plate.armorPartMax):bonePlateEligible(target,battle)&&phase<2?"Фаза 2: нагрудник":"";
   const anatomy=bossAnatomyState(target),anatomyLabel=anatomy?(anatomy.broken?anatomy.brokenText:anatomy.name+" "+anatomy.hp+"/"+anatomy.max):"";
-  const anatomyDetail=anatomy?anatomyLabel+" · "+(anatomy.broken?anatomy.effect:(target.shield>0?"Сначала разбей щит. ":"")+"Атака за 2+ энергии: выбор части вместо ОЗ. При разрушении: "+anatomy.effect):"";
+  const anatomyShort=anatomy?(anatomy.broken?anatomy.brokenText:anatomy.short+" "+anatomy.hp+"/"+anatomy.max):"",plateShort=plate?(plate.armorPartBroken?"Нагрудник сломан":"Нагрудник "+plate.armorPartHp+"/"+plate.armorPartMax):plateLabel;
+  const anatomyDetail=anatomy?(anatomy.broken?anatomy.name+" · "+anatomy.brokenText:anatomyLabel)+" · "+(anatomy.broken?anatomy.effect:(target.shield>0?"Сначала разбей щит. ":"")+"Атака за 2+ энергии: выбор части вместо ОЗ. При разрушении: "+anatomy.effect):"";
   const phaseInfo=["70% ОЗ: 2-я фаза, 2 прислужника и щит","30% ОЗ: 3-я фаза, мощный удар и слабость","10% ОЗ: 4-я фаза, ещё "+Math.max(1,Number((balance.bosses.phases||[]).find(p=>p.phase===4)?.player_turn_deadline??4))+" хода до поражения","Победи до конца срока, иначе поражение"][phase-1]||"";
   const plateDetail=plateLabel+(plate&&!plate.armorPartBroken?" · сначала обычный щит":"");
   const reaction=bossReactionGuide(target),guide=window.TowerboundEnemyCards?.bossPhaseGuide(profile.id,phase,target.intent),details=profile.name+(profile.name!==profile.styleName?" · Стиль: "+profile.styleName:"")+" · Фаза "+phase+" / "+(target.maxPhases||4)+" · "+title+" · "+warning+" · "+phaseInfo+" · 16-й ход босса убивает независимо от брони и оглушения."+(plateDetail?" · "+plateDetail:"")+(anatomyDetail?" · "+anatomyDetail:"")+(reaction?" · "+reaction.name+": "+reaction.hint:"")+(guide?" · Тактика: "+guide.advice:"");
-  return '<div class="tb-boss-phase tb-aaa-phase" data-boss-urgent="'+(left<=1?'true':'false')+'" data-phase="'+phase+'" aria-label="'+esc(details)+'" title="'+esc(details)+'"><b>ФАЗА '+phase+' / 4 · '+esc(title)+'</b><span class="tb-aaa-phase-short">'+esc('ФАЗА '+phase+'/4 · '+(left<=1?'СМЕРТЬ!':'До гибели: '+left+'х'))+'</span><span class="tb-aaa-phase-steps" aria-hidden="true">'+[1,2,3,4].map(n=>'<i class="'+(n===phase?"is-current":n<phase?"is-past":"is-future")+'">'+["I","II","III","IV"][n-1]+'</i>').join("")+'</span><small class="tb-aaa-deadline">'+esc(left<=1?"СМЕРТЕЛЬНЫЙ ХОД":"До гибели: "+left+" ход.")+'</small><small class="tb-aaa-phase-full">'+esc(phaseInfo)+'</small>'+(plateLabel?'<small data-boss-armor-part="'+(plate?(plate.armorPartBroken?"broken":"active"):"pending")+'" title="'+esc(plateDetail)+'">'+esc(plateLabel)+'</small>':anatomyLabel?'<small data-boss-armor-part="'+(anatomy.broken?'broken':'active')+'" title="'+esc(anatomyDetail)+'" aria-label="'+esc(anatomyDetail)+'">'+esc(anatomyLabel)+'</small>':'')+'</div>';
+  return '<div class="tb-boss-phase tb-aaa-phase" data-boss-urgent="'+(left<=1?'true':'false')+'" data-phase="'+phase+'" aria-label="'+esc(details)+'" title="'+esc(details)+'"><b>ФАЗА '+phase+' / 4 · '+esc(title)+'</b><span class="tb-aaa-phase-short">'+esc('ФАЗА '+phase+'/4 · '+(left<=1?'СМЕРТЬ!':'До гибели: '+left+'х'))+'</span><span class="tb-aaa-phase-steps" aria-hidden="true">'+[1,2,3,4].map(n=>'<i class="'+(n===phase?"is-current":n<phase?"is-past":"is-future")+'">'+["I","II","III","IV"][n-1]+'</i>').join("")+'</span><small class="tb-aaa-deadline">'+esc(left<=1?"СМЕРТЕЛЬНЫЙ ХОД":"До гибели: "+left+" ход.")+'</small><small class="tb-aaa-phase-full">'+esc(phaseInfo)+'</small>'+(plateLabel?'<small data-boss-armor-part="'+(plate?(plate.armorPartBroken?"broken":"active"):"pending")+'" data-boss-short="'+esc(plateShort)+'" title="'+esc(plateDetail)+'" aria-label="'+esc(plateDetail)+'">'+esc(plateLabel)+'</small>':anatomyLabel?'<small data-boss-armor-part="'+(anatomy.broken?'broken':'active')+'" data-boss-short="'+esc(anatomyShort)+'" title="'+esc(anatomyDetail)+'" aria-label="'+esc(anatomyDetail)+'">'+esc(anatomyLabel)+'</small>':'')+'</div>';
  }
  function bossDotDamage(enemy,c){
   const damage=Math.max(0,Number(enemy.poison)||0)+Math.max(0,Number(enemy.bleed)||0);
@@ -5235,7 +5236,7 @@ function esc(value){return String(value===undefined||value===null?"":value).repl
   if(target?.type==="boss"||target?.role==="boss"){
    const archetype=bossArchetypeForStage(battle?.stage);
    if((!target?.name||target.name==="Босс")&&bossPortraitsById[archetype.id])return CHARACTER_ART_ROOT+bossPortraitsById[archetype.id];
-   const premiumBoss=key.includes("abyssal-wyrm")?"boss-abyssal-wyrm-cutout.png":key.includes("executioner-knight")?"boss-executioner-knight-cutout.png":key.includes("frostbound-sentinel")?"boss-frostbound-sentinel-cutout.png":key.includes("plague-hierophant")?"boss-plague-hierophant-cutout.png":null;
+   const premiumBoss=key.includes("abyssal-wyrm")?"enemy-abyssal-wyrm.png":key.includes("executioner-knight")?"boss-executioner-knight-cutout.png":key.includes("frostbound-sentinel")?"boss-frostbound-sentinel-cutout.png":key.includes("plague-hierophant")?"boss-plague-hierophant-cutout.png":null;
    if(premiumBoss)return "./art/assets/"+premiumBoss;
    const direct=bossPortraitsById[key]||(/багров|crimson regent/i.test(key)?bossPortraitsById["crimson-regent"]:null);
    if(direct)return CHARACTER_ART_ROOT+direct;
@@ -5870,7 +5871,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
    if(crit&&!cinema){A.hitStop(root.querySelector('.new-battle-wrap'),fast?60:110);if(!settings().disable_screen_shake){battle.shakeUntil=Date.now()+260;}}
   }catch(error){console.warn('[Towerbound] hit animation skipped',error);}
  }
- function queueLunge(attacker,dir,technique="normal"){try{const isPlayer=attacker==="player";enqueueCombatPose(attacker,isPlayer?"class-attack":"enemy-attack",isPlayer?{classId:live()?.classId,branch:live()?.branch,technique}:{role:attacker.role,type:attacker.type,identity:animationEnemyId(attacker)});}catch(_){}}
+ function queueLunge(attacker,dir,technique="normal"){try{const isPlayer=attacker==="player";enqueueCombatPose(attacker,isPlayer?"class-attack":"enemy-attack",isPlayer?{classId:live()?.classId,branch:live()?.branch,technique}:{role:attacker.role,type:attacker.type,identity:animationEnemyId(attacker),bossAction:attacker.type==="boss"?(attacker.intent?.type==="boss_double"&&window.TowerboundCombatDepth?.partBlocksDouble(attacker,bossAnatomyEnabled(live(),battle))?"boss_single":attacker.intent?.type):undefined});}catch(_){}}
  function scheduleCombatAnimations(){
   const current=syncCombatAnimationGeneration(),ticket=++animationRenderSerial,round=Number(current?.round)||0;
   // A ticket belongs to the actual DOM commit that first contains this
@@ -5899,7 +5900,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
     if(!el||item.node===el)continue;if(!item.node){item.firstPaint=now;if(firstPaint)item.expires=now+850;}
     const elapsed=item.node?Math.max(0,Date.now()-item.firstPaint):0;item.node=el;
     if(item.kind!=="death"&&elapsed>(battle.fastBattle?245:535))continue;
-    if(item.kind==="enemy-attack")A.enemyAttack?.(el,item.role,item.type,item.identity,item.eventId,elapsed);
+    if(item.kind==="enemy-attack")A.enemyAttack?.(el,item.role,item.type,item.identity,item.eventId,elapsed,item.bossAction);
     else if(item.kind==="class-attack")A.classAttack?.(el,item.classId,item.branch,item.eventId,elapsed,item.technique);
     else if(item.kind==="death"){if(!item.ghostShown)A.death?.(el);}
     else if(item.kind==="hero-hit"||item.kind==="block"&&item.target==="player")A.heroHit?.(el,item.eventId,elapsed,item.kind==="block"?"block":"normal");
@@ -6099,10 +6100,11 @@ function enemyTurnActual(enemy){
       const jammed=createCardInstance(outcome.cardId);if(jammed){if(window.TowerboundRunDeck?.addTemporary(c,jammed,"jam",enemy.id||("boss-"+enemy.index)))message+=" · временная карта «"+jammed.name+"»";else message+=" · лимит помех: 2 активные карты";}
      }
     }
+    if(outcome)queueLunge(enemy,"down");
     logCombatEvent("ПРИЁМ БОССА · "+message,"#c9ad8b");notify(message);decayEnemyDebuffs(enemy);return;
    }
    if(planned?.bossReactionId){const tactic=window.TowerboundCombatDepth?.BOSS_REACTIONS?.[planned.bossReactionId];if(tactic)logCombatEvent("ПРИЁМ БОССА · "+tactic.name,"#ffb36b");}
-   if(plannedAction==="boss_guard"){const guard=bossGuardAmount(enemy);trackStatusValue(enemy,"shield",Math.max(0,Number(enemy.shield)||0)+guard,statusSourceName(enemy)+" · укрепление защиты");showFloatingText(enemy,"БАРЬЕР +"+guard,"#8fcfff");logCombatEvent(enemy.type==="boss"?"Босс укрепляет защиту":enemy.intent?.eliteTactic?"Элита укрепляет защиту":"Зеркальная копия · щит","#8fcfff");decayEnemyDebuffs(enemy);return;}
+   if(plannedAction==="boss_guard"){if(enemy.type==="boss")queueLunge(enemy,"down");const guard=bossGuardAmount(enemy);trackStatusValue(enemy,"shield",Math.max(0,Number(enemy.shield)||0)+guard,statusSourceName(enemy)+" · укрепление защиты");showFloatingText(enemy,"БАРЬЕР +"+guard,"#8fcfff");logCombatEvent(enemy.type==="boss"?"Босс укрепляет защиту":enemy.intent?.eliteTactic?"Элита укрепляет защиту":"Зеркальная копия · щит","#8fcfff");decayEnemyDebuffs(enemy);return;}
    if(plannedAction==="boss_mirror"){trackStatusValue(enemy,"reflectTurns",1,statusSourceName(enemy)+" · зеркало");showFloatingText(enemy,"ЗЕРКАЛО","#c59cff");logCombatEvent("Зеркальный барьер: следующий удар вернёт 25% урона","#c59cff");}
    if(plannedAction==="boss_summon"){addSummonedBossMobs();if(!battle)return;}
    if(enemy.mechanic==="summon"&&enemy.type==="elite"&&!enemy.eliteSummoned){enemy.eliteSummoned=true;for(let n=0;n<2;n++){const index=battle.enemies.length,mob={index,type:"normal",role:n===0?"poison":"normal",weakness:enemy.weakness,resistance:enemy.resistance,statMultiplier:.55},summonStats=engine.getEnemyStats(c.id,battle.stage,mob),hp=Math.max(1,Math.round(summonStats.hp*(balance.elite_mechanics.summon.minion_health_fraction||.2)));c.run.stage.mobs.push(mob);battle.enemies.push({...mob,id:"elite-add-"+index,hp,maxHp:hp,alive:true,shield:0,turnsTaken:0,speed:1});}battle.count=battle.enemies.length;notify("Элитный противник призвал двух прислужников");}

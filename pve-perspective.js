@@ -140,7 +140,7 @@ function mount(arena,b,location){
    // The compact perspective meter replaces the hidden full phase panel.
    // Move the real anatomy/armor receipt into the visible meter, not a second HUD.
    const part=meta.querySelector('.tb-boss-phase [data-boss-armor-part]'),combined=meta.querySelector('.tb-aaa-combined');
-   if(part&&combined){combined.classList.add('tb-aaa-combined-part');combined.append(part);}
+   if(part&&combined){if(part.dataset.bossShort)part.textContent=part.dataset.bossShort;combined.classList.add('tb-aaa-combined-part');combined.append(part);}
    const plate=el(d,'tb-perspective-enemy-plate');
    const enemy=b?.enemies?.find(x=>x.index===Number(actor.dataset.target));
    polishIntent(intent.querySelector('.new-enemy-intent'),enemy);

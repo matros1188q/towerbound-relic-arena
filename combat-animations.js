@@ -428,10 +428,10 @@ body:is(.tbp-low-effects,.tbv2199-low) #tbAnimLayer{display:none}
    art.style.setProperty("--tb-wind",`translateX(${wx}px) rotate(${wr}deg)`);art.style.setProperty("--tb-contact",`translateX(${cx}px) rotate(${cr}deg)`);art.style.setProperty("--tb-follow",`translateX(${fx}px) rotate(${fr}deg)`);art.style.setProperty("--tb-motion-duration",duration+"ms");}
   classPlay(art,"tb-attack-"+key,760,{pose:true,eventId,branch,elapsed});
  }
- function enemyAttack(actor,role,type,identity,eventId,elapsed){
+ function enemyAttack(actor,role,type,identity,eventId,elapsed,bossAction){
   const art=actorArt(actor);if(!art)return;
   const key=enemyMotion(actor,role,type,identity);art.dataset.tbEnemyMotion=key;
-  classPlay(art,"tb-enemy-attack-"+key,900,{pose:true,eventId,identity,morphology:key,elapsed});
+  classPlay(art,"tb-enemy-attack-"+key,900,{pose:true,eventId,identity,morphology:key,elapsed,...(type==="boss"?{bossAction}: {})});
  }
  function enemyHit(actor,role,type,identity,eventId,critical,elapsed,reaction,contact=0){
   const art=actorArt(actor);if(!art)return;const key=enemyMotion(actor,role,type,identity);

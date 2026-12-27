@@ -1,0 +1,19 @@
+/* Boss cutout rig: actor-local, non-interactive, one live pose. Original art
+   remains the genuine pointer target and retains the arena layout. */
+html body #tbRpg#tbRpg .tb-perspective-pve .tb-boss-enemy img.tb-boss-rig-original{
+ opacity:0!important;animation:none!important;translate:none!important;scale:none!important;
+}
+.tb-boss-rig{position:absolute!important;display:block!important;pointer-events:none!important;margin:0!important;padding:0!important;overflow:visible!important;isolation:isolate;}
+.tb-boss-rig-part,.tb-boss-rig-upper{position:absolute!important;display:block!important;inset:0!important;width:100%!important;height:100%!important;pointer-events:none!important;background-size:100% 100%;background-repeat:no-repeat;transform:none;}
+.tb-boss-rig-ground{z-index:0}
+.tb-boss-rig-upper{z-index:1}
+.tb-boss-rig-head{z-index:2}
+.tb-boss-rig-limb{z-index:3}
+.tb-boss-rig-mask{z-index:0}
+.tb-cine-ghost.tb-boss-rig-death{
+ animation:none!important;transform:translate(-50%,-50%)!important;transform-origin:50% 50%!important;isolation:isolate;
+}
+@media(prefers-reduced-motion:reduce){
+ .tb-boss-rig,.tb-cine-ghost.tb-boss-rig-death{display:none!important}
+ html body #tbRpg#tbRpg .tb-perspective-pve .tb-boss-enemy img.tb-boss-rig-original{opacity:1!important;}
+}

@@ -1,0 +1,274 @@
+/* Boss-only cutout choreography. All masks are authored against the existing
+   raster silhouettes, in source-image percentages. The ground layer never
+   translates during attacks; moving upper body, head and selected weapon/wing
+   masks are independently painted. No new sprites, canvas or simulation loop. */
+(function(w,factory){const api=factory(w);if(typeof module==='object'&&module.exports)module.exports=api;else w.TowerboundBossMotion=api;})(typeof window==='undefined'?globalThis:window,function(w){
+'use strict';
+const d=w.document,finite=(n,f=0)=>Number.isFinite(Number(n))?Number(n):f,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+// Each row: family, pivot X, hinge Y, left/right shoulder zone, head left/
+// right/top/bottom, individual motion beat. Measured on 10% inspection grids.
+const SOURCES=Object.freeze({
+ 'abyss-queen':['blade',50,51,24,76,41,62,3,27,1],
+ 'ash-patriarch':['staff',52,48,30,78,43,61,1,25,2],
+ 'bone-colossus':['colossus',50,47,19,88,37,62,0,24,3],
+ 'heart-of-tower':['colossus',52,49,22,82,43,64,1,27,4],
+ 'ice-abbot':['staff',53,51,29,81,44,66,2,27,5],
+ 'crimson-regent':['staff',49,53,28,69,42,58,8,31,6],
+ 'mirror-executioner':['blade',54,49,29,77,43,64,1,24,7],
+ 'root-titan':['root',51,62,16,85,32,70,19,42,8],
+ 'soul-devourer':['staff',53,50,24,84,38,61,3,29,9],
+ 'void-hunter-boss':['blade',51,52,24,83,42,62,1,26,10],
+ 'boss-executioner-knight-cutout':['blade',50,54,23,79,42,60,6,25,11],
+ 'boss-frostbound-sentinel-cutout':['colossus',52,54,27,85,44,65,6,27,12],
+ 'boss-plague-hierophant-cutout':['staff',52,52,29,82,42,64,8,35,13],
+ 'warden-20':['blade',52,53,27,83,39,66,1,29,14],
+ 'warden-21':['beast',56,60,6,94,17,60,1,37,15],
+ 'warden-22':['oracle',57,52,25,90,42,69,1,30,16],
+ 'warden-23':['staff',55,53,30,86,30,92,0,37,17],
+ 'warden-24':['colossus',54,58,8,96,33,67,0,35,18],
+ 'warden-25':['winged',50,54,29,73,37,63,0,31,19],
+ 'warden-26':['colossus',50,55,18,89,13,72,0,32,20],
+ 'warden-27':['serpent',43,66,12,89,11,90,0,46,21],
+ 'warden-28':['blade',50,54,24,84,32,69,0,33,22],
+ 'warden-29':['tentacle',55,62,28,93,35,79,1,45,23],
+ 'warden-30':['serpent',51,55,23,81,35,69,0,31,24],
+ 'warden-31':['colossus',56,60,7,93,44,81,0,31,25],
+ 'warden-32':['colossus',49,53,19,85,36,65,0,31,26],
+ 'warden-33':['winged',51,56,28,76,33,70,0,35,27],
+ 'warden-34':['beast',53,60,26,91,36,71,0,36,28],
+ 'warden-35':['winged',48,55,24,76,17,51,0,29,29],
+ 'warden-36':['oracle',52,49,22,80,24,79,0,37,30],
+ 'warden-37':['root',53,65,25,87,37,73,4,43,31],
+ 'warden-38':['blade',51,53,22,81,35,65,0,26,32],
+ 'warden-39':['oracle',51,56,25,77,3,97,0,36,33],
+ 'abyssal-wyrm':['serpent',46,63,17,89,13,67,0,37,34]
+});
+// Long weapons follow the held arm, rather than being sliced across the hip.
+// Only visually separable silhouettes receive this third independently moving
+// region. Warden 25/33/35 have an authored wing polygon instead of a weapon.
+const LIMBS=Object.freeze({
+ 'ash-patriarch':{pivot:[32,36],points:[[6,2],[24,2],[29,34],[37,32],[44,40],[33,48],[26,47],[25,96],[19,96],[16,49],[11,47],[11,34]]},
+ 'bone-colossus':{pivot:[75,28],points:[[66,15],[84,10],[94,20],[99,35],[96,50],[94,62],[83,66],[74,58],[67,50],[72,40],[67,32]]},
+ 'ice-abbot':{pivot:[37,35],points:[[5,9],[24,6],[31,30],[38,31],[43,41],[34,49],[28,49],[25,88],[18,87],[14,52],[8,43]]},
+ 'mirror-executioner':{pivot:[34,28],points:[[28,18],[41,19],[43,36],[40,48],[42,62],[47,97],[39,97],[31,65],[28,52],[27,38]]},
+ 'soul-devourer':{pivot:[37,34],points:[[6,8],[21,8],[28,41],[37,37],[43,43],[34,50],[28,48],[27,95],[20,95],[16,54],[10,49]]},
+ 'void-hunter-boss':{pivot:[39,28],points:[[34,20],[44,20],[46,39],[39,48],[35,52],[29,56],[8,65],[4,62],[21,50],[28,42],[30,31]]},
+ 'boss-executioner-knight-cutout':{pivot:[31,26],points:[[25,17],[38,20],[40,42],[33,59],[29,66],[7,96],[1,91],[18,64],[22,52],[22,30]]},
+ 'boss-frostbound-sentinel-cutout':{pivot:[34,26],points:[[4,18],[29,18],[30,32],[35,34],[43,39],[34,58],[38,80],[49,85],[47,97],[13,99],[10,86],[23,77],[19,54],[14,36],[3,31]]},
+ 'boss-plague-hierophant-cutout':{pivot:[34,37],points:[[11,1],[29,0],[35,22],[34,38],[40,42],[36,49],[31,52],[29,97],[22,97],[19,51],[13,48]]},
+ 'warden-20':{pivot:[37,43],points:[[31,35],[44,37],[46,47],[36,53],[34,59],[7,96],[0,98],[2,87],[22,54],[25,44]]},
+ 'warden-22':{pivot:[39,28],points:[[10,13],[25,10],[35,20],[45,22],[47,33],[37,40],[37,60],[28,59],[24,43],[18,61],[0,62],[1,49],[11,32],[12,24]]},
+ 'warden-23':{pivot:[35,37],points:[[5,1],[26,0],[32,19],[33,37],[42,38],[44,46],[36,50],[30,48],[28,99],[18,99],[16,51],[11,45]]},
+ 'warden-24':{pivot:[78,31],points:[[69,17],[91,14],[98,23],[99,39],[96,59],[85,65],[75,57],[73,45],[68,34]]},
+ 'warden-25':{pivot:[32,33],points:[[0,16],[15,4],[33,1],[30,15],[30,28],[35,42],[25,51],[19,69],[11,81],[0,87],[4,56],[1,42]]},
+ 'warden-28':{pivot:[31,37],points:[[25,28],[40,29],[43,42],[33,53],[29,59],[3,86],[0,81],[15,57],[20,43]]},
+ 'warden-29':{pivot:[33,38],points:[[3,1],[26,1],[30,33],[42,33],[44,45],[36,50],[29,49],[28,89],[17,90],[13,50],[7,43]]},
+ 'warden-32':{pivot:[29,31],points:[[7,3],[32,4],[37,19],[34,34],[39,42],[25,45],[18,34],[5,30],[1,15]]},
+ 'warden-33':{pivot:[28,36],points:[[1,17],[14,11],[28,20],[35,34],[26,47],[23,68],[13,94],[2,98],[7,68],[2,44]]},
+ 'warden-34':{pivot:[36,39],points:[[24,27],[39,31],[43,44],[36,58],[40,66],[30,85],[2,99],[0,88],[7,62],[15,46],[23,39]]},
+ 'warden-35':{pivot:[60,35],points:[[60,21],[70,12],[82,9],[96,22],[99,40],[96,65],[86,85],[74,78],[79,62],[71,46],[62,38]]}
+});
+const PROFILE_FAMILIES=Object.freeze({
+ blade:{wind:6,contact:-10,recoil:5,head:-4,limb:15,tempo:.36,duration:650,death:-9},
+ staff:{wind:4,contact:-5,recoil:3,head:4,limb:11,tempo:.52,duration:790,death:8},
+ colossus:{wind:5,contact:-8,recoil:3,head:-3,limb:12,tempo:.53,duration:860,death:-8},
+ beast:{wind:6,contact:-9,recoil:4,head:-8,limb:10,tempo:.43,duration:740,death:-9},
+ winged:{wind:4,contact:-6,recoil:4,head:-5,limb:16,tempo:.45,duration:790,death:10},
+ serpent:{wind:7,contact:-9,recoil:6,head:-9,limb:8,tempo:.44,duration:790,death:8},
+ tentacle:{wind:5,contact:-6,recoil:5,head:-5,limb:10,tempo:.57,duration:820,death:8},
+ root:{wind:4,contact:-6,recoil:3,head:-4,limb:8,tempo:.56,duration:850,death:-7},
+ oracle:{wind:3,contact:-4,recoil:3,head:5,limb:8,tempo:.55,duration:850,death:5}
+});
+const pt=(x,y)=>[clamp(x,0,100),clamp(y,0,100)];
+function assetKey(src){
+ const path=String(src||'').split(/[?#]/)[0],key=path.split('/').pop()?.replace(/\.[^.]+$/,'')||'';
+ if(/\/wardens\//.test(path)&&/^\d+$/.test(key))return 'warden-'+Number(key);
+ return key==='image_11'?'crimson-regent':key==='enemy-abyssal-wyrm'?'abyssal-wyrm':key;
+}
+function profileFor(src){
+ const id=assetKey(src),r=SOURCES[id];if(!r)return null;
+ const [family,cx,hip,left,right,headLeft,headRight,headTop,neck,beat]=r;
+ // Keep the entire crown/head in the moving group and preserve the broad
+ // silhouette of robes/wings in the fixed region outside the torso.
+ const torso=[pt(Math.min(left,headLeft),0),pt(Math.max(right,headRight),0),pt(right,neck+10),pt(right-3,hip),pt(left+3,hip),pt(left,neck+10)];
+ const head={pivot:[id==='abyssal-wyrm'?53:id==='warden-35'?47:(headLeft+headRight)/2,neck-2],points:[pt(headLeft,headTop),pt(headRight,headTop),pt(headRight,neck+1),pt(headLeft,neck+1)]};
+ return {id,family,pivot:[cx,hip],torso,head,limb:LIMBS[id]||null,beat};
+}
+function supports(src){return !!profileFor(src)&&(!d||w.CSS?.supports?.('clip-path','polygon(evenodd,0% 0%,100% 0%,100% 100%,0% 100%)')===true);}
+const frame=(offset,deg=0,x=0,y=0,opacity=1,scale=1)=>({offset,transform:deg||x||y||scale!==1?'translate('+x+'%, '+y+'%) rotate('+deg+'deg) scale('+scale+')':'none',opacity});
+function poseFrames(profile,mode='attack',action='attack',phase=1,critical=false,fast=false){
+ const f=PROFILE_FAMILIES[profile?.family];if(!f)return null;
+ const individual=(profile.beat%5-2)*.45,contact=f.contact+individual,wind=f.wind+individual*.4,t=f.tempo+(profile.beat%3-1)*.025;
+ const head=(f.head+(profile.beat%4-1.5)*.4)*(profile.id==="warden-27"?.65:1),limb=(f.limb+(profile.beat%6)*.5)*(profile.id==="warden-25"||profile.id==="warden-33"||profile.id==="warden-35"?.38:1);
+ const strength=critical?1.26:1,body=[],face=[],appendage=[],ground=[frame(0),frame(1)];
+ let duration=f.duration;
+ const finish=(keys)=>[frame(0),...keys,frame(1)];
+ if(mode==='death'){
+  duration=fast?420:1000;
+  // The boots/coil stay planted while equipment and shoulders fold. Every
+  // layer fades inside the existing cinematic ghost's bounded lifetime.
+  return {duration,ground:[frame(0),frame(.55),frame(1,0,0,0,0)],
+   body:[frame(0),frame(.24,-2,0,1,.95),frame(.66,f.death,-1,6,.68,.94),frame(1,f.death*1.35,-1,9,0,.91)],
+   head:[frame(0),frame(.34,head,0,1,.95),frame(.72,-head,1,4,.65),frame(1,head*1.5,0,7,0)],
+   limb:[frame(0),frame(.24,limb*.35),frame(.66,-limb*.7,0,3,.6),frame(1,-limb,0,6,0)]};
+ }
+ if(mode==='hit'){
+  duration=fast?235:critical?490:390;
+  body.push(frame(.18,wind*.72*strength,.65,.6),frame(.48,-wind*.26,0,0),frame(.76,wind*.12));
+  face.push(frame(.24,head*-.8*strength,0,.5),frame(.62,head*.27));
+  appendage.push(frame(.22,limb*.36*strength,0,.4),frame(.62,-limb*.1));
+ }else if(mode==='block'){
+  duration=fast?230:420;
+  body.push(frame(.22,wind*.45,.45,1.1),frame(.54,-wind*.12,0,.25));
+  face.push(frame(.26,head*.42,0,.6),frame(.64,-head*.1));
+  appendage.push(frame(.25,-limb*.52),frame(.58,limb*.15));
+ }else if(mode==='phase'||mode==='intro'){
+  duration=fast?350:mode==='intro'?820:860;
+  const power=mode==='phase'?Math.min(1.3,.8+finite(phase,1)*.1):.8;
+  body.push(frame(.20,wind*.55*power,0,1),frame(.49,-wind*.65*power,-.5,-1.2,1,1.025),frame(.78,wind*.18,0,.2));
+  face.push(frame(.22,-head*.65,0,.4),frame(.52,head*.8,0,-.8),frame(.82,-head*.15));
+  appendage.push(frame(.21,limb*.4),frame(.55,-limb*.72*power),frame(.83,limb*.12));
+ }else if(action==='boss_double'){
+  duration=fast?320:740;
+  body.push(frame(.15,wind*.65,.3,.2),frame(.32,contact*1.08,-1.2,-.4),frame(.50,wind*.55,.2,.3),frame(.68,contact*.9,-.9,-.3),frame(.86,wind*.12));
+  face.push(frame(.19,-head*.25),frame(.36,head),frame(.52,-head*.5),frame(.72,head*.8),frame(.9,-head*.15));
+  appendage.push(frame(.14,-limb*.45),frame(.31,limb),frame(.49,-limb*.5),frame(.67,limb*.82),frame(.86,limb*.2));
+ }else if(action==='boss_guard'||/adaptive_(shell|rally|purge|veil|mend|jam)|boss_mirror|boss_summon/.test(action)){
+  duration=fast?280:740;
+  body.push(frame(.23,wind*.6,.2,.8),frame(.52,-wind*.42,-.2,-.4),frame(.79,wind*.15));
+  face.push(frame(.28,-head*.65),frame(.53,head*.48),frame(.8,-head*.14));
+  appendage.push(frame(.23,-limb*.7),frame(.53,-limb*.96),frame(.79,limb*.1));
+ }else{
+  const heavy=/heavy|quake/.test(action),magic=/hex|drain|poison/.test(action),power=heavy?1.15:magic?.88:1;
+  duration=fast?Math.round(duration*.48):heavy?duration+45:duration;
+  const contactAt=clamp(t+(heavy?.07:magic?.025:0),.32,.68);
+  body.push(frame(.10,wind*.38,.35,.4),frame(contactAt-.16,wind*.75,.6,.35),frame(contactAt,contact*.78*power,-1.4,heavy?1:-.7),frame(.79,contact*.25,-.35,.2));
+  face.push(frame(.23,-head*.5),frame(contactAt+.03,head*power,0,-.4),frame(.81,head*.2));
+  appendage.push(frame(.18,-limb*.39),frame(contactAt-.13,-limb*.52),frame(contactAt,limb*power),frame(.78,limb*.22));
+ }
+ return {duration,ground,body:finish(body),head:finish(face),limb:finish(appendage)};
+}
+const active=new Map(),pending=new WeakMap(),CAP=1;
+let serial=0,scene=null,seen=new Map(),painted=0,lastMode='',lastId='',deaths=0;
+const reduce=w.matchMedia?.('(prefers-reduced-motion: reduce)');
+const blocked=()=>!d||d.hidden||reduce?.matches||d.body?.matches?.('.tbp-low-effects,.tbv2199-low')||w.TowerboundRework?.state?.account?.settings?.disable_particles===true||typeof w.Element?.prototype.animate!=='function';
+const pct=v=>(Math.round(v*100)/100)+'%',point=p=>pct(p[0])+' '+pct(p[1]);
+const polygon=points=>'polygon('+points.map(point).join(',')+')';
+function hole(points){
+ // Small retained edge under each moving cut conceals the source seam.
+ const cx=points.reduce((s,p)=>s+p[0],0)/points.length,cy=points.reduce((s,p)=>s+p[1],0)/points.length;
+ const inner=points.map(p=>[cx+(p[0]-cx)*.94,cy+(p[1]-cy)*.94]);
+ return 'polygon(evenodd,0% 0%,100% 0%,100% 100%,0% 100%,0% 0%,'+inner.map(point).join(',')+','+point(inner[0])+',0% 0%)';
+}
+function makeLayer(parent,name,mask,origin,cuts,source){
+ const shape=d.createElement('span');shape.className='tb-boss-rig-part tb-boss-rig-'+name;shape.style.transformOrigin=point(origin);
+ if(mask){shape.style.clipPath=polygon(mask);shape.style.webkitClipPath=shape.style.clipPath;}parent.append(shape);
+ let tex=shape;
+ // Nested inverse masks avoid XOR reopening overlapping head/arm cuts.
+ for(const cut of cuts){const node=d.createElement('span');node.className='tb-boss-rig-part tb-boss-rig-mask';node.style.clipPath=hole(cut);node.style.webkitClipPath=node.style.clipPath;tex.append(node);tex=node;}
+ tex.style.backgroundImage='url("'+String(source).replace(/["\\\r\n]/g,'')+'")';return shape;
+}
+function build(node,source,p){
+ const limb=p.limb,restCuts=[p.torso,p.head.points,...(limb?[limb.points]:[])];
+ const ground=makeLayer(node,'ground',null,p.pivot,restCuts,source);
+ const upper=d.createElement('span');upper.className='tb-boss-rig-upper';upper.style.transformOrigin=point(p.pivot);node.append(upper);
+ makeLayer(upper,'torso',p.torso,p.pivot,[p.head.points,...(limb?[limb.points]:[])],source);
+ const head=makeLayer(upper,'head',p.head.points,p.head.pivot,limb?[limb.points]:[],source);
+ const arm=limb?makeLayer(upper,'limb',limb.points,limb.pivot,[],source):null;
+ return {ground,upper,head,arm,clips:[]};
+}
+function imageBox(img,parent){
+ const r=img.getBoundingClientRect(),p=parent.getBoundingClientRect(),iw=img.naturalWidth,ih=img.naturalHeight;
+ if(!iw||!ih||r.width<=0||r.height<=0||p.width<=0||p.height<=0)return null;
+ const f=Math.min(r.width/iw,r.height/ih),width=iw*f,height=ih*f;
+ const pos=(w.getComputedStyle(img).objectPosition||'50% 100%').split(/\s+/),v=s=>s==='left'||s==='top'?0:s==='right'||s==='bottom'?1:s?.endsWith('%')?clamp(parseFloat(s)/100,0,1):.5;
+ const x=r.left-p.left+(r.width-width)*v(pos[0]),y=r.top-p.top+(r.height-height)*v(pos[1]||pos[0]);
+ return [x,y,width,height].every(Number.isFinite)&&width>18&&height>30?{x,y,width,height}:null;
+}
+function stop(img){
+ const a=active.get(img);if(!a)return;active.delete(img);clearTimeout(a.timer);
+ for(const clip of a.clips)try{clip.cancel()}catch(_){}
+ a.node.remove();img.classList.remove('tb-boss-rig-original');
+ if(a.opacity)img.style.setProperty('opacity',a.opacity,a.priority);else img.style.removeProperty('opacity');
+}
+function prune(){for(const img of [...active.keys()])if(!img.isConnected)stop(img);}
+function clear(){for(const img of [...active.keys()])stop(img);serial++;for(const ticket of pendingTickets){ticket.cancelled=true;clearTimeout(ticket.timer);}pendingTickets.clear();}
+const pendingTickets=new Set();
+function animateParts(a,poses,mode,elapsed=0,timing=0){
+ const duration=clamp(poses.duration,180,1050);
+ for(const [part,keys] of [[a.upper,poses.body],[a.head,poses.head],...(a.arm?[[a.arm,poses.limb]]:[]),...(mode==='death'?[[a.ground,poses.ground]]:[])]){
+  const clip=part.animate(keys,{duration,easing:'linear',fill:'both'});clip.currentTime=clamp(Math.max(elapsed,timing),0,duration-35);a.clips.push(clip);
+ }return duration;
+}
+function play(img,request={}){
+ if(blocked()||!img?.isConnected||!img.parentElement?.classList?.contains('tb-boss-enemy'))return false;
+ const source=img.currentSrc||img.src,p=profileFor(source);if(!p||!supports(source))return false;
+ const mode=request.mode||'attack',elapsed=finite(request.elapsed),pose=poseFrames(p,mode,request.action,request.phase,request.critical,request.fast);
+ if(!pose||elapsed>Math.max(180,pose.duration*.48))return false;
+ if(!img.complete||!img.naturalWidth){
+  if(request.retry)return false;
+  const ticket={id:++serial};pendingTickets.add(ticket);pending.set(img,ticket);const started=w.performance.now();
+  const retry=()=>{const spent=w.performance.now()-started;clearTimeout(ticket.timer);pendingTickets.delete(ticket);if(!ticket.cancelled&&pending.get(img)===ticket&&img.isConnected&&(img.currentSrc||img.src)===source&&img.naturalWidth&&spent<Math.max(120,pose.duration*.35))play(img,{...request,retry:true,elapsed:elapsed+spent});};
+  // Invalidated on scene exit/replacement. A late decode cannot animate a
+  // different boss or replay a newer hit.
+  ticket.timer=setTimeout(()=>{if(pending.get(img)===ticket)pending.delete(img);pendingTickets.delete(ticket);},Math.max(120,pose.duration*.35));
+  if(typeof img.decode==='function')img.decode().then(retry,()=>{pendingTickets.delete(ticket);clearTimeout(ticket.timer);if(pending.get(img)===ticket)pending.delete(img)});else img.addEventListener('load',retry,{once:true});
+  return false;
+ }
+ pending.delete(img);prune();
+ const old=active.get(img);
+ if(old&&['phase','intro'].includes(mode)&&['attack','hit','block'].includes(old.mode))return false;
+ if(old?.mode==='phase'&&['hit','block'].includes(mode))return false;
+ stop(img);while(active.size>=CAP)stop(active.keys().next().value);
+ const parent=img.parentElement,node=d.createElement('span');node.className='tb-boss-rig';node.setAttribute('aria-hidden','true');
+ img.classList.add('tb-boss-rig-original');const b=imageBox(img,parent);
+ if(!b){img.classList.remove('tb-boss-rig-original');return false;}
+ Object.assign(node.style,{left:b.x+'px',top:b.y+'px',width:b.width+'px',height:b.height+'px',zIndex:w.getComputedStyle(img).zIndex||'2'});
+ node.dataset.bossRigIdentity=p.id;node.dataset.bossRigPose=mode;node.dataset.bossRigAction=String(request.action||'');node.dataset.bossRigSerial=String(++serial);
+ let a;
+ try{
+  a={...build(node,source,p),node,mode,opacity:img.style.getPropertyValue('opacity'),priority:img.style.getPropertyPriority('opacity'),timer:0};
+  parent.append(node);active.set(img,a);img.style.setProperty('opacity','0','important');
+  const duration=animateParts(a,pose,mode,elapsed,mode==='attack'?pose.duration*.12:0);
+  a.timer=setTimeout(()=>stop(img),Math.max(45,duration-elapsed)+70);
+  painted++;lastMode=mode;lastId=p.id;return true;
+ }catch(_){if(active.has(img))stop(img);else{node.remove();img.classList.remove('tb-boss-rig-original');}return false;}
+}
+function ghostBounds(actor){
+ const img=actor?.querySelector?.('.new-enemy-img');if(!img?.naturalWidth||!img.parentElement)return null;
+ const box=imageBox(img,img.parentElement);if(!box)return null;
+ const p=img.parentElement.getBoundingClientRect();return {...box,left:p.left+box.x,top:p.top+box.y};
+}
+function decorateDeath(node,source,fast){
+ if(!node||blocked()||!supports(source))return false;
+ const p=profileFor(source),pose=poseFrames(p,'death','',1,false,fast);
+ try{
+  const a=build(node,source,p);node.dataset.bossRigIdentity=p.id;node.dataset.bossRigPose='death';node.classList.add('tb-boss-rig-death');
+  animateParts(a,pose,'death');deaths++;return true;
+ }catch(_){node.replaceChildren();node.classList.remove('tb-boss-rig-death');return false;}
+}
+function event(e){
+ const img=e.target,detail=e.detail||{},name=String(detail.className||'');
+ if(!img?.matches?.('.tb-perspective-pve .tb-boss-enemy .new-enemy-img'))return;
+ const attack=name.startsWith('tb-enemy-attack-'),hit=name==='tb-enemy-hit-react';
+ if(!attack&&!hit){if(/death|victory/.test(name))stop(img);return;}
+ const reaction=img.dataset.tbReaction,fast=!!img.closest?.('.tb-fast-battle');
+ play(img,{mode:attack?'attack':reaction==='block'?'block':'hit',action:detail.bossAction||img.parentElement.dataset.tbBossAction||'attack',critical:reaction==='critical',phase:Number(img.parentElement.dataset.bossPhase)||1,elapsed:detail.elapsed,fast});
+}
+function sync(host,b){
+ prune();
+ if(!host||!b){scene=null;seen.clear();clear();return;}
+ if(scene!==b){clear();seen.clear();scene=b;}
+ if(blocked()){clear();return;}
+ for(const boss of (b.enemies||[]).filter(e=>e.type==='boss'&&e.alive&&e.hp>0)){
+  const key=String(boss.index)+'|'+String(boss.mobId||boss.bossArchetype||boss.id||''),phase=Math.max(1,finite(boss.phase,1)),prior=seen.get(key);
+  seen.set(key,phase);
+  if(prior===undefined&&phase!==1||prior!==undefined&&phase<=prior)continue;
+  const img=host.querySelector('.tb-boss-enemy[data-target="'+Number(boss.index)+'"] .new-enemy-img');
+  if(img)play(img,{mode:prior===undefined?'intro':'phase',phase,fast:!!b.fastBattle});
+ }
+}
+function status(){prune();return {active:active.size,cap:CAP,painted,lastMode,lastId,deaths,profiles:Object.keys(SOURCES).length,canvas:0,maxLiveLayers:12};}
+if(d){d.addEventListener('tb:combat-animation',event,true);d.addEventListener('visibilitychange',()=>{if(d.hidden)clear()});w.addEventListener?.('pagehide',clear);w.addEventListener?.('resize',clear,{passive:true});reduce?.addEventListener?.('change',()=>{if(blocked())clear()});}
+return Object.freeze({assetKey,profileFor,supports,poseFrames,play,ghostBounds,decorateDeath,sync,clear,status,profileIds:Object.freeze(Object.keys(SOURCES))});
+});
