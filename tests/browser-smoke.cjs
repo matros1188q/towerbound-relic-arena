@@ -972,7 +972,7 @@ async function nativeMobMotionJourney(browser,name,url){
    function capture(){
     const rigs=[...document.querySelectorAll('.tb-mob-motion-rig')];diag.samples++;diag.maxRigs=Math.max(diag.maxRigs,rigs.length);
     for(const rig of rigs){
-     if(rig.dataset.mobPose!=='attack')continue;
+     if(diag.frame||rig.dataset.mobPose!=='attack')continue;
      const owner=rig.parentElement,index=Number(owner?.dataset.target),img=owner?.querySelector('img.tb-mob-segment-original'),rect=rig.getBoundingClientRect(),rs=getComputedStyle(rig),source=img?.currentSrc||img?.src;
      if(!targets.includes(index)||!diag.events.some(e=>e.target===index)||!img||!source||rect.width<20||rect.height<20||rect.bottom<=0||rect.right<=0||rect.top>=innerHeight||rect.left>=innerWidth||rs.visibility!=='visible'||rs.display==='none')continue;
      const parts=[...rig.querySelectorAll('.tb-mob-motion-part,.tb-mob-motion-upper')].map(part=>{
@@ -996,9 +996,14 @@ async function nativeMobMotionJourney(browser,name,url){
   const observed=await page.evaluate(()=>window.councilMobMotion);
   assert.ok(observed.frame&&observed.events.some(e=>e.target===observed.frame.index)&&observed.maxRigs===1,name+' real accepted mob receipt paints one articulated actor');
   console.log(name+' native mob motion',JSON.stringify(observed));
+  // Avoid screenshot capture while the WebKit compositor is servicing the enemy queue.
+  // The actual moving frame is already captured above; keep the two cleanup gates strict.
+  try{
+   await page.waitForFunction(round=>{const b=window.TowerboundBalanceQA.snapshot().battle;return b?.round>round&&b.actorType==='player'&&!b.busy&&!b.paused;},before.round,{timeout:30000,polling:150});
+   await page.waitForFunction(()=>!document.querySelector('.tb-mob-motion-rig[data-mob-pose="attack"]'),null,{timeout:6000,polling:100});
+  }catch(e){console.error('MOB_CLEANUP_DIAG',name,JSON.stringify(await page.evaluate(()=>({battle:window.TowerboundBalanceQA.snapshot().battle,actor:window.TowerboundMobMotion.status(),hidden:document.hidden,focused:document.hasFocus(),button:document.querySelector('#endturn')?.textContent,rigs:document.querySelectorAll('.tb-mob-motion-rig').length}))));throw e;}
   const shot=path.join(root,'artifacts','council-'+name+'-mob-motion-after-receipt.png');
   try{await page.screenshot({path:shot,timeout:6000});}catch(e){if(name!=='WebKit')throw e;console.warn('WebKit mob screenshot-only limitation',String(e).slice(0,200));}
-  await page.waitForFunction(round=>{const b=window.TowerboundBalanceQA.snapshot().battle;return b?.round>round&&b.actorType==='player'&&!document.querySelector('.tb-mob-motion-rig[data-mob-pose="attack"]');},before.round,{timeout:10000});
   await page.locator('.new-battle-actions [data-action="bottom-map"]').tap({timeout:5000});
   await page.waitForFunction(()=>!document.querySelector('.new-battle-wrap,.tb-mob-motion-rig,.tb-mob-segment-original')&&window.TowerboundMobMotion.status().active===0,null,{timeout:5000});
   assert.equal(await page.evaluate(()=>window.councilMobMotion.maxRigs),1,name+' no extra mob rig over the observed enemy turn');
