@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1833';
+const CACHE = 'towerbound-v1834';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -696,7 +696,7 @@ const SHELL = [
   './towerbound-haptics.js?v=1',
   './elite-tactics.js?v=1676',
   './enemy-cards.js?v=1704',
-  './run-deck-systems.js?v=1704',
+  './run-deck-systems.js?v=1834',
   './combat-card-history.js?v=1674',
   './battle-card-history.css?v=1670',
   './run-systems-polish.css?v=1678',
@@ -841,7 +841,7 @@ const SHELL = [
   './assets/audio/gameplay/enemy-sfx-resolver.js?v=1754',
   './aaa-tower-ambience.js?v=1754',
   './aaa-gameplay-sfx.js?v=1754',
-  './rpg-rework-ui.js?v=1833',
+  './rpg-rework-ui.js?v=1834',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',

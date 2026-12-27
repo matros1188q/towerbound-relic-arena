@@ -5,7 +5,7 @@ const read=(a,b)=>{const first=src.indexOf(a),last=src.indexOf(b,first);assert.o
 function setup(){
  let now=1000,calls=[],nodes=new Map(),events=[],reduced=false;
  const hero={classId:'assassin',branch:'poison',run:{playerHp:100}},e={index:0,hp:30,mobId:'ash-wolf',role:'normal',type:'normal'},state={enemies:[e],stage:3};
- const ctx={console,Date:{now:()=>now},window:{__TB_BALANCE_TEST_MODE:true,TowerboundAnim:{reduced:()=>reduced,clearDefeatGhosts:()=>calls.push(['clear']),hitFx:()=>{},deathBurst:()=>{},defeatGhost:(...a)=>calls.push(['ghost',...a]),heroHit:(...a)=>calls.push(['hero',...a]),classAttack:(...a)=>calls.push(['attack',...a]),enemyAttack:(...a)=>calls.push(['enemy',...a]),enemyHit:(...a)=>calls.push(['hit',...a]),death:(...a)=>calls.push(['death',...a])}},screen:'battle',battle:state,live:()=>hero,bossProfile:()=>({id:'warden'}),combatActorElement:x=>nodes.get(x==='player'?'player':x.index),settings:()=>({}),root:{querySelector:()=>null}};
+ const ctx={console,document:{hidden:false},Date:{now:()=>now},window:{__TB_BALANCE_TEST_MODE:true,TowerboundAnim:{reduced:()=>reduced,clearDefeatGhosts:()=>calls.push(['clear']),hitFx:()=>{},deathBurst:()=>{},defeatGhost:(...a)=>calls.push(['ghost',...a]),heroHit:(...a)=>calls.push(['hero',...a]),classAttack:(...a)=>calls.push(['attack',...a]),enemyAttack:(...a)=>calls.push(['enemy',...a]),enemyHit:(...a)=>calls.push(['hit',...a]),death:(...a)=>calls.push(['death',...a])}},screen:'battle',battle:state,live:()=>hero,bossProfile:()=>({id:'warden'}),combatActorElement:x=>nodes.get(x==='player'?'player':x.index),settings:()=>({}),root:{querySelector:()=>null}};
  const newNode=()=>({querySelector:()=>null,getBoundingClientRect:()=>({left:0,top:0,width:40,height:60})});
  nodes.set('player',newNode());nodes.set(0,newNode());
  vm.createContext(ctx);vm.runInContext(read(' const pendingAnims=[];',' function pulseCombatActor')+'\nthis.API={queueHitAnimation,queueLunge,flushCombatAnimations,enqueueCombatPose,pendingAnims,syncCombatAnimationGeneration};',ctx);
@@ -22,7 +22,7 @@ test('battle/actor identity prevents stale events when identical slot reused',()
 });
 test('real branch identity, mob identity, death priority and no duplicate ghosts',()=>{
  const t=setup();t.api.queueLunge('player','right');t.api.flushCombatAnimations();assert.deepEqual(t.calls.find(c=>c[0]==='attack').slice(2),['assassin','poison',1,0,'normal']);
- t.api.queueLunge(t.e,'down');t.api.flushCombatAnimations();assert.deepEqual(t.calls.find(c=>c[0]==='enemy').slice(2),['normal','normal','ash-wolf',2,0]);
+ t.api.queueLunge(t.e,'down');t.api.flushCombatAnimations();assert.deepEqual(t.calls.find(c=>c[0]==='enemy').slice(2),['normal','normal','ash-wolf',2,0,undefined,'attack']);
  t.e.hp=0;t.api.queueHitAnimation(t.e,'physical');t.api.queueHitAnimation(t.e,'physical');t.api.queueLunge(t.e,'down');t.nodes.delete(0);t.api.flushCombatAnimations();assert.equal(t.calls.filter(c=>c[0]==='ghost').length,1);assert.equal(t.calls.filter(c=>c[0]==='enemy').length,1);
  t.ctx.screen='map';t.api.flushCombatAnimations();assert.equal(t.api.pendingAnims.length,0);
 });
@@ -36,3 +36,5 @@ test('actual morphology resolver, exact 21 branch profiles and class rig bridge'
  for(const [id,motion] of [['ash-wolf','beast'],['cursed-knight','melee'],['grave-archer','ranged'],['rune-golem','tank'],['ash-patriarch','caster'],['void-hunter-boss','saboteur']])assert.equal(enemyMotion({},'normal','normal',id),motion);
  assert.equal(enemyMotion({},'normal','normal','unknown'),'melee');assert.match(anim,/classPlay\(art,"tb-attack-"\+key,760,\{pose:true,eventId,branch,elapsed\}\)/);
 });
+
+test('background tab discards even fresh unpainted combat receipts and never replays them on return',()=>{const t=setup();t.api.queueLunge('player','right');t.ctx.document.hidden=true;t.api.flushCombatAnimations();assert.equal(t.calls.filter(c=>c[0]==='attack').length,0);assert.equal(t.api.pendingAnims.length,0);t.api.queueLunge('player','right');assert.equal(t.api.pendingAnims.length,0);t.ctx.document.hidden=false;t.api.flushCombatAnimations();assert.equal(t.calls.filter(c=>c[0]==='attack').length,0);});

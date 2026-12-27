@@ -39,7 +39,7 @@
  function singleUse(card){return temporaryKind(card)!=null;}
  function cleanupExhaust(c){if(Array.isArray(c?.exhaustPile))c.exhaustPile=c.exhaustPile.filter(card=>!temporaryKind(card));}
  function phaseReached(previous,current){return Math.max(1,Math.min(4,Math.max(Math.floor(Number(previous)||1),Math.floor(Number(current)||1))));}
- const playable=card=>!!card&&!["status","curse"].includes(card.type)&&!card.effects?.unplayable&&card.sourceType!=="equipment"&&!card.battleTemporary&&!card.temporary&&!card.battleGenerated&&!card.sabotageSource&&!card.autoTemporary;
+ const playable=card=>!!card&&!temporaryKind(card)&&!["status","curse"].includes(card.type)&&!card.effects?.unplayable&&card.sourceType!=="equipment"&&!card.battleTemporary&&!card.temporary&&!card.battleGenerated&&!card.sabotageSource&&!card.autoTemporary;
  function mutations(card,standard){
   if(!playable(card)||card.isUpgraded||card.mutation||card.costX||card.isXCost)return[];
   const base=card.effects||{},opts=[{id:"power",label:"Закалка",...copy(standard)}];
@@ -68,11 +68,13 @@
  function swap(c,instanceId,incoming,valid,create){
   if(!c||!c.run||!Array.isArray(c.run.deckCardIds)||c.run.deckCardIds.length!==15)return false;
   const ids=c.run.deckCardIds,slots=reserve(c.run.deckReserve,ids,valid);if(!slots.includes(incoming))return false;
-  if(piles.some(p=>(c[p]||[]).some(card=>card.id===incoming)))return false;
-  const rows=piles.flatMap(p=>(c[p]||[]).map((card,index)=>({card,p,index})));
-  const row=rows.find(row=>String(row.card.instanceId)===String(instanceId));
+  if(instanceId==null||!String(instanceId).trim())return false;
+  const rows=piles.flatMap(p=>(Array.isArray(c[p])?c[p]:[]).map((card,index)=>({card,p,index}))).filter(row=>row.card&&typeof row.card==="object");
+  if(rows.some(row=>row.card.id===incoming))return false;
+  const matches=rows.filter(row=>row.card.instanceId!=null&&String(row.card.instanceId)===String(instanceId));if(matches.length!==1)return false;
+  const row=matches[0];
   if(!row||!playable(row.card)||row.card.isUpgraded||row.card.mutation||!ids.includes(row.card.id)||rows.filter(r=>r.card.id===row.card.id&&playable(r.card)).length!==ids.filter(id=>id===row.card.id).length)return false;
-  const newCard=create(incoming);if(!newCard||newCard.id!==incoming||!playable(newCard))return false;
+  const newCard=create(incoming);if(!newCard||newCard.id!==incoming||!playable(newCard)||typeof newCard.instanceId!=="string"||!newCard.instanceId.trim()||rows.some(r=>r.card.instanceId!=null&&String(r.card.instanceId)===newCard.instanceId))return false;
   const next=ids.slice();next[next.indexOf(row.card.id)]=incoming;
   c[row.p][row.index]=newCard;c.run.deckCardIds=next;
   c.run.deckReserve=reserve(slots.filter(id=>id!==incoming).concat(row.card.id),next,valid);

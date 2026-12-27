@@ -14,10 +14,13 @@ const valid=id=>["strike","defend","dash","other"].includes(id);
 assert.deepEqual(D.reserve(["other","other","bad","dash","defend"],["strike"],valid),["other","dash","defend"]);
 const c={run:{deckCardIds:Array(15).fill("strike"),deckReserve:["other"]},deck:Array.from({length:15},(_,i)=>({id:"strike",instanceId:String(i+1)})),hand:[],discard:[],exhaustPile:[]};
 assert(!D.swap(c,"1","bad",valid,id=>({id,instanceId:"2"})));
-assert(D.swap(c,"1","other",valid,id=>({id,instanceId:"2"})));
+const beforeSwap=JSON.stringify(c);assert.equal(D.swap(c,"1","other",valid,id=>({id,instanceId:"2"})),false,"reject new instance ID already used by another card");assert.equal(JSON.stringify(c),beforeSwap);
+assert(D.swap(c,"1","other",valid,id=>({id,instanceId:"new-1"})));
 assert.equal(c.run.deckCardIds.length,15);assert.equal(c.deck[0].id,"other");
 assert.deepEqual(c.run.deckReserve,[]); // strike still in active deck, cannot enter reserve
 assert(!D.swap(c,"2","other",valid,id=>({id})));
+for(const origin of ["generated","jam"]){const x={...card,isUpgraded:false,mutation:null,battleOrigin:origin};assert.equal(D.playable(x),false,"provenance-only temporary card never becomes durable");assert.equal(D.mutations(x,{effects:{damage:10}}).length,0);}
+
 for(const [classId,s] of Object.entries(D.SECRETS)){
  const hero={classId,relics:[s.relic],gear:[{slot:"weapon",type:"equipment"}],deck:s.cards.map(id=>({id})),hand:[]};
  assert(D.secret(hero)); assert(!D.secret({...hero,relics:[]})); assert(!D.secret({...hero,gear:[]}));
@@ -44,8 +47,8 @@ console.log("real card effect pipeline and old save tests passed");
 assert(src.includes('selectedRunIds=c.run?.deckCardIds'));
 const ensureStart=src.indexOf(" function ensureCardDeck(c){"),ensureEnd=src.indexOf("\n",ensureStart+1);
 const base={...c,run:{...c.run},cardDeckVersion:3,energy:3,currentEnergy:3,cardArchive:[]};
-const ec={CARD_DATABASE:{strike:{id:"strike"},other:{id:"other"}},currentEnergyLimit:()=>3,createCardInstance:id=>({id,instanceId:id+"-restore"}),cardDefinition:id=>["strike","other"].includes(id)?{id}:null,makeStarterDeck:()=>Array.from({length:15},()=>({id:"strike",instanceId:"legacy"})),gameRandom:()=>.5};
-vm.createContext(ec);vm.runInContext(src.slice(ensureStart,ensureEnd),ec);
+const ec={window:{TowerboundRunDeck:D},CARD_DATABASE:{strike:{id:"strike"},other:{id:"other"}},currentEnergyLimit:()=>3,createCardInstance:id=>({id,instanceId:id+"-restore"}),cardDefinition:id=>["strike","other"].includes(id)?{id}:null,makeStarterDeck:()=>Array.from({length:15},()=>({id:"strike",instanceId:"legacy"})),gameRandom:()=>.5};
+vm.createContext(ec);const tempLine=src.split("\n").find(x=>x.trimStart().startsWith("function isBattleTemporaryCard("));assert(tempLine);vm.runInContext(tempLine+"\n"+src.slice(ensureStart,ensureEnd),ec);
 ec.ensureCardDeck(base);assert.equal(base.deck.length,15);assert.equal(base.deck.filter(card=>card.id==="other").length,1);assert.equal(base.deck.filter(card=>card.id==="strike").length,14);
 console.log("real deck reconciliation preserves sideboard swap");
 

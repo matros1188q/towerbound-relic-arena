@@ -5823,17 +5823,18 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   try{const actor=combatActorElement(target);if(!actor)return;const node=document.createElement('span');node.className='tb-floating-damage'+(kind?' is-'+String(kind).replace(/[^a-z0-9_-]/gi,''):'');node.textContent=String(label??'');node.style.color=String(color||'#fff');node.setAttribute('aria-hidden','true');actor.appendChild(node);setTimeout(()=>node.remove(),1050);}catch(error){console.warn('[Towerbound] floating text skipped',error);}
  }
  const pendingAnims=[];
+ function combatVisualHidden(){return typeof document!=="undefined"&&document.hidden===true;}
  // Ephemeral UI identity, never included in the persisted battle snapshot.
  let animationBattle=null,animationSequence=0,animationRenderSerial=0,animationRenderSequence=0;
  function syncCombatAnimationGeneration(){
   const current=screen==="battle"?battle:null;
   if(current!==animationBattle){if(animationBattle){window.TowerboundAnim?.clearFx?.();window.TowerboundArena?.clearFx?.();}animationBattle=current;pendingAnims.length=0;animationRenderSequence=animationSequence;window.TowerboundAnim?.clearDefeatGhosts?.();}
-  if(!current||window.TowerboundAnim?.reduced?.())pendingAnims.length=0;
+  if(!current||combatVisualHidden()||window.TowerboundAnim?.reduced?.())pendingAnims.length=0;
   return current;
  }
  function animationEnemyId(target){return String(target?.type==="boss"?(target.mobId||target.bossId||(/abyssal-wyrm|executioner-knight|frostbound-sentinel|plague-hierophant/.test(String(target.id||target.name||""))?String(target.id||target.name):bossProfile(target).id)):(target?.mobId||target?.id||target?.key||""));}
  function enqueueCombatPose(target,kind,details={}){
-  const current=syncCombatAnimationGeneration();if(!current||!window.TowerboundAnim||window.TowerboundAnim.reduced())return null;
+  const current=syncCombatAnimationGeneration();if(!current||combatVisualHidden()||!window.TowerboundAnim||window.TowerboundAnim.reduced())return null;
   const isPlayer=target==="player",index=isPlayer?"player":Number(target.index);
   if(!isPlayer&&!(current.enemies||[]).includes(target))return null;
   const now=Date.now(),priority={death:4,crit:3,flinch:3,block:3,"hero-hit":3,"class-attack":2,"enemy-attack":2}[kind]||1;
@@ -5868,7 +5869,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   return "";
  }
  function queueHitAnimation(target,type,fx){
-  try{const crit=!!battle?.animCrit;if(battle)battle.animCrit=false;const A=window.TowerboundAnim;if(!A||A.reduced())return;const el=combatActorElement(target);if(!el)return;
+  try{const crit=!!battle?.animCrit;if(battle)battle.animCrit=false;const A=window.TowerboundAnim;if(!A||A.reduced()||combatVisualHidden())return;const el=combatActorElement(target);if(!el)return;
    const fast=!!battle?.fastBattle;
    const fromPlayer=target!=="player"&&target?.type!=="player",fromEl=fromPlayer?combatActorElement("player"):null;
    const focus=el.querySelector(fromPlayer?".new-enemy-img":".new-hero-stage-img")||el;
@@ -5925,6 +5926,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
 
  function flushCombatAnimations(ticket,scheduledBattle,scheduledRound){
   try{const A=window.TowerboundAnim,current=syncCombatAnimationGeneration();
+   if(combatVisualHidden())return;
    if(A&&current&&!window.TowerboundPveCinema?.isActive()&&!battle.bossIntroShown&&!window.__TB_BALANCE_TEST_MODE){const boss=(battle.enemies||[]).find(e=>e&&e.type==="boss"&&e.alive&&Number(e.hp)>0);if(boss&&(battle.round||1)<=1){battle.bossIntroShown=true;A.bossIntro(bossProfile(boss).name);}}
    if(!A||A.reduced()||!current)return;
    for(let i=pendingAnims.length-1;i>=0;i--){
@@ -8847,7 +8849,7 @@ root.addEventListener("change",event=>{
  });
  function pauseForFocusLoss(){stopAutoReplay();clearEnemyQueueWatchdog();if(battle?.guildRaid)return;if(screen==="battle")flushPendingCardAction();if((engine.state.account.settings||{}).auto_pause_on_blur===false)return;if(screen==="battle"&&battle&&!battle.paused){battle.paused=true;battle.autoPausedForBlur=true;clearPendingTurnTimer();battle.timerRemainingMs=0;battle.timerStartedAt=0;if(battle.telegraph)battle.remainingResponseMs=Math.max(0,(battle.telegraph.until||Date.now())-Date.now());save();render();}}
  function resumeAfterFocusLoss(){if(screen!=="battle"||!battle)return;if(!battle.autoPausedForBlur){armEnemyQueueWatchdog();return;}battle.autoPausedForBlur=false;battle.paused=false;battle.isCardAnimating=false;if(battle.enemyQueueState&&battle.actor?.type==="enemy"){resumeEnemyTurnQueue(140);save();render();return;}battle.busy=false;battle.isPlayerTurn=true;battle.actor={type:"player",id:"player",name:live()?.name||"Игрок"};battle.telegraph=null;save();render();}
- document.addEventListener("visibilitychange",()=>{if(document.hidden)pauseForFocusLoss();else resumeAfterFocusLoss();});window.addEventListener("blur",pauseForFocusLoss);window.addEventListener("focus",resumeAfterFocusLoss);window.addEventListener("pageshow",()=>{if(trainingNeedsRender){trainingNeedsRender=false;const portal=trainingResumePortal;trainingResumePortal=null;renderTrainingReturn(portal);return;}resumeAfterFocusLoss();});
+ document.addEventListener("visibilitychange",()=>{if(document.hidden){pendingAnims.length=0;animationRenderSerial++;pauseForFocusLoss();}else resumeAfterFocusLoss();});window.addEventListener("blur",pauseForFocusLoss);window.addEventListener("focus",resumeAfterFocusLoss);window.addEventListener("pageshow",()=>{if(trainingNeedsRender){trainingNeedsRender=false;const portal=trainingResumePortal;trainingResumePortal=null;renderTrainingReturn(portal);return;}resumeAfterFocusLoss();});
  window.addEventListener("pagehide",()=>{stopAutoReplay();clearEnemyQueueWatchdog();if(trainingSession){trainingResumePortal=trainingSession.portal||null;finishTraining("abort",{silent:true});trainingNeedsRender=true;return;}if(towerFloorSession?.challengeOriginalEngine){trainingResumePortal=null;finishChallengeTowerFloor(false,{abort:true,silent:true});trainingNeedsRender=true;return;}try{if(engine&&live()){if(!battle?.guildRaid)flushPendingCardAction();engine.publishGhostSnapshot(live().id,"exit");save();window.TowerboundCloud?.flushSave?.();}}catch(error){console.warn("Ghost snapshot on exit failed",error);}});
  function restoreSavedBattle(character){
   const stage=character?.run?.stage,snapshot=stage?.uiBattleSnapshot;
