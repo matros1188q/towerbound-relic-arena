@@ -1,0 +1,31 @@
+'use strict';
+// Real browser touch input, the production draggable Lira launcher, local QA hero.
+const assert=require('node:assert/strict');
+const {runNative}=require('./visual210-p2-native.cjs');
+runNative({domain:'lira-orb-drag',cases:[{viewport:{width:440,height:956},motion:'reduce'}],fixture:async({page,hero,dismiss,phase,browserName})=>{
+ assert.equal(browserName,'chromium');await hero({classId:'assassin',branch:'bleed',level:10});await dismiss();
+ const orb=page.locator('.tb-lira-orb');await orb.waitFor({state:'visible'});
+ await page.evaluate(()=>localStorage.removeItem('tbLiraOrbPos'));await page.waitForTimeout(300);
+ const start=await orb.boundingBox(),cdp=await page.context().newCDPSession(page);
+ const x=start.x+start.width/2,y=start.y+start.height/2;
+ phase('hold and move real finger');
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1}]});
+ await page.waitForFunction(()=>document.querySelector('.tb-lira-orb')?.classList.contains('is-dragging'));
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:100,y:180,id:1}]});
+ await page.waitForTimeout(100);
+ const moved=await orb.boundingBox();assert(Math.abs(moved.x+start.width/2-100)<5&&Math.abs(moved.y+start.height/2-180)<5,JSON.stringify(moved));
+ phase('keep finger still through background refresh');
+ await page.waitForTimeout(2300);const held=await orb.boundingBox();
+ assert(Math.abs(held.x-moved.x)<2&&Math.abs(held.y-moved.y)<2,JSON.stringify({moved,held}));
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ await page.waitForTimeout(400);const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('tbLiraOrbPos')));
+ assert(Math.abs(saved.x-moved.x)<2&&Math.abs(saved.y-moved.y)<2,JSON.stringify({moved,saved}));
+ assert.equal(await page.locator('.tb-lira-pop:not(.is-hidden):not([aria-hidden=true])').count(),0,'drag did not launch a dialogue');
+ phase('clamp using actual utility control on narrow phone');
+ await page.evaluate(()=>localStorage.setItem('tbLiraOrbPos',JSON.stringify({x:1000,y:1000})));
+ await page.setViewportSize({width:375,height:812});await page.waitForTimeout(500);
+ const edge=await orb.boundingBox();
+ assert(edge.x>=0&&edge.y>=0&&edge.x+edge.width<=371.5&&edge.y+edge.height<=808.5,JSON.stringify(edge));
+ assert(Math.abs((edge.x+edge.width)-371)<2&&Math.abs((edge.y+edge.height)-808)<2,'clamp covers usable width, not obsolete 58px size');
+ console.log('native drag held through polling, persisted exact position, did not activate and fits resized viewport');
+}});

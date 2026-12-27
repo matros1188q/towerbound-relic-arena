@@ -7,7 +7,7 @@ env=os.environ.copy();dep=os.environ.get('TB_AUDIT_DEPS',str(root/'node_modules'
 focus={root/'tests'/f for f in sys.argv[2:]}
 files=sorted(focus|set(root.glob('tests/*.test.cjs'))|set(root.glob('tests/*.test.mjs'))|{root/'tests'/f for f in ['interactive-controls-audit.cjs','full-game-audit.cjs','card-system-audit.cjs','save-economy-audit.cjs','art-asset-manifest.cjs','balance-sim.cjs','economy-sim.cjs','card-driven-balance-sim.cjs','arena-tournament-browser.cjs','valuable-item-protection-browser.cjs','card-outcome-preview-browser.cjs']});native=[];local=[]
 for f in files:
- s=f.read_text(errors='replace');(native if f.name.endswith(("-browser.cjs","-native.cjs")) or re.search(r"require\(['\"]playwright|from ['\"]playwright|chromium\.launch|webkit\.launch",s) else local).append(f)
+ s=f.read_text(errors='replace');(native if f.name.endswith(("-browser.cjs","-native.cjs","-browser.test.cjs","-native.test.cjs")) or re.search(r"require\(['\"]playwright|from ['\"]playwright|chromium\.launch|webkit\.launch",s) else local).append(f)
 def run(f,extra=None,timeout=150):
  start=time.time();name=f.name;log=out/(name+'.log');status=None
  try:
