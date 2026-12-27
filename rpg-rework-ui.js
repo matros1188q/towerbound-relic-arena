@@ -679,7 +679,7 @@ function enforceReadableText(){
   });
   for(const [el,floor,line] of corrections){el.style.setProperty("font-size",floor+"px","important");if(line)el.style.setProperty("line-height","1.45","important");}
 }
- function render(){try{if(document.body?.dataset)document.body.dataset.tbCardAppearance=engine?.activeCardAppearance?.()||"classic";const audioScene=gameAudioSceneKey();if(render.audioScreen!==audioScene){render.audioScreen=audioScene;try{syncMusic();}catch(_){}}syncCombatAnimationGeneration();const result=renderWithScrollSave();try{syncLowHpSfx();}catch(_){}try{window.TowerboundCharacterVoice?.sync();}catch(_){}try{window.TowerboundVisual210Cards?.sync(screen==="battle"?battle:null,battle?.cardBlock);}catch(_){}refreshStatusTooltip();requestAnimationFrame(flushCombatAnimations);return result;}catch(error){window.TowerboundErrorJournal?.record("UI_RENDER_FAILED",{screen,error});throw error;}}
+ function render(){try{if(document.body?.dataset)document.body.dataset.tbCardAppearance=engine?.activeCardAppearance?.()||"classic";const audioScene=gameAudioSceneKey();if(render.audioScreen!==audioScene){render.audioScreen=audioScene;try{syncMusic();}catch(_){}}syncCombatAnimationGeneration();const result=renderWithScrollSave();try{syncLowHpSfx();}catch(_){}try{window.TowerboundCharacterVoice?.sync();}catch(_){}try{window.TowerboundVisual210Cards?.sync(screen==="battle"?battle:null,battle?.cardBlock);}catch(_){}refreshStatusTooltip();scheduleCombatAnimations();return result;}catch(error){window.TowerboundErrorJournal?.record("UI_RENDER_FAILED",{screen,error});throw error;}}
  function renderWithScrollSave(){
   document.getElementById("tbTactics")?.close?.();
   const oldScreen=screen,oldTab=profileTab,host=root.querySelector(".tb-v2"),scrollTop=host?.scrollTop||0,pageX=window.scrollX||0,pageY=window.scrollY||0;
@@ -5268,10 +5268,10 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
  }
  const pendingAnims=[];
  // Ephemeral UI identity, never included in the persisted battle snapshot.
- let animationBattle=null,animationSequence=0;
+ let animationBattle=null,animationSequence=0,animationRenderSerial=0,animationRenderSequence=0;
  function syncCombatAnimationGeneration(){
   const current=screen==="battle"?battle:null;
-  if(current!==animationBattle){if(animationBattle){window.TowerboundAnim?.clearFx?.();window.TowerboundArena?.clearFx?.();}animationBattle=current;pendingAnims.length=0;window.TowerboundAnim?.clearDefeatGhosts?.();}
+  if(current!==animationBattle){if(animationBattle){window.TowerboundAnim?.clearFx?.();window.TowerboundArena?.clearFx?.();}animationBattle=current;pendingAnims.length=0;animationRenderSequence=animationSequence;window.TowerboundAnim?.clearDefeatGhosts?.();}
   if(!current||window.TowerboundAnim?.reduced?.())pendingAnims.length=0;
   return current;
  }
@@ -5286,7 +5286,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   // subsequent accepted action can interrupt a reaction already displayed.
   if(previous&&(previous.kind==="death"||(!previous.node&&previous.priority>priority)))return previous;
   if(previous)pendingAnims.splice(pendingAnims.indexOf(previous),1);
-  const event={...details,target:index,actor:target,kind,priority,eventId:++animationSequence,created:now,expires:now+850,node:null};
+  const event={...details,target:index,actor:target,kind,priority,eventId:++animationSequence,created:now,expires:now+850,node:null,round:Number(current.round)||1,cardCount:Number(current.cardsPlayedThisTurn)||0,selectedTarget:current.targetIndex,characterId:current.characterId,firstPaintTicket:null};
   pendingAnims.push(event);return event;
  }
  const FX_BY_TYPE={water:"water",earth:"earth",dark:"dark",arcane:"arcane",holy:"light",light:"light",fire:"fire",ice:"ice",frost:"ice",poison:"poison",lightning:"lightning",bleed:"bleed"};
@@ -5330,15 +5330,32 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   }catch(error){console.warn('[Towerbound] hit animation skipped',error);}
  }
  function queueLunge(attacker,dir,technique="normal"){try{const isPlayer=attacker==="player";enqueueCombatPose(attacker,isPlayer?"class-attack":"enemy-attack",isPlayer?{classId:live()?.classId,branch:live()?.branch,technique}:{role:attacker.role,type:attacker.type,identity:animationEnemyId(attacker)});}catch(_){}}
- function flushCombatAnimations(){
+ function scheduleCombatAnimations(){
+  const current=syncCombatAnimationGeneration(),ticket=++animationRenderSerial,round=Number(current?.round)||0;
+  // A ticket belongs to the actual DOM commit that first contains this
+  // accepted player attack. A later render/action invalidates the ticket.
+  if(current)for(const item of pendingAnims)if(!item.node&&item.kind==="class-attack"&&item.eventId>animationRenderSequence&&item.round===round)item.firstPaintTicket=ticket;
+  animationRenderSequence=animationSequence;
+  requestAnimationFrame(()=>{if(ticket===animationRenderSerial)flushCombatAnimations(ticket,current,round);});
+ }
+ function lateFirstAttackAllowed(item,proof){
+  const {current,scheduledBattle,scheduledRound,ticket,latestTicket,activeBattle,heroId,hidden,now}=proof;
+  return !!(current&&item.expires<now&&!item.node&&item.kind==="class-attack"&&item.target==="player"&&item.firstPaintTicket===ticket&&ticket===latestTicket&&scheduledBattle===current&&current===activeBattle&&scheduledRound===item.round&&item.round===(Number(current.round)||1)&&item.cardCount===(Number(current.cardsPlayedThisTurn)||0)&&item.selectedTarget===current.targetIndex&&item.characterId===current.characterId&&heroId===current.characterId&&current.actor?.type==="player"&&!current.paused&&!hidden&&now-item.created<=5000);
+ }
+ function flushCombatAnimations(ticket,scheduledBattle,scheduledRound){
   try{const A=window.TowerboundAnim,current=syncCombatAnimationGeneration();
    if(A&&current&&!window.TowerboundPveCinema?.isActive()&&!battle.bossIntroShown&&!window.__TB_BALANCE_TEST_MODE){const boss=(battle.enemies||[]).find(e=>e&&e.type==="boss"&&e.alive&&Number(e.hp)>0);if(boss&&(battle.round||1)<=1){battle.bossIntroShown=true;A.bossIntro(bossProfile(boss).name);}}
    if(!A||A.reduced()||!current)return;
    for(let i=pendingAnims.length-1;i>=0;i--){
-    const item=pendingAnims[i];
-    if(item.expires<Date.now()||(item.target!=="player"&&!(current.enemies||[]).includes(item.actor))){pendingAnims.splice(i,1);continue;}
+    const item=pendingAnims[i],now=Date.now(),late=item.expires<now;
+    // Slow WebKit can delay the first paint past the ordinary 850ms TTL.
+    // Grant that single first pose only to the exact still-current accepted
+    // player attack. Never replay a painted/old round/changed target or a
+    // different hero's pose; enemy and death receipts retain ordinary TTL.
+    const firstPaint=late&&lateFirstAttackAllowed(item,{current,scheduledBattle,scheduledRound,ticket,latestTicket:animationRenderSerial,activeBattle:animationBattle,heroId:live()?.id,hidden:document.hidden,now});
+    if((late&&!firstPaint)||(item.target!=="player"&&!(current.enemies||[]).includes(item.actor))){pendingAnims.splice(i,1);continue;}
     const el=combatActorElement(item.target==="player"?"player":{index:item.target});
-    if(!el||item.node===el)continue;if(!item.node)item.firstPaint=Date.now();
+    if(!el||item.node===el)continue;if(!item.node){item.firstPaint=now;if(firstPaint)item.expires=now+850;}
     const elapsed=item.node?Math.max(0,Date.now()-item.firstPaint):0;item.node=el;
     if(item.kind!=="death"&&elapsed>(battle.fastBattle?245:535))continue;
     if(item.kind==="enemy-attack")A.enemyAttack?.(el,item.role,item.type,item.identity,item.eventId,elapsed);

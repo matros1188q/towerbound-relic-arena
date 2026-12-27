@@ -61,6 +61,6 @@ test('status button uses own DOM target and click branch before enemy selection'
  assert.match(click,/statusButton.*\[data-combat-status\]/);assert.match(click,/event\.stopPropagation\(\);showStatusTooltip/);assert.match(click,/return;\}/);
  assert.match(src,/recordStatusChange\(enemy,key,previousStatus,cardStatusSource\(card\)\)/);
  assert.match(src,/recordStatusChange\(battle,"poisonStacks",previousPoison/);
- assert.match(src,/refreshStatusTooltip\(\);requestAnimationFrame\(flushCombatAnimations\)/);
+ assert.match(src,/refreshStatusTooltip\(\);scheduleCombatAnimations\(\)/);
  assert.match(src,/oldStatuses\.replaceWith\(statuses\)/, "preserved animated hero must refresh live status chips");
 });
