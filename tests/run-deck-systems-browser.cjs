@@ -18,13 +18,13 @@ async function dismiss(page){for(let i=0;i<8;i++){const pop=page.locator('.tb-li
    await page.locator('[data-action=new]').first().tap();await page.locator('[data-class=duelist]').first().tap();await page.locator('#name').fill('DeckAudit');await page.locator('[data-action=confirm-create]').tap();
    const welcome=page.getByText('НАЧАТЬ ПУТЬ',{exact:true});if(await welcome.isVisible())await welcome.tap();await page.locator('.tb-enter-tower').tap();await page.waitForTimeout(1300);await dismiss(page);
    await page.evaluate(()=>window.__deckAuditDeck());
-   await page.getByText('Резерв забега · 0/3',{exact:true}).tap();
+   await page.locator('.tb-dk-analysis>summary').tap();await page.getByText('Резерв забега · 0/3',{exact:true}).tap();
    await page.locator('[data-deck-reserve-select]').selectOption('dagger');
    await page.waitForFunction(()=>document.querySelector('[data-reserve-card-preview] img')?.naturalWidth>0);
    await page.locator('[data-deck-reserve-add]').tap();
    assert.deepEqual(await page.evaluate(()=>window.TowerboundRework.state.characters[0].deckReserve),['dagger']);
    await page.locator('[data-action=bottom-map]').first().tap();
-   await page.locator('.tb-home-start-button').tap();await page.locator('[data-quick-deck-play]').waitFor({timeout:8000});
+   await page.locator('.tb-gates-start[data-action="start"]').tap();await page.locator('[data-quick-deck-play]').waitFor({timeout:8000});
    assert.match(await page.locator('.tb-quick-deck-modal').innerText(),/15\/15/);
    await page.locator('[data-quick-deck-play]').tap();await page.waitForSelector('.tb-lt-enter',{timeout:10000});
    const state=await page.evaluate(()=>{const e=window.TowerboundRework,c=e.state.characters[0],d=e.equippedSavedDeck(c.id);return{saved:d.cards,run:c.run.deckCardIds,length:c.deck.length+c.hand.length+c.discard.length};});
