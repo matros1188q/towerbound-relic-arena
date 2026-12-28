@@ -110,3 +110,5 @@ html body.rpg-open #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-dkx-refe
 }
 html body.rpg-open #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-dkx-reference .tb-dkx-menu>summary{min-width:44px!important}
 html body.rpg-open #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-dkx-reference .tb-dkx-filterbar{grid-template-columns:1fr 44px!important}
+
+.tb-dkx-reference .tb-dkx-disabled-reason{display:block;color:#e5c4a0;font:12px/1.35 system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere;padding:2px 6px 5px}

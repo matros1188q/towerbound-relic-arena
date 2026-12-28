@@ -30,7 +30,7 @@ const portraitFor=c=>window.TowerboundCharacterArt?.portrait(c)||(c?.gender==="f
 // time away from the tab, training, cloud restore and another hero never count.
 let playClock=null,playPersistAt=0;
 function playEligible(c){const cloud=window.TowerboundCloud,screen=$('#tbRpg .tb-v2[data-screen]')?.dataset?.screen;return !!(c&&state()?.activeCharacterId===c.id&&(!cloud?.signedIn||cloud.savesReady!==false)&&!window.TowerboundReworkUI?.isTraining?.()&&['map','profile','battle','death'].includes(screen)&&!document.hidden);}
-function trackPlay(c=active()){if(!c){playClock=null;return 0;}const t=now(),eligible=playEligible(c),cloudBusy=window.TowerboundCloud?.signedIn&&window.TowerboundCloud?.savesReady===false;if(cloudBusy||(!eligible&&!document.hidden)){playClock=null;return Math.max(0,Number(c.progression?.playSeconds)||0);}const p=prog(c);p.playSeconds=Math.max(0,Number(p.playSeconds)||0);
+function trackPlay(c=active()){if(!c||window.TowerboundReworkUI?.isTraining?.()){playClock=null;return Math.max(0,Number(c?.progression?.playSeconds)||0);}const t=now(),eligible=playEligible(c),cloudBusy=window.TowerboundCloud?.signedIn&&window.TowerboundCloud?.savesReady===false;if(cloudBusy||(!eligible&&!document.hidden)){playClock=null;return Math.max(0,Number(c.progression?.playSeconds)||0);}const p=prog(c);p.playSeconds=Math.max(0,Number(p.playSeconds)||0);
  if(playClock?.c===c&&(eligible||document.hidden)&&playClock.eligible)p.playSeconds+=Math.min(20,Math.max(0,(t-playClock.t)/1000));
  playClock=eligible?{c,t,eligible:true}:null;return p.playSeconds;
 }
