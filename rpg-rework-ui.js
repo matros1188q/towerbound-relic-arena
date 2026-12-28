@@ -702,7 +702,7 @@ function enforceReadableText(){
    rebirthPage=false;rebirthChoice=null;engine.prepareRebirth(fallen.id);save();
   }
   if(screen!=="death"){rebirthPage=false;rebirthChoice=null;}
- if(document.body?.dataset)document.body.dataset.tbCardAppearance=engine?.activeCardAppearance?.()||"classic";const audioScene=gameAudioSceneKey();if(render.audioScreen!==audioScene){render.audioScreen=audioScene;try{syncMusic();}catch(_){}}syncCombatAnimationGeneration();const result=renderWithScrollSave();try{syncLowHpSfx();}catch(_){}try{window.TowerboundCharacterVoice?.sync();}catch(_){}try{window.TowerboundVisual210Cards?.sync(screen==="battle"?battle:null,battle?.cardBlock);}catch(_){}refreshStatusTooltip();scheduleCombatAnimations();try{window.TowerboundPlayerInsights?.afterRender();}catch(_){}return result;}catch(error){window.TowerboundErrorJournal?.record("UI_RENDER_FAILED",{screen,error});throw error;}}
+ if(document.body?.dataset)document.body.dataset.tbCardAppearance=engine?.activeCardAppearance?.()||"classic";const audioScene=gameAudioSceneKey();if(render.audioScreen!==audioScene){render.audioScreen=audioScene;try{syncMusic();}catch(_){}}const audioCombatScope=screen==="battle"?battle:null;if(render.audioCombatScope!==audioCombatScope){render.audioCombatScope=audioCombatScope;try{if(audioContext)window.TowerboundGameplaySfx?.sync(audioContext,{muted:document.hidden||settings().sound_enabled===false||(settings().volume_master??1)<=0||(settings().volume_effects??.8)<=0,voiceBusy:window.TowerboundSpeech?.isPlaying?.()===true||(window.TowerboundCharacterVoice?.getMusicFactor?.()??1)<1,combatScope:audioCombatScope});}catch(_){}}syncCombatAnimationGeneration();const result=renderWithScrollSave();try{syncLowHpSfx();}catch(_){}try{window.TowerboundCharacterVoice?.sync();}catch(_){}try{window.TowerboundVisual210Cards?.sync(screen==="battle"?battle:null,battle?.cardBlock);}catch(_){}refreshStatusTooltip();scheduleCombatAnimations();try{window.TowerboundPlayerInsights?.afterRender();}catch(_){}return result;}catch(error){window.TowerboundErrorJournal?.record("UI_RENDER_FAILED",{screen,error});throw error;}}
  function renderWithScrollSave(){
   document.getElementById("tbCardFusion")?.close?.();
   document.getElementById("tbTactics")?.close?.();
@@ -929,7 +929,7 @@ function enforceReadableText(){
   const reflectRate=Number(target.reflectTurns)>0 ? 0.25 : (target.champion&&target.mechanic==="reflect" ? 0.15 : 0);
   if(dealt>0&&reflectRate>0){const reflected=Math.max(1,Math.round(dealt*reflectRate));damagePlayerHp(c,reflected);showPlayerDamageFlash();if(Number(target.reflectTurns)>0)target.reflectTurns=0;showFloatingText("player","-"+reflected,"#ff7b82");logCombatEvent("ОТРАЖЕНИЕ · "+reflected+" урона","#ff7b82");}
   if(dealt>0)try{
-   if(typeof playSfx==="function"){playSfx(options.visualType||damageType||"physical");if(battle.animCrit)playSfx("crit");if(hpBefore>0&&typeof enemySfxCue==="function")enemySfxCue(target,target.hp<=0?"death":"hurt",battle);}
+   if(typeof playSfx==="function"){playSfx(battle.animCrit?"crit":options.visualType||damageType||"physical",{role:"impact"});if(hpBefore>0&&typeof enemySfxCue==="function")enemySfxCue(target,target.hp<=0?"death":"hurt",battle);}
    if(window.TowerboundPveCinema?.isActive()){const fx=window.TowerboundPveCinema,el=combatActorElement(target);fx.hit(el,dealt,options.visualType||damageType,target.hp<=0,battle.fastBattle,!!battle.animCrit,target.maxHp,{execution:options.execution===true&&hpBefore>0&&target.hp<=0,classId:c.classId,branch:c.branch});if(shieldBefore>0&&Number(result.shield||0)<=0)fx.banner("БРОНЯ ПРОБИТА","combo","#e9ce98");}else window.TowerboundArena?.burst(combatActorElement(target),dealt,options.visualType||damageType,target.hp<=0,battle.fastBattle);
   }catch(error){console.warn("Skipped damage light",error)}
   if(target.index===battle.targetIndex){battle.enemyHp=target.hp;battle.shield=target.shield||0;}
@@ -1779,7 +1779,7 @@ function finishBlockade(){
   // or a trigger of hidden class, card discount, combo, or reward mechanics.
   c.currentEnergy-=plan.cost;o.used=true;battle.cardsPlayedThisTurn=(Number(battle.cardsPlayedThisTurn)||0)+1;
   battle.cardBlock=(Number(battle.cardBlock)||0)+plan.block;
-  showFloatingText("player","ЩИТ +"+plan.block,"#78c9ff");pulseCombatActor("player","armor");playSfx("block");
+  showFloatingText("player","ЩИТ +"+plan.block,"#78c9ff");pulseCombatActor("player","armor");playSfx("block",{role:"guard"});
   logCombatEvent("Защитный кристалл · +"+plan.block+" брони","#78c9ff");
   return true;
  }
@@ -5929,7 +5929,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
 
  function tactileFeedback(kind,ticket=null){try{return window.TowerboundHaptics?.emit(kind,{ticket,automatic:!!(autoReplaySession||live()?.run?.stage?.autoReplay),prefs:settings()})||false;}catch(_){return false;}}
  function hapticSettingMarkup(prefs){const supported=window.TowerboundHaptics?.supported()===true;return '<label class="tb-account-setting"><span><b>Вибрация</b><small>'+(supported?'Короткий отклик в бою и при наградах. Независимо от звука; зависит от устройства.':'Не поддерживается этим браузером (в том числе Safari на iPhone). Визуальные эффекты остаются.')+'</small></span><input type="checkbox" data-setting="haptics_enabled" '+(prefs.haptics_enabled===true&&supported?' checked':'')+(supported?'':' disabled')+'></label>';}
- function playSfx(kind){
+ function playSfx(kind,{role=null}={}){
   const prefs=settings(),volume=prefs.sound_enabled===false?0:Math.max(0,Math.min(1,(prefs.volume_master??1)*(prefs.volume_effects??.8)));
   if(volume<=0||document.hidden)return;
   try{
@@ -5940,9 +5940,10 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
     fire:["sawtooth",430,85,.17,.12],ice:["sine",1760,1190,.19,.12],water:["sine",430,720,.16,.13],earth:["triangle",82,30,.20,.18],poison:["triangle",510,270,.22,.11],dark:["sine",175,52,.24,.14],light:["sine",880,1320,.21,.11],lightning:["square",1550,210,.08,.095],arcane:["triangle",760,1140,.18,.11],bleed:["sawtooth",315,135,.10,.09],block:["triangle",480,205,.12,.17],heal:["sine",523,1046,.24,.11]};
    const key=({holy:"light",frost:"ice",magic:"arcane"})[kind]||kind,p=catalogue[key]||catalogue.click;
    let bank=playSfx.bank;if(!bank||bank.ctx!==ctx){const gain=ctx.createGain();gain.connect(ctx.destination);bank=playSfx.bank={ctx,gain,voices:new Set(),last:new Map()};}
-   const now=ctx.currentTime,last=bank.last.get(key);if(last!==undefined&&now-last<.065)return;bank.last.set(key,now);
+   const now=ctx.currentTime,combatScope=screen==="battle"?battle:null,last=bank.last.get(key);if(!combatScope&&last!==undefined&&now-last<.065)return;bank.last.set(key,now);
    bank.gain.gain.cancelScheduledValues(now);bank.gain.gain.setValueAtTime(volume,now);
-   if(window.TowerboundGameplaySfx?.play(ctx,bank.gain,key,{hero:live(),voiceBusy:window.TowerboundSpeech?.isPlaying?.()===true||(window.TowerboundCharacterVoice?.getMusicFactor?.()??1)<1,hidden:document.hidden}))return;
+   if(window.TowerboundGameplaySfx?.play(ctx,bank.gain,key,{hero:live(),voiceBusy:window.TowerboundSpeech?.isPlaying?.()===true||(window.TowerboundCharacterVoice?.getMusicFactor?.()??1)<1,hidden:document.hidden,combatScope,role}))return;
+   if(combatScope&&last!==undefined&&now-last<.065)return; // Legacy fallback keeps its own throttle.
    // Existing level/loot chimes share the same managed bank and actual mute controls.
    const notes=key==="level"?[523.25,659.25,783.99,1046.5]:key==="loot"?[659.25,830.61,987.77]:null;
    const scored=window.TowerboundAaaScore?.effectFor(key),tones=scored?.length?scored:notes?notes.map((frequency,i)=>({spec:["sine",frequency,frequency,.18,.11],delay:i*.105})):[{spec:p,delay:0}];
@@ -5982,7 +5983,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   if(!audioContext)return;
   const prefs=settings(),enabled=prefs.music_enabled!==false,volume=Math.max(0,Math.min(1,(prefs.volume_master??1)*(prefs.volume_music??.7))),now=audioContext.currentTime;
   const bank=playSfx.bank;
-  if(bank){const effects=prefs.sound_enabled===false?0:Math.max(0,Math.min(1,(prefs.volume_master??1)*(prefs.volume_effects??.8)));bank.gain.gain.cancelScheduledValues(now);bank.gain.gain.setValueAtTime(document.hidden?0:effects,now);if(!effects||document.hidden)for(const dispose of [...bank.voices])dispose();window.TowerboundGameplaySfx?.sync(audioContext,{muted:!effects||document.hidden,voiceBusy:window.TowerboundSpeech?.isPlaying?.()===true||(window.TowerboundCharacterVoice?.getMusicFactor?.()??1)<1});}
+  if(bank){const effects=prefs.sound_enabled===false?0:Math.max(0,Math.min(1,(prefs.volume_master??1)*(prefs.volume_effects??.8)));bank.gain.gain.cancelScheduledValues(now);bank.gain.gain.setValueAtTime(document.hidden?0:effects,now);if(!effects||document.hidden)for(const dispose of [...bank.voices])dispose();window.TowerboundGameplaySfx?.sync(audioContext,{muted:!effects||document.hidden,voiceBusy:window.TowerboundSpeech?.isPlaying?.()===true||(window.TowerboundCharacterVoice?.getMusicFactor?.()??1)<1,combatScope:screen==="battle"?battle:null});}
   const c=live(),floor=Number(battle?.stage||c?.progress?.currentStage||1),mode=scoreSceneMode(),voiceFactor=window.TowerboundSpeech?.isPlaying?.()?0.18:(window.TowerboundCharacterVoice?.getMusicFactor?.()??1);
   try{const scope=effectiveAmbientScreen(mode);if(!ambienceNodes&&scope&&window.TowerboundTowerAmbience)ambienceNodes=window.TowerboundTowerAmbience.createPlayer(audioContext);ambienceNodes?.sync({floor,screen:scope,prefs,voiceFactor,hidden:document.hidden});}catch(_){}
   try{syncLowHpSfx();}catch(_){}
@@ -7116,7 +7117,7 @@ function enemyTurnActual(enemy){
   if(Number(effects.strength)){battle.strength=Math.max(0,(Number(battle.strength)||0)+Number(effects.strength));showFloatingText("player","СИЛА +"+Number(effects.strength),"#ff9b5c");logCombatEvent("Сила: +"+Number(effects.strength)+" к урону до конца боя","#ff9b5c");}
   if(Number(effects.dexterity)){battle.dexterity=(Number(battle.dexterity)||0)+Number(effects.dexterity);showFloatingText("player","ЛОВКОСТЬ +"+Number(effects.dexterity),"#78c9ff");logCombatEvent("Ловкость: +"+Number(effects.dexterity)+" к броне до конца боя","#78c9ff");}
   if(Number(combo?.blockCost)>0){const spent=Math.min(Number(battle.cardBlock)||0,combo.blockCost);battle.cardBlock=window.TowerboundCombos.spendBlock(battle.cardBlock,combo);logCombatEvent("МАСТЕРСТВО · −"+spent+" текущей брони","#ebc784");}
-  if(Number(effects.block)>0){const block=previewArmor(c,effects,stats,armorRefine);if(block>0&&typeof playSfx==="function")playSfx("block");battle.cardBlock=(battle.cardBlock||0)+block;if(playedKind==="defense"&&!prepaid&&!ravenCommandFree&&!freeTotem&&!familiarReceipt)armGuardRiposte(c,cost,block);showFloatingText("player","ЩИТ +"+block,"#78c9ff");pulseCombatActor("player","armor");visualStatusPulse("blessing",block,card);triggerAncientRelicProc("block");}
+  if(Number(effects.block)>0){const block=previewArmor(c,effects,stats,armorRefine);if(block>0&&typeof playSfx==="function")playSfx("block",{role:"guard"});battle.cardBlock=(battle.cardBlock||0)+block;if(playedKind==="defense"&&!prepaid&&!ravenCommandFree&&!freeTotem&&!familiarReceipt)armGuardRiposte(c,cost,block);showFloatingText("player","ЩИТ +"+block,"#78c9ff");pulseCombatActor("player","armor");visualStatusPulse("blessing",block,card);triggerAncientRelicProc("block");}
   if(Number(combo?.blockBonus)>0){const bonus=Math.round(engine.cardBlockAmount(c,combo.blockBonus,stats,supportOptions(c,battle)));battle.cardBlock=(Number(battle.cardBlock)||0)+bonus;showFloatingText("player","КОМБО ЩИТ +"+bonus,"#78c9ff");}
   if(combo?.interrupt&&target?.alive)target.stunned=true;
   for(const enemy of pressureHits)pressure(c,enemy,prepaid?prepaid.cost:cost,damageType);

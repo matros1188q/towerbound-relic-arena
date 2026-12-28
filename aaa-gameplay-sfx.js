@@ -114,35 +114,83 @@ function decoded(id){
 }
 const contexts=new WeakMap(),limits={click:.052,card:.045,hurt:.20,victory:1.1,defeat:1.1,"refine-success":.13,"refine-failure":.13,"attack":.095,"enemy-hurt":.16,"enemy-death":.16,"boss-intro":.6,heartbeat:.9,timer:.65,rarity:.24};
 function audioGroup(kind){if(kind.startsWith("attack-"))return "attack";if(kind.startsWith("enemy-hurt-"))return "enemy-hurt";if(kind.startsWith("enemy-death-"))return "enemy-death";if(kind.startsWith("boss-intro-"))return "boss-intro";if(kind==="heartbeat-low")return "heartbeat";if(kind==="timer-tick")return "timer";if(kind.startsWith("rarity-"))return "rarity";return kind;}
-function slot(ctx){let s=contexts.get(ctx);if(!s){s={buffers:new Map(),active:new Set(),last:new Map()};contexts.set(ctx,s);}return s;}
-function play(context,destination,kind,{hero,voiceBusy=false,hidden=false}={}){
+// A combat-specific mix, not another sound bank. Peaks use the actual
+// decoded samples; a conservative sum-of-peaks budget avoids clipping the
+// SFX bus at full volume even when six or more enemies resolve together.
+const fightMix=Object.freeze({
+ attack:[25,.25,.10],impact:[65,.38,.09],crit:[100,.58,.13],block:[90,.48,.12],guard:[35,.26,.12],
+ parry:[100,.50,.13],miss:[85,.36,.15],hurt:[67,.39,.18],
+ "enemy-hurt":[15,.15,.20],"enemy-death":[52,.24,.22],"boss-intro":[92,.36,.60],
+ "boss-phase":[95,.44,.40],heal:[55,.30,.15],heartbeat:[5,.13,.95],
+ status:[12,.18,.11],card:[10,.22,.075],click:[5,.18,.07],draw:[7,.16,.12],deny:[35,.24,.12],endturn:[25,.25,.12]
+});
+const impactIds=new Set(["physical","fire","ice","water","earth","dark","light","lightning","arcane"]);
+const statusIds=new Set(["poison","bleed","burn","freeze","weak","vulnerable","stun"]);
+function fightGroup(kind,role){const group=audioGroup(kind);return role==="guard"&&group==="block"?"guard":role==="impact"&&group!=="crit"?"impact":impactIds.has(group)?"impact":statusIds.has(group)?"status":Object.hasOwn(fightMix,group)?group:null;}
+const legacyScale={click:.29,card:.36,hurt:.47,victory:.43,defeat:.43,"refine-success":.42,"refine-failure":.39,legendary:.40,attack:.34,"enemy-hurt":.28,"enemy-death":.36,"boss-intro":.38,heartbeat:.19,timer:.24,rarity:.33,crit:.40,miss:.31,parry:.37,poison:.28,bleed:.28,burn:.28,freeze:.28,weak:.25,vulnerable:.25,stun:.3};
+function slot(ctx){let s=contexts.get(ctx);if(!s){s={buffers:new Map(),active:new Set(),retiring:new Set(),last:new Map(),fightLast:new Map(),scope:null,voiceBusy:null};contexts.set(ctx,s);}return s;}
+function scopeFor(s,scope){
+ if(s.scope===scope)return;
+ for(const entry of [...s.active,...s.retiring])if(entry.combat)entry.dispose();
+ s.fightLast.clear();s.scope=scope;
+}
+function voiceFactor(entry,voiceBusy){return !voiceBusy?1:entry.combat?(entry.priority>=65?.34:.22):.34;}
+function play(context,destination,kind,{hero,voiceBusy=false,hidden=false,combatScope=null,role=null}={}){
  const id=resolve(kind,hero);if(!id)return false;
  // Recognized cue consumes the request, even if muted/suspended; do not
  // substitute the old oscillator while Safari awaits an explicit interaction.
  if(!context||context.state!=="running"||hidden||!destination)return true;
- const state=slot(context),now=context.currentTime,group=audioGroup(kind);
- if(now-(state.last.get(group)??-Infinity)<(limits[group]??.072))return true;
- state.last.set(group,now);
+ const state=slot(context),now=context.currentTime,group=audioGroup(kind),fg=combatScope?fightGroup(kind,role):null;
+ scopeFor(state,combatScope);
+ const combat=!!fg,last=combat?state.fightLast:state.last,slotId=fg||group;
+ const [priority,base,cooldown]=combat?fightMix[fg]:[0,legacyScale[group]??.33,limits[group]??.072];
+ if(now-(last.get(slotId)??-Infinity)<cooldown)return true;
+ if(fg==="impact"&&now-(state.fightLast.get("crit")??-Infinity)<.13)return true;
  try{
-  let buffer=state.buffers.get(id);
-  if(!buffer){let pcm=decoded(id);if(!pcm)return true;buffer=context.createBuffer(2,pcm[0].length,SR);buffer.copyToChannel(pcm[0],0);buffer.copyToChannel(pcm[1],1);}else state.buffers.delete(id);state.buffers.set(id,buffer);while(state.buffers.size>48)state.buffers.delete(state.buffers.keys().next().value);
-  while(state.active.size>=5)state.active.values().next().value.dispose();
-  const source=context.createBufferSource(),gain=context.createGain();source.buffer=buffer;
-  // Voice remains the foreground. UI and hurt sounds still informative, but
-  // impact/reward ambience is mixed quietly underneath the approved dialogue.
-  const scale=({click:.29,card:.36,hurt:.47,victory:.43,defeat:.43,"refine-success":.42,"refine-failure":.39,legendary:.40,attack:.34,"enemy-hurt":.28,"enemy-death":.36,"boss-intro":.38,heartbeat:.19,timer:.24,rarity:.33,crit:.40,miss:.31,parry:.37,poison:.28,bleed:.28,burn:.28,freeze:.28,weak:.25,vulnerable:.25,stun:.3})[group]??.33;
-  const floor=voiceBusy?.34:1,base=scale;gain.gain.setValueAtTime(base*floor,now);
+  let cached=state.buffers.get(id);
+  if(!cached){let pcm=decoded(id);if(!pcm)return true;const buffer=context.createBuffer(2,pcm[0].length,SR);let peak=0;for(let i=0;i<pcm[0].length;i++)peak=Math.max(peak,Math.abs(pcm[0][i]),Math.abs(pcm[1][i]));buffer.copyToChannel(pcm[0],0);buffer.copyToChannel(pcm[1],1);cached={buffer,peak:Math.min(1,peak*1.04)};}else state.buffers.delete(id);state.buffers.set(id,cached);while(state.buffers.size>48)state.buffers.delete(state.buffers.keys().next().value);
+  let start=now;
+  if(combat){
+   for(const entry of state.retiring)start=Math.max(start,entry.retireAt||now);
+   const budget=.76,weight=cached.peak*base;
+   const fighting=()=>[...state.active].filter(x=>x.combat);
+   const retire=entry=>{entry.fade(now);start=Math.max(start,now+.008);};
+   // A later critical in the same multi-target action replaces a weaker
+   // contact rather than stacking a second full-strength transient.
+   if(fg==="crit")for(const entry of fighting())if(entry.group==="impact"&&now-entry.started<.13)retire(entry);
+   for(;;){
+    const voices=fighting(),used=[...state.active].reduce((sum,x)=>sum+x.weight,0);
+    if(voices.length<4&&used+weight<=budget)break;
+    const victim=[...state.active].filter(x=>x.priority<priority).sort((a,b)=>a.priority-b.priority||a.started-b.started)[0];
+    if(!victim)return true;retire(victim);
+   }
+  }else if(!combatScope){while(state.active.size>=5)state.active.values().next().value.dispose();}
+  else { // UI/reward earcons do not steal the foreground combat contact.
+   const ordinary=[...state.active].filter(x=>!x.combat);
+   while(ordinary.length>=2)ordinary.shift().dispose();
+   if([...state.active].reduce((sum,x)=>sum+x.weight,0)+cached.peak*base>.76)return true;
+  }
+  const source=context.createBufferSource(),gain=context.createGain();source.buffer=cached.buffer;
+  let ended=false,entry={gain,base,id,combat,group:slotId,priority,weight:cached.peak*base,started:start,dispose(){if(ended)return;ended=true;state.active.delete(entry);state.retiring.delete(entry);try{source.onended=null;source.stop();}catch(_){}try{source.disconnect();gain.disconnect();}catch(_){}},fade(at){
+   if(ended||state.retiring.has(entry))return;state.active.delete(entry);state.retiring.add(entry);entry.retireAt=at+.008;
+   try{gain.gain.cancelScheduledValues(at);gain.gain.setTargetAtTime(0,at,.0013);source.stop(at+.008);}catch(_){entry.dispose();}
+  }};
+  // Bound fades at a scene change / mute, even if a browser delays onended.
+  while(state.retiring.size>=4)state.retiring.values().next().value.dispose();
+  gain.gain.setValueAtTime(base*voiceFactor(entry,voiceBusy),now);
   source.connect(gain);gain.connect(destination);
-  let ended=false,entry={gain,base,id,dispose(){if(ended)return;ended=true;state.active.delete(entry);try{source.onended=null;source.stop();}catch(_){}try{source.disconnect();gain.disconnect();}catch(_){}}};
-  state.active.add(entry);source.onended=entry.dispose;source.start(now);return true;
+  state.active.add(entry);source.onended=entry.dispose;source.start(start);last.set(slotId,now);return true;
  }catch(_){return true;}
 }
-function sync(ctx,{muted=false,voiceBusy=false}={}){
- const s=contexts.get(ctx);if(!s)return;for(const item of [...s.active]){
-  if(muted){item.dispose();continue;}
-  try{const now=ctx.currentTime;item.gain.gain.cancelScheduledValues(now);item.gain.gain.setTargetAtTime(item.base*(voiceBusy?.34:1),now,.018);}catch(_){}
+function sync(ctx,{muted=false,voiceBusy=false,combatScope}={}){
+ const s=contexts.get(ctx);if(!s)return;
+ if(combatScope!==undefined)scopeFor(s,combatScope);
+ if(muted){for(const item of [...s.active,...s.retiring])item.dispose();s.last.clear();s.fightLast.clear();s.voiceBusy=null;return;}
+ if(s.voiceBusy===voiceBusy)return;s.voiceBusy=voiceBusy;
+ for(const item of [...s.active]){
+  try{const now=ctx.currentTime;item.gain.gain.cancelScheduledValues(now);item.gain.gain.setTargetAtTime(item.base*voiceFactor(item,voiceBusy),now,item.combat?.012:.018);}catch(_){}
  }
 }
-function status(ctx){const s=contexts.get(ctx);return {active:s?.active.size||0,cached:s?.buffers.size||0};}
+function status(ctx){const s=contexts.get(ctx);return {active:s?.active.size||0,cached:s?.buffers.size||0,combatActive:[...(s?.active||[])].filter(x=>x.combat).length,retiring:s?.retiring.size||0,combatPeakBudget:[...(s?.active||[])].filter(x=>x.combat).reduce((sum,x)=>sum+x.weight,0)};}
 w.TowerboundGameplaySfx=Object.freeze({sampleRate:SR,manifest,render,decoded,resolve,play,sync,status});
 })(typeof window!=="undefined"?window:globalThis);

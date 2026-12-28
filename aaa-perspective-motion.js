@@ -33,6 +33,77 @@ const ARMS=Object.freeze({
  'male-dragonkin-fire_dragon':{side:"left",pivot:[44,23],points:[[40,18],[53,19],[53,27],[46,36],[43,43],[42,51],[40,55],[48,59],[42,64],[34,65],[8,90],[0,93],[0,85],[27,58],[27,53],[31,48],[31,42],[34,35],[35,28]]},
  'female-dragonkin-fire_dragon':{side:"left",pivot:[46,23],points:[[37,18],[53,19],[53,27],[46,36],[44,43],[42,51],[40,55],[47,58],[43,62],[34,65],[9,96],[0,99],[0,87],[10,68],[16,61],[10,56],[10,49],[12,44],[22,43],[26,49],[31,44],[34,36],[37,29]]}
 });
+// Visible source-pixel limbs, individually traced against the approved rear
+// art. The dagger and its grip remain one rigid hand assembly. Cloak-covered
+// thighs/feet are NOT reconstructed. Only visible boot/shin pixels articulate.
+const EXTRA_LIMBS=Object.freeze({
+ 'male-assassin':[
+  {id:'offhand',parent:'upper',pivot:[39,25],points:[[32,26],[37,20],[40,24],[42,30],[39,37],[38,41],[35,47],[35,52],[32,55],[26,57],[13,65],[8,66],[11,63],[22,56],[26,53],[29,46],[28,42],[30,37],[32,32]]},
+  {id:'right-boot',parent:'lower',pivot:[65,70],points:[[65,61],[69,63],[72,70],[70,77],[69,83],[71,90],[75,92],[77,95],[60,96],[59,91],[60,87],[61,83],[62,77],[63,71]]},
+  {id:'left-boot',parent:'lower',pivot:[34,83],points:[[33,82],[37,83],[39,86],[39,92],[37,95],[31,96],[29,94],[30,90],[31,86]]}
+ ],
+ 'male-bishop':[
+  {id:'grip',parent:'upper',fullCut:true,pivot:[38,29],points:[[32,26],[38,23],[43,28],[41,34],[37,41],[29,43],[24,40],[24,93],[21,94],[21,41],[19,41],[19,36],[21,35],[21,20],[15,17],[14,9],[18,0],[27,1],[30,10],[28,18],[24,20],[24,36],[29,37],[33,33]]},
+  {id:'offhand',parent:'upper',pivot:[65,27],points:[[61,25],[68,24],[72,31],[72,39],[76,43],[79,52],[76,58],[71,57],[70,48],[67,40],[63,34]]}
+ ],
+ 'male-destroyer':[
+  {id:'offhand',parent:'upper',pivot:[35,26],points:[[30,20],[38,20],[42,25],[39,34],[37,40],[35,43],[36,50],[34,60],[28,61],[24,58],[23,52],[26,43],[27,35],[29,29]]},
+  {id:'left-boot',parent:'lower',pivot:[33,72],points:[[30,68],[38,68],[38,78],[38,91],[41,96],[29,97],[27,91],[28,80]]},
+  {id:'right-boot',parent:'lower',pivot:[66,70],points:[[62,69],[70,69],[71,78],[71,89],[78,95],[78,98],[61,98],[60,91],[61,81]]}
+ ],
+ 'male-dragonkin':[
+  {id:'grip',parent:'upper',pivot:[42,26],points:[[35,22],[45,21],[46,27],[41,35],[39,46],[35,55],[32,59],[35,65],[31,73],[24,77],[19,73],[14,70],[10,64],[6,59],[12,53],[17,52],[23,55],[28,57],[31,53],[31,46],[33,38],[34,30]]},
+  {id:'offhand',parent:'upper',pivot:[65,26],points:[[62,22],[71,21],[74,28],[74,39],[77,42],[80,47],[81,56],[77,60],[71,59],[70,51],[67,41],[64,34]]},
+  {id:'right-boot',parent:'lower',pivot:[66,75],points:[[63,71],[70,72],[72,83],[71,90],[78,96],[78,98],[61,97],[61,90],[62,83]]}
+ ],
+ 'male-duelist':[
+  {id:'offhand',parent:'upper',pivot:[36,25],points:[[32,20],[41,19],[43,24],[39,32],[36,42],[34,49],[35,52],[30,55],[25,59],[13,65],[11,64],[22,57],[26,52],[27,48],[28,40],[30,33]]},
+  {id:'left-boot',parent:'lower',pivot:[34,83],points:[[30,81],[37,82],[39,88],[39,95],[29,96],[28,92]]},
+  {id:'right-boot',parent:'lower',pivot:[67,83],points:[[63,81],[70,80],[72,89],[78,95],[78,97],[62,97],[61,92]]}
+ ],
+ 'male-elemental':[
+  {id:'offhand',parent:'upper',pivot:[40,26],points:[[35,22],[43,20],[45,27],[42,35],[39,40],[38,47],[39,53],[36,56],[30,55],[30,50],[31,42],[33,35]]},
+  {id:'left-boot',parent:'lower',pivot:[42,84],points:[[38,83],[46,83],[46,92],[43,97],[35,97],[34,94]]},
+  {id:'right-boot',parent:'lower',pivot:[67,84],points:[[64,82],[71,83],[71,90],[77,95],[77,97],[62,97],[62,93]]}
+ ],
+ 'male-shaman':[
+  {id:'grip',parent:'upper',fullCut:true,pivot:[38,34],points:[[32,26],[44,26],[44,35],[38,44],[31,48],[29,51],[37,88],[34,91],[26,51],[23,51],[21,48],[22,44],[24,42],[20,23],[14,20],[12,12],[13,3],[20,0],[25,4],[28,16],[25,24],[27,41],[31,40]]},
+  {id:'offhand',parent:'upper',pivot:[67,35],points:[[64,29],[76,28],[77,38],[79,45],[82,53],[81,58],[76,59],[72,54],[71,48],[68,43]]},
+  {id:'left-boot',parent:'lower',pivot:[38,76],points:[[34,72],[43,72],[43,83],[41,91],[45,96],[33,97],[31,93],[32,83]]},
+  {id:'right-boot',parent:'lower',pivot:[66,76],points:[[62,72],[70,72],[70,82],[71,91],[76,96],[63,97],[61,92],[61,83]]}
+ ],
+ 'female-bishop':[
+  {id:'offhand',parent:'upper',pivot:[68,28],points:[[62,25],[73,24],[77,31],[77,40],[80,47],[81,54],[78,57],[73,56],[71,48],[68,40],[66,34]]}
+ ],
+ 'female-destroyer':[
+  {id:'grip',parent:'upper',pivot:[33,26],points:[[28,22],[38,20],[41,26],[36,34],[34,42],[35,50],[34,57],[31,60],[29,66],[21,94],[13,98],[8,95],[11,84],[18,62],[25,57],[27,53],[25,46],[27,36]]},
+  {id:'offhand',parent:'upper',pivot:[71,26],points:[[65,16],[77,15],[82,24],[82,35],[80,41],[83,45],[85,54],[79,57],[74,56],[73,49],[70,41],[67,35]]},
+  {id:'left-boot',parent:'lower',pivot:[39,75],points:[[34,69],[43,69],[43,79],[44,91],[46,97],[32,97],[31,92],[32,82]]},
+  {id:'right-boot',parent:'lower',pivot:[66,75],points:[[62,69],[71,70],[73,81],[73,92],[79,97],[61,98],[59,93],[60,81]]}
+ ],
+ 'female-dragonkin':[
+  {id:'grip',parent:'upper',pivot:[40,27],points:[[34,22],[44,20],[46,26],[42,34],[38,43],[36,51],[34,57],[28,62],[23,73],[10,95],[4,98],[2,94],[10,77],[19,61],[20,54],[17,49],[20,43],[26,47],[29,46],[31,37]]},
+  {id:'offhand',parent:'upper',pivot:[68,26],points:[[63,20],[77,20],[80,28],[78,38],[82,42],[86,48],[88,57],[84,59],[78,57],[76,50],[71,42],[67,35]]},
+  {id:'right-boot',parent:'lower',pivot:[68,82],points:[[64,80],[73,80],[73,90],[81,97],[64,98],[62,93]]}
+ ],
+ 'female-duelist':[
+  {id:'grip',parent:'upper',pivot:[37,27],points:[[30,22],[40,20],[43,26],[38,35],[34,42],[33,50],[29,54],[11,92],[8,97],[7,96],[23,54],[23,50],[24,42],[28,33]]},
+  {id:'offhand',parent:'upper',pivot:[68,26],points:[[63,22],[73,22],[76,30],[81,32],[84,41],[80,46],[79,54],[75,56],[70,53],[69,48],[67,40],[66,33]]},
+  {id:'left-boot',parent:'lower',pivot:[35,83],points:[[31,80],[39,81],[38,88],[41,95],[29,97],[27,93]]},
+  {id:'right-boot',parent:'lower',pivot:[72,83],points:[[68,81],[76,82],[76,91],[82,97],[68,97],[65,93]]}
+ ],
+ 'female-elemental':[
+  {id:'offhand',parent:'upper',pivot:[39,26],points:[[33,21],[43,20],[45,27],[42,36],[39,42],[39,50],[37,57],[31,56],[29,52],[31,44],[32,37]]}
+ ],
+ 'female-shaman':[
+  {id:'offhand',parent:'upper',pivot:[34,30],points:[[29,24],[38,25],[42,30],[39,40],[38,46],[40,53],[36,56],[31,51],[29,43],[30,35]]},
+  {id:'left-boot',parent:'lower',pivot:[36,76],points:[[31,69],[41,70],[42,79],[41,91],[46,96],[30,97],[29,92],[29,81]]},
+  {id:'right-boot',parent:'lower',pivot:[60,76],points:[[54,69],[65,68],[66,78],[66,90],[75,96],[54,97],[53,92],[53,81]]}
+ ],
+ 'female-assassin':[
+  {id:'offhand',parent:'upper',pivot:[69,23],points:[[64,15],[70,14],[74,20],[75,29],[75,35],[78,40],[82,48],[84,52],[82,55],[85,62],[82,64],[77,55],[76,51],[75,47],[72,41],[70,36],[69,30],[65,24]]}
+ ]
+});
 // Only silhouettes inspected in native contact/follow-through are released.
 const RELEASED_ARM_PROFILES=new Set(Object.keys(ARMS));
 // Hand calibrated on every current approved rear silhouette: body axis, belt
@@ -105,8 +176,8 @@ function profileFor(src,options={}){
  if(span<15||height<35)return null;
  if(hero&&HERO_GEOMETRY[key]){
   const [cx,hip,neck,headLeft,headRight]=HERO_GEOMETRY[key],arm=RELEASED_ARM_PROFILES.has(key)?ARMS[key]:null;
-  const weapon=!arm&&WEAPON_STRIPS[key]?{points:WEAPON_STRIPS[key]}:null;
-  return {cx,hip,neck,headLeft,headRight,bottom,hero,key,heroGeometry:true,arm,weapon};
+  const weapon=!arm&&!EXTRA_LIMBS[key]?.some(l=>l.fullCut)&&WEAPON_STRIPS[key]?{points:WEAPON_STRIPS[key]}:null;
+  return {cx,hip,neck,headLeft,headRight,bottom,hero,key,heroGeometry:true,arm,weapon,limbs:EXTRA_LIMBS[key]||[]};
  }
  const x=CLASSES[who]||{hip:.54,neck:.24},cx=(left+right)/2;
  // Staff/shield silhouettes extend laterally. Only the central hood/head is 
@@ -276,7 +347,7 @@ function objectRect(img,parent){
 const px=v=>Math.round(v*100)/100+'%';
 const pair=p=>px(p[0])+' '+px(p[1]);
 const polygon=points=>'polygon('+points.map(pair).join(',')+')';
-function armHole(arm){
+function armHolePoints(arm){
  // Cut away original arm pixels below the shoulder pivot. A narrow proximal
  // overlap keeps the natural attachment hidden inside the shoulder armour.
  const line=arm.pivot[1]+1.4,source=arm.points,out=[];
@@ -284,10 +355,10 @@ function armHole(arm){
   const a=source[i],b=source[(i+1)%source.length],ain=a[1]>=line,bin=b[1]>=line;
   if(ain)out.push(a);if(ain!==bin){const t=(line-a[1])/(b[1]-a[1]);out.push([a[0]+(b[0]-a[0])*t,line]);}
  }
- if(out.length<3)return null;
- const shape='polygon(evenodd,0% 0%,100% 0%,100% 100%,0% 100%,0% 0%,'+out.map(pair).join(',')+','+pair(out[0])+',0% 0%)';
- return w.CSS?.supports?.('clip-path',shape)?shape:null;
+ return out.length>=3?out:null;
 }
+function cutHoles(polygons){const valid=polygons.filter(p=>p?.length>=3);if(!valid.length)return null;const shape='polygon(evenodd,0% 0%,100% 0%,100% 100%,0% 100%,0% 0%,'+valid.map(p=>p.map(pair).join(',')+','+pair(p[0])+',0% 0%').join(',')+')';return w.CSS?.supports?.('clip-path',shape)?shape:null;}
+function armHole(arm){return cutHoles([armHolePoints(arm)]);}
 function weaponHole(weapon){
  const points=weapon?.points;if(!points||points.length<4)return null;
  const shape='polygon(evenodd,0% 0%,100% 0%,100% 100%,0% 100%,0% 0%,'+points.map(pair).join(',')+','+pair(points[0])+',0% 0%)';
@@ -312,7 +383,7 @@ function attach(img,profile,priority=2){
  img.classList.add('tb-aaa-segment-original');const frozen=freezeSource(img);
  let box=null;try{box=objectRect(img,parent)}catch(_){}if(!box){img.classList.remove('tb-aaa-segment-original');thawSource(img,frozen);releaseSlot(lease);return null;}
  Object.assign(node.style,{left:box.x+'px',top:box.y+'px',width:box.width+'px',height:box.height+'px',zIndex:w.getComputedStyle(img).zIndex||'2'});
- const source=img.currentSrc||img.src,p=profile,h=px(p.hip),n=px(p.neck),l=px(p.headLeft),r=px(p.headRight),overlap=px(Math.max(0,p.hip-(p.heroGeometry?4:2.8))),cut=p.arm?armHole(p.arm):p.weapon?weaponHole(p.weapon):null;
+ const source=img.currentSrc||img.src,p=profile,h=px(p.hip),n=px(p.neck),l=px(p.headLeft),r=px(p.headRight),overlap=px(Math.max(0,p.hip-(p.heroGeometry?4:2.8))),baseHole=p.arm?armHolePoints(p.arm):p.weapon?p.weapon.points:null,limbs=p.limbs||[],cut=cutHoles([baseHole,...limbs.map(x=>x.parent==='upper'&&!x.fullCut?armHolePoints(x):x.points)]);
  const low=makeLayer(node,source,'tb-aaa-motion-legs','polygon(0 '+overlap+',100% '+overlap+',100% 100%,0 100%)','50% '+h,cut);
  const upper=d.createElement('span');upper.className='tb-aaa-motion-upper';upper.style.transformOrigin=px(p.cx)+' '+h;node.append(upper);
  // Notched torso preserves both sides of long weapons near the head. Lower
@@ -322,8 +393,66 @@ function attach(img,profile,priority=2){
  const head=makeLayer(upper,source,'tb-aaa-motion-head','polygon('+l+' 0,'+r+' 0,'+r+' '+px(p.neck+1.5)+','+l+' '+px(p.neck+1.5)+')',px(p.cx)+' '+n);
  const arm=cut&&p.arm?makeLayer(upper,source,'tb-aaa-motion-arm',polygon(p.arm.points),pair(p.arm.pivot)):null;
  const weapon=cut&&p.weapon?makeLayer(upper,source,'tb-aaa-motion-rigid-weapon',polygon(p.weapon.points),px(p.cx)+' '+h):null;
- if(arm)node.dataset.rigMode='articulated-arm';else if(weapon)node.dataset.rigMode='articulated-weapon';
- parent.append(node);const opacityValue=img.style.getPropertyValue('opacity'),opacityPriority=img.style.getPropertyPriority('opacity');img.style.setProperty('opacity','0','important');const a={node,clips:[],head,upper,low,arm,timer:0,opacityValue,opacityPriority,lease,frozen,source,requestedSrc:img.src,parent};active.set(img,a);painted++;return a;
+ const extra=cut?limbs.map(l=>({id:l.id,part:makeLayer(l.parent==='upper'?upper:node,source,'tb-aaa-motion-limb tb-aaa-motion-'+l.id,polygon(l.points),pair(l.pivot))})):[];
+ if(extra.length)node.dataset.rigMode='articulated-limbs';else if(arm)node.dataset.rigMode='articulated-arm';else if(weapon)node.dataset.rigMode='articulated-weapon';
+ parent.append(node);const opacityValue=img.style.getPropertyValue('opacity'),opacityPriority=img.style.getPropertyPriority('opacity');img.style.setProperty('opacity','0','important');const a={node,clips:[],head,upper,low,arm,extra,profileKey:p.key,timer:0,opacityValue,opacityPriority,lease,frozen,source,requestedSrc:img.src,parent};active.set(img,a);painted++;return a;
+}
+// Local lower-body counterbalance: each visible boot moves slightly around
+// the source-pixel shin/ankle pivot, not with the whole sprite.
+function limbFrames(id,mode,frames,profileKey=''){
+ const key=(offset,deg,x=0,y=0)=>({offset,transform:transform(deg,x,y)});
+ if(id==='grip')return frames.arm;
+ if(id==='offhand'){
+  if(profileKey==='male-assassin'&&['attack','ultimate','finisher'].includes(mode))return [key(0,0),key(.20,18),key(.42,-38),key(.57,-26),key(.76,-8),key(1,0)];
+  return frames.arm.map(f=>({...f,transform:f.transform==='none'?'none':f.transform.replace(/rotate\(([-.0-9]+)deg\)/,(_,v)=>'rotate('+(-Number(v)*.72)+'deg)')}));
+ }
+ const side=id==='left-boot'?-1:1,attack=['attack','ultimate','finisher'].includes(mode);
+ if(mode==='idle')return [key(0,0),key(.4,side*.4),key(.7,-side*.25),key(1,0)];
+ if(attack){const pilot=profileKey==='male-assassin';return [key(0,0),key(.24,-side*(pilot?2.5:1.1)),key(.46,side*(pilot?5.8:2.7),side*(pilot?.7:.35),pilot?-.4:-.18),key(.76,side*(pilot?1.4:.7)),key(1,0)];}
+ return [key(0,0),key(.32,-side*1.4,0,.2),key(.66,side*.5),key(1,0)];
+}
+function actorTracks(a,frames,mode){return [[a.upper,frames.torso],[a.head,frames.head],...(a.arm?[[a.arm,frames.arm]]:[]),...a.extra.map(l=>[l.part,limbFrames(l.id,mode,frames,a.profileKey)])];}
+// A single GSAP timeline owns the tracks of one accepted hero attack.
+// Each class/branch keeps its authored wind-up/contact/follow-through and the
+// existing resolver receipt remains authoritative. No tween callback affects
+// card damage, queue timing, audio or state. WAAPI remains the local fallback.
+const CLASS_EASE=Object.freeze({
+ assassin:['power2.out','power4.in','power2.out','sine.out'],
+ bishop:['sine.inOut','power1.in','sine.out','sine.inOut'],
+ dragonkin:['power2.out','power3.in','power2.out','sine.out'],
+ destroyer:['power2.inOut','power4.in','power3.out','power2.out'],
+ duelist:['power1.out','expo.in','power2.out','sine.out'],
+ elemental:['sine.inOut','power2.in','sine.out','sine.inOut'],
+ shaman:['power1.inOut','power2.in','power1.out','sine.inOut']
+});
+function trackTransform(value){
+ if(!value||value==='none')return {xPercent:0,yPercent:0,rotation:0,force3D:false};
+ const m=value.match(/^translate\(([-.0-9]+)%, ([-.0-9]+)%\) rotate\(([-.0-9]+)deg\)$/);
+ return m?{xPercent:Number(m[1]),yPercent:Number(m[2]),rotation:Number(m[3]),force3D:false}:{xPercent:0,yPercent:0,rotation:0,force3D:false};
+}
+function attackDirection(classId,branch){
+ const p=HERO_STYLE[classId+'.'+branch]||HERO_STYLE[classId];if(!p)return null;
+ return {wind:p[0],contact:p[1],follow:p[2],ease:CLASS_EASE[classId]};
+}
+function stageAttack(a,frames,mode,classId,branch,duration,elapsed,eventId){
+ const gsap=w.gsap,dir=attackDirection(classId,branch);
+ if(eventId==null||!dir||!gsap?.timeline)return false;
+ const seconds=duration/1000;let timeline;
+ try{
+  timeline=gsap.timeline({paused:true,data:'tb-attack-receipt',smoothChildTiming:false,autoRemoveChildren:false});
+  timeline.addLabel('wind-up',dir.wind*seconds).addLabel('contact',dir.contact*seconds).addLabel('follow-through',dir.follow*seconds).addLabel('stance',seconds);
+  for(const [part,keys] of actorTracks(a,frames,mode)){
+   timeline.set(part,trackTransform(keys[0].transform),0);
+   for(let i=1;i<keys.length;i++){
+    const prev=keys[i-1],next=keys[i],offset=next.offset;
+    const phase=offset<=dir.wind?0:offset<=dir.contact?1:offset<=dir.follow?2:3;
+    timeline.to(part,{...trackTransform(next.transform),duration:(offset-prev.offset)*seconds,ease:dir.ease[phase],overwrite:false},prev.offset*seconds);
+   }
+  }
+  a.clips.push({cancel:()=>timeline.kill()});a.node.dataset.rigDirector='gsap';a.node.dataset.rigEvent=String(eventId);a.node.dataset.rigContactMs=String(Math.round(dir.contact*duration));
+  timeline.play(Math.max(elapsed,duration*.08)/1000);
+  return true;
+ }catch(_){timeline?.kill();for(const [part] of actorTracks(a,frames,mode))part.style.removeProperty('transform');return false;}
 }
 function onAnimation(e){
  const img=e.target;if(!img?.matches?.(selector)||blocked())return;
@@ -356,7 +485,8 @@ function onAnimation(e){
  const technique=hero?String(img.dataset?.tbTechnique||''):'';
  const mode=evade?'evade':support?'support':attack?'attack':hero&&technique==='block'?'block':'hit',motionMode=support&&['heal','ward','buff'].includes(e.detail?.supportKind)?'support-'+e.detail.supportKind:hero&&attack&&['ultimate','finisher'].includes(technique)?technique:mode,frames=poseFrames(classId,motionMode,branch,!hero,{armSide:profile.arm?.side||'right',rigid:!!profile.weapon,impact:technique==='heavy'?'heavy':'normal'});
  const duration=clamp(finite(e.detail?.duration,attack?600:400),250,850),elapsed=clamp(finite(e.detail?.elapsed),0,duration-50);
- try{for(const [part,keys] of [[a.upper,frames.torso],[a.head,frames.head],...(a.arm?[[a.arm,frames.arm]]:[])]){
+ const directed=hero&&attack&&stageAttack(a,frames,motionMode,classId,branch,duration,elapsed,eventId);
+ if(!directed)try{for(const [part,keys] of actorTracks(a,frames,motionMode)){
   const clip=part.animate(easeTrack(keys,motionMode),{duration,easing:'linear',fill:'both'});clip.currentTime=Math.max(elapsed,attack?duration*.10:0);a.clips.push(clip);
  }}catch(_){stop(img);return;}
  a.node.dataset.rigPose=mode;if(hero)a.node.dataset.rigTechnique=motionMode;a.node.dataset.rigClass=classId||e.detail?.morphology||'enemy';
@@ -397,11 +527,11 @@ function sync(host,b){
   const classId=parent.dataset.heroClass,branch=parent.dataset.heroBranch||'',profile=profileFor(img.currentSrc||img.src,{hero:true,classId});if(!profile||!CLASSES[classId])return;
   const a=attach(img,profile,0);if(!a)return;a.node.dataset.rigPose='idle';a.node.dataset.rigClass=classId;
   const frames=poseFrames(classId,'idle',branch,false,{armSide:profile.arm?.side,rigid:!!profile.weapon});
-  try{for(const [part,keys] of [[a.upper,frames.torso],[a.head,frames.head],...(a.arm?[[a.arm,frames.arm]]:[])])a.clips.push(part.animate(easeTrack(keys,'idle'),{duration:1650,easing:'linear',fill:'both'}));}catch(_){stop(img);return;}
+  try{for(const [part,keys] of actorTracks(a,frames,'idle'))a.clips.push(part.animate(easeTrack(keys,'idle'),{duration:1650,easing:'linear',fill:'both'}));}catch(_){stop(img);return;}
   a.timer=setTimeout(()=>{if(active.get(img)===a)stop(img);},1720);
  },2300);
 }
-function status(){prune();return {active:active.size,cap:CAP,painted,canvas:0,maxParts:CAP*4};}
+function status(){prune();return {active:active.size,cap:CAP,painted,canvas:0,maxParts:CAP*8};}
 if(d){d.addEventListener('tb:combat-animation',onAnimation,true);d.addEventListener('visibilitychange',()=>{if(d.hidden)clear()});w.addEventListener?.('pagehide',clear);motion?.addEventListener?.('change',()=>{if(blocked())clear()});w.addEventListener?.('resize',clear,{passive:true});}
-return Object.freeze({profileFor,poseFrames,easeTrack,effectProfile,decorateHeroDefeat,evade,support,sync,clear,status,claimSlot,releaseSlot,slotStatus,acceptActorReceipt,freezeSource,thawSource,stopActor});
+return Object.freeze({profileFor,poseFrames,limbFrames,attackDirection,trackTransform,easeTrack,effectProfile,decorateHeroDefeat,evade,support,sync,clear,status,claimSlot,releaseSlot,slotStatus,acceptActorReceipt,freezeSource,thawSource,stopActor});
 });

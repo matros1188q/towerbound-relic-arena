@@ -13,3 +13,7 @@ html body #tbRpg#tbRpg .tb-perspective-pve img.tb-aaa-segment-original{
    remains in the arm mask. Nested cut masks remove original distal pixels. */
 .tb-perspective-pve .tb-aaa-motion-arm,.tb-perspective-pve .tb-aaa-motion-rigid-weapon{z-index:3}
 .tb-perspective-pve .tb-aaa-motion-cut{z-index:0}
+/* Traced grip/weapon and exposed boots: source cutouts, never extra limbs. */
+.tb-perspective-pve .tb-aaa-motion-offhand{z-index:3}
+.tb-perspective-pve .tb-aaa-motion-right-boot,.tb-perspective-pve .tb-aaa-motion-left-boot{z-index:0}
+.tb-perspective-pve .tb-aaa-motion-grip{z-index:3}

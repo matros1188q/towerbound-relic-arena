@@ -1,0 +1,18 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..'),w={};for(const f of fs.readdirSync(path.join(root,'assets/audio/gameplay')).filter(f=>/^(pcm|combat-extra|enemy-extra|world-extra)-\d\.js$/.test(f)))vm.runInNewContext(fs.readFileSync(path.join(root,'assets/audio/gameplay',f),'utf8'),{window:w});
+vm.runInNewContext(fs.readFileSync(path.join(root,'aaa-gameplay-sfx.js'),'utf8'),{window:w});const A=w.TowerboundGameplaySfx;
+const events=[],ctx={state:'running',currentTime:0,createGain(){return {gain:{value:1,setValueAtTime(v){this.value=v},cancelScheduledValues(){},setTargetAtTime(v){this.value=v}},connect(){},disconnect(){}}},createBuffer(c,n,sr){return {c,n,sr,copyToChannel(){}}},createBufferSource(){return {connect(g){this.g=g},disconnect(){},start(at){events.push({src:this,at})},stop(at){this.stopAt=at;}}}};
+const d={},fight={};
+const p=(id,role)=>A.play(ctx,d,id,{combatScope:fight,role});
+assert.equal(Object.keys(A.manifest).length,130);
+p('attack-assassin');p('physical','impact');p('enemy-hurt-armored');p('enemy-hurt-beast');p('fire','impact');p('poison');p('bleed');
+assert.equal(events.length,4,'group duplicate suppression across AoE and statuses');assert.ok(A.status(ctx).combatPeakBudget<=.76);
+const normal=events[1].src.g.gain.value;ctx.currentTime=.01;p('crit','impact');const crit=events.at(-1),critGain=crit.src.g.gain.value;assert.ok(critGain>normal*1.45);assert.ok(crit.at<=ctx.currentTime+.0080001);assert.equal(events[1].src.stopAt,ctx.currentTime+.008);assert.ok(A.status(ctx).combatPeakBudget<=.76);
+p('lightning','impact');assert.equal(events.at(-1),crit,'critical owns contact window');
+A.sync(ctx,{voiceBusy:true,combatScope:fight});assert.ok(Math.abs(crit.src.g.gain.value/critGain-.34)<.001);A.sync(ctx,{voiceBusy:false,combatScope:fight});assert.equal(crit.src.g.gain.value,critGain);
+ctx.currentTime=.2;p('block');assert.ok(A.status(ctx).combatActive<=4);assert.ok(A.status(ctx).combatPeakBudget<=.76);
+A.sync(ctx,{combatScope:{}});assert.equal(A.status(ctx).combatActive,0);assert.equal(A.status(ctx).retiring,0);
+p('block');assert.ok(events.length>5,'new scope resets cooldown');const absorbed=events.at(-1).src.g.gain.value;ctx.currentTime+=.2;p('block','guard');assert.ok(events.at(-1).src.g.gain.value<absorbed*.6,'shield acquisition stays softer than absorbed impact');A.sync(ctx,{muted:true});assert.equal(A.status(ctx).active,0);
+A.play(ctx,d,'block',{combatScope:fight,hidden:true});assert.equal(A.status(ctx).active,0);
+console.log('130 unchanged manifest cues, grouped contact/crit, priority, peak budget, voice duck, reset, mute: PASS');
