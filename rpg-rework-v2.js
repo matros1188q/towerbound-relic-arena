@@ -2269,6 +2269,8 @@
    if(!stageData||!Array.isArray(stageData.mobs)||resolvedExpeditionEncounter(character))throw new Error("Нет активного этапа для завершения");
    const targetIndex=Number.isInteger(flags.targetIndex)?flags.targetIndex:(stageData.targetIndex??stageData.enemyIndex),enemy=stageData.mobs[targetIndex],stage=stageData.stage;
    if(!enemy)throw new Error("Эта цель больше не активна");
+   const summitMaxHp=stageData.boss&&stage>=160&&flags.bossArchiveEvidence?maxHp(character):0;
+   let summitNotices=[];
    const ngRun=!!(refugeNG?.isActive(character)&&!stageData.temporaryEncounterType&&!character.run.dailyChallengeActive);
    if(ngRun&&(stageData.ngPlusAttempt!==character.newGamePlusV1.attempt||!refugeNG.floorAllowed(character,stage)||Number(character.progress.highestEver)<250||stageData.autoReplay||!character.run.active||!(Number(character.run.playerHp)>0)))throw new Error("Новая игра+: нарушена последовательность этажей");
    if(ngRun&&stage===250&&(!stageData.expedition||stageData.expeditionFinal)&&(!stageData.boss||!stageData.mobs.some(enemy=>enemy.type==="boss")))throw new Error("Новая игра+: необходимо победить босса 250-го этажа");
@@ -2384,6 +2386,7 @@
      addMaterial({id:id(),type:"healing_potion",quantity:firstGateReward.potions,foundRunId:character.run.id,bossLoot:true});
      character.campaignFirstGateReward={version:1,stage:5,claimedAt:now()};
     }
+    if(summitMaxHp)summitNotices=refugeNG?.recordSummit?.(character,stageData,flags.bossArchiveEvidence,summitMaxHp)||[];
     if(ngRun)refugeNG.advance(character,stageData);
     else{recordClassMastery(character,stageData,flags.bossArchiveEvidence);refugeNG?.recordTowerClear(character,stageData);}
     if(use2x)character.stats.speed_runs=(character.stats.speed_runs||0)+1;
@@ -2448,7 +2451,7 @@
     const checkpointCardPool=[...(character.deck||[]),...(character.hand||[]),...(character.discard||[]),...(character.exhaustPile||[])],checkpointCardIds=new Set(),checkpointDeck=checkpointCardPool.filter(card=>{if(!durableCombatCard(card))return false;const key=card.instanceId||String(card.id||"card")+"-"+checkpointCardIds.size;if(checkpointCardIds.has(key))return false;checkpointCardIds.add(key);return true;});character.run.snapshot={stage:character.progress.currentStage,hp:character.run.playerHp,silver:character.silver,deck:clone(checkpointDeck),relics:clone(character.relics||[]),gear:clone(character.gear||[]),createdAt:now()};
    }
    syncCheckpointSnapshot(character);
-   return{xp:gained.amount+(done?(clearAward?.amount||0):0),loot:clone(loot.concat(materials)),silver,autoEquipped:autoResult.equipped,...(pursuitReward?{pursuitReward:clone(pursuitReward)}:{}),stageComplete:done,encounterComplete,killedIndex:targetIndex,nextTargetIndex:done?null:stageData.targetIndex,progress:clone(character.progress),playerHp:character.run.playerHp,firstClear,...(bossFirstClear?{bossFirstClear}:{}),relicChoices:clone(relicChoices),...(relicEcho?{relicEcho}:{})};
+   return{...(summitNotices.length?{summitNotices}:{}),xp:gained.amount+(done?(clearAward?.amount||0):0),loot:clone(loot.concat(materials)),silver,autoEquipped:autoResult.equipped,...(pursuitReward?{pursuitReward:clone(pursuitReward)}:{}),stageComplete:done,encounterComplete,killedIndex:targetIndex,nextTargetIndex:done?null:stageData.targetIndex,progress:clone(character.progress),playerHp:character.run.playerHp,firstClear,...(bossFirstClear?{bossFirstClear}:{}),relicChoices:clone(relicChoices),...(relicEcho?{relicEcho}:{})};
   }
   function potionHealFraction(potion){const value=Number(potion?.healFraction);return Number.isFinite(value)&&value>0&&value<=1?value:balance.healing.potion_heal_fraction;}
   function selectedHealingPotion(character,stackId){return character.bag.find(item=>(!stackId||item.id===stackId)&&item.type==="healing_potion"&&item.quantity>0);}

@@ -1957,7 +1957,10 @@ function beginExpeditionBattle(plan,voiceFresh=false){
     applyEventEncounter(current,plan);applyTeamTactics(current,plan);
     const livingPrep=prepareLivingTrials(current,plan);
     battle={characterId:current.id,stage:plan.stage,count:plan.count||1,ancientSetPieces:Math.max(0,Math.min(4,Number(current.run.stage?.relicSetPieces)||0)),enemies:null,targetIndex:0,enemy:null,enemyHp:0,enemyMax:0,shield:0,actor:{type:"player",id:"player",name:current.name},isPlayerTurn:true,playerTurnCount:0,round:1,cardsPlayedThisTurn:0,cardBlock:0,busy:false,paused:false,isCardAnimating:false,enemyQueueToken:0,enemyQueueState:null,actionDamageLedger:{},combatLog:[],comboProgress:{},bossDeadlineTurns:null};
-    resetCardBattle(current);prepareEquipmentEnergyForBattle(current);drawCards(chapterOpeningDraw(current));loadBattleEnemy();rollBattleObjective(current,plan,null);applyLivingTrialOpening(current,livingPrep);screen="battle";applyRelicOpening(current);applySetOpening(current);noteSelectedDeckDiscoveries(current,plan.stage);save();render();if(voiceFresh)characterVoiceBattleStart(current,battle);
+    resetCardBattle(current);prepareEquipmentEnergyForBattle(current);drawCards(chapterOpeningDraw(current));loadBattleEnemy();rollBattleObjective(current,plan,null);applyLivingTrialOpening(current,livingPrep);screen="battle";applyRelicOpening(current);applySetOpening(current);
+    const summit=summitHint(current,battle.stage);
+    if(summit)logCombatEvent(summit,"#f1ca89");
+    noteSelectedDeckDiscoveries(current,plan.stage);save();render();if(voiceFresh)characterVoiceBattleStart(current,battle);
    }catch(error){
     battle=null;screen="map";
     try{render();}catch(renderError){console.error("[Towerbound] expedition fallback render failed",renderError);}
@@ -2790,7 +2793,7 @@ function beginStage(){
    const archiveStage=c.run.stage;
    const livingFinalMap=c.run.expeditionMap,livingFinalNode=window.TowerboundExpeditionMap?.getNode(livingFinalMap,livingFinalMap?.currentNodeId),livingFinalContext=livingFinalNode?livingCombatContext(c,livingFinalMap,livingFinalNode,archiveStage):null,livingFirstClear=Number(livingFinalMap?.stage)>Number(c.progress.highestEver||0);
    const bossArchiveEvidence=archiveStage?.boss&&Number(battle.stage)===Number(archiveStage.stage)&&battle.characterId===c.id&&!battle.guildRaid&&!battle.dailyBoss&&!battle.towerFloor&&!archiveStage.autoReplay&&!archiveStage.temporaryEncounterType?{
-    version:1,stage:archiveStage.stage,runId:c.run.id,encounterIndex:Number(archiveStage.expeditionEncounterIndex)||0,classId:c.classId,branch:c.branch,level:Number(c.level),rounds:Number(battle.round),completedTurns:Number(battle.playerTurnCount)
+    version:1,training:!!trainingSession,sealBroken:battle.enemies.some(x=>x.type==="boss"&&x.sealBroken===true),stage:archiveStage.stage,runId:c.run.id,encounterIndex:Number(archiveStage.expeditionEncounterIndex)||0,classId:c.classId,branch:c.branch,level:Number(c.level),rounds:Number(battle.round),completedTurns:Number(battle.playerTurnCount)
    }:null;
    for(const enemy of queue){
     if(!engine.getChar(c.id).run.stage)break;
@@ -2846,7 +2849,7 @@ function beginStage(){
      if(livingFinalMap===completedMap&&livingFinalNode===completedMap.boss&&livingFinalContext?.final)livingTrialReceipt(c,completedMap,livingFinalNode,battle,livingFinalContext,true,true,livingFirstClear);
      completedMap.boss.status="cleared";completedMap.completed=true;
      const oath=C?.claimOath?.(completedMap);
-     const conclusions=window.TowerboundLivingAdventures?.finishFloor?.(completedMap)||[];
+     const conclusions=[...(last.summitNotices||[]),...(window.TowerboundLivingAdventures?.finishFloor?.(completedMap)||[])];
      const storyNotice=window.TowerboundLivingAdventures?.finishStory?.(c,completedMap,engine.maxHp(c));if(storyNotice)conclusions.push(storyNotice);
      if(livingFirstClear){
       const factionReward=window.TowerboundFactions?.settle?.(c,completedMap);
@@ -3277,6 +3280,7 @@ function beginStage(){
   const body=panel.querySelector("section");
   let defend=!fatalBoss&&loss>0,view=0;
   const councilBoss=targets.find(enemy=>enemy.type==="boss");
+  const summit=councilBoss&&summitHint(c,battle.stage);
   const counter=campaignSeal(c,councilBoss);
   const sealMarkup=counter?'<p><b>Печать «'+esc(counter.name)+'»</b> · '+(councilBoss.sealBroken?'разбита':esc(counter.hint)+'. Две карты подряд за один ход. Вторая стоит энергию. Завершающая атака должна попасть по боссу. Срабатывает один раз за бой.')+'</p>':"";
   const bossHabit=councilBoss&&bossReactionGuide(councilBoss),bossHabitMarkup=bossHabit?'<p><b>'+esc(bossHabit.name)+'</b> · '+esc(bossHabit.hint)+'</p>':"";
@@ -3288,7 +3292,7 @@ function beginStage(){
   const potionInfo=combatManeuversEnabled(c)?'<p>Прямой урон ≈'+total+' · поглощение ≈'+Math.max(0,total-loss)+'<br>Зелье · '+esc(potionState)+'</p>':"";
   const guardGuide=combatManeuversEnabled(c)?'<p><b>Контратака · '+(Number(battle.guardRiposteSpentRound)===Number(battle.round)?"использована":Number(battle.guardRiposteRound)===Number(battle.round)?"готова":"нужна платная защита")+'</b> · Полностью поглоти удар бронёй карт, чтобы ответить атакующему (раз за раунд). Не складывается с парированием. Неизрасходованная энергия: переносится 1 на следующий ход.</p>':"";
   const pressureGuide=combatManeuversEnabled(c)?'<p><b>'+esc(stanceText(target))+'</b> '+(target.type==="boss"?"После разлома босс один раунд защищён от нового разлома.":"Платная атака даёт 1 пробой, за 2+ энергии — 2. Разрушитель наносит тяжёлой атакой ещё 1. При пробое враг пропускает действие и в следующем раунде получает на 30% больше урона.")+'</p>':"";
-  const bossGuide=councilBoss?'<details><summary>Как победить босса: фазы, разлом и срок</summary>'+sealMarkup+bossHabitMarkup+'<p>Разлом: нанеси '+Math.ceil(Math.max(1,councilBoss.maxHp)*.2)+' урона здоровью босса за один ход (20% макс. ОЗ). Полная шкала оглушает на следующий ход врага. После каждого хода шкала сбрасывается. Оглушение и броня не отменяют смертельную ярость.</p><p>На 70% ОЗ появятся 2 прислужника, на 30% — сокрушительный удар и слабость, на 10% — финальная фаза со сроком '+Math.max(1,Number((balance.bosses.phases||[]).find(p=>p.phase===4)?.player_turn_deadline??4))+' хода. На 16-м ходе босса герой погибает, даже если босс оглушён. Победи до срабатывания ярости.</p></details>':"";
+  const bossGuide=councilBoss?'<details><summary>Как победить босса: фазы, разлом и срок</summary>'+(summit?'<p>'+esc(summit)+'</p>':'')+sealMarkup+bossHabitMarkup+'<p>Разлом: нанеси '+Math.ceil(Math.max(1,councilBoss.maxHp)*.2)+' урона здоровью босса за один ход (20% макс. ОЗ). Полная шкала оглушает на следующий ход врага. После каждого хода шкала сбрасывается. Оглушение и броня не отменяют смертельную ярость.</p><p>На 70% ОЗ появятся 2 прислужника, на 30% — сокрушительный удар и слабость, на 10% — финальная фаза со сроком '+Math.max(1,Number((balance.bosses.phases||[]).find(p=>p.phase===4)?.player_turn_deadline??4))+' хода. На 16-м ходе босса герой погибает, даже если босс оглушён. Победи до срабатывания ярости.</p></details>':"";
   function draw(){
    panel.querySelectorAll("nav button").forEach((b,i)=>b.setAttribute("aria-pressed",String(i===view)));
    if(view===0){
@@ -8189,10 +8193,23 @@ function accountSettingsMarkup(){
   const choices=v.decorations.map(d=>'<button type="button" data-action="refuge-decoration" data-key="'+esc(d.id)+'" aria-pressed="'+(v.selected===d.id)+'" '+(!d.owned?'disabled':'')+' class="tb-refuge-decor '+(v.selected===d.id?'is-selected':'')+'"><img src="'+esc(d.art)+'" alt="" loading="lazy"><span><b>'+esc(d.name)+'</b><small>'+esc(v.selected===d.id?'Выбрано':d.owned?'Доступно':d.requirement)+'</small></span></button>').join("");
   return '<section class="tb-account-refuge" aria-label="Личное убежище аккаунта">'+hallHeading("Личное убежище","account")+'<div class="tb-refuge-scene"><img src="./assets/arenas/vault-01.webp" alt="" class="tb-refuge-backdrop">'+(decoration?.id!=="stone"?'<img class="tb-refuge-decoration" src="'+esc(decoration.art)+'" alt="'+esc(decoration.name)+'">':'')+'<div><small>ОБЩИЙ ДОМ АККАУНТА</small><h2>'+esc(decoration?.name||"Каменное убежище")+'</h2><p>Все герои, спутники и памятные находки. Украшения не дают боевых бонусов.</p></div></div><h3>Герои · '+v.heroes.length+'</h3><div class="tb-refuge-grid">'+portraits+'</div><h3>Фамильяры · '+v.familiars.length+'/5</h3>'+(pets?'<div class="tb-refuge-grid tb-refuge-pets">'+pets+'</div>':'<p class="tb-refuge-empty">Пока нет открытых фамильяров.</p>')+'<h3>Легендарные трофеи · '+v.trophies.length+'</h3>'+(trophies?'<div class="tb-refuge-grid">'+trophies+'</div>':'<p class="tb-refuge-empty">Здесь появятся реально добытые охотничьи трофеи.</p>')+'<details class="tb-refuge-medals"><summary>Полученные достижения · '+v.medals.length+'</summary>'+(medals||'<p class="tb-refuge-empty">Пока нет полученных достижений.</p>')+'</details><h3>Украшения</h3><div class="tb-refuge-choices">'+choices+'</div>'+newGamePlusMarkup(c,true)+'</section>';
  }
+ function summitHint(c,floor){
+  if(floor<160||floor%10||trainingSession||!bossReactionEnabled(c)||!c.run?.stage?.expeditionFinal||c.run.stage.expeditionRoute==="swift")return "";
+  const row=window.TowerboundRefugeNG?.summitView?.(c)?.rows.find(x=>x.floor===Number(floor));
+  if(!row)return "";
+  const pending=row.goals.filter(g=>!g.earned&&(g.key!=="plus"||c.run.stage.ngPlusAttempt)).map(g=>g.label);
+  return pending.length?"Знаки вершин · "+pending.join(" · "):"";
+ }
+ function summitMarkup(c){
+  const book=window.TowerboundRefugeNG?.summitView?.(c);
+  if(!book)return "";
+  return '<details class="tb-newgameplus"><summary>Знаки вершин · '+book.count+'/30</summary><p>Побеждай боссов экспедиции вручную. За один бой можно выполнить несколько целей. Быстрый путь и тренировки не учитываются. За 5, 15 и 30 знаков одного героя открываются оформления убежища для всего аккаунта.</p>'+book.rows.map(row=>'<details><summary>Этаж '+row.floor+' · '+row.goals.filter(g=>g.earned).length+'/3</summary><div class="tb-ng-achievements">'+row.goals.map(g=>'<span class="'+(g.earned?'is-earned':'')+'">'+(g.earned?'✓ ':'')+esc(g.label)+'</span>').join("")+'</div></details>').join("")+'</details>';
+ }
  function newGamePlusMarkup(c,showLocked=false){
   const v=engine.newGamePlusView?.(c.id);
-  if(!v||(!v.unlocked&&!showLocked))return "";
-  return '<section class="tb-newgameplus" aria-label="Новая игра плюс"><header><small>НОВОЕ ВОСХОЖДЕНИЕ</small><h3>Новая игра+</h3></header>'+(!v.unlocked?'<p>Победи настоящего босса 250-го этажа Башни, чтобы открыть повторное восхождение. Пропуск этажей и Бесконечная Башня не засчитываются.</p>':
+  const journal=showLocked||Number(c.progress?.currentStage)>=160||Number(c.progress?.highestEver)>=159?summitMarkup(c):"";
+  if(!v||(!v.unlocked&&!showLocked))return journal;
+  return journal+'<section class="tb-newgameplus" aria-label="Новая игра плюс"><header><small>НОВОЕ ВОСХОЖДЕНИЕ</small><h3>Новая игра+</h3></header>'+(!v.unlocked?'<p>Победи настоящего босса 250-го этажа Башни, чтобы открыть повторное восхождение. Пропуск этажей и Бесконечная Башня не засчитываются.</p>':
    '<p>'+esc(v.active?'Попытка '+v.attempt+' · пройдено '+v.frontier+'/250':'Доступно повторное восхождение')+' · лучший результат '+v.bestFloor+'/250 · завершений '+v.completed+'</p><p>Враги: +20% ОЗ и +15% урона; пропуски и автобой отключены. Награды как при обычном повторе, без повторных наград за первое прохождение.</p><progress value="'+v.frontier+'" max="250" aria-label="Этажи Новой игры плюс"></progress><details><summary>Посвящения · '+v.achievements.filter(x=>x.earned).length+'/'+v.achievements.length+'</summary><div class="tb-ng-achievements">'+v.achievements.map(a=>'<span class="'+(a.earned?'is-earned':'')+'">'+esc(a.earned?'✓ '+a.name:a.name)+' · '+a.floor+'</span>').join("")+'</div></details><button type="button" data-action="'+(v.active?"new-game-plus-exit":"new-game-plus")+'">'+(v.active?"Выйти из Новой игры+":"Начать Новую игру+")+'</button>')+'</section>';
  }
  async function changeNewGamePlus(exit){

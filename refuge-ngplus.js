@@ -12,6 +12,9 @@
   {id:"banner",name:"Знамёна восходящих",art:"./assets/ui/hero-hall/banner-left.webp",requirement:"Получить достижение «Первое восхождение»",unlock:"achievement_01"},
   {id:"hunter",name:"Медаль охотника",art:"./assets/ui/visual210/community/medal-1.webp",requirement:"Получить достижение «Первая кровь»",unlock:"achievement_02"},
   {id:"vault",name:"Реликварий",art:"./assets/ui/hero-hall/trophy.webp",requirement:"Получить достижение «Первые трофеи»",unlock:"achievement_03"},
+  {id:"glass",name:"Зал битых стёкол",art:"./assets/arenas/vault-02.webp",requirement:"Собрать 5 знаков вершин одним героем",marks:5},
+  {id:"blades",name:"Галерея клинков",art:"./assets/arenas/vault-03.webp",requirement:"Собрать 15 знаков вершин одним героем",marks:15},
+  {id:"sigils",name:"Обитель печатей",art:"./assets/arenas/vault-04.webp",requirement:"Собрать все 30 знаков вершин одним героем",marks:30},
   {id:"return",name:"Знак повторного восхождения",art:"./assets/ui/visual210/community/medal-3.webp",requirement:"Пройти 250 этажей Новой игры+",unlock:"ngplus"}
  ].map(Object.freeze));
  const own=(x,k)=>Object.prototype.hasOwnProperty.call(x||{},k);
@@ -20,10 +23,11 @@
   const r=c?.towerClearV1;
   return !!(r&&r.version===VERSION&&r.stage===MAX&&r.characterId===c.id&&typeof r.runId==="string"&&r.runId.length>0&&r.runId.length<=128);
  }
- function bossProof(c,stage){
+ function defeatedBoss(c,stage){
   const m=stage?.mobs,k=stage?.killedIndices,run=c?.run;
-  return !!(run?.active&&run.id&&typeof run.id==="string"&&run.id.length<=128&&run.id!=="training"&&Number(run.playerHp)>0&&!run.dailyChallengeActive&&stage?.stage===MAX&&stage.boss===true&&!stage.autoReplay&&!stage.temporaryEncounterType&&!stage.encounterResolution&&(!stage.expedition||stage.expeditionFinal)&&Array.isArray(m)&&m.length>0&&Array.isArray(k)&&m.every((x,i)=>k.includes(i))&&m.some((x,i)=>x?.type==="boss"&&k.includes(i)));
+  return !!(run?.active&&run.id&&typeof run.id==="string"&&run.id.length<=128&&run.id!=="training"&&Number(run.playerHp)>0&&!run.dailyChallengeActive&&stage?.boss===true&&!stage.autoReplay&&!stage.temporaryEncounterType&&!stage.encounterResolution&&(!stage.expedition||stage.expeditionFinal)&&Array.isArray(m)&&m.length>0&&Array.isArray(k)&&m.every((x,i)=>k.includes(i))&&m.some((x,i)=>x?.type==="boss"&&k.includes(i)));
  }
+ function bossProof(c,stage){return stage?.stage===MAX&&defeatedBoss(c,stage);}
  function recordTowerClear(c,stage){
   if(validProof(c)||!bossProof(c,stage)||isActive(c))return false;
   c.towerClearV1={version:VERSION,characterId:c.id,stage:MAX,runId:c.run.id};
@@ -67,11 +71,45 @@
   const l=ledger(c),unlocked=!!(validProof(c)||legacyProof);
   return {unlocked,active:isActive(c),attempt:l?.attempt||0,frontier:l?.frontier||0,bestFloor:l?.bestFloor||0,completed:l?.completed||0,achievements:milestones.map(m=>({...m,earned:(l?.bestFloor||0)>=m.floor}))};
  }
+ // Two rotating objectives and one repeat-ascent mark per late campaign boss.
+ function summitView(c){
+  const book=c?.summitV1,earned=book?.version===1&&book.characterId===c?.id&&Array.isArray(book.ids)?new Set(book.ids.slice(0,30)):new Set();
+  const rows=Array.from({length:10},(_,i)=>{
+   const floor=160+i*10,turns=[6,7,8,7,8,9,8,9,10,10][i],hp=[50,55,60,55,60,65,60,65,70,70][i];
+   const goals=[
+    ["seal","Разбить печать босса"],
+    ["speed","Победить до конца "+turns+"-го раунда"],
+    ["health","Сохранить не менее "+hp+"% ОЗ"],
+    ["plus","Победить в Новой игре+"]
+   ].filter((_,j)=>j!==(i+2)%3).map(([key,label])=>({key,label,id:floor+"-"+key,earned:earned.has(floor+"-"+key)}));
+   return {floor,turns,hp,goals};
+  });
+  const ids=rows.flatMap(row=>row.goals.filter(x=>x.earned).map(x=>x.id));
+  return {rows,ids,count:ids.length};
+ }
+ function recordSummit(c,stage,proof,maxHp){
+  const floor=stage?.stage,run=c?.run;
+  if(!int(floor,160,250)||floor%10||!c?.id||run?.stage!==stage||!stage.expedition||!stage.expeditionFinal||stage.expeditionRoute==="swift"||stage.secretFloorNodeId||
+    !defeatedBoss(c,stage)||proof?.version!==1||proof.stage!==floor||proof.runId!==run.id||proof.classId!==c.classId||
+    proof.encounterIndex!==(Number(stage.expeditionEncounterIndex)||0)||!int(proof.rounds,1,10000)||proof.training)return [];
+  const plus=isActive(c);
+  if(plus&&(stage.ngPlusAttempt!==c.newGamePlusV1.attempt||!floorAllowed(c,floor)))return [];
+  const book=summitView(c),row=book.rows.find(x=>x.floor===floor);
+  const met={seal:proof.sealBroken===true,speed:proof.rounds<=row.turns,health:Number.isFinite(maxHp)&&maxHp>0&&100*Number(run.playerHp)>=row.hp*maxHp,plus};
+  const fresh=row.goals.filter(g=>!g.earned&&met[g.key]);
+  if(!fresh.length)return [];
+  const ids=book.ids.concat(fresh.map(x=>x.id));
+  c.summitV1={version:1,characterId:c.id,ids};
+  const notices=["Знаки вершин · "+ids.length+"/30 · "+fresh.map(x=>x.label).join(" · ")];
+  for(const d of decorations)if(d.marks>book.count&&d.marks<=ids.length)notices.push("Убежище · доступно оформление «"+d.name+"»");
+  return notices;
+ }
  function refugeView(state,achievementIds){
   const heroes=Array.isArray(state?.characters)?state.characters.filter(x=>x&&typeof x.id==="string"):[],account=state?.account||{},ids=new Set(Array.isArray(achievementIds)?achievementIds:[]),achieved=new Set();
   for(const hero of heroes)for(const id of Array.isArray(hero.achievements)?hero.achievements:[])if(ids.has(id))achieved.add(id);
   const completed=heroes.some(c=>(ledger(c)?.completed||0)>0);
-  const inventory=decorations.map(d=>({...d,owned:d.unlock===null||d.unlock==="ngplus"&&completed||achieved.has(d.unlock)}));
+  const best=Math.max(0,...heroes.map(c=>summitView(c).count));
+  const inventory=decorations.map(d=>({...d,owned:d.marks?best>=d.marks:d.unlock===null||d.unlock==="ngplus"&&completed||achieved.has(d.unlock)}));
   const saved=account.refugeV1;
   const selected=saved?.version===VERSION&&inventory.some(d=>d.id===saved.selected&&d.owned)?saved.selected:"stone";
   const owned=new Set(Array.isArray(account.familiarChest?.owned)?account.familiarChest.owned:[]);
@@ -82,5 +120,5 @@
   if(v.selected===id&&state.account.refugeV1?.selected===id)return false;
   state.account.refugeV1={version:VERSION,selected:id};return true;
  }
- return Object.freeze({MAX,HP_FACTOR,DAMAGE_FACTOR,validProof,bossProof,recordTowerClear,ledger,isActive,floorAllowed,start,abandoned,advance,view,refugeView,selectDecoration});
+ return Object.freeze({MAX,HP_FACTOR,DAMAGE_FACTOR,summitView,recordSummit,validProof,bossProof,recordTowerClear,ledger,isActive,floorAllowed,start,abandoned,advance,view,refugeView,selectDecoration});
 });
