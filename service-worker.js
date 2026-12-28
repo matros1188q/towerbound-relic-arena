@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1884';
+const CACHE = 'towerbound-v1885';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -302,8 +302,8 @@ const SHELL = [
   './tower-expedition-map.js?v=1704',
   './living-tower-evolution.js?v=1704',
   './living-tower-combat-rules.js?v=1799',
-  './living-tower-adventures.js?v=1674',
-  './living-tower-view.js?v=1856',
+  './living-tower-adventures.js?v=1885',
+  './living-tower-view.js?v=1885',
   './aaa-onboarding.css?v=1707',
   './living-tower.css?v=1704',
   './living-reference.css?v=1774',
@@ -843,7 +843,7 @@ const SHELL = [
   './assets/audio/gameplay/enemy-sfx-resolver.js?v=1754',
   './aaa-tower-ambience.js?v=1754',
   './aaa-gameplay-sfx.js?v=1879',
-  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1872', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1882', './rpg-rework-ui.js?v=1882',
+  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1872', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1882', './rpg-rework-ui.js?v=1885',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',

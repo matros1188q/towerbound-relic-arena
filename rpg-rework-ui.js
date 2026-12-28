@@ -1731,6 +1731,30 @@ function finishBlockade(){
   const locationLabel=loc&&!env.locationUsed?loc.label+" · "+loc.description:"";
   return '<span class="tb-fight-objective tb-chapter-environment" data-chapter-environment="'+esc(env.id)+'" aria-label="'+esc(profile.label+" · "+label+(locationLabel?" · "+locationLabel:""))+'" title="'+esc(profile.label+" · "+label+(locationLabel?" · "+locationLabel:""))+'"><b>'+profile.icon+' '+esc(locationLabel?loc.label:profile.label)+'</b><small>'+esc(locationLabel?(loc.id==="forge_heat"?"Атака → защита":"Защита → атака"):env.active?profile.description:"Без эффекта")+'</small></span>';
  }
+ function campaignSeal(c,boss){
+  if(!boss||!boss.alive||boss.hp<=0||trainingSession||!bossReactionEnabled(c)||!c?.run?.stage?.expedition||c.run.stage.secretFloorNodeId)return null;
+  return window.TowerboundLivingAdventures?.bossSeal?.(bossArchetypeForStage(battle.stage,boss).id);
+ }
+ function applyBossSeal(c,action,hits){
+  const boss=battle.enemies.find(e=>e.type==="boss"&&e.alive&&e.hp>0);
+  if(!boss||boss.sealBroken)return false;
+  const seal=campaignSeal(c,boss);
+  if(!seal||!window.TowerboundLivingAdventures.breaksSeal(seal,{...action,connected:hits.has(boss)}))return false;
+  let result;
+  if(seal.reward==="draw"){
+   if(c.hand.length>=10||!drawCards(1))return false;
+   result="добор 1 карты";
+  }else if(seal.reward==="weak"){
+   trackStatusValue(boss,"weak",(Number(boss.weak)||0)+1,seal.name);
+   result="слабость +1";
+  }else{
+   const block=Math.max(1,Math.round(engine.maxHp(c)*.08));
+   battle.cardBlock+=block;result="блок +"+block;
+  }
+  boss.sealBroken=true;
+  logCombatEvent("Печать «"+seal.name+"» разбита · "+result,"#efd08a");
+  return true;
+ }
  function applyLocationCardAction(c,action,target){
   const env=battle?.chapterEnvironment;if(!campaignBattle(c)||!env||c.run?.stage?.autoReplay)return;
   const loc=window.TowerboundLivingChapters?.LOCATION_TACTICS?.[env.locationTactic],result=window.TowerboundLivingChapters?.locationAction?.(env,{...action,round:battle.round,maxHp:engine.maxHp(c),targetAlive:!!target?.alive&&target.hp>0,hasLivingEnemy:battle.enemies.some(e=>e.alive&&e.hp>0)});
@@ -1836,7 +1860,7 @@ function resolveBattleObjective(c,stage){
   if(battle.path?.reward)c.run.bonusReward={champion:false,risk:true,label:battle.path.label,choices:buildTrialRewardChoices(c,stage)};
  }
 // Living combat policy is seeded by the actual expedition encounter, never UI animation.
-const LT_ADVENTURE_FEATURES=["burden","burden-delivery","debt","hunt","cursed","guide","blacksmith","riddle","lore","class","lira","rival"];
+const LT_ADVENTURE_FEATURES=["vault","burden","burden-delivery","debt","hunt","cursed","guide","blacksmith","riddle","lore","class","lira","rival"];
 function livingCombatContext(c,map,node,stage=c?.run?.stage){
  const API=window.TowerboundExpeditionMap;
  return {mapSeed:map?.seed,floor:Number(map?.stage),nodeId:node?.id,encounterIndex:Number(stage?.expeditionEncounterIndex),expedition:stage?.expedition===true,final:stage?.expeditionFinal===true,temporary:!!stage?.temporaryEncounterType,guild:!!guildRaid,daily:!!dailyBossSession||!!c?.run?.dailyChallengeActive,endless:!!towerFloorSession||!!trainingSession,autoReplay:!!stage?.autoReplay,champion:!!c?.run?.pendingChampion,portal:node?.type==="event"&&node?.eventKind==="destroy_portal",trial:!!c?.run?.pendingTrial,blockade:!!blockadeForNode(c,map,node),branchEligible:!!API?.livingVictoryTarget?.(map,node),canBlock:[...(c?.deck||[]),...(c?.hand||[]),...(c?.discard||[])].filter(card=>Number(cardEffects(card).block)>0).length>=2,canRescue:node?.type==="elite"&&!node.secretFloor&&!c?.run?.pendingChampion&&!c?.run?.pendingTrial,firstClear:Number(map?.stage)>Number(c?.progress?.highestEver||0)};
@@ -1870,6 +1894,9 @@ function applyLivingTrialOpening(c,prepared){
  if(!prepared||!battle)return;
  const {effects,adventure,map,node,ctx,flight}=prepared,C=window.TowerboundLivingCombatRules;
  if(effects){battle.cardBlock+=Number(effects.block)||0;if(effects.draw)drawCards(effects.draw);battle.strength=(Number(battle.strength)||0)+(Number(effects.strength)||0);battle.dexterity=(Number(battle.dexterity)||0)+(Number(effects.dexterity)||0);if(effects.weak&&battle.enemy)trackStatusValue(battle.enemy,"weak",(Number(battle.enemy.weak)||0)+effects.weak,"Святилище");C.markOpeningApplied(map,node,ctx);}
+ if(adventure?.extraDraw&&c.hand.length<10)drawCards(1);
+ const seal=campaignSeal(c,battle.enemies.find(e=>e.type==="boss"&&e.alive&&e.hp>0));
+ if(seal)logCombatEvent("Печать «"+seal.name+"» · "+seal.hint,"#efd08a");
  if(adventure?.openingBlock)battle.cardBlock+=adventure.openingBlock;
  if(flight.goal){
   const g=flight.goal,limit=({swift:3,potionless:0,guard_master:1,vitality:20,rescue:5})[g.id];
@@ -1877,7 +1904,7 @@ function applyLivingTrialOpening(c,prepared){
   battle.prisonerRescue=g.id==="rescue";
  }
  if(flight.goal)logCombatEvent("Цель пути · "+flight.goal.description,"#e6b978");
- if(adventure?.sources?.length)logCombatEvent("Последствия маршрута: "+adventure.sources.map(x=>({artifact:"ноша",debt:"долг",pursuer:"преследователь","smith-guard":"подготовка","smith-edge":"заточка","lira-deal":"сделка"}[x]||"испытание")).join(", "),"#d3a1de");
+ if(adventure?.sources?.length)logCombatEvent("Последствия маршрута: "+adventure.sources.map(x=>({curse:adventure.curseName,artifact:"ноша",debt:"долг",pursuer:"преследователь","smith-guard":"подготовка","smith-edge":"заточка","lira-deal":"сделка"}[x]||"испытание")).join(", "),"#d3a1de");
  if(effects?.guardianHpMultiplier<1)logCombatEvent("Печати ослабили хранителя · здоровье −"+Math.round((1-effects.guardianHpMultiplier)*100)+"%","#e6b978");
  if((battle.enemies||[]).some(x=>x.livingEcho))logCombatEvent("Эхо отражения · новая тактика противника","#d3a1de");
  if(effects?.weak)planEnemyIntents();
@@ -2411,7 +2438,7 @@ function beginExpeditionBattle(plan,voiceFresh=false){
    description="Среди обломков скрыт клад. Можно забрать содержимое или оставить его и продолжить путь.";
    choices='<button type="button" class="tb-event-choice" data-expedition-node-action="claim">Открыть клад · забрать награду</button><button type="button" class="tb-event-choice" data-expedition-node-action="leave">Оставить клад</button>';
   }else if(node.type==="cache"){
-   title=node.livingVictory||node.livingAdventure?"Скрытый тайник":"Тайник снабжения";
+   title=node.vaultName?node.vaultName:node.livingVictory||node.livingAdventure?"Скрытый тайник":"Тайник снабжения";
    description=node.livingVictory||node.livingAdventure?"Гарантированно 6 ядер монстра, повышенные серебро и опыт. Без дополнительного боя.":"За осыпавшейся кладкой спрятаны припасы. Можно забрать содержимое или не задерживаться.";
    choices='<button type="button" class="tb-event-choice" data-expedition-node-action="claim">Забрать припасы</button><button type="button" class="tb-event-choice" data-expedition-node-action="leave">Оставить тайник</button>';
   }else if(node.type==="merchant"){
@@ -3233,6 +3260,8 @@ function beginStage(){
   const body=panel.querySelector("section");
   let defend=!fatalBoss&&loss>0,view=0;
   const councilBoss=targets.find(enemy=>enemy.type==="boss");
+  const counter=campaignSeal(c,councilBoss);
+  const sealMarkup=counter?'<p><b>Печать «'+esc(counter.name)+'»</b> · '+(councilBoss.sealBroken?'разбита':esc(counter.hint)+'. Две карты подряд за один ход. Вторая стоит энергию. Завершающая атака должна попасть по боссу. Срабатывает один раз за бой.')+'</p>':"";
   const bossHabit=councilBoss&&bossReactionGuide(councilBoss),bossHabitMarkup=bossHabit?'<p><b>'+esc(bossHabit.name)+'</b> · '+esc(bossHabit.hint)+'</p>':"";
   const pet=commandPet(c);
   const petHint=pet&&!pet.alternate&&window.TowerboundLivingCombatRules?.FAMILIAR_REACTIONS?.[pet.id],locHint=battle.chapterEnvironment?.locationTactic&&!battle.chapterEnvironment.locationUsed&&window.TowerboundLivingChapters?.LOCATION_TACTICS?.[battle.chapterEnvironment.locationTactic];
@@ -3242,7 +3271,7 @@ function beginStage(){
   const potionInfo=combatManeuversEnabled(c)?'<p>Прямой урон ≈'+total+' · поглощение ≈'+Math.max(0,total-loss)+'<br>Зелье · '+esc(potionState)+'</p>':"";
   const guardGuide=combatManeuversEnabled(c)?'<p><b>Контратака · '+(Number(battle.guardRiposteSpentRound)===Number(battle.round)?"использована":Number(battle.guardRiposteRound)===Number(battle.round)?"готова":"нужна платная защита")+'</b> · Полностью поглоти удар бронёй карт, чтобы ответить атакующему (раз за раунд). Не складывается с парированием. Неизрасходованная энергия: переносится 1 на следующий ход.</p>':"";
   const pressureGuide=combatManeuversEnabled(c)?'<p><b>'+esc(stanceText(target))+'</b> '+(target.type==="boss"?"После разлома босс один раунд защищён от нового разлома.":"Платная атака даёт 1 пробой, за 2+ энергии — 2. Разрушитель наносит тяжёлой атакой ещё 1. При пробое враг пропускает действие и в следующем раунде получает на 30% больше урона.")+'</p>':"";
-  const bossGuide=councilBoss?'<details><summary>Как победить босса: фазы, разлом и срок</summary>'+bossHabitMarkup+'<p>Разлом: нанеси '+Math.ceil(Math.max(1,councilBoss.maxHp)*.2)+' урона здоровью босса за один ход (20% макс. ОЗ). Полная шкала оглушает на следующий ход врага. После каждого хода шкала сбрасывается. Оглушение и броня не отменяют смертельную ярость.</p><p>На 70% ОЗ появятся 2 прислужника, на 30% — сокрушительный удар и слабость, на 10% — финальная фаза со сроком '+Math.max(1,Number((balance.bosses.phases||[]).find(p=>p.phase===4)?.player_turn_deadline??4))+' хода. На 16-м ходе босса герой погибает, даже если босс оглушён. Победи до срабатывания ярости.</p></details>':"";
+  const bossGuide=councilBoss?'<details><summary>Как победить босса: фазы, разлом и срок</summary>'+sealMarkup+bossHabitMarkup+'<p>Разлом: нанеси '+Math.ceil(Math.max(1,councilBoss.maxHp)*.2)+' урона здоровью босса за один ход (20% макс. ОЗ). Полная шкала оглушает на следующий ход врага. После каждого хода шкала сбрасывается. Оглушение и броня не отменяют смертельную ярость.</p><p>На 70% ОЗ появятся 2 прислужника, на 30% — сокрушительный удар и слабость, на 10% — финальная фаза со сроком '+Math.max(1,Number((balance.bosses.phases||[]).find(p=>p.phase===4)?.player_turn_deadline??4))+' хода. На 16-м ходе босса герой погибает, даже если босс оглушён. Победи до срабатывания ярости.</p></details>':"";
   function draw(){
    panel.querySelectorAll("nav button").forEach((b,i)=>b.setAttribute("aria-pressed",String(i===view)));
    if(view===0){
@@ -7190,7 +7219,7 @@ function enemyTurnActual(enemy){
   const generators=Array.isArray(upgradedGenerators)?upgradedGenerators:Array.isArray(card.generateCards)?card.generateCards:(card.generate?[{id:card.generate,count:1}]:[]);for(const spec of generators){const amount=Math.max(0,Math.floor(Number(spec?.count)||0));for(let n=0;n<amount;n++){const generated=createCardInstance(spec.id);if(!generated)continue;if(c.run.stage?.autoReplay)generated.autoTemporary=true;if(!window.TowerboundRunDeck?.addTemporary(c,generated,"generated")){notify("Лимит созданных карт: 6 активных");break;}}}
   // Only after a real paid card was accepted and its own outcomes settled.
   // Never react to previews, free cards, charged spells, or enemy actions.
-  if(battle&&!prepaid){const action={kind:playedKind,cost,connected:cardHitConnected,previousKind:battle.turnCards?.at(-2)};const locationUsed=applyLocationCardAction(c,action,target),petUsed=applyFamiliarCardAction(c,action);if(locationUsed||petUsed)planEnemyIntents();}
+  if(battle&&!prepaid){const action={kind:playedKind,cost,connected:cardHitConnected,previousKind:battle.turnCards?.at(-2)};const locationUsed=applyLocationCardAction(c,action,target),petUsed=applyFamiliarCardAction(c,action);const sealUsed=applyBossSeal(c,action,pressureHits);if(locationUsed||petUsed||sealUsed)planEnemyIntents();}
   if(battle)battle.actionDamageLedger={}; // Next preview starts a fresh action.
   finishCardHistory(cardHistoryFrame);
   if(killed&&battle){if(battle.guildRaid){finishGuildRaid();return;}finishCurrentEnemy();if(!battle)return;}

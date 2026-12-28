@@ -90,6 +90,53 @@
     // resolve its second fight. Do not promise debt on a terminal cache.
     return downstream(m,n,x=>x.routeId!=='swift'&&(['battle','elite'].includes(x.type)||x.type==='event'&&x.eventKind==='destroy_portal'));
   }
+  const VAULTS=[
+    ['Звон под пеплом','Под ногами звенит погребальный колокол. Сбей золу с языка колокола, и откроется крипта.','Крипта звонаря'],
+    ['Голодное зеркало','Твоё отражение протягивает ладонь. Коснись стекла, чтобы увидеть лестницу за стеклом.','Зал двойников'],
+    ['Сад без солнца','В щели пробился белый корень. Прижми его камнем, чтобы распахнуть потайную дверь.','Сад костей']
+  ];
+  const CURSES={
+    fang:['Стеклянный клык','Здоровье врагов −8%, урон +7%',.92,1.07],
+    bell:['Немой колокол','Урон врагов −8%, здоровье +10%',1.1,.92],
+    eye:['Глаз пророка','Добор 1 карты в начале боя, урон врагов +8%',1,1.08]
+  };
+  function activeCurse(s){
+    const r=s?.curse;
+    return r&&Object.hasOwn(CURSES,r.id)&&s.decisions.some(d=>d.nodeId===r.sourceId&&d.kind==='vault'&&d.action==='adv:bind-'+r.id)?CURSES[r.id]:null;
+  }
+  function applyCurse(s,result){
+    const relic=activeCurse(s);
+    if(relic){
+      result.hpMultiplier*=relic[2];result.damageMultiplier*=relic[3];
+      if(s.curse.id==='eye')result.extraDraw=1;
+      result.curseName=relic[0];result.sources.push('curse');
+    }
+    result.hpMultiplier=Math.round(Math.min(1.2,Math.max(.9,result.hpMultiplier))*1000)/1000;
+    result.damageMultiplier=Math.round(Math.min(1.15,Math.max(.9,result.damageMultiplier))*1000)/1000;
+    return result;
+  }
+  const SIGILS={
+    'abyss-queen':['Отлив','defense','attack','draw'],
+    'ash-patriarch':['Пепельный обет','attack','defense','weak'],
+    'bone-colossus':['Трещина в кости','attack','attack','block'],
+    'ice-abbot':['Оттепель','defense','defense','draw'],
+    'mirror-executioner':['Обратный удар','defense','attack','weak'],
+    'root-titan':['Перерубленный корень','attack','defense','draw'],
+    'soul-devourer':['Возвращение душ','attack','attack','weak'],
+    'void-hunter-boss':['Заслон','defense','defense','block'],
+    'crimson-regent':['Сломанная корона','attack','defense','block'],
+    'heart-of-tower':['Сбой ритма','defense','attack','block']
+  };
+  function bossSeal(id){
+    const gate=/^warden-(2\d|3\d)$/.exec(id);
+    const row=gate?Object.values(SIGILS)[Number(gate[1])%10]:Object.hasOwn(SIGILS,id)?SIGILS[id]:null;
+    if(!row)return null;
+    const [name,first,last,reward]=row,kind=k=>k==='attack'?'атака':'защита';
+    return {name,first,last,reward,hint:kind(first)+' → '+kind(last)+' · '+({block:'блок 8% макс. ОЗ',draw:'добор 1 карты',weak:'слабость босса +1'})[reward]};
+  }
+  function breaksSeal(seal,action){
+    return !!seal&&action?.previousKind===seal.first&&action.kind===seal.last&&action.cost>0&&(action.kind!=='attack'||!!action.connected);
+  }
   function makeOffer(m,n,c){
     const s=state(m);
     if(!s||!eligible(n)||s.decisions.some(d=>d.nodeId===n.id))return null;
@@ -99,6 +146,16 @@
     if(allowed('debt')&&s.debt&&(shrine||type==='merchant'))return panel('debt','Долг сундуку','Погаси долг сейчас или выдержи ещё '+s.debt.remaining+' боя (включая финал).',[choice('debt-pay','Погасить долг',s.debt.amount)]);
     if(allowed('guide')&&s.guide?.remaining>0&&event)return panel('guide',s.guide.kind==='rescued'?'Спасённый проводник':'Новый проводник','Проводник знает обход и целебные травы.',[choice('guide-help','Последовать за проводником')]);
     if(allowed('hunt')&&s.hunt?.phase==='pursuing'&&(shrine||type==='merchant')&&wallet(c)>=cost)return panel('hunt','Следы преследователя','Можно откупиться от местного дозорного.',[choice('hunt-hide','Скрыть следы',cost)]);
+    if(c?.features?.includes('vault')&&!s.curse&&!used('vault')){
+      if(n.livingAdventure&&n.vaultName&&type==='cache'&&s.decisions.some(d=>d.nodeId===n.livingAdventureFrom&&d.action==='adv:vault-door')){
+        const ids=Object.keys(CURSES),i=key(m,n,'pair')%ids.length;
+        return panel('vault',n.vaultName,'Вместо тайника можно взять один артефакт. Его сила и проклятие действуют до конца этажа, включая финал. Выбери один вариант.',[ids[i],ids[(i+1)%ids.length]].map(id=>choice('bind-'+id,CURSES[id][0]+' · '+CURSES[id][1])));
+      }
+      if(stage(m)>=5&&!used('vault-door')&&!n.livingAdventure&&!n.livingEvolution&&['treasure','cache','event'].includes(type)&&key(m,n,'door')%3===0&&forkTarget(m,n,s)){
+        const [title,story,room]=VAULTS[key(m,n,'room')%VAULTS.length];
+        return panel('vault-door',title,story+' Если откроешь дверь, пропустишь это событие и его награду. На следующем шаге выбери комнату или продолжай обычный маршрут.',[choice('vault-door','Открыть проход · '+room)]);
+      }
+    }
     if(allowed('cursed')&&['cache','treasure'].includes(type)&&!used('cursed')&&!s.debt&&debtCapacity(m,n)&&key(m,n,'cursed')%4===0)return panel('cursed','Сундук с клятвой','Возьми обычную добычу и серебро вперёд. Два следующих боя, включая финальный, несут долг; можно погасить его у торговца или в святилище.',[choice('cursed-open','Открыть с клятвой')]);
     if(allowed('blacksmith')&&type==='merchant'&&!s.pact&&!used('blacksmith'))return panel('blacksmith','Странствующий кузнец','Разовый обмен серебра на подготовку к следующему обычному бою.',[choice('smith-guard','Усилить защиту',cost,'Начальный блок: +4'),choice('smith-edge','Заточить оружие',cost,'Здоровье противников: −5%')]);
     if(type!=='event'&&type!=='merchant')return null;
@@ -131,7 +188,9 @@
     const fork=(kind,reason)=>{if(!s.pendingFork&&!s.used.includes('branch-created'))s.pendingFork={kind,reason,sourceId:n.id};};
     const pact=(kind,extra)=>{s.pact={kind,sourceId:n.id,...extra};};
     const id=action.slice(4), guide=()=>giveGuide(s,n,id.startsWith('lira')?'lira':id.startsWith('rival')?'rival':'class');
-    if(id==='artifact-carry')s.burden={sourceId:n.id};
+    if(id==='vault-door')fork('vault',VAULTS[key(m,n,'room')%VAULTS.length][2]);
+    else if(id.startsWith('bind-'))s.curse={id:id.slice(5),sourceId:n.id};
+    else if(id==='artifact-carry')s.burden={sourceId:n.id};
     else if(id==='artifact-deliver'){s.burden=null;effects.grantReward='cache';}
     else if(id==='cursed-open'){effects.silverDelta=currency(m);effects.grantReward=n.type;s.debt={amount:currency(m),remaining:2,originId:n.id};}
     else if(id==='debt-pay')s.debt=null;
@@ -175,11 +234,12 @@
     const s=state(m),src=node(m,m?.currentNodeId);
     if(!s?.pendingFork||m.completed||!src||src.status!=='cleared'||s.used.includes('branch-created')||s.used.length>=LIMIT)return {changed:false,branch:null};
     const origin=forkTarget(m,src,s);    if(!origin)return {changed:false,branch:null};
-    const pending=s.pendingFork, mapKind={cache:['cache','Скрытый тайник',1,0,2],passage:['passage','Тихий проход',0,0,0],healing:['event','Целебный источник',1,1,1],elite:['elite','Вызов странника',4,2,3]},def=mapKind[pending.kind];
+    const pending=s.pendingFork, mapKind={vault:['cache','Тайная комната',1,0,2],cache:['cache','Скрытый тайник',1,0,2],passage:['passage','Тихий проход',0,0,0],healing:['event','Целебный источник',1,1,1],elite:['elite','Вызов странника',4,2,3]},def=mapKind[pending.kind];
     if(!def)return {changed:false,branch:null};
     const id='adventure-'+src.id;
     if(node(m,id))return {changed:false,branch:null};
     const x={...origin,id,type:def[0],label:def[1]+' · '+pending.reason,eventKind:pending.kind==='healing'?'healing':null,reward:{xp:def[3],loot:def[4]},risk:def[2],livingAdventure:true,livingAdventureFrom:src.id,livingOrigin:origin.id,livingWorld:'both',status:'locked',position:{...origin.position},next:origin.next.slice()};
+    if(pending.kind==='vault')x.vaultName=pending.reason;
     m.nodes.push(x);src.next.push(id);
     m.discovered=Array.from(new Set([...(m.discovered||[]),id]));
     s.pendingFork=null;s.used.push('branch-created');
@@ -191,16 +251,14 @@
     if(!s||!n||n.id!==m.currentNodeId||n.status!=='current')return result;
     if(n.type==='boss'){
       if(s.debt?.remaining>0){result.damageMultiplier=1.05;result.sources.push('debt');}
-      return result;
+      return applyCurse(s,result);
     }
     if(!eligible(n)||!(['battle','elite'].includes(n.type)||n.type==='event'&&n.eventKind==='destroy_portal'))return result;
     if(s.burden){result.hpMultiplier*=1.06;result.sources.push('artifact');}
     if(s.debt?.remaining>0){result.damageMultiplier*=1.05;result.sources.push('debt');}
     if(s.hunt?.phase==='pursuing'&&s.hunt.remaining===0){result.hpMultiplier*=1.08;result.damageMultiplier*=1.05;result.sources.push('pursuer');}
     if(s.pact){result.hpMultiplier*=s.pact.hpMultiplier||1;result.damageMultiplier*=s.pact.damageMultiplier||1;result.openingBlock=Math.min(6,Math.max(0,Number(s.pact.block)||0));result.sources.push(s.pact.kind);}
-    result.hpMultiplier=Math.round(Math.min(1.2,Math.max(.9,result.hpMultiplier))*1000)/1000;
-    result.damageMultiplier=Math.round(Math.min(1.15,Math.max(.9,result.damageMultiplier))*1000)/1000;
-    return result;
+    return applyCurse(s,result);
   }
   function complete(m,input,detail={}){
     const n=node(m,input),s=state(m);
@@ -226,6 +284,7 @@
   function finishFloor(m,actualBattle=true){
     const s=state(m);if(!s||!m.completed)return [];
     const notices=[];
+    if(s.curse){s.curse=null;notices.push('Проклятие артефакта снято.');}
     if(s.burden){notices.push('Артефакт не доставлен: святилище осталось позади, награда утрачена.');s.burden=null;}
     if(s.debt){if(actualBattle)s.debt.remaining--;notices.push(s.debt.remaining<=0?'Обет сундуку выполнен: два усиленных боя пройдены.':'Обет сундуку истёк вместе с этажом; оставалось боёв: '+s.debt.remaining+'.');s.debt=null;}
     if(s.pact?.negative){notices.push('Сделка с Лирой завершилась на финале этажа.');s.pact=null;}
@@ -234,6 +293,7 @@
   function describe(m,choices,c){
     const s=state(m);if(!s)return {notices:[],previews:[],fragmentIds:[],realmLocked:false};
     const notices=[];
+    const relic=activeCurse(s);if(relic)notices.push(relic[0]+' до конца этажа · '+relic[1]);
     const prep=m.living.combat?.pending;if(prep?.sealCount)notices.push('Ослабление хранителя: −'+(prep.sealCount*5)+'% здоровья');if(prep?.ambush)notices.push('Засада: +6 блока в следующем бою');if(prep?.shrine)notices.push('Благословение: '+({strength:'сила +1',dexterity:'ловкость +1',draw:'добор 1 карты',block:'+6 блока',weak:'слабость 1'}[prep.shrine.effect]||'подготовка')+' в следующем бою');
     if(s.burden)notices.push('Артефакт: донести до святилища'+(!downstream(m,node(m,m.currentNodeId)||m.start,shrineNode)?' · далее нет святилища, ноша будет утрачена на финале':''));
     if(s.debt)notices.push('Долг: '+s.debt.amount+' серебра · '+s.debt.remaining+' боёв (+5% урон врагов, включая финал)');
@@ -284,5 +344,6 @@
     if(Number(maxHp)>0)c.run.playerHp=Math.min(maxHp,Math.max(1,Number(c.run.playerHp)||1)+Math.round(maxHp*.25*boost));
     return 'Семь печатей завершены · голос освобождён, восстановлено до '+Math.round(25*boost)+'% ОЗ.';
   }
-  return Object.freeze({VERSION,ensure,realmAllowed,offer,resolve,complete,frontier,isAvailable,battlePlan,finishFloor,describe,riddleAnswer,getLoreFragments,recordLoreFragment,storyView,chooseStory,finishStory});
+  return Object.freeze({VERSION,bossSeal,breaksSeal,ensure,realmAllowed,offer,resolve,complete,frontier,isAvailable,battlePlan,finishFloor,describe,riddleAnswer,getLoreFragments,recordLoreFragment,storyView,chooseStory,finishStory});
 });
+
