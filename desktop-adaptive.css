@@ -233,3 +233,87 @@
  html body #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-hero-roster .tb-hero-slot{max-width:none!important;min-height:118px!important;justify-self:stretch!important}
  html body #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-hero-roster .tb-hero-slot-art{width:86px!important;height:86px!important}
 }
+/* Desktop social detail routes are documents, not enlarged phone mockups.
+   The 3-column Community dashboard remains wide. Baked reference art must
+   retain its own aspect ratio instead of being forced into a short banner. */
+@layer citadel{
+ @media(min-width:900px) and (hover:hover) and (pointer:fine){
+  html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab]:not([data-soc-tab="home"]){
+   width:min(940px,calc(100vw - 64px))!important;max-width:940px!important;margin:10px auto 0!important;align-self:flex-start!important;
+  }
+  html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab]:not([data-soc-tab="home"])>main{
+   width:100%!important;max-width:100%!important;padding-inline:14px!important;
+  }
+  html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab]:not([data-soc-tab="home"]) .cit-head{
+   width:100%!important;max-width:100%!important;margin-inline:auto!important;
+  }
+  html body #socPanel#socPanel#socPanel[data-tab="duels"] .tbct-social-pane .tbct-tavern-hero.tbct-ref-tavern{
+   width:min(100%,760px)!important;max-width:760px!important;aspect-ratio:621/317!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0 auto 10px!important;
+  }
+  html body #socPanel#socPanel#socPanel[data-tab="guild"] .tbct-social-pane :is(.tbct-guild-hall,.tbct-raid-scene):not(.tbct-ref-boss){
+   width:min(100%,780px)!important;max-width:780px!important;aspect-ratio:16/9!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0 auto 10px!important;
+  }
+ }
+}
+@media(min-width:900px) and (hover:hover) and (pointer:fine){
+ html body #socPanel#socPanel#socPanel[data-tab="duels"] .tbct-social-pane .tbct-tavern-hero.tbct-ref-tavern{
+  width:min(100%,760px)!important;max-width:760px!important;aspect-ratio:621/317!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0 auto 10px!important;
+ }
+ html body #socPanel#socPanel#socPanel[data-tab="guild"] .tbct-social-pane :is(.tbct-guild-hall,.tbct-raid-scene):not(.tbct-ref-boss){
+  width:min(100%,780px)!important;max-width:780px!important;aspect-ratio:16/9!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0 auto 10px!important;
+ }
+ html body #socPanel#socPanel#socPanel[data-tab="guild"] .tbct-social-pane[data-guild-view="boss"]{max-width:780px!important;width:100%!important;margin:0 auto!important}
+ html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab="pass"] .tb-pass-exact-page{width:min(100%,790px)!important;max-width:790px!important;margin-inline:auto!important;align-self:center!important}
+ html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab="leaderboard"]>main{width:min(100%,860px)!important;max-width:860px!important;margin:0 auto!important}
+ html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab="endgame"] .egc-exact,html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab="tower"] .egc-exact{width:min(100%,760px)!important;max-width:760px!important;margin:0 auto!important}
+ html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab="duels"] .tbct-social-pane,html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab="guild"] .tbct-social-pane{max-width:860px!important;width:100%!important;margin:0 auto!important}
+}
+@media(min-width:900px) and (hover:hover) and (pointer:fine){
+ /* Keep the tavern/hall present without using the user's entire vertical
+    scroll area: landscape desktop presents the artwork alongside the list. */
+ html body #socPanel#socPanel#socPanel[data-tab="duels"] .tbf-wrap.tbct-social-pane{
+  display:grid!important;grid-template-columns:minmax(0,.83fr) minmax(0,1.17fr)!important;grid-auto-rows:min-content!important;column-gap:12px!important;row-gap:8px!important;align-items:start!important;align-content:start!important;
+ }
+ html body #socPanel#socPanel#socPanel[data-tab="duels"] .tbf-wrap.tbct-social-pane>.tbct-tavern-hero{
+  grid-column:1!important;grid-row:1/span 5!important;align-self:start!important;width:100%!important;max-width:none!important;margin:0!important;
+ }
+ html body #socPanel#socPanel#socPanel[data-tab="duels"] .tbf-wrap.tbct-social-pane>:not(.tbct-tavern-hero){grid-column:2!important;width:100%!important;min-width:0!important;max-width:none!important;margin-inline:0!important}
+ html body #socPanel#socPanel#socPanel[data-tab="guild"] .tbg-shell.tbct-social-pane:has(>.tbct-guild-hall){
+  display:grid!important;grid-template-columns:minmax(0,.83fr) minmax(0,1.17fr)!important;grid-auto-rows:min-content!important;column-gap:12px!important;row-gap:8px!important;align-items:start!important;align-content:start!important;
+ }
+ html body #socPanel#socPanel#socPanel[data-tab="guild"] .tbg-shell.tbct-social-pane>.tbct-guild-hall{
+  grid-column:1!important;grid-row:1/span 5!important;align-self:start!important;width:100%!important;max-width:none!important;margin:0!important;
+ }
+ html body #socPanel#socPanel#socPanel[data-tab="guild"] .tbg-shell.tbct-social-pane:has(>.tbct-guild-hall)>:not(.tbct-guild-hall){grid-column:2!important;width:100%!important;min-width:0!important;max-width:none!important;margin-inline:0!important}
+}
+@media(min-width:900px) and (hover:hover) and (pointer:fine){
+ /* Guild raid: original boss art and live HP/action side by side,
+    rather than an 800px-wide painted attack button. */
+ html body #socPanel#socPanel#socPanel[data-tab="guild"] .tbct-social-pane[data-guild-view="boss"] .tbct-raid-card{
+  display:grid!important;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)!important;gap:12px!important;align-items:center!important;padding:8px!important;width:100%!important;margin:0 auto 10px!important;
+ }
+ html body #socPanel#socPanel#socPanel[data-tab="guild"] .tbct-social-pane[data-guild-view="boss"] .tbct-raid-scene.tbct-ref-boss{
+  width:100%!important;max-width:none!important;aspect-ratio:621/405!important;min-height:0!important;height:auto!important;max-height:none!important;margin:0!important;
+ }
+ html body #socPanel#socPanel#socPanel[data-tab="guild"] .tbct-social-pane .tbct-boss-status{
+  display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:stretch!important;gap:10px!important;padding:8px!important;min-width:0!important;
+ }
+ html body #socPanel#socPanel#socPanel[data-tab="guild"] .tbct-social-pane .tbct-boss-status .tbct-attack-cta{width:min(310px,100%)!important;max-width:310px!important;aspect-ratio:507/164!important;height:auto!important;min-height:64px!important;margin:0 auto!important}
+ html body #socPanel#socPanel#socPanel[data-tab="guild"] .tbct-social-pane .tbct-guild-nav{max-width:620px!important;width:100%!important;margin:0 auto!important}
+ html body #socPanel#socPanel#socPanel[data-tab="guild"] .tbct-social-pane .tbct-guild-nav button:nth-child(-n+3){max-width:160px!important;justify-self:center!important;width:100%!important;aspect-ratio:190/114!important;height:auto!important}
+ html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-character>img.tb-rank-body{
+  width:100%!important;height:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center bottom!important;transform:none!important;
+ }
+ html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-cit-rank-podium{height:clamp(240px,33vh,330px)!important}
+ html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-cit-rank-table{padding-inline:24px!important}
+ html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-row{grid-template-columns:37px 43px minmax(0,1fr) minmax(95px,auto)!important;padding:4px 8px!important}
+ html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-value{width:auto!important;min-width:90px!important;max-width:none!important;overflow:visible!important;text-overflow:clip!important;font-size:16px!important;text-align:right!important}
+}
+@layer citadel{
+ @media(min-width:900px) and (hover:hover) and (pointer:fine){
+  html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-character>img.tb-rank-body{transform:none!important;object-fit:contain!important;object-position:center bottom!important;height:100%!important;width:100%!important}
+  html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-cit-rank-table{padding-inline:24px!important}
+  html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-row{grid-template-columns:37px 43px minmax(0,1fr) minmax(95px,auto)!important;padding:4px 8px!important}
+  html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-value{width:auto!important;min-width:90px!important;max-width:none!important;overflow:visible!important;text-overflow:clip!important;font-size:16px!important;text-align:right!important}
+ }
+}

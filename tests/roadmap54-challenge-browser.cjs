@@ -26,7 +26,7 @@ try{for(const kind of process.env.TB_MODIFIER_BROWSER==='chromium'?[chromium]:[c
    try{await loc.tap({timeout:5000});}catch(err){console.error('Challenge tap intercepted',await loc.evaluate(hit).catch(()=>null));throw err;}
  };
  const initial=await main(),start=panel.locator('[data-eg="challenge-start"][data-mode="iron"]');await start.scrollIntoViewIfNeeded();const box=await start.boundingBox();assert.ok(box&&box.x>=0&&box.x+box.width<=441);
- await tap(start);const badge=page.locator('[data-endless-challenge-hud]');await badge.waitFor();assert.match(await badge.innerText(),/ЖЕЛЕЗНАЯ СТЕНА/);assert.match(await page.locator('.tb-no-potions').innerText(),/ЗЕЛЬЯ ЗАПРЕЩЕНЫ/);
+ await tap(start);const badge=page.locator('[data-endless-challenge-hud]');await badge.waitFor();assert.match(await badge.innerText(),/ЖЕЛЕЗНАЯ СТЕНА/);assert.match(await badge.innerText(),/без зелий/i);assert.equal(await page.locator('[data-battle-potion]:not(:disabled)').count(),0,'no usable potion control in challenge');
  const during=await main();assert.deepEqual(during,initial);
  await page.evaluate(()=>window.__challengeArenaQA.weaken());await tap(page.locator('[data-card-play="0"]'));await panel.waitFor({timeout:20000});assert.equal(await page.evaluate(()=>window.__challengeModeQA.read().records.iron),1);assert.deepEqual(await main(),initial);
  // Seed only synthetic next-floor index to reach the actual milestone on a real combat win.

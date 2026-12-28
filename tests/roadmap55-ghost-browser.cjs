@@ -21,7 +21,7 @@ const mod=path.resolve(__dirname,'../towerbound-friends.js');
     window.TowerboundCloud={signedIn:true,savesReady:true,refreshFromServer:async()=>{},get session(){return {user:{id:user}};},client:{rpc:async(name,args)=>{window.calls.push({name,args});if(name==='tb_friend_list')return {data:[{user_id:'b',nickname:'Friend B',since:'2026-12-23T00:00:00.123456Z'}]};if(name==='tb_friend_requests_list')return{data:{incoming:[],outgoing:[]}};if(name==='tb_friend_gift_inbox')return{data:[]};if(name==='tb_friend_run_ghost_list')return{data:{incoming:user==='a'?[row]:[],outgoing:[]}};return{data:true};}}};
     window.TowerboundRework={state:{characters:[{id:'hero'}],activeCharacterId:'hero'},friendRunGhostSummary:()=>summary};window.TowerboundToast=()=>{};
    });
-   await page.addScriptTag({path:mod});
+   await page.addScriptTag({path:path.resolve(__dirname,'../tower-dialog.js')});await page.addScriptTag({path:mod});
    try{
    await page.evaluate(()=>window.TowerboundFriends.open());
    const tab=page.locator('#socPanel [data-friends-tab="ghosts"]');
@@ -34,8 +34,8 @@ const mod=path.resolve(__dirname,'../towerbound-friends.js');
    assert.equal(await page.evaluate(()=>window.calls.some(x=>x.name.includes('publish'))),false);
    for(const locator of [share,revoke]){const box=await locator.boundingBox();assert(box&&box.height>=44&&box.x>=0&&box.x+box.width<=viewport.width+1);}
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile no horizontal overflow');
-   let prompt='';page.once('dialog',async d=>{prompt=d.message();await d.dismiss();});await share.tap();assert(prompt.includes('Friend B'));assert(!prompt.includes('secret'));assert.equal(await page.evaluate(()=>window.calls.some(x=>x.name.includes('publish'))),false);
-   page.once('dialog',d=>d.accept());await share.tap();await page.waitForFunction(()=>window.calls.some(x=>x.name==='tb_friend_run_ghost_publish'));
+   const dialog=page.locator('dialog.tb-scroll-dialog[open]');await share.tap();await dialog.waitFor();const prompt=await dialog.innerText();assert(prompt.includes('Friend B'));assert(!prompt.includes('secret'));await dialog.locator('.td-cancel').tap();await dialog.waitFor({state:'hidden'});assert.equal(await page.evaluate(()=>window.calls.some(x=>x.name.includes('publish'))),false);
+   await share.tap();await dialog.waitFor();await dialog.locator('.td-accept').tap();await dialog.waitFor({state:'hidden'});await page.waitForFunction(()=>window.calls.some(x=>x.name==='tb_friend_run_ghost_publish'));
    const args=await page.evaluate(()=>window.calls.find(x=>x.name==='tb_friend_run_ghost_publish').args);
    assert.deepEqual(args,{p_expected_user:'a',p_friend_id:'b',p_friend_since:'2026-12-23T00:00:00.123456Z',p_class_id:'assassin',p_level:12,p_event_floor:45,p_outcome:'defeat',p_heroic:false});
    assert(!(await page.locator('#socPanel').innerText()).includes('secret'));
