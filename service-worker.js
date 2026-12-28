@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1851';
+const CACHE = 'towerbound-v1852';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -264,7 +264,7 @@ const SHELL = [
   './roadmap10-reactions.css?v=2',
   './roadmap13-training.css?v=1674',
   './final-roster-home-map.css?v=2',
-  './final-profile-reconstruction.css?v=1675',
+  './final-profile-reconstruction.css?v=1852',
   './final-shop-account-lira.css?v=1',
   './final-community-reconstruction.css?v=1',
   './final-combat-reconstruction.css?v=1',
@@ -846,7 +846,7 @@ const SHELL = [
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',
   './approved-audit.js?v=1699',
-  './talent-schools.css?v=1698',
+  './talent-schools.css?v=1852',
   './pve-gestures.css?v=1803',
   './community-astral.css?v=1702',
   './portrait-fit.css?v=1',
@@ -873,7 +873,7 @@ const SHELL = [
   './lore-exact.css?v=1790',
   './progress-exact.css?v=1773',
   './discovery-book-ref.css?v=1790',
-  './character-deck-reference.css?v=1790',
+  './character-deck-reference.css?v=1852',
   './assets/ui/citadel.webp',
   './towerbound-friends.js?v=1821',
   './endgame-systems.js?v=1790',

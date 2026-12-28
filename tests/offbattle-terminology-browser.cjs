@@ -2,7 +2,7 @@
 // Native mobile journey, isolated test hero and mocked cloud responses (no real accounts).
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{chromium}=require('playwright');
 const {serverFor,setupPage,realTouch,realDock,localHero,dismissOrdinary}=require('./visual210-p2-native.cjs');
-const root=path.resolve(__dirname,'..'),src=fs.readFileSync(path.join(__dirname,'community-native-audit.cjs'),'utf8'),cloudBody='('+src.slice(src.indexOf('function fakeCloud(){'),src.indexOf('\n(async()=>')).trim()+')();';
+const root=path.resolve(__dirname,'..'),src=fs.readFileSync(path.join(__dirname,'community-native-audit.cjs'),'utf8'),cloudBody='('+src.slice(src.indexOf('function fakeCloud(){'),src.indexOf('\n(async()=>')).trim().replace('tb_guild_snapshot:guild','tb_hero_guild_snapshot:{...guild,members:guild.members.map(m=>({...m,character_id:m.user_id===uid?args.p_character_id:m.user_id+"-hero"}))}').replace('tb_guild_class_task_status:','tb_hero_guild_class_task_status:')+')();';
 (async()=>{
  const {server,url}=await serverFor(root);
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
@@ -14,12 +14,12 @@ const root=path.resolve(__dirname,'..'),src=fs.readFileSync(path.join(__dirname,
    await setupPage(page,{url,cloudBody,seed:2712});
    await localHero(page,{classId:'assassin',branch:'poison',level:35,name:'Тестовый герой',deck:true});
    await dismissOrdinary(page);
-   await nav('profile');await tap('.tb-sheet-tabs [data-tab="gear"]');await tap('.tb-forge-subnav-more>summary');await tap('.tb-forge-subnav [data-tab="merchant"]');
-   const merchant=page.locator('.tb-card-merchant-copy small').first();await merchant.waitFor();assert.match(await merchant.innerText(),/ОБЫЧНАЯ · (Убийца|ОБЩАЯ)/u);
+   await page.evaluate(()=>{const a=TowerboundBalanceQA.engine().state.account;a.tomeCopies={strike:2,assassin_poison_blade:1};});await nav('profile');await tap('.tb-sheet-tabs [data-tab="gear"]');await tap('.tb-forge-subnav-more>summary');await tap('.tb-forge-subnav [data-tab="merchant"]');
+   const archive=page.locator('details.tm-shop').filter({hasText:'Из томов'});await archive.waitFor();await tap('details.tm-shop:has-text("Из томов") > summary');const merchant=archive.locator('.tm-row small');await merchant.first().waitFor();const rows=await merchant.allTextContents();assert.ok(rows.some(x=>/Все классы · Обычная/i.test(x))&&rows.some(x=>/Убийца · Редкая/i.test(x)),JSON.stringify(rows));
    await nav('community');await tap('#socPanel [data-soc="open-friends"]');
    const friend=page.locator('.tbct-friend-details').first();await friend.waitFor();assert.match(await friend.innerText(),/Епископ · Мощь: 19\s230/u);
    await tap('#socPanel button[data-soc="home"]');await tap('#socPanel [data-soc="open-guild"]');
-   await tap('#socPanel [data-guild="tab"][data-tab="members"]');
+   await page.locator('#socPanel [data-guild-view="boss"]').waitFor();await tap('#socPanel [data-guild="tab"][data-tab="members"]');
    assert.match(await page.locator('.tbg-member').first().innerText(),/Убийца · уровень 55/u);
    await tap('#socPanel [data-guild="tab"][data-tab="tasks"]');
    await page.waitForFunction(()=>document.querySelectorAll('.tbg-rank[data-class-task]').length===7);

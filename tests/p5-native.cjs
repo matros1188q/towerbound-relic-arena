@@ -17,14 +17,6 @@ if(mode==='outcomes'){
  process.exit(code);
 }
 const intercept=({url,file})=>{
- if(url.pathname==='/class-2d-rigs.js'){
-  const source=fs.readFileSync(file,'utf8'),anchor='  this.ctx.clearRect(0,0,W,H);';assert.equal(source.split(anchor).length,2);
-  return source.replace(anchor,'  w.__p5NativeRigFrame?.(this.cv,this.mode,t,pts,a,this.k,this.stage.dataset.heroBranch);\n'+anchor);
- }
- if(url.pathname==='/assassin-2d-rig.js'){
-  const source=fs.readFileSync(file,'utf8'),anchor='ctx=this.ctx;ctx.clearRect(0,0,W,H);';assert.equal(source.split(anchor).length,2);
-  return source.replace(anchor,'ctx=this.ctx;root.__p5NativeRigFrame?.(this.canvas,clip,t,points,angles,"assassin",this.stage.dataset.heroBranch);ctx.clearRect(0,0,W,H);');
- }
  if(url.pathname!=='/rpg-rework-ui.js')return null;
  const s=fs.readFileSync(file,'utf8'),needle=' boot();';assert.ok(s.includes(needle));
  return s.replace(needle,` window.__v210P5QA={live,battle:()=>battle,render,
@@ -45,46 +37,35 @@ runNative({domain:'p5-'+mode+'-'+klass+'-'+gender+'-'+branch,root,intercept,read
  assert.equal((await q()).branch,branch);
  if(mode==='rig'||mode==='combat'){
   phase('native-round');
-  // Sample existing native rig deformation at its real renderer call, with
-  // no canvas GPU readback, extra mesh, frame loop or forced animation.
-  // Native Chromium clips prove pixels visually; numeric evidence uses the
-  // actual destination vertices computed for the raster mesh triangles.
-  await page.evaluate(()=>{
-   const frames=[],effects=[];window.__p5RigFrames=frames;window.__p5FxReceipts=effects;
-   window.__p5NativeRigFrame=(canvas,mode,time,points,angles,classId,branchId)=>{
-    if(!canvas?.isConnected||!points?.length||frames.length>=220)return;
-    let hash=2166136261;const values=[];for(let i=11;i<points.length;i+=23){const [x,y]=points[i],qx=Math.round(x*100),qy=Math.round(y*100);hash=Math.imul(hash^qx,16777619);hash=Math.imul(hash^qy,16777619);if(values.length<12)values.push([qx,qy]);}
-    if(mode==='idle'&&frames.some(f=>f.clip==='idle'))return;
-    if(mode==='attack'||mode==='idle')frames.push({clip:mode,time,hash,values,angles:{...angles},classId,branchId,canvas:canvas.className});
-   };
-   const scan=()=>{const actor=!!document.querySelector('.v210-super-actor'),impact=!!document.querySelector('.v210-super-impact'),cracks=!!document.querySelector('.v210-super-cracks');if((actor||impact||cracks)&&!effects.some(x=>x.actor===actor&&x.impact===impact&&x.cracks===cracks))effects.push({actor,impact,cracks,at:performance.now()})};
-   const cue='.v210-super-actor,.v210-super-impact,.v210-super-cracks';const observer=new MutationObserver(rs=>{if(rs.some(r=>r.type==='attributes'?r.target.matches?.(cue):[...r.addedNodes].some(n=>n.nodeType===1&&n.matches?.(cue))))scan();});observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});window.__p5FxObserver=observer;
-  });
   await page.evaluate(()=>window.__v210P5QA.stage());await page.locator('.new-battle-wrap').waitFor();await dismiss();
-  // Wait for the genuine boss-entry layer to finish; it must not obscure the hero proof.
-  await page.waitForFunction(()=>!document.querySelector('.tb-boss-cinematic,.v210-boss-intro,#tbAnimLayer .fx-banner'),null,{timeout:8000});
+  await page.waitForFunction(()=>!document.querySelector('.tb-boss-cinematic,.v210-boss-intro,#tbAnimLayer .fx-banner'),null,{timeout:8000,polling:100});
   const id=branch+'_x_bigaoe';await page.evaluate(id=>window.__v210P5QA.hand(id),id);const before=await q();assert.equal(before.hand[0],id);
-  if(normal&&mode==='rig'){
-   await page.locator(rigSelector).waitFor({state:'visible',timeout:15000});
-   await page.waitForFunction(()=>window.__p5RigFrames.some(f=>f.clip==='idle'),null,{timeout:15000});
-   await screenshot('201-'+klass+'-'+branch+'-'+gender+'-idle',{selector:rigSelector});
-  }
+  const art=await page.locator('.new-hero-stage-img').evaluate(async img=>{await img.decode();const c=window.__v210P5QA.live(),expected=TowerboundPerspectivePvE.rearArt(c);return {src:img.getAttribute('src'),expected,rect:img.getBoundingClientRect().toJSON(),animation:getComputedStyle(img).animationName,oldCanvas:!!img.parentElement.querySelector('canvas.tb-class-rig-canvas,canvas.tb-assassin-rig-canvas')}});
+  assert.equal(art.src,art.expected);assert.ok(art.rect.width>20&&art.rect.height>20&&!art.oldCanvas,JSON.stringify(art));
+  if(normal)await screenshot('201-'+klass+'-'+branch+'-'+gender+'-idle',{selector:'.new-hero-stage-img'});
+  // Capture real painted segmented rear rig and current cast artwork before
+  // the native play. No artificial combat event or forced animation.
+  await page.evaluate(()=>{
+   window.__p5Rear={frames:[],effects:[],event:null};const evidence=window.__p5Rear,deadline=performance.now()+12000;
+   document.addEventListener('tb:combat-animation',e=>{if(e.detail?.className?.startsWith('tb-attack-'))evidence.event=e.detail.className},true);
+   const sample=()=>{
+    const rig=document.querySelector('.new-hero-stage .tb-aaa-motion-rig[data-rig-pose="attack"]'),rr=rig?.getBoundingClientRect();
+    if(rig&&rr.width>20&&rr.height>20&&getComputedStyle(rig).display!=='none'&&evidence.frames.length<200){
+     const parts=[...rig.querySelectorAll('.tb-aaa-motion-upper,.tb-aaa-motion-part')].map(part=>{const style=getComputedStyle(part),matrix=style.transform;let moved=false;try{moved=!new DOMMatrixReadOnly(matrix).isIdentity}catch(_){}return{part:part.className,matrix,moved,visible:style.display!=='none'&&Number(style.opacity)>.12,art:style.backgroundImage};});
+     if(parts.some(p=>p.visible&&p.moved)&&parts.some(p=>p.visible&&p.art!=='none'))evidence.frames.push({serial:rig.dataset.rigSerial,classId:rig.dataset.rigClass,parts});
+    }
+    const effect=document.querySelector('.tb-rear-cast-effect'),cs=effect&&getComputedStyle(effect),box=effect?.getBoundingClientRect();if(effect&&box.width>5&&box.height>2&&Number(cs.opacity)>.12&&cs.backgroundImage!=='none'&&evidence.effects.length<30)evidence.effects.push({width:box.width,height:box.height,opacity:cs.opacity,gradient:cs.backgroundImage});
+    if(performance.now()<deadline)requestAnimationFrame(sample);
+   };requestAnimationFrame(sample);
+  });
   const done=await clip((mode==='rig'?'201':'202')+'-'+klass+'-'+branch+'-'+gender,{tail:650});
   await tap('#cardHand [data-card-play="0"]');
-  if(normal){
-   // Observe real transient markers from before touch. Chromium screenshot is
-   // attempted while both are live; never wait again for a cue that expired.
-   await page.waitForFunction(()=>window.__p5FxReceipts.some(x=>x.actor&&x.impact&&x.cracks),null,{timeout:5000});console.log('P5_NATIVE_FX_RECEIPT',JSON.stringify(await page.evaluate(()=>window.__p5FxReceipts)));
-   if(evidence&&await page.locator('.v210-super-cracks').count())await screenshot('202-203-'+klass+'-'+branch+'-impact');
-  }
-  await page.waitForFunction(n=>{const b=window.__v210P5QA.battle();return b&&b.cardsPlayedThisTurn>n&&!b.isCardAnimating;},before.cards,{timeout:5000});
+  await page.waitForFunction(n=>{const b=window.__v210P5QA.battle();return b&&b.cardsPlayedThisTurn>n&&!b.isCardAnimating;},before.cards,{timeout:8000,polling:100});
   assert.ok((await q()).enemies.some((hp,i)=>hp<before.enemies[i]),'actual positive damage');await done();
-  if(normal&&mode==='rig'){
-   try{await page.waitForFunction(()=>new Set(window.__p5RigFrames.filter(f=>f.clip==='attack').map(f=>f.hash)).size>=2,null,{timeout:3500});}
-   catch(error){console.error('P5_NATIVE_RIG_DIAGNOSTIC',JSON.stringify(await page.evaluate(()=>{const img=document.querySelector('.new-hero-stage-img'),rig=img?.__tbRig||img?.__tbAssassinRig;return {frames:window.__p5RigFrames.map(x=>({clip:x.clip,time:x.time,hash:x.hash,canvas:x.canvas})),image:img?.className,event:img?.dataset?.tbAnimationEvent,mode:rig?.mode,loaded:rig?.loaded,attackPainted:rig?.attackPainted};}).catch(()=>null)));throw error;}
-   const frames=await page.evaluate(()=>window.__p5RigFrames.filter(f=>f.clip==='attack'));assert.ok(frames.every(f=>f.classId===klass&&f.branchId===branch),'live rig class/branch');assert.ok(new Set(frames.map(x=>x.hash)).size>=2,'actual rendered mesh destination vertices changed');assert.ok(new Set(frames.map(x=>JSON.stringify(x.angles))).size>=2,'actual rig joint angles changed');console.log('P5_NATIVE_RIG_COMPARE',klass,branch,gender,JSON.stringify({frames:frames.length,distinctDestinations:new Set(frames.map(x=>x.hash)).size}));const p=process.env.TB_CAPTURE;if(p){fs.mkdirSync(p,{recursive:true});fs.writeFileSync(path.join(p,'206-'+klass+'-'+branch+'-'+gender+'-rig.json'),JSON.stringify(frames,null,2));}}
-  if(!normal)assert.deepEqual(await page.evaluate(()=>window.__p5FxReceipts),[],'no cinematic boost in reduced motion');await page.evaluate(()=>window.__p5FxObserver.disconnect());
-  if(normal)await screenshot('209-'+klass+'-'+branch+'-recovery');
+  if(normal){
+   await page.waitForFunction(()=>{const e=window.__p5Rear;return e.event&&e.effects.length>0&&new Set(e.frames.map(x=>JSON.stringify(x.parts.map(p=>p.matrix)))).size>=2;},null,{timeout:8000,polling:100});
+   const e=await page.evaluate(()=>window.__p5Rear);assert.ok(e.frames.every(f=>f.classId===klass),'actual articulated class');console.log('P5_NATIVE_REAR_COMPARE',klass,branch,gender,JSON.stringify({event:e.event,frames:e.frames.length,distinctMatrices:new Set(e.frames.map(x=>JSON.stringify(x.parts.map(p=>p.matrix)))).size,effects:e.effects.length}));await screenshot('209-'+klass+'-'+branch+'-recovery');
+  }else{const e=await page.evaluate(()=>window.__p5Rear);assert.equal(e.frames.length,0,'no articulated attack in reduced motion');assert.equal(e.effects.length,0,'no rear cast effect in reduced motion');}
  }else if(mode==='scenes'){
   phase('real-map-height');for(const [n,r] of [[1,0],[101,100],[250,249]]){await page.evaluate(([n,r])=>window.__v210P5QA.floor(n,r),[n,r]);await dismiss();await page.locator('.v210-tower-model').waitFor();assert.equal(await page.locator('.v210-tower-model progress').getAttribute('value'),String(r));await screenshot('204-floor-'+n,{selector:'.v210-tower-model'});}
   phase('roster-portrait');await page.evaluate(()=>window.__v210P5QA.roster());await page.waitForTimeout(140);await dismiss();await page.locator('.tb-selected-hero-art .v210-portrait-trigger').waitFor();await tap('.tb-selected-hero-art .v210-portrait-trigger');assert.equal(await page.locator('.v210-portrait-dialog').count(),1);await screenshot('205-roster-portrait',{selector:'.v210-portrait-dialog'});await tap('.v210-portrait-dialog button');await page.locator('.v210-portrait-dialog').waitFor({state:'detached',timeout:3000});

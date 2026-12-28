@@ -23,8 +23,8 @@ html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools
 html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools>.tb-tn-root-wrap .tb-tn-card-copy>small{font:11px/1.25 system-ui,sans-serif!important;color:#d9c5a5!important}
 .tb-tn-root-state{font:700 10px/1.1 system-ui,sans-serif;color:#d9be89;text-align:center}
 html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools>.tb-tn-search{flex:none!important;margin:0!important;padding:0!important;z-index:6!important}
-html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools>.tb-tn-search #talentTreeSearch{height:36px!important;min-height:36px!important;max-height:36px!important;font:13px/1.2 system-ui,sans-serif!important;background:#151219!important;border:1px solid #73573d!important}
-html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools>.tb-tn-search [data-tree-search-clear]{height:36px!important;min-height:36px!important;width:36px!important;min-width:36px!important;flex:0 0 36px!important}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools>.tb-tn-search #talentTreeSearch{height:44px!important;min-height:44px!important;max-height:44px!important;font:16px/1.2 system-ui,sans-serif!important;background:#151219!important;border:1px solid #73573d!important}
+html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-talent-schools>.tb-tn-search [data-tree-search-clear]{height:44px!important;min-height:44px!important;width:44px!important;min-width:44px!important;flex:0 0 44px!important}
 .tb-tn-school-headings,.tb-tn-school-columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:0}
 .tb-tn-school-headings{flex:0 0 auto;padding:0 1px}
 .tb-tn-school-head{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;min-height:49px;min-width:0;padding:4px 3px;text-align:center;border:1px solid color-mix(in srgb,var(--school-color) 66%,#15131a);border-radius:7px;background:linear-gradient(160deg,color-mix(in srgb,var(--school-color) 26%,#19151c),#17131d);color:var(--school-color)}

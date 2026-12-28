@@ -99,3 +99,14 @@ html body.rpg-open #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-dkx-refe
 @media(max-width:440px){
  html body.rpg-open #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-dkx-reference .tb-dkx-chooser>summary img{width:26px!important;height:26px!important;flex-basis:26px!important}
 }
+
+/* The small illustrated icon is not the touch target. Keep the approved
+   artwork and compact row, but give each real deck control a 44px hit area. */
+html body.rpg-open #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-dkx-reference .tb-dkx-head{
+ grid-template-columns:minmax(0,1.8fr) auto 44px minmax(0,1fr)!important;
+}
+html body.rpg-open #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-dkx-reference :is(.tb-dkx-chooser,.tb-dkx-menu,.tb-dkx-filter)>summary{
+ min-height:44px!important;box-sizing:border-box!important;
+}
+html body.rpg-open #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-dkx-reference .tb-dkx-menu>summary{min-width:44px!important}
+html body.rpg-open #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-dkx-reference .tb-dkx-filterbar{grid-template-columns:1fr 44px!important}

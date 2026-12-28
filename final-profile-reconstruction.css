@@ -222,3 +222,11 @@ html body #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-profile-content .tb-pro
 /* Approved portrait illustrations: fill the available frame without cutting wings or crown. */
 #tbRpg#tbRpg .tb-trail-art.is-portrait{background:#0b0b11}
 #tbRpg#tbRpg .tb-trail-art.is-portrait img{inset:0;width:100%!important;height:100%!important;object-fit:contain!important}
+
+/* The five existing bag filters keep their canonical labels and artwork.
+   Give the longer category names their share of the mobile row. */
+@media(max-width:440px){
+ html body.rpg-open #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-inventory .tb-inv-tabs{
+  grid-template-columns:minmax(44px,.8fr) minmax(0,1.25fr) minmax(0,1.15fr) minmax(0,1.1fr) minmax(44px,.8fr)!important;
+ }
+}
