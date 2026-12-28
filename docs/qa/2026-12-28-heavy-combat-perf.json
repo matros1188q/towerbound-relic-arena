@@ -1,0 +1,362 @@
+{
+  "base": "ded86da0e8c45ebabd237b9a8f0ccdec1853270c",
+  "fixture": "7 real enemies, 440×956 Chromium DPR1, three accepted cards per repeat, 2 repeats paired",
+  "baseline": {
+    "frames": {
+      "n": 115,
+      "p50": 50,
+      "p95": 366.7,
+      "p99": 900,
+      "max": 900,
+      "sum": 9999.7
+    },
+    "rendererMetrics": {
+      "LayoutCount": {
+        "n": 2,
+        "p50": 138,
+        "p95": 148,
+        "p99": 148,
+        "max": 148,
+        "sum": 286
+      },
+      "LayoutDuration": {
+        "n": 2,
+        "p50": 0.064,
+        "p95": 0.096,
+        "p99": 0.096,
+        "max": 0.096,
+        "sum": 0.16
+      },
+      "RecalcStyleCount": {
+        "n": 2,
+        "p50": 194,
+        "p95": 207,
+        "p99": 207,
+        "max": 207,
+        "sum": 401
+      },
+      "RecalcStyleDuration": {
+        "n": 2,
+        "p50": 2.343,
+        "p95": 2.906,
+        "p99": 2.906,
+        "max": 2.906,
+        "sum": 5.25
+      },
+      "ScriptDuration": {
+        "n": 2,
+        "p50": 0.476,
+        "p95": 0.607,
+        "p99": 0.607,
+        "max": 0.607,
+        "sum": 1.08
+      },
+      "TaskDuration": {
+        "n": 2,
+        "p50": 3.315,
+        "p95": 4.1,
+        "p99": 4.1,
+        "max": 4.1,
+        "sum": 7.42
+      }
+    },
+    "phases": {
+      "playCard": {
+        "n": 6,
+        "p50": 27.7,
+        "p95": 43.3,
+        "p99": 43.3,
+        "max": 43.3,
+        "sum": 185.6
+      },
+      "resolveCardPlay": {
+        "n": 6,
+        "p50": 57.5,
+        "p95": 351.8,
+        "p99": 351.8,
+        "max": 351.8,
+        "sum": 684.6
+      },
+      "render": {
+        "n": 6,
+        "p50": 170.4,
+        "p95": 615.5,
+        "p99": 615.5,
+        "max": 615.5,
+        "sum": 1682
+      },
+      "renderView": {
+        "n": 6,
+        "p50": 99.2,
+        "p95": 485.5,
+        "p99": 485.5,
+        "max": 485.5,
+        "sum": 1222.4
+      },
+      "battleScreen": {
+        "n": 6,
+        "p50": 2.2,
+        "p95": 37.2,
+        "p99": 37.2,
+        "max": 37.2,
+        "sum": 51.2
+      },
+      "renderHand": {
+        "n": 6,
+        "p50": 0.9,
+        "p95": 3.5,
+        "p99": 3.5,
+        "max": 3.5,
+        "sum": 8.5
+      },
+      "previewCardOutcome": {
+        "n": 12,
+        "p50": 0.6,
+        "p95": 2,
+        "p99": 2,
+        "max": 2,
+        "sum": 10.7
+      },
+      "enforceReadableText": {
+        "n": 6,
+        "p50": 4.2,
+        "p95": 8.6,
+        "p99": 8.6,
+        "max": 8.6,
+        "sum": 28.6
+      },
+      "flushCombatAnimations": {
+        "n": 6,
+        "p50": 32.9,
+        "p95": 60.2,
+        "p99": 60.2,
+        "max": 60.2,
+        "sum": 167.4
+      },
+      "scheduleCombatAnimations": {
+        "n": 6,
+        "p50": 0.1,
+        "p95": 0.1,
+        "p99": 0.1,
+        "max": 0.1,
+        "sum": 0.6
+      },
+      "cast": {
+        "n": 6,
+        "p50": 0.8,
+        "p95": 64.2,
+        "p99": 64.2,
+        "max": 64.2,
+        "sum": 105.2
+      },
+      "burst": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null,
+        "sum": 0
+      },
+      "perspectiveMount": {
+        "n": 6,
+        "p50": 59.8,
+        "p95": 303,
+        "p99": 303,
+        "max": 303,
+        "sum": 838.3
+      },
+      "renderWithScrollSave": {
+        "n": 6,
+        "p50": 169.6,
+        "p95": 614.9,
+        "p99": 614.9,
+        "max": 614.9,
+        "sum": 1678.3
+      }
+    }
+  },
+  "candidate": {
+    "frames": {
+      "n": 120,
+      "p50": 49.9,
+      "p95": 300,
+      "p99": 333.3,
+      "max": 566.6,
+      "sum": 8599.8
+    },
+    "rendererMetrics": {
+      "LayoutCount": {
+        "n": 2,
+        "p50": 81,
+        "p95": 89,
+        "p99": 89,
+        "max": 89,
+        "sum": 170
+      },
+      "LayoutDuration": {
+        "n": 2,
+        "p50": 0.054,
+        "p95": 0.058,
+        "p99": 0.058,
+        "max": 0.058,
+        "sum": 0.11
+      },
+      "RecalcStyleCount": {
+        "n": 2,
+        "p50": 146,
+        "p95": 149,
+        "p99": 149,
+        "max": 149,
+        "sum": 295
+      },
+      "RecalcStyleDuration": {
+        "n": 2,
+        "p50": 2.071,
+        "p95": 2.896,
+        "p99": 2.896,
+        "max": 2.896,
+        "sum": 4.97
+      },
+      "ScriptDuration": {
+        "n": 2,
+        "p50": 0.324,
+        "p95": 0.356,
+        "p99": 0.356,
+        "max": 0.356,
+        "sum": 0.68
+      },
+      "TaskDuration": {
+        "n": 2,
+        "p50": 2.799,
+        "p95": 3.815,
+        "p99": 3.815,
+        "max": 3.815,
+        "sum": 6.61
+      }
+    },
+    "phases": {
+      "playCard": {
+        "n": 6,
+        "p50": 33.2,
+        "p95": 212.3,
+        "p99": 212.3,
+        "max": 212.3,
+        "sum": 369.2
+      },
+      "resolveCardPlay": {
+        "n": 6,
+        "p50": 41.5,
+        "p95": 93.7,
+        "p99": 93.7,
+        "max": 93.7,
+        "sum": 301.7
+      },
+      "render": {
+        "n": 6,
+        "p50": 128.7,
+        "p95": 152.9,
+        "p99": 152.9,
+        "max": 152.9,
+        "sum": 790.9
+      },
+      "renderView": {
+        "n": 6,
+        "p50": 72.8,
+        "p95": 82.3,
+        "p99": 82.3,
+        "max": 82.3,
+        "sum": 452.1
+      },
+      "battleScreen": {
+        "n": 6,
+        "p50": 1.9,
+        "p95": 6.7,
+        "p99": 6.7,
+        "max": 6.7,
+        "sum": 18.3
+      },
+      "renderHand": {
+        "n": 6,
+        "p50": 0.9,
+        "p95": 1.9,
+        "p99": 1.9,
+        "max": 1.9,
+        "sum": 5.5
+      },
+      "previewCardOutcome": {
+        "n": 12,
+        "p50": 0.3,
+        "p95": 3.3,
+        "p99": 3.3,
+        "max": 3.3,
+        "sum": 11.1
+      },
+      "enforceReadableText": {
+        "n": 6,
+        "p50": 3.8,
+        "p95": 9.5,
+        "p99": 9.5,
+        "max": 9.5,
+        "sum": 31.2
+      },
+      "flushCombatAnimations": {
+        "n": 6,
+        "p50": 28.8,
+        "p95": 53.9,
+        "p99": 53.9,
+        "max": 53.9,
+        "sum": 161.3
+      },
+      "scheduleCombatAnimations": {
+        "n": 6,
+        "p50": 0.1,
+        "p95": 0.2,
+        "p99": 0.2,
+        "max": 0.2,
+        "sum": 0.5
+      },
+      "cast": {
+        "n": 6,
+        "p50": 0.8,
+        "p95": 30.1,
+        "p99": 30.1,
+        "max": 30.1,
+        "sum": 34.4
+      },
+      "burst": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null,
+        "sum": 0
+      },
+      "perspectiveMount": {
+        "n": 6,
+        "p50": 33.4,
+        "p95": 38.6,
+        "p99": 38.6,
+        "max": 38.6,
+        "sum": 210.2
+      },
+      "renderWithScrollSave": {
+        "n": 6,
+        "p50": 128,
+        "p95": 152.4,
+        "p99": 152.4,
+        "max": 152.4,
+        "sum": 787.3
+      }
+    }
+  },
+  "exact_geometry_equal": true,
+  "exact_receipts_equal": true,
+  "layout_counts_before": [
+    138,
+    148
+  ],
+  "layout_counts_after": [
+    81,
+    89
+  ]
+}

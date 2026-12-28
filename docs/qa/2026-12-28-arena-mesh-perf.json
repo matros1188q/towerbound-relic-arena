@@ -1,0 +1,95 @@
+{
+  "baseline": {
+    "frames": [
+      "dc36381f021878767c52a2525fc600153f892674b540eec5f9ebe6af8ec5ab94",
+      "fbd2a8f3c47d55d49a177879042af4a33ce0f4f99d501dc466eb3bb18251db58"
+    ],
+    "beforeCleanup": {
+      "createProgram": 2,
+      "createBuffer": 6,
+      "createTexture": 2,
+      "texImage2D": 2,
+      "bufferData:static": 4,
+      "bufferData:stream": 16,
+      "clear": 16,
+      "drawElements": 16
+    },
+    "afterCleanup": {
+      "createProgram": 2,
+      "createBuffer": 6,
+      "createTexture": 2,
+      "texImage2D": 2,
+      "bufferData:static": 4,
+      "bufferData:stream": 16,
+      "clear": 16,
+      "drawElements": 16
+    },
+    "contexts": 2,
+    "partySize": 512,
+    "cpuMs": 19.40000000037253,
+    "lost": true,
+    "fallbackPixels": "29e7743d773dfabd7879deb4cbb8c300c250f0d6a3a0923a9e075ee38a6007d3"
+  },
+  "candidate": {
+    "frames": [
+      "dc36381f021878767c52a2525fc600153f892674b540eec5f9ebe6af8ec5ab94",
+      "fbd2a8f3c47d55d49a177879042af4a33ce0f4f99d501dc466eb3bb18251db58"
+    ],
+    "beforeCleanup": {
+      "createProgram": 2,
+      "createBuffer": 6,
+      "createTexture": 2,
+      "texImage2D": 2,
+      "bufferData:static": 4,
+      "bufferData:stream": 2,
+      "bufferSubData": 16,
+      "clear": 16,
+      "drawElements": 16
+    },
+    "afterCleanup": {
+      "createProgram": 2,
+      "createBuffer": 6,
+      "createTexture": 2,
+      "texImage2D": 2,
+      "bufferData:static": 4,
+      "bufferData:stream": 2,
+      "bufferSubData": 16,
+      "clear": 16,
+      "drawElements": 16,
+      "deleteBuffer": 6,
+      "deleteTexture": 2,
+      "deleteProgram": 2
+    },
+    "contexts": 2,
+    "partySize": 512,
+    "cpuMs": 73,
+    "lost": true,
+    "fallbackPixels": "29e7743d773dfabd7879deb4cbb8c300c250f0d6a3a0923a9e075ee38a6007d3"
+  },
+  "softwareBaseline": {
+    "frames": [
+      "29e7743d773dfabd7879deb4cbb8c300c250f0d6a3a0923a9e075ee38a6007d3",
+      "bbdfc6e52f0bc8ed04fe37595619a62025ffe18f3826a6c41dbff6f164ba765f"
+    ],
+    "beforeCleanup": {},
+    "afterCleanup": {},
+    "contexts": 0,
+    "partySize": 320,
+    "cpuMs": 364.69999999925494,
+    "lost": false,
+    "fallbackPixels": null
+  },
+  "softwareCandidate": {
+    "frames": [
+      "29e7743d773dfabd7879deb4cbb8c300c250f0d6a3a0923a9e075ee38a6007d3",
+      "bbdfc6e52f0bc8ed04fe37595619a62025ffe18f3826a6c41dbff6f164ba765f"
+    ],
+    "beforeCleanup": {},
+    "afterCleanup": {},
+    "contexts": 0,
+    "partySize": 320,
+    "cpuMs": 169.09999999962747,
+    "lost": false,
+    "fallbackPixels": null
+  }
+}

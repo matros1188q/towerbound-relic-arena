@@ -110,22 +110,38 @@ function plateCenter(footX,actorWidth,plateWidth){
  const inset=Math.min(1,Math.max(0,width/2-half)),min=half+inset,max=width-half-inset;
  return Math.max(min,Math.min(max,Number.isFinite(footX)?footX:width/2));
 }
-function anchorEnemyPlate(actor){
- const plate=actor.querySelector('.tb-perspective-enemy-plate'),art=actor.querySelector('.new-enemy-img');if(!plate||!art)return;
- // Layout coordinates must not include the entrance/target animation's
- // transform. Otherwise a mid-animation measurement becomes a persistent
- // art height and every enemy snaps to a different size on the next render.
- const align=()=>{if(!actor.isConnected)return;const height=actor.offsetHeight,clearance=Math.min(30,Math.max(20,height*.2));setLayout(art,{top:clearance+'px',bottom:'auto',height:Math.max(15,height-clearance-5)+'px','object-position':'center bottom'});
+// Keep each geometry read phase free of style writes. On a dense encounter,
+// doing read/write/read/write for every actor forced a separate synchronous
+// layout for each portrait and again on its first frame. Same equations,
+// original portrait dimensions, hit boxes and foot/plate anchors.
+function alignEnemyPlates(actors){
+ const entries=[];
+ for(const actor of actors){
+  if(!actor.isConnected)continue;
+  const plate=actor.querySelector('.tb-perspective-enemy-plate'),art=actor.querySelector('.new-enemy-img');
+  if(!plate||!art)continue;
+  const height=actor.offsetHeight,clearance=Math.min(30,Math.max(20,height*.2));
+  entries.push({actor,plate,art,height,clearance});
+ }
+ for(const {art,height,clearance} of entries)setLayout(art,{top:clearance+'px',bottom:'auto',height:Math.max(15,height-clearance-5)+'px','object-position':'center bottom'});
+ const anchors=entries.map(({actor,plate,art})=>{
   const width=art.offsetWidth,artHeight=art.offsetHeight,bounds=silhouetteBounds(art)||{minX:0,maxX:1,minY:0,maxY:1,footX:.5};
   const ratio=art.naturalWidth&&art.naturalHeight?Math.min(width/art.naturalWidth,artHeight/art.naturalHeight):1;
   const w=art.naturalWidth?art.naturalWidth*ratio:width,h=art.naturalHeight?art.naturalHeight*ratio:artHeight;
   const x=art.offsetLeft+(width-w)/2,y=art.offsetTop+artHeight-h;
   const footX=x+w*bounds.footX,footY=y+h*bounds.maxY,headY=y+h*bounds.minY;
-  actor.style.setProperty('--tb-foot-x',footX+'px');actor.style.setProperty('--tb-foot-y',footY+'px');actor.style.setProperty('--tb-ring-w',Math.max(23,Math.min(110,w*(bounds.maxX-bounds.minX)*.8))+'px');
   const aboveHead=actor.classList.contains('tb-boss-enemy')?Math.max(29,plate.offsetHeight+4):29;
-  setLayout(plate,{top:Math.max(0,headY-aboveHead)+'px',left:plateCenter(footX,actor.offsetWidth,plate.offsetWidth)+'px'});
- };
- align();if(!art.complete)art.addEventListener('load',align,{once:true});actor.ownerDocument.defaultView?.requestAnimationFrame(align);
+  return {actor,plate,footX,footY,ring:Math.max(23,Math.min(110,w*(bounds.maxX-bounds.minX)*.8)),top:Math.max(0,headY-aboveHead),left:plateCenter(footX,actor.offsetWidth,plate.offsetWidth)};
+ });
+ for(const {actor,plate,footX,footY,ring,top,left} of anchors){
+  actor.style.setProperty('--tb-foot-x',footX+'px');actor.style.setProperty('--tb-foot-y',footY+'px');actor.style.setProperty('--tb-ring-w',ring+'px');
+  setLayout(plate,{top:top+'px',left:left+'px'});
+ }
+}
+function anchorEnemyPlates(actors){
+ alignEnemyPlates(actors);
+ for(const actor of actors){const art=actor.querySelector('.new-enemy-img');if(art&&!art.complete)art.addEventListener('load',()=>alignEnemyPlates([actor]),{once:true});}
+ actors[0]?.ownerDocument.defaultView?.requestAnimationFrame(()=>alignEnemyPlates(actors));
 }
 function polishTop(arena){
  const bar=arena.querySelector('.new-battle-top'),round=bar?.querySelector('.new-round-label'),row=bar?.querySelector('.tb-initiative-row'),actions=bar?.querySelector('.new-battle-actions');if(!bar||!round||!row||!actions)return;
@@ -177,7 +193,7 @@ function mount(arena,b,location){
  // Measure after the console has relocated the energy and footer; before
  // that point the legacy HUD contains controls no longer present in battle.
  positionActors(enemies,form);
- for(const actor of enemies.querySelectorAll(':scope>.new-enemy-item'))anchorEnemyPlate(actor);
+ anchorEnemyPlates([...enemies.querySelectorAll(':scope>.new-enemy-item')]);
  const selected=enemies.querySelector('.new-enemy-item.selected'),top=arena.querySelector('.new-battle-top');
  if(selected&&top){const details=el(d,'tb-reference-target-detail','details'),summary=d.createElement('summary');summary.textContent='Подробнее о цели';details.append(summary);const panel=el(d,'tb-reference-target-content');for(const selector of ['.new-enemy-threat','.new-enemy-tactic','.new-enemy-countdown','.tb-boss-phase','.tb-boss-break-meter','.new-enemy-statuses','.tb-announced-card']){const node=selected.querySelector(selector);if(node&&node.textContent.trim()){
    // Compact actor styling deliberately hides labels and shrinks the boss

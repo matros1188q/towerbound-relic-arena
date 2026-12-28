@@ -49,6 +49,7 @@
  // Historical entries refer to verified released work, not simulated balance changes.
  // Future releases append immutable IDs and narrowly scoped class/branch/card/gear facts.
  const registry=Object.freeze([
+  {id:'1878-combat-performance',release:1878,title:'Производительность боя',body:'Сокращены повторные пересчёты расположения противников и выделения графических буферов; добавлены проверки боя, арены, рынка и сохранений. Игровые правила не изменены.',scope:{all:true}},
   {id:'1877-code-cleanup',release:1877,title:'Чистота игрового кода',body:'Удалены четыре дублирующихся определения, включая повторные настройки звука и тестовые обработчики. Действующие игровые правила сохранены.',scope:{all:true}},
   {id:'1876-player-market',release:1876,title:'Рынок игроков',body:'В Магазине появился защищённый торговый склад: подтверждённая победа недели открывает отдельное торговое серебро, сертифицированные ядра и кольцо; обычный рюкзак и серебро не вносятся на рынок.',scope:{all:true}},
   {id:'1875-inventory-undo',release:1875,title:'Отмена ручного разбора',body:'В журнале вещей можно вернуть предмет, разобранный через облако не более 10 минут назад, если полученные материалы ещё доступны.',scope:{anyGear:true}},

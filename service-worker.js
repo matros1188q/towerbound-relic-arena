@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1877';
+const CACHE = 'towerbound-v1878';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -246,7 +246,7 @@ const SHELL = [
   './visual210-final-polish.js?v=1',
   './visual210-final-polish.css?v=1647',
   // visual210 phase 4 end
-  './arena-light.js?v=1812',
+  './arena-light.js?v=1878',
   './tactical-council.css?v=1',
   './mobile-home-layout.css?v=4',
   './community-shared-reference-pass.css?v=1',
@@ -775,7 +775,7 @@ const SHELL = [
   './pve-world-art.js?v=1867',
   './pve-world-art.css?v=1755',
   './chronicle-shop-art.css?v=1757',
-  './pve-perspective.js?v=1856',
+  './pve-perspective.js?v=1878',
   './mob-motion.js?v=1812',
   './mob-motion.css?v=1812',
   './boss-motion.js?v=1816',
@@ -842,7 +842,7 @@ const SHELL = [
   './assets/audio/gameplay/enemy-sfx-resolver.js?v=1754',
   './aaa-tower-ambience.js?v=1754',
   './aaa-gameplay-sfx.js?v=1754',
-  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1872', './player-insights.js?v=1877', './player-insights.css?v=1873', './rpg-rework-ui.js?v=1877',
+  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1872', './player-insights.js?v=1878', './player-insights.css?v=1873', './rpg-rework-ui.js?v=1877',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',

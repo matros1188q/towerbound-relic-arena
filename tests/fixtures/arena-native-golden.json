@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "seed": "a0000000-0000-4000-8000-000000000001:draft",
+  "record": {
+    "draft": [
+      "execution_x_multi",
+      "execution_x_cheap",
+      "execution_x_blockdraw",
+      "buffs_x_energy",
+      "bleed_x_draw",
+      "poison_x_xcost",
+      "dark_gods_x_scaler",
+      "bishop_buffs_core",
+      "black_dragon_x_draw",
+      "sword_shield_x_bigaoe",
+      "sig_wand_shield",
+      "bleed_x_atk2",
+      "dark_gods_x_atk2",
+      "earth_x_apply",
+      "black_dragon_x_scaler",
+      "execution_x_blockdraw",
+      "dual_swords_x_aoe",
+      "execution_x_atk1",
+      "buffs_x_cheap",
+      "black_dragon_x_dexterity"
+    ],
+    "results": [
+      {
+        "won": true,
+        "points": 0
+      },
+      {
+        "won": true,
+        "points": 0
+      },
+      {
+        "won": false,
+        "points": 0
+      },
+      {
+        "won": false,
+        "points": 0
+      },
+      {
+        "won": false,
+        "points": 0
+      }
+    ],
+    "status": "done"
+  }
+}

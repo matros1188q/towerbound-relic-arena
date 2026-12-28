@@ -225,7 +225,7 @@
  const engraving=dial();
  function mount(field,battle){
   const changed=scene!==battle;
-  if(changed){reset();scene=battle;d.querySelectorAll('.tb-strike-value').forEach(n=>n.remove())}
+  if(changed){if(scene)releaseMeshes();reset();scene=battle;d.querySelectorAll('.tb-strike-value').forEach(n=>n.remove())}
   if(!field){mist=null;return}if(field.closest(".tb-perspective-pve")){mist?.remove();mist=null;return}
   field.style.setProperty('--aura',colors[field.querySelector('.new-hero-stage')?.dataset.heroClass]||'#ec9246');
   // The actual actor CSS already owns its grounded idle cycle. Never layer a
@@ -265,12 +265,15 @@
   target.width=target.height=512;
   const gl=target.getContext('webgl',{alpha:true,antialias:false,depth:false,stencil:false});
   if(!gl)return null;
-  const program=gl.createProgram();
+  const program=gl.createProgram(),buffers=[];let textureHandle=null,released=false;
+  const release=()=>{if(released)return;released=true;for(const b of buffers)gl.deleteBuffer(b);if(textureHandle)gl.deleteTexture(textureHandle);gl.deleteProgram(program);try{const ext=gl.getExtension('WEBGL_lose_context');if(!gl.isContextLost())ext?.loseContext();}catch(_){};};
+  try{
   function shader(kind,source){
    const shader=gl.createShader(kind);
-   gl.shaderSource(shader,source);gl.compileShader(shader);
-   if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));
-   gl.attachShader(program,shader);gl.deleteShader(shader);
+   try{gl.shaderSource(shader,source);gl.compileShader(shader);
+    if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));
+    gl.attachShader(program,shader);
+   }finally{gl.deleteShader(shader);}
   }
   shader(gl.VERTEX_SHADER,'attribute vec2 p;attribute vec2 uv;varying vec2 v;void main(){v=uv;gl_Position=vec4(p.x/256.-1.,1.-p.y/256.,0.,1.);}');
   shader(gl.FRAGMENT_SHADER,'precision mediump float;uniform sampler2D hero;varying vec2 v;void main(){gl_FragColor=texture2D(hero,v);}');
@@ -278,35 +281,41 @@
   if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('Mesh program unavailable');
   gl.useProgram(program);
   function attribute(name){
-   const b=gl.createBuffer(),loc=gl.getAttribLocation(program,name);
+   const b=gl.createBuffer(),loc=gl.getAttribLocation(program,name);buffers.push(b);
    gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(loc);
    gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
    return b;
   }
   const pos=attribute('p'),uv=attribute('uv');
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
-  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+  const elements=gl.createBuffer();buffers.push(elements);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,elements);
+  textureHandle=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,textureHandle);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
-  let texture,vertices;
-  return (ctx,tex,grid,tri,pts,key)=>{
-   if(gl.isContextLost())return false;
-   if(texture!==tex||texture.dataset.source!==key){
-    texture=tex;texture.dataset.source=key;
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,tex);
+  let texture,textureKey,gridKey,triKey,vertices;
+  const draw=(ctx,tex,grid,tri,pts,key)=>{
+   if(released||gl.isContextLost())return false;
+   if(texture!==tex||textureKey!==key){
+    texture=tex;textureKey=key;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,tex);
+   }
+   if(gridKey!==grid||triKey!==tri||vertices?.length!==2*pts.length){
+    gridKey=grid;triKey=tri;
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(tri.flat()),gl.STATIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER,uv);
     gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(grid.flatMap(v=>v.p.map(n=>n/512))),gl.STATIC_DRAW);
     vertices=new Float32Array(2*pts.length);
+    // Reserve once for this topology; update the identical positions in-place.
+    gl.bindBuffer(gl.ARRAY_BUFFER,pos);gl.bufferData(gl.ARRAY_BUFFER,vertices.byteLength,gl.STREAM_DRAW);
    }
    for(let i=0;i<pts.length;i++){vertices[i*2]=pts[i][0];vertices[i*2+1]=pts[i][1]}
-   gl.bindBuffer(gl.ARRAY_BUFFER,pos);gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STREAM_DRAW);
+   gl.bindBuffer(gl.ARRAY_BUFFER,pos);gl.bufferSubData(gl.ARRAY_BUFFER,0,vertices);
    gl.clear(gl.COLOR_BUFFER_BIT);gl.drawElements(gl.TRIANGLES,tri.length*3,gl.UNSIGNED_SHORT,0);
    ctx.drawImage(target,0,0);return true;
   };
+  draw.release=release;return draw;
+  }catch(error){release();throw error;}
  }
  // Software fallback for WebKit without WebGL. Rasterize the same triangles
  // directly instead of clipping hundreds of full-size canvases on each frame.
@@ -341,7 +350,7 @@
  }
  function mesh(...args){
   if(!initialized){initialized=true;try{device=gpu()}catch{device=null}}
-  if(device)try{if(device(...args))return true}catch{device=null}
+  if(device){try{if(device(...args))return true}catch(_){}device.release?.();device=null;}
   try{return software(...args)}catch{return false}
  }
  // Independent texture binding keeps the hero and enemy atlases resident.
@@ -351,8 +360,9 @@
   return partyDevice?512:320;
  }
  function partyMesh(...args){
-  if(partyDevice)try{if(partyDevice(...args))return true}catch{partyDevice=null}
+  if(partyDevice){try{if(partyDevice(...args))return true}catch(_){}partyDevice.release?.();partyDevice=null;}
   try{return software(...args)}catch{return false}
  }
+ function releaseMeshes(){device?.release?.();partyDevice?.release?.();device=null;initialized=false;partyDevice=undefined;}
  w.TowerboundArena={mount,cast,burst,recoil,mesh,partyMesh,partySize,clearFx:reset};
 })(window);
