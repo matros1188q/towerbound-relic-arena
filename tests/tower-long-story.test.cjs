@@ -41,7 +41,9 @@ for(const floor of [1,51,101,151,201]){
  const m={...map(floor),nodes:[{id:'start',type:'start',status:'cleared'}]};
  const story=A.storyView(hero,m);titles.push(story.title);arts.push(story.art);
  assert.equal(story.progress,0);
- const html=render({map:m,current:m.nodes[0],choices:[],selected:null,portrait:'hero.png',background:story.art,location:'Test',route:m.nodes,trials:{story,options:[]},hp:50,maxHp:100});
+ const args={map:m,current:m.nodes[0],choices:[],selected:null,portrait:'hero.png',background:story.art,location:'Test',route:m.nodes,trials:{story,options:[]},hp:50,maxHp:100};
+ const routeHtml=render(args);assert.match(routeHtml,/data-living-panel="events"/,'actual route still exposes events panel');
+ const html=render({...args,panel:'events'});assert.match(html,/data-living-panel="route"/,'story panel returns to actual route');
  assert.match(html,/class="tb-lt-story"/);assert.ok(html.includes('src="'+story.art+'"'));assert.ok(html.includes('0 / 7 печатей'));
  assert.equal((html.match(/data-living-story=/g)||[]).length,2);
 }

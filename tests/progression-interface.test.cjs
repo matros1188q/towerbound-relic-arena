@@ -17,7 +17,7 @@ assert.ok(equipmentCss.includes('data-slot-index="0"]{grid-column:1!important;gr
 assert.match(equipmentCss,/transform:scale\(1\.55\)!important/,'hero portrait is enlarged inside the paper-doll silhouette');
 assert.match(characterUi,/data-item-select=/,'equipment item detail interaction remains available');
 assert.match(progression,/data-progress-dashboard/,'progress tab uses the redesigned dashboard');
-assert.doesNotMatch(progression,/\blang\b/,'Russian-only progression has no stale global language reference');
+assert.match(progression,/const tr=\(ru,en\)=>ru/,'canonical progression strings remain Russian before opt-in localization');assert.match(progression,/lang="ru"/,'Russian discovery labels retain their explicit language attribute');assert.doesNotMatch(progression,/if\(lang===|lang===\"en\"/,'no undeclared legacy language switch');
 assert.match(characterUi,/tb-run-difficulty/,'tower map displays run difficulty and death consequences');
 assert.match(characterUi,/data-setting="difficulty"/,'difficulty selector is connected to the engine handler');
 assert.match(progression,/tbp-floor-markers/,'progress dashboard shows five chapter milestones');
@@ -38,7 +38,8 @@ assert.match(progression,/async function act\(a\)/,'progression actions support 
 assert.match(progression,/await cloud\.syncNow\(\)/,'cloud save action invokes the real authenticated sync flow');
 assert.match(progression,/cloud\.open\(\)/,'cloud save action opens account login when needed');
 assert.doesNotMatch(progression,/awardForBonus|if\(c&&result\?\.xp>0\)/,'permanent XP bonus is not awarded a second time outside xpMultiplier');
-assert.match(progression,/result\?\.runEnded===true&&!result\?\.checkpointRestored/,'reincarnation gift is only offered after a terminal death, never a checkpoint restore');
+assert.match(characterUi,/function deathScreen\(\)[\s\S]*?offer=c.run.rebirthOffer===true/,'actual death view uses persisted offer selection');
+assert.match(engineSource,/function confirmDeath\(characterId,gift\)[\s\S]*?if\(offer===true&&!\[0,1,2\]\.includes\(gift\)\)throw/,'invalid gift cannot silently choose a different reward');
 assert.match(progression,/engine\.maxHp=baseMaxHp;/,'progression module does not multiply runeword health a second time');
 assert.doesNotMatch(progression,/healthBonus/,'runeword health is not duplicated in combat-stat wrappers');
 assert.match(engineSource,/permanentXpBonus/,'core XP multiplier owns permanent XP bonus application');
@@ -57,6 +58,9 @@ assert.match(characterUi,/data-paragon-assign/,'Paragon screen exposes point all
 assert.match(characterUi,/data-paragon-reset/,'Paragon screen exposes a paid respec control');
 const balanceDir=path.join(root,'configs/balance');
 const balance=Object.fromEntries(fs.readdirSync(balanceDir).filter(name=>name.endsWith('.json')).map(name=>[name.slice(0,-5),JSON.parse(fs.readFileSync(path.join(balanceDir,name),'utf8'))]));
+// The current death flow persists one offer instead of the retired late
+// wrapper. Verify both actual branches and reject invalid/default gifts.
+for(const offer of [true,false]){const e=createEngine(balance,{random:()=>offer ? .25 : .75,now:()=>Date.UTC(2026,10,25)}),made=e.createCharacter('Rebirth QA','assassin'),hero=e.state.characters.find(x=>x.id===made.id);hero.run.active=true;hero.progress.currentStage=21;hero.run.playerHp=0;assert.equal(e.prepareRebirth(hero.id),offer);assert.equal(e.prepareRebirth(hero.id),offer,'repeat render retains exact offer');const before=JSON.stringify(e.state);assert.throws(()=>e.confirmDeath(hero.id,offer?null:1),offer?/Выбери один дар/:/Дар недоступен/);assert.equal(JSON.stringify(e.state),before,'invalid gift must not settle or modify saves');const outcome=e.confirmDeath(hero.id,offer?1:null);assert.equal(hero.run.rebirthOffer,undefined);assert.equal(Number(hero.progression?.permanentXpBonus)||0,offer ? .1 : 0);assert.equal(outcome.checkpointRestored,offer);assert.equal(outcome.runEnded,!offer);}
 const bonusEngine=createEngine(balance,{random:()=>0.25,now:()=>Date.UTC(2026,10,25)});
 const bonusCharacter=bonusEngine.createCharacter('Rune Audit','assassin');
 const bonusState=bonusEngine.getChar(bonusCharacter.id);

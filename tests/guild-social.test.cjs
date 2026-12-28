@@ -7,7 +7,7 @@ const cloud=fs.readFileSync('towerbound-cloud.js','utf8');
 const html=fs.readFileSync('index.html','utf8');
 const migrationFiles=fs.readdirSync('supabase/migrations').filter(name=>name.endsWith('.sql'));
 for(const rpc of ['tb_guild_snapshot','tb_guild_create','tb_guild_join','tb_guild_deposit','tb_guild_buy_buff','tb_guild_send_message','tb_guild_begin_raid','tb_guild_finish_raid','tb_guild_search','tb_guild_leave','tb_guild_disband'])assert.ok(guild.includes("rpc('"+rpc+"'"),'guild UI must use server RPC '+rpc);
-for(const marker of ['SILVER_RANGE','DIAMOND_RANGE','DAILY_DEPOSIT_LIMIT','от 1 000 до 100 000','от 5 до 100','каждый взнос даёт +2% опыта','каждый взнос даёт +5% шанса дропа'])assert.ok(guild.includes(marker),'guild treasury UI contract missing '+marker);
+for(const marker of ['SILVER_RANGE','DIAMOND_RANGE','DAILY_DEPOSIT_LIMIT','от 1 000 до 100 000','от 5 до 100','каждый взнос даёт +2% опыта','каждый взнос даёт +5% шанса добычи'])assert.ok(guild.includes(marker),'guild treasury UI contract missing '+marker);
 assert.ok(guild.includes('до 5 взносов каждого типа за день'),'guild treasury displays per-currency daily deposit limits');
 assert.ok(guild.includes('const rows=snapshot.leaderboard||[]')||guild.includes('rows=snapshot.leaderboard||[]'),'guild boss ranking is loaded from the guild snapshot');
 assert.ok(guild.includes('Топ 5 урона гильдии'),'guild-specific damage ranking is shown');

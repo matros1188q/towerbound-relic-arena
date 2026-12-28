@@ -19,8 +19,7 @@ assert.match(battleCss,/overflow-wrap:anywhere!important/,'long labels can wrap 
 assert.match(battleCss,/--tb-color-line:rgba\(211,180,120/,'panels share the warm-gold border palette');
 assert.doesNotMatch(ui,/THE RELIC ARENA/,'generic English arena slogan is localized');
 assert.match(ui,/АРЕНА РЕЛИКВИЙ/,'Russian arena heading is present');
-assert.doesNotMatch(ui,/\bHP\b/,'health abbreviations are localized');
-assert.doesNotMatch(ui,/\bXP\b/,'experience abbreviations are localized');
+const executable=ui.replace(/^\s*\/\/.*$/gm,'');assert.match(executable,/t\("ОЗ","HP"\)/,'health is ОЗ in Russian and HP in opt-in English');assert.doesNotMatch(executable.replace(/t\("ОЗ","HP"\)/g,''),/\bHP\b/,'no unlocalized HP in the canonical UI');assert.doesNotMatch(executable,/\bXP\b/,'experience labels remain Russian in the canonical UI');
 assert.match(ui,/ОЗ/,'numeric health labels use a Russian abbreviation');
 assert.match(ui,/ОПЫТ/,'experience is labelled in Russian');
 assert.doesNotMatch(engine,/Choose a modifier before starting a run|Not enough diamonds|Healing potion can only be used|Only equipment can be salvaged|Daily boss has already been attempted/,'engine-facing errors are localized');
@@ -31,18 +30,18 @@ assert.match(visuals,/КРИТИЧЕСКИЙ УДАР/,'critical hit feedback is
 assert.doesNotMatch(html,/✦ CRIT/,'floating critical label is Russian');
 assert.match(ui,/опыта/,'experience amounts use natural Russian declension');
 assert.doesNotMatch(ui,/PUSH-/,'Latin PUSH label is absent from the game renderer');
-assert.match(progression,/const tr=\(ru,en\)=>ru/,'progression translations always resolve to Russian');
-assert.doesNotMatch(progression,/RU \/ EN|data-tbp="language"|Progression & Chronicles|Black Market|Tower Workshop|Push notifications|PUSH-|Push-уведомления|push-уведомления/,'no English language switch or translated interface strings remain');
+assert.match(progression,/const tr=\(ru,en\)=>ru/,'canonical progression copy starts Russian before locale-flow translation');
+assert.doesNotMatch(progression,/RU \/ EN|data-tbp="language"|Progression & Chronicles|Black Market|Tower Workshop|Push notifications|PUSH-|Push-уведомления|push-уведомления/,'no duplicate legacy language switch remains in progression');
 assert.match(progression,/TOWERBOUND · РАЗВИТИЕ/,'progression badge keeps the game title and localizes the feature label');
 
 
 
 const engineAssetRef=html.match(/rpg-rework-v2\.js\?v=\d+/)?.[0];
 assert.ok(engineAssetRef&&serviceWorker.includes(engineAssetRef),'localized engine version is precached');
-assert.ok(/towerbound-engine\.js\?v=combat-choreography/.test(serviceWorker),'Russian combat visuals version is precached');
+const visualRef=html.match(/towerbound-engine\.js\?v=[^"']+/)?.[0];assert.ok(visualRef&&serviceWorker.includes(visualRef),'current exact combat visuals version is precached');
 const progressionAssetRef=html.match(/progression-24\.js\?v=\d+/)?.[0];
 assert.ok(progressionAssetRef&&serviceWorker.includes(progressionAssetRef),'Russian-only progression module version is precached');
-assert.match(browserSmoke,/does not offer a non-Russian interface switch/,'browser coverage verifies the Russian-only interface');
+assert.match(browserSmoke,/does not offer a non-Russian interface switch/,'browser coverage verifies no duplicate progression language control');
 assert.match(ui,/type="range" min="0" max="5" step="1" data-setting="volume_master"/,'account volume uses a 0–5 slider');
 assert.match(ui,/volume_master:level\/5/,'slider changes are converted to real master volume');
 assert.match(ui,/function requestPushNotifications\(\)/,'notification permission flow is implemented');
