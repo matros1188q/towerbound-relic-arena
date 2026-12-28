@@ -957,7 +957,9 @@ function enforceReadableText(){
   return{currentPower,adjustedPower,powerStageBeforeMargin,powerStage,highest,fallbackStage,targetStage,cappedByRecord};
  }
  function showSkipFloorsModal(){
-  const c=live();if(!c)return;if(c.run?.pendingRelicChoices?.length&&showPendingBossRelicOffer(c))return;
+  const c=live();if(!c)return;
+  if(engine.newGamePlusView?.(c.id)?.active){notify("В Новой игре+ пропуск этажей отключён");return;}
+  if(c.run?.pendingRelicChoices?.length&&showPendingBossRelicOffer(c))return;
   /* A saved in-progress floor can be abandoned only after the player confirms the skip below. */
   if((Number(c.progress?.highestEver)||0)<10){notify("Сначала пройди первого босса на 10-м этаже");return;}
   const plan=skipFloorsPowerPlan(c),overlay=document.createElement("div");
@@ -989,7 +991,7 @@ function enforceReadableText(){
  }
 
  async function resetTowerFloors(){
-  const c=live();if(!c)return;if(c.run?.pendingRelicChoices?.length&&showPendingBossRelicOffer(c))return;
+  const c=live();if(!c)return;if(engine.newGamePlusView?.(c.id)?.active){notify("Сначала выйди из Новой игры+");return;}if(c.run?.pendingRelicChoices?.length&&showPendingBossRelicOffer(c))return;
   const best=Math.max(0,Number(c.progress?.highestEver)||0);
   const message="Начать Башню заново с 1-го этажа?\n\nТекущий забег и боевая колода будут сброшены. Твои сохранённые сборки в разделе Персонаж → Колода останутся. Перед новым боем нужно будет назначить одну из них для забега.\n\nУровень, опыт персонажа, таланты, экипировка, инвентарь и открытые карты сохранятся. Здоровье восстановится до 100%. Исторический рекорд этажей ("+best+") останется.";
   if(!await window.TowerboundDialog.ask("Сброс этажей","Начать заново",message))return;
@@ -1928,6 +1930,7 @@ function beginExpeditionBattle(plan,voiceFresh=false){
  }
  function showExpeditionMap(){
   const c=live(),API=window.TowerboundExpeditionMap;if(!c||!API){notify("Карта экспедиции пока недоступна");return;}
+  if(engine.newGamePlusView?.(c.id)?.active)selectedStage=Number(c.run?.stage?.stage||c.progress.currentStage);
   if(autoReplayDead(c)){stopAutoReplay();battle=null;screen="death";engine.prepareRebirth(live().id);save();render();return;}
   if(!battle&&screen==="map"&&pumpRewardFlow(c))return;
   if(c.run.stage?.autoReplay){if(!battle&&!restoreSavedBattle(c)){beginStage();return;}if(battle?.characterId===c.id){battle.paused=false;screen="battle";render();if(battle.actor?.type==="enemy"&&battle.enemyQueueState)resumeEnemyTurnQueue(250);return;}}
@@ -3723,7 +3726,7 @@ function beginStage(){
   }
   if(t.dataset.creationGender){if(!dialogOpen||!["male","female"].includes(t.dataset.creationGender)||t.dataset.creationGender==="female"&&!FEMALE_HERO_ART_CLASSES.has(selectedClass))return;
    creationName=root.querySelector("#name")?.value??creationName;creationGender=t.dataset.creationGender;render();speakCreationSelection(event);return;}
-  if(t.dataset.stage){const stage=Number(t.dataset.stage);if(stage<=live().progress.highestEver&&engine.canUseCampStop(live().id,stage)){selectedStage=stage;renderCampStopOverlay(stage,"home");return;}selectedStage=stage;towerMapOpen=false;save();showExpeditionMap();return;}
+  if(t.dataset.stage){const stage=Number(t.dataset.stage);if(engine.newGamePlusView?.(live().id)?.active&&stage!==Number(live().progress.currentStage)){notify("Новая игра+: только текущий этаж");return;}if(stage<=live().progress.highestEver&&engine.canUseCampStop(live().id,stage)){selectedStage=stage;renderCampStopOverlay(stage,"home");return;}selectedStage=stage;towerMapOpen=false;save();showExpeditionMap();return;}
   if(t.dataset.action==="forge-slot-open"||t.dataset.action==="forge-slot-close"||t.dataset.action==="forge-candidate"||t.dataset.action==="forge-page"){
    const c=live();if(!c||screen!=="profile"||profileTab!=="gear")return;
    if(t.dataset.action==="forge-slot-open"){const slot=Number(t.dataset.slotIndex);if(!Number.isInteger(slot)||slot<0||slot>=9)return;forgePicker={heroId:c.id,slot,itemId:null,page:0};selectedItemId=null;stonePickerItemId=null;stonePreviewId=null;}
@@ -3853,6 +3856,13 @@ function beginStage(){
    case "bottom-shop":activeNavSection="shop";shopOverlayCurrency="silver";root.querySelector(".tb-shop-overlay")?.remove();root.insertAdjacentHTML("beforeend",shopOverlayMarkup());document.documentElement.classList.add("tb-shop-open");document.body.classList.add("tb-shop-open");break;
    case "bottom-account":activeNavSection="account";pendingBranchId=null;profileTab="account";statsOverlayOpen=false;screen="profile";render();break;
    case "return-character-select":save();activityScreen=null;pendingBranchId=null;statsOverlayOpen=false;profileTab="stats";screen="characters";render();break;
+   case "refuge-decoration":{
+    const account=engine.state.account,previous=account.refugeV1;
+    if(engine.selectRefugeDecoration?.(t.dataset.key)){save();if(diagnosticLocalSaveFailed){if(previous===undefined)delete account.refugeV1;else account.refugeV1=previous;}renderWithScrollSave();}
+    break;
+   }
+   case "new-game-plus":await changeNewGamePlus(false);break;
+   case "new-game-plus-exit":await changeNewGamePlus(true);break;
    case "skip-floors":showSkipFloorsModal();break;
    case "reset-floors":resetTowerFloors();break;
    case "auto-battle":case "auto-replay-resume":startAutoReplay();break;
@@ -5830,7 +5840,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
    '<div class="tb-bottom-strip"><span>Прогресс героя сохраняется между забегами</span><span>'+(c.heroic?"ГЕРОИЧЕСКИЙ РЕЖИМ":"ОБЫЧНЫЙ РЕЖИМ")+'</span></div></div></details>';
   return header()+
    '<section class="tb-map-screen tb-home-reference-screen tb-map-gates-page">'+
-    topIdentity+sceneMarkup+prestartMarkup+quickActions+'<button type="button" data-way-launch>Путеводитель</button><details class="tb-system-card tb-challenges"><summary>Испытания и задачи</summary>'+(window.TowerEvents?.markup(engine.state.account,tacticalWeek())||"")+tacticalMarkup()+'</details>'+moreMarkup.replace('<button type="button" data-action="open-daily-boss">ДНЕВНОЙ БОСС</button>','')+
+    topIdentity+sceneMarkup+prestartMarkup+newGamePlusMarkup(c)+quickActions+'<button type="button" data-way-launch>Путеводитель</button><details class="tb-system-card tb-challenges"><summary>Испытания и задачи</summary>'+(window.TowerEvents?.markup(engine.state.account,tacticalWeek())||"")+tacticalMarkup()+'</details>'+moreMarkup.replace('<button type="button" data-action="open-daily-boss">ДНЕВНОЙ БОСС</button>','')+
     '<div class="tb-map-layout tb-map-layout-legacy" hidden style="display:none!important" aria-hidden="true"><div class="tb-map-scroll"><div class="tb-map-grid">'+nodes+'</div></div></div>'+towerMapMarkup+
    '</section>';
  }
@@ -8052,6 +8062,44 @@ function accountSettingsMarkup(){
  }
  const hallArt="./assets/ui/hero-hall/";
  const hallTabs=["hall-familiars","hall-nemesis","hall-trophies","hall-chest","hall-paragon"];
+ // The account refuge is separate from Hall characters, uses only owned
+ // read-only displays and one account-scoped cosmetic selection.
+ function accountRefugeMarkup(c){
+  const v=engine.accountRefugeView?.();
+  if(!v)return '<section class="tb-account-refuge"><p>Убежище пока недоступно.</p><button type="button" data-tab="account">Назад</button></section>';
+  const decoration=v.decorations.find(x=>x.id===v.selected),portraits=v.heroes.map(h=>'<article class="tb-refuge-hero"><img src="'+esc(characterPortrait(h))+'" alt="" loading="lazy"><div><b>'+esc(h.name)+'</b><small>'+esc(balance.classes.classes[h.classId]?.name||h.classId)+' · Ур. '+Math.max(1,Number(h.level)||1)+'</small><small>Башня '+Number(h.highestEver||0)+'/250</small>'+(h.newGamePlus.completed?'<small>Новая игра+ · '+h.newGamePlus.completed+' завершено</small>':'')+'</div></article>').join("");
+  const pets=v.familiars.map(f=>'<article class="tb-refuge-pet"><img src="'+esc(familiarAgeArt({id:f.id,bond:{age:f.age}}))+'" alt="" loading="lazy"><b>'+esc(f.name)+'</b><small>Возраст '+f.age+'</small></article>').join("");
+  const trophies=v.trophies.map(t=>'<article class="tb-refuge-trophy">'+trailArtMarkup(trailTrophyArt[t.itemId]||{path:hallArt+"trophy.webp"},t.name)+'<div><b>'+esc(t.name)+'</b><small>'+esc(t.heroName)+'</small></div></article>').join("");
+  const medals=v.medals.map(t=>'<article class="tb-refuge-medal"><img src="./assets/ui/visual210/community/medal-1.webp" alt="" loading="lazy"><div><b>'+esc(t.name)+'</b><small>'+esc(t.heroName)+'</small></div></article>').join("");
+  const choices=v.decorations.map(d=>'<button type="button" data-action="refuge-decoration" data-key="'+esc(d.id)+'" aria-pressed="'+(v.selected===d.id)+'" '+(!d.owned?'disabled':'')+' class="tb-refuge-decor '+(v.selected===d.id?'is-selected':'')+'"><img src="'+esc(d.art)+'" alt="" loading="lazy"><span><b>'+esc(d.name)+'</b><small>'+esc(v.selected===d.id?'Выбрано':d.owned?'Доступно':d.requirement)+'</small></span></button>').join("");
+  return '<section class="tb-account-refuge" aria-label="Личное убежище аккаунта">'+hallHeading("Личное убежище","account")+'<div class="tb-refuge-scene"><img src="./assets/arenas/vault-01.webp" alt="" class="tb-refuge-backdrop">'+(decoration?.id!=="stone"?'<img class="tb-refuge-decoration" src="'+esc(decoration.art)+'" alt="'+esc(decoration.name)+'">':'')+'<div><small>ОБЩИЙ ДОМ АККАУНТА</small><h2>'+esc(decoration?.name||"Каменное убежище")+'</h2><p>Все герои, спутники и памятные находки. Украшения не дают боевых бонусов.</p></div></div><h3>Герои · '+v.heroes.length+'</h3><div class="tb-refuge-grid">'+portraits+'</div><h3>Фамильяры · '+v.familiars.length+'/5</h3>'+(pets?'<div class="tb-refuge-grid tb-refuge-pets">'+pets+'</div>':'<p class="tb-refuge-empty">Пока нет открытых фамильяров.</p>')+'<h3>Легендарные трофеи · '+v.trophies.length+'</h3>'+(trophies?'<div class="tb-refuge-grid">'+trophies+'</div>':'<p class="tb-refuge-empty">Здесь появятся реально добытые охотничьи трофеи.</p>')+'<details class="tb-refuge-medals"><summary>Полученные достижения · '+v.medals.length+'</summary>'+(medals||'<p class="tb-refuge-empty">Пока нет полученных достижений.</p>')+'</details><h3>Украшения</h3><div class="tb-refuge-choices">'+choices+'</div>'+newGamePlusMarkup(c,true)+'</section>';
+ }
+ function newGamePlusMarkup(c,showLocked=false){
+  const v=engine.newGamePlusView?.(c.id);
+  if(!v||(!v.unlocked&&!showLocked))return "";
+  return '<section class="tb-newgameplus" aria-label="Новая игра плюс"><header><small>НОВОЕ ВОСХОЖДЕНИЕ</small><h3>Новая игра+</h3></header>'+(!v.unlocked?'<p>Победи настоящего босса 250-го этажа Башни, чтобы открыть повторное восхождение. Пропуск этажей и Бесконечная Башня не засчитываются.</p>':
+   '<p>'+esc(v.active?'Попытка '+v.attempt+' · пройдено '+v.frontier+'/250':'Доступно повторное восхождение')+' · лучший результат '+v.bestFloor+'/250 · завершений '+v.completed+'</p><p>Враги: +20% ОЗ и +15% урона; пропуски и автобой отключены. Награды как при обычном повторе, без повторных наград за первое прохождение.</p><progress value="'+v.frontier+'" max="250" aria-label="Этажи Новой игры плюс"></progress><details><summary>Посвящения · '+v.achievements.filter(x=>x.earned).length+'/'+v.achievements.length+'</summary><div class="tb-ng-achievements">'+v.achievements.map(a=>'<span class="'+(a.earned?'is-earned':'')+'">'+esc(a.earned?'✓ '+a.name:a.name)+' · '+a.floor+'</span>').join("")+'</div></details><button type="button" data-action="'+(v.active?"new-game-plus-exit":"new-game-plus")+'">'+(v.active?"Выйти из Новой игры+":"Начать Новую игру+")+'</button>')+'</section>';
+ }
+ async function changeNewGamePlus(exit){
+  const c=live(),owner=actionAuthor(),currentEngine=engine;
+  if(!c||battle||trainingSession||guildRaid||dailyBossSession||towerFloorSession||expeditionBattleStarting)return;
+  const title=exit?"Выйти из Новой игры+?":"Начать Новую игру+?";
+  const message=exit?"Завершить текущую попытку и вернуться к обычным правилам на этом этаже? Памятные достижения и лучший результат останутся. Предметы и ресурсы не возвращаются.":"Начать повторное восхождение с 1-го этажа? Текущий забег и его боевая колода будут заменены, но именованные сборки, опыт, уровень, таланты, предметы, реликвии, коллекция и исторические достижения сохранятся. Враги получат +20% ОЗ и +15% урона, пропуск этажей и автобой будут отключены. Награды за первое прохождение не повторяются; новые посвящения не дают боевой силы.";
+  if(!await window.TowerboundDialog.ask(title,exit?"Выйти":"Начать",message))return;
+  if(engine!==currentEngine||live()!==c||actionAuthor()!==owner||battle||trainingSession||guildRaid||dailyBossSession||towerFloorSession||expeditionBattleStarting)return;
+  const previous={run:c.run,ledger:c.newGamePlusV1,stage:c.progress.currentStage,deck:c.deck,hand:c.hand,discard:c.discard,exhaust:c.exhaustPile,version:c.cardDeckVersion,energy:c.currentEnergy};
+  try{
+   if(exit){if(!engine.abandonNewGamePlus(c.id))return;}else engine.startNewGamePlus(c.id);
+   save();
+   if(diagnosticLocalSaveFailed){
+    if(previous.ledger===undefined)delete c.newGamePlusV1;else c.newGamePlusV1=previous.ledger;
+    c.run=previous.run;c.progress.currentStage=previous.stage;c.deck=previous.deck;c.hand=previous.hand;c.discard=previous.discard;c.exhaustPile=previous.exhaust;c.cardDeckVersion=previous.version;c.currentEnergy=previous.energy;
+    if(exit&&previous.ledger?.active)c.run.ngPlusAttempt=previous.ledger.attempt;
+    return;
+   }
+   selectedStage=c.progress.currentStage;postBattleSummary=null;towerMapOpen=false;pendingSkipStage=null;screen="map";activeNavSection="map";render();
+  }catch(error){notify(error.message||"Не удалось изменить режим");}
+ }
  function hallHeading(title,back="extra"){
   return '<header class="tb-hall-heading"><button type="button" class="tb-hall-back" data-tab="'+esc(back)+'" aria-label="Назад">‹</button><h2>'+esc(title)+'</h2></header>';
  }
@@ -8352,7 +8400,8 @@ function deckCardDetailMarkup(c,pick,model){
  }
  function profileScreen(){
   const c=live();if(!c)return characterList();
-  if(profileTab==="account")return heroProfileTopBar(c)+accountAuthPanel()+accountSettingsMarkup();
+  if(profileTab==="account-refuge")return heroProfileTopBar(c)+accountRefugeMarkup(c);
+  if(profileTab==="account")return heroProfileTopBar(c)+accountAuthPanel()+'<button type="button" class="tb-refuge-entry" data-tab="account-refuge"><img src="./assets/ui/hero-hall/trophy.webp" alt=""><span><b>Личное убежище</b><small>Общий дом героев аккаунта</small></span></button>'+accountSettingsMarkup();
   const def=classData(c),branch=(def.branches||[]).find(b=>b.id===c.branch),stats=balance.classes.base_stats,combatStats=engine.getCombatStats(c),gearSlotNames=["Оружие","Броня","Шлем","Ботинки","Перчатки","Ожерелье","Вторая рука","Кольцо","Пояс"],gearSlotKeys=["weapon","chest","head","boots","hands","amulet","offhand","ring","belt"];
   const equippedSetState=engine.getSetBonuses(c.id)||{complete:false,rarity:null},rarityFrame=equippedSetState.complete?({"Эпическая":"tb-rarity-frame-epic","Легендарная":"tb-rarity-frame-legendary","Богоподобная":"tb-rarity-frame-godlike"}[equippedSetState.rarity]||""):"";
   const treeBranches=classData(c).branches||[];const treeState=ensureTalentTreeState(c),spent=Object.values(treeState.ranks).reduce((a,b)=>a+b,0),free=Math.max(0,treePointsEarned(c.level)-spent);

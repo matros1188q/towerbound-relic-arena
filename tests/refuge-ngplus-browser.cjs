@@ -1,0 +1,28 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
+const {chromium,webkit}=require('playwright');
+const root=process.env.TB_ROOT||path.resolve(__dirname,'..'),mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml'};
+(async()=>{const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://localhost').pathname,f=path.resolve(root,'.'+decodeURIComponent(u==='/'?'/index.html':u));if(!f.startsWith(root+path.sep))return res.writeHead(403).end();fs.readFile(f,(e,b)=>{if(e)return res.writeHead(404).end();if(path.basename(f)==='index.html'&&!b.toString().includes('refuge-ngplus.js'))b=b.toString().replace('<script src="./rpg-rework-v2.js','<script src="./refuge-ngplus.js"></script>\n<link rel="stylesheet" href="./refuge-ngplus.css">\n<script src="./rpg-rework-v2.js');res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream'}).end(b)});});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port;
+const kind=process.env.TB_REFUGE_BROWSER==='webkit'?webkit:chromium,viewport={width:440,height:Number(process.env.TB_REFUGE_HEIGHT)||956};
+try{const browser=await kind.launch({headless:true});try{
+ const page=await browser.newPage({viewport,isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:'reduce',serviceWorkers:'block'}),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+ await page.route('**/towerbound-cloud.js*',r=>r.fulfill({contentType:'application/javascript',body:'window.TowerboundCloud={signedIn:true,savesReady:true,configured:false,queueSave:()=>{},flushSave:async()=>true,status:()=>({})};window.TowerboundCloudReady=Promise.resolve(window.TowerboundCloud);'}));
+ await page.addInitScript(()=>{window.__TB_BALANCE_TEST_MODE=true;localStorage.setItem('tb-new-player-guide-v1','1')});
+ await page.goto(url,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.TowerboundBalanceQA&&window.TowerboundRework?.accountRefugeView);
+ await page.evaluate(()=>{const qa=window.TowerboundBalanceQA,E=qa.engine();qa.createCharacter('Артур','assassin');qa.prepareSpecialization('poison',10);const c=E.state.characters[0];E.createCharacter('Второй','bishop');E.state.characters[1].achievements=['achievement_01'];window.TowerboundReworkUI.openProfileTab('account');});
+ await page.locator('.tb-refuge-entry').tap();const panel=page.locator('.tb-account-refuge');await panel.waitFor();assert.equal(await panel.locator('.tb-refuge-hero').count(),2);assert.equal(await panel.locator('[data-key="return"]').isDisabled(),true);
+ assert.match(await panel.innerText(),/250-го этажа/);
+ const banner=panel.locator('[data-key="banner"]');await banner.scrollIntoViewIfNeeded();await banner.tap();assert.equal(await panel.locator('[data-key="banner"]').getAttribute('aria-pressed'),'true');
+ assert.equal(await panel.locator('.tb-refuge-scene h2').innerText(),'Знамёна восходящих');
+ await page.evaluate(()=>{const E=window.TowerboundRework,c=E.state.characters[0];c.progress.highestEver=249;c.progress.currentStage=250;c.run.active=true;c.run.id='qa-real-run';c.run.playerHp=E.maxHp(c);E.beginStage(c.id,250);E.setExpeditionEncounter(c.id,'boss',true,true);const result=E.finishEnemy(c.id,{targetIndex:0});if(!result.stageComplete)throw Error('boss did not clear');c.run.pendingRelicChoices=[];c.pendingCardReward=[];window.TowerboundReworkUI.openProfileTab('account-refuge');});
+ const start=panel.locator('[data-action="new-game-plus"]');await start.scrollIntoViewIfNeeded();await start.tap();await page.getByText('Начать Новую игру+',{exact:true}).last().waitFor();
+ console.log('dialog buttons',await page.locator('button').evaluateAll(nodes=>nodes.filter(n=>n.getBoundingClientRect().width&&n.textContent.match(/Отмена|Начать/)).map(n=>({txt:n.textContent,cls:n.className}))));
+ const dialog=page.locator('.td-dialog, .tb-dialog, [role="dialog"]').filter({hasText:'Новая игра+'}).last();
+ const cancel=page.getByRole('button',{name:'Отмена',exact:true});await cancel.tap();assert.equal(await page.evaluate(()=>window.TowerboundRework.newGamePlusView(window.TowerboundRework.state.characters[0].id).active),false);
+ await start.tap();await page.getByRole('button',{name:'Начать',exact:true}).tap();await page.waitForFunction(()=>window.TowerboundRework.newGamePlusView(window.TowerboundRework.state.characters[0].id).active);
+ const result=await page.evaluate(()=>{const E=window.TowerboundRework,c=E.state.characters[0];return {stage:c.progress.currentStage,high:c.progress.highestEver,selected:E.accountRefugeView().selected,heroes:E.accountRefugeView().heroes.length}});
+ assert.deepEqual(result,{stage:1,high:250,selected:'banner',heroes:2});
+ assert.deepEqual(errors,[]);console.log('PASS',kind.name(),viewport,'native refuge touch + confirmed NG+');
+ }finally{await browser.close()}}finally{server.close()}})().catch(e=>{console.error(e);process.exitCode=1});

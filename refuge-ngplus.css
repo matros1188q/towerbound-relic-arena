@@ -1,0 +1,31 @@
+/* Separate account refuge and voluntary endgame panel. Only new surfaces. */
+#tbRpg .tb-refuge-entry{display:flex!important;align-items:center;gap:12px;width:calc(100% - 24px);margin:10px 12px;padding:12px;border:1px solid #b99356;border-radius:12px;background:linear-gradient(130deg,#282220,#17131b);color:#f9e3b2;text-align:left;min-height:56px}
+#tbRpg .tb-refuge-entry img{width:52px;height:52px;object-fit:contain;flex:0 0 52px}
+#tbRpg .tb-refuge-entry span{display:grid;gap:4px}#tbRpg .tb-refuge-entry b{font-size:17px}#tbRpg .tb-refuge-entry small{color:#d6c3a9}
+#tbRpg .tb-account-refuge,#tbRpg .tb-newgameplus{box-sizing:border-box;min-width:0;margin:12px;padding:12px;border:1px solid #76583a;border-radius:12px;background:linear-gradient(165deg,#1d2027,#151018);color:#f2e5cf;max-width:100%}
+#tbRpg .tb-account-refuge{display:grid;gap:12px}
+#tbRpg .tb-account-refuge h2,#tbRpg .tb-account-refuge h3,#tbRpg .tb-newgameplus h3{margin:0;color:#ffe1a3;font-family:Georgia,serif}
+#tbRpg .tb-refuge-scene{isolation:isolate;position:relative;min-height:200px;display:grid;align-content:end;overflow:hidden;border:1px solid #926f40;border-radius:10px}
+#tbRpg .tb-refuge-scene .tb-refuge-backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-3}
+#tbRpg .tb-refuge-scene:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#100d17f2 4%,#100d1792 48%,#100d1714);z-index:-1}
+#tbRpg .tb-refuge-scene .tb-refuge-decoration{position:absolute;top:10px;right:12px;width:42%;max-height:140px;object-fit:contain;z-index:-2}
+#tbRpg .tb-refuge-scene>div{padding:12px;max-width:100%}
+#tbRpg .tb-refuge-scene p,#tbRpg .tb-newgameplus p{margin:6px 0;line-height:1.45;font-size:13px;color:#e3cdb3}
+#tbRpg .tb-refuge-scene small,#tbRpg .tb-newgameplus header small{font-size:11px;color:#d9af66;letter-spacing:1px}
+#tbRpg .tb-refuge-grid,#tbRpg .tb-refuge-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
+#tbRpg .tb-refuge-grid>article,#tbRpg .tb-refuge-choices>button,#tbRpg .tb-refuge-medal{min-width:0;padding:9px;border:1px solid #6f5639;border-radius:8px;background:#231a20;color:#efdfc2;overflow:hidden;text-align:left}
+#tbRpg .tb-refuge-hero,#tbRpg .tb-refuge-pet,#tbRpg .tb-refuge-trophy,#tbRpg .tb-refuge-decor{display:grid;gap:6px;align-content:start}
+#tbRpg .tb-refuge-hero>img,#tbRpg .tb-refuge-pet>img,#tbRpg .tb-refuge-decor>img{width:100%;height:90px;object-fit:contain}
+#tbRpg .tb-refuge-hero>div,#tbRpg .tb-refuge-trophy>div,#tbRpg .tb-refuge-medal>div,#tbRpg .tb-refuge-decor>span{display:grid;gap:3px;min-width:0}
+#tbRpg .tb-refuge-grid b,#tbRpg .tb-refuge-choices b,#tbRpg .tb-refuge-medals b{font-size:14px;overflow-wrap:anywhere}
+#tbRpg .tb-refuge-grid small,#tbRpg .tb-refuge-choices small,#tbRpg .tb-refuge-medals small{font-size:12px;color:#d2c0a3;overflow-wrap:anywhere}
+#tbRpg .tb-refuge-trophy .tb-trail-art{width:100%;height:76px;margin:0}#tbRpg .tb-refuge-trophy .tb-trail-art img{width:100%;height:100%;object-fit:contain}
+#tbRpg .tb-refuge-medal{display:grid;grid-template-columns:36px 1fr;gap:8px;margin:6px 0}#tbRpg .tb-refuge-medal img{width:36px;height:36px;object-fit:contain}
+#tbRpg .tb-refuge-medals summary,#tbRpg .tb-newgameplus summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:#f5d399;border-bottom:1px solid #76583a}
+#tbRpg .tb-refuge-choices>button{cursor:pointer;min-height:110px}#tbRpg .tb-refuge-choices>button:disabled{opacity:.55;cursor:default}#tbRpg .tb-refuge-decor.is-selected{border:2px solid #efc676;background:#3c2820}
+#tbRpg .tb-refuge-empty{font-size:13px;color:#c5b6a8;margin:0}
+#tbRpg .tb-newgameplus{display:grid;gap:8px}#tbRpg .tb-newgameplus>button{min-height:44px;padding:10px 12px;border:1px solid #d5ab61;border-radius:8px;background:linear-gradient(135deg,#5f3525,#301d19);color:#fee6bc;font-weight:700}
+#tbRpg .tb-newgameplus progress{width:100%;height:10px;accent-color:#e4b85d}#tbRpg .tb-ng-achievements{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding-top:8px}
+#tbRpg .tb-ng-achievements span{font-size:12px;color:#aa9b90;overflow-wrap:anywhere}#tbRpg .tb-ng-achievements .is-earned{color:#f0d283}
+@media(min-width:900px) and (hover:hover) and (pointer:fine){#tbRpg .tb-account-refuge{max-width:840px;margin:16px auto}#tbRpg .tb-refuge-grid,#tbRpg .tb-refuge-choices{grid-template-columns:repeat(3,minmax(0,1fr))}#tbRpg .tb-refuge-scene{min-height:280px}#tbRpg .tb-refuge-entry{max-width:840px;margin:12px auto}#tbRpg .tb-newgameplus{max-width:840px;margin:12px auto}}
+@media(max-width:360px){#tbRpg .tb-account-refuge,#tbRpg .tb-newgameplus{margin:7px;padding:9px}#tbRpg .tb-refuge-grid,#tbRpg .tb-refuge-choices{gap:6px}}

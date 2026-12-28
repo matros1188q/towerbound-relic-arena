@@ -115,6 +115,9 @@
  function createEngine(balance,options){
   options=options||{};
   if(!balance||!balance.combat||!balance.xp_curve||!balance.map||!balance.classes)throw new Error("Конфигурация баланса заполнена не полностью");
+  // Optional additive feature, loaded before the core in the browser. Node
+  // unit fixtures import the exact same module; older VM fixtures remain safe.
+  const refugeNG=globalThis.TowerboundRefugeNG||(typeof module!=="undefined"&&module.exports&&typeof require==="function"?require("./refuge-ngplus.js"):null);
   const random=options.random||(typeof window!=="undefined"&&window.TowerboundDailyRandom)||Math.random;
   const now=options.now||Date.now;
   const state=options.state||{account:{diamonds:0,premiumUntil:0,unlocks:[],cosmetics:[]},bank:{silver:0,transfers:{}},characters:[],activeCharacterId:null};
@@ -1367,12 +1370,49 @@
    if(improves)best.set(id,candidate);
    character.classMastery={version:1,classId:character.classId,receipts,...(best.size?{bestResults:[...best.values()]}:{})};
   }
+  function ngPlusLegacyProof(c){return masteryReceipts(c).some(row=>row.stage===250);}
+  function newGamePlusView(characterId){
+   const c=getChar(characterId);
+   if(!refugeNG)return {unlocked:false,active:false,achievements:[],frontier:0,bestFloor:0,completed:0};
+   const v=refugeNG.view(c,ngPlusLegacyProof(c));
+   return {...v,unlocked:v.unlocked&&Number(c.progress.highestEver)>=250};
+  }
+  function ngPlusSafeBoundary(c){
+   const r=c.run||{};
+   return !r.stage&&!r.autoReplayDeathPending&&!r.dailyChallengeActive&&!(r.active&&Number(r.playerHp)<=0)&&!r.pendingTrial&&!r.pendingChampion&&!r.pendingEchoStage&&!r.pendingRelicChoices?.length&&!r.bonusReward&&!c.pendingCardReward?.length;
+  }
+  function startNewGamePlus(characterId){
+   const c=getChar(characterId),view=newGamePlusView(characterId);
+   if(!view.unlocked)throw new Error("Сначала победи настоящего босса 250-го этажа Башни");
+   if(view.active)throw new Error("Новая игра+ уже начата");
+   if(!ngPlusSafeBoundary(c))throw new Error("Сначала заверши бой и получи все награды");
+   const next=refugeNG.start(c,true);
+   if(!next)throw new Error("Не удалось начать Новую игру+");
+   const oldRun=c.run||{},difficulty=difficultyOf(c);
+   // Start a fresh run only. Character/account wallets, levels, cards saved
+   // in named builds, collection, gear, bags, skills and career record stay intact.
+   c.run={active:false,id:null,experience:0,foundItemIds:[],stage:null,playerHp:maxHp(c),
+    snapshot:null,pendingRelicChoices:null,campStopsUsed:[],checkpointHeals:0,healingPenaltyFrom:0,healingPenaltyUntil:0,lastPotionStage:null,speed2:false,lives:difficulty.lives,
+    buffs:oldRun.buffs||{},ngPlusAttempt:next.attempt};
+   c.progress.currentStage=1;
+   c.deck=[];c.hand=[];c.discard=[];c.exhaustPile=[];c.cardDeckVersion=0;c.currentEnergy=Number(c.energy)||3;
+   return newGamePlusView(characterId);
+  }
+  function abandonNewGamePlus(characterId){
+   const c=getChar(characterId);
+   if(!refugeNG?.isActive(c))return false;
+   if(!ngPlusSafeBoundary(c))throw new Error("Сначала заверши бой и получи все награды");
+   // No refunded items or resources; return to ordinary rules at this floor.
+   return refugeNG.abandoned(c);
+  }
+
   function beginStage(characterId,requestedStage,options){
    const character=getChar(characterId);
    if(character.run.autoReplayDeathPending||character.run.active&&Number(character.run.playerHp)<=0)throw new Error("Сначала подтверди смерть персонажа");
    const stage=requestedStage||character.progress.currentStage;
    const highest=character.progress.highestEver;
    const skipFloors=options?.skipFloors===true;
+   if(refugeNG?.isActive(character)&&(skipFloors||!refugeNG.floorAllowed(character,stage)||highest<250))throw new Error("Новая игра+: только следующий этаж без пропусков");
    if(skipFloors&&(character.run.stage||stage>highest||stage<1))throw new Error("Неверная начальная точка пропуска этажей");
    if(!skipFloors&&stage>highest+1)throw new Error("Этаж станет доступен после прохождения предыдущего");
    if(stage<1||stage>balance.map.total_stages)throw new Error("Указан неверный этаж на карте");
@@ -1386,6 +1426,7 @@
    beginRun(character);
    const plan=stagePlan(character,stage),previousStage=character.run.stage;
    character.run.stage={...plan,enemyIndex:0,targetIndex:0,killedIndices:[],potionUsedTargets:[],potionSlotUsed:false,startedAt:now(),bossPhase:1};
+   if(refugeNG?.isActive(character))character.run.stage.ngPlusAttempt=character.newGamePlusV1.attempt;
    if(plan.boss&&masteryGate(stage)&&masteryBranch(character,character.branch))character.run.stage.masteryContext={version:1,stage,runId:character.run.id,classId:character.classId,branch:character.branch,mode:character.heroic?"heroic":"normal"};
    const relics=(character.relics||[]).map(relicId=>RELICS_DATABASE[relicId]).filter(Boolean);
    const sumEffect=type=>relics.reduce((sum,relic)=>sum+(relic.effect?.type===type?Number(relic.effect.value)||0:0),0);
@@ -1421,6 +1462,7 @@
   }
   function autoReplayReason(characterId){
    const c=getChar(characterId),run=c.run,floor=Number(c.progress.currentStage),cap=Number(c.progress.highestEver)-balance.auto_battle.highest_ever_offset;
+   if(refugeNG?.isActive(c))return "В Новой игре+ автобой отключён";
    if(run.autoReplayDeathPending||run.active&&(!(Number(run.playerHp)>0)))return "Сначала подтверди смерть персонажа";
    if(!difficultyOf(c).auto_battle)return "В режиме «Хардкор» автобой отключён";
    if(run.stage)return "Автобой нельзя включить во время ручного боя";
@@ -1705,6 +1747,10 @@
    else if(Number.isInteger(enemy?.revivedFromIndex))damage=Math.max(1,Math.round(damage*.75));
    if(enemy?.trailNemesisId||enemy?.trailHuntId){const wrath=clamp((Number(enemy.grudge)||1)-1,0,2);
     hp=Math.max(1,Math.round(hp*(1.15+.04*wrath)));damage=Math.max(1,Math.round(damage*(1.08+.02*wrath)));}
+   const ngStage=character.run?.stage;
+   if(refugeNG?.isActive(character)&&ngStage?.ngPlusAttempt===character.newGamePlusV1.attempt&&Number(ngStage.stage)===floor&&!ngStage.temporaryEncounterType&&!ngStage.autoReplay&&!character.run.dailyChallengeActive&&!enemy?.raw&&!enemy?.modifierScope&&!options.ignoreRunModifiers){
+    hp=Math.max(1,Math.round(hp*refugeNG.HP_FACTOR));damage=Math.max(1,Math.round(damage*refugeNG.DAMAGE_FACTOR));
+   }
    const safeSpeedMultiplier=Number.isFinite(speedMultiplier)&&speedMultiplier>0?speedMultiplier:1;
    const attackInterval=baseInterval/safeSpeedMultiplier;
    const attackIntervalMs=Math.round(attackInterval*1000);
@@ -2184,6 +2230,10 @@
    if(!stageData||!Array.isArray(stageData.mobs)||resolvedExpeditionEncounter(character))throw new Error("Нет активного этапа для завершения");
    const targetIndex=Number.isInteger(flags.targetIndex)?flags.targetIndex:(stageData.targetIndex??stageData.enemyIndex),enemy=stageData.mobs[targetIndex],stage=stageData.stage;
    if(!enemy)throw new Error("Эта цель больше не активна");
+   const ngRun=!!(refugeNG?.isActive(character)&&!stageData.temporaryEncounterType&&!character.run.dailyChallengeActive);
+   if(ngRun&&(stageData.ngPlusAttempt!==character.newGamePlusV1.attempt||!refugeNG.floorAllowed(character,stage)||Number(character.progress.highestEver)<250||stageData.autoReplay||!character.run.active||!(Number(character.run.playerHp)>0)))throw new Error("Новая игра+: нарушена последовательность этажей");
+   if(ngRun&&stage===250&&(!stageData.expedition||stageData.expeditionFinal)&&(!stageData.boss||!stageData.mobs.some(enemy=>enemy.type==="boss")))throw new Error("Новая игра+: необходимо победить босса 250-го этажа");
+
    stageData.killedIndices=stageData.killedIndices||[];
    if(stageData.killedIndices.includes(targetIndex))throw new Error("Этот противник уже повержен");
    const mergedLeader=fusionLeaderFor(stageData,targetIndex);
@@ -2295,7 +2345,8 @@
      addMaterial({id:id(),type:"healing_potion",quantity:firstGateReward.potions,foundRunId:character.run.id,bossLoot:true});
      character.campaignFirstGateReward={version:1,stage:5,claimedAt:now()};
     }
-    recordClassMastery(character,stageData,flags.bossArchiveEvidence);
+    if(ngRun)refugeNG.advance(character,stageData);
+    else{recordClassMastery(character,stageData,flags.bossArchiveEvidence);refugeNG?.recordTowerClear(character,stageData);}
     if(use2x)character.stats.speed_runs=(character.stats.speed_runs||0)+1;
     const clear=balance.xp_curve.stage_clear_xp;
     const bonus=(clear.base+stage*clear.per_stage+(enemy.type==="boss"?clear.boss_bonus:0))*multiplier;
@@ -2318,7 +2369,10 @@
      character.run.seasonRewardClaimed=true;
     }
     if(stage>=balance.map.total_stages&&firstClear)recordWeeklyRun(character);
-    if(stage>=balance.heroic.unlock_after_stage&&!character.heroic){
+    if(ngRun&&stage>=balance.map.total_stages){
+     character.run.active=false;character.progress.currentStage=balance.map.total_stages;
+     character.run.runModifierId=null;character.run.offeredModifierIds=null;
+    }else if(stage>=balance.heroic.unlock_after_stage&&!character.heroic){
      if(combatPower(character)>=balance.bp.heroic_min_bp){
       character.heroic=true;character.run.lives=balance.difficulty.modes[character.difficulty].lives;
       character.progress.currentStage=1;character.progress.highestEver=balance.map.total_stages;
@@ -2538,6 +2592,7 @@
   }
   function voluntaryRestart(characterId){
    const character=getChar(characterId);
+   if(refugeNG?.isActive(character))throw new Error("Сначала явно заверши Новую игру+");
    if(character.run.autoReplayDeathPending)throw new Error("Сначала подтверди смерть персонажа");
    if(character.run.stage)throw new Error("Перезапуск доступен только между этажами");
    publishGhost(character,"restart");
@@ -3870,7 +3925,19 @@
    state.account.chronicleShop=l;syncCheckpointSnapshot(c,{includeHealth:true});return{receipt:clone(receipt),seals:l.seals,dust:l.dust};
   }
 
-  return{state,balance,chronicleShopView,chronicleShopCommit,chronicleActiveTitle,chronicleEquipTitle,matchmakePvpBot,startArenaDuel,playArenaRound,familiarChestOffer:characterId=>familiarChestOffer(getChar(characterId)),openFamiliarChest:characterId=>openFamiliarChest(getChar(characterId)),familiarOffer:characterId=>familiarOffer(getChar(characterId)),chooseFamiliar:(characterId,value)=>chooseFamiliar(getChar(characterId),value),familiarOpening:characterId=>familiarOpening(getChar(characterId)),chooseHuntTrophy:(characterId,value)=>chooseHuntTrophy(getChar(characterId),value),huntTrophyOpening:characterId=>huntTrophyOpening(getChar(characterId)),familiarPrice:(characterId,cost,isX)=>familiarPrice(getChar(characterId),cost,isX),familiarSpend:(characterId,cost,isX)=>familiarSpend(getChar(characterId),cost,isX),accountLevel,getClassMastery,getBossRematchCatalog,getBossVictoryArchive,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,talentPointsForLevel,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
+  function accountRefugeView(){
+   if(!refugeNG)return null;
+   const achievementList=balance.achievements?.achievements||[],known=achievementList.map(x=>x.id);
+   // Familiar ownership normalization is the established account migration.
+   ensureFamiliarChest();
+   const v=refugeNG.refugeView(state,known);
+   const trophies=v.heroes.flatMap(c=>huntGear.filter((item,index)=>(c.towerTrail?.trophies||[]).some(t=>t?.id===item.id&&Number.isInteger(t.floor)&&t.floor>=huntFloors[index]&&t.floor<huntFloors[index]+4)).map(item=>({heroId:c.id,heroName:c.name,itemId:item.itemId,name:item.name})));
+   const medals=v.heroes.flatMap(c=>achievementList.filter(x=>Array.isArray(c.achievements)&&c.achievements.includes(x.id)).map(x=>({heroId:c.id,heroName:c.name,id:x.id,name:x.name})));
+   return {selected:v.selected,decorations:v.decorations,heroes:v.heroes.map(c=>({id:c.id,name:c.name,classId:c.classId,gender:c.gender,level:c.level,highestEver:c.progress?.highestEver||0,newGamePlus:newGamePlusView(c.id)})),
+    familiars:v.familiars.map(id=>({id,name:familiarById(id).name,age:Math.max(1,...v.heroes.map(c=>familiarBond(c,id).age))})),trophies,medals};
+  }
+  function selectRefugeDecoration(id){return !!refugeNG?.selectDecoration(state,id,(balance.achievements?.achievements||[]).map(x=>x.id));}
+  return{state,balance,accountRefugeView,selectRefugeDecoration,newGamePlusView,startNewGamePlus,abandonNewGamePlus,chronicleShopView,chronicleShopCommit,chronicleActiveTitle,chronicleEquipTitle,matchmakePvpBot,startArenaDuel,playArenaRound,familiarChestOffer:characterId=>familiarChestOffer(getChar(characterId)),openFamiliarChest:characterId=>openFamiliarChest(getChar(characterId)),familiarOffer:characterId=>familiarOffer(getChar(characterId)),chooseFamiliar:(characterId,value)=>chooseFamiliar(getChar(characterId),value),familiarOpening:characterId=>familiarOpening(getChar(characterId)),chooseHuntTrophy:(characterId,value)=>chooseHuntTrophy(getChar(characterId),value),huntTrophyOpening:characterId=>huntTrophyOpening(getChar(characterId)),familiarPrice:(characterId,cost,isX)=>familiarPrice(getChar(characterId),cost,isX),familiarSpend:(characterId,cost,isX)=>familiarSpend(getChar(characterId),cost,isX),accountLevel,getClassMastery,getBossRematchCatalog,getBossVictoryArchive,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,talentPointsForLevel,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
    gateAt,gateFor,getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,canUseSecretFloor,hasSecretFloorReceipt,grantExpeditionReward,grantLivingOathReward,livingRitualOffer,completeLivingRitual,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,cardEnemyStats,playerStatusRules,playerStatusDamage,cardHealAmount,cardBlockAmount,bishopFaithDamagePerPoint,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionHealAmount,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
    speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,prepareRebirth,confirmDeath,voluntaryRestart,autoBattle,autoReplayReason,beginAutoReplayStage,
    rollLoot,rollEndlessEquipmentDrop,equipmentSlotUnlockLevel,equipmentSlotAvailable,mergeStones,craftStone,equipItem,equipBest,unequipItem,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getUniqueEquipmentProperty,getMasteryEquipmentTactics,getEquipmentCollection:equipmentCollectionSnapshot,getDiscoveryBook,registerDiscoveryCatalog,reconcileDiscoveryBook,recordCardDiscovery,recordRelicDiscovery,recordEquipmentDiscovery,recordGenericChestDiscovery,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,getBossRelicOffer,dismissUnavailableBossRelicOffer,RELICS_DATABASE,relicEligible,getRelicRecyclingSnapshot,setRelicEchoLock,recycleRelicEcho,getRelicDustExchangeSnapshot,exchangeRelicDust,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,inventoryChestKind,inventoryChestDescription,openInventoryChest,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,getReforgeOptions,applyReforge,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
