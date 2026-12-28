@@ -26,7 +26,7 @@ runNative({domain:'living-tower',intercept,fixture:async({page,hero,dismiss,tap,
  }catch(e){if(i===3||!String(e).includes("tb-lira"))throw e;}}};
  await hero({classId:"assassin",branch:"bleed",level:52});await page.evaluate(()=>__ltQA.floor(173));await quiet();
  phase('touch ordinary route and view actual choices');
- const home='#tbRpg .tb-v2[data-screen="map"] .tb-home-start-button';
+ const home='#tbRpg .tb-v2[data-screen="map"] .tb-gates-start[data-action="start"]';
  for(let i=0;i<3;i++){await safeTap(home);try{await page.locator('.tb-living-tower').waitFor({timeout:5000});break}catch(e){if(i===2)throw e;}}
  await page.locator('.tb-living-tower').waitFor();await dismiss();
  let a=await mapState();assert.equal(a.id,'start');assert.equal(a.world,'real');assert.equal(a.choices.length,3);
@@ -59,7 +59,7 @@ runNative({domain:'living-tower',intercept,fixture:async({page,hero,dismiss,tap,
  phase('real combat completion opens one additional branch');
  const rounds=Number(process.env.TB_LIVING_ROUNDS)||3;await page.evaluate(n=>{__ltQA.battle().round=n;__ltQA.kill();},rounds);
  await page.locator('.tb-victory-overlay').waitFor({timeout:10000});let after=await mapState();const receipt=after.combat.receipts.at(-1);assert.equal(receipt.won,true);assert.equal(receipt.round,rounds);if(receipt.goalWon){assert(after.fork,'real completed goal must open a branch');assert(after.choices.some(n=>n.id===after.fork.id&&n.type==='cache'));assert.equal(after.fork.rounds,rounds);assert.equal(after.fork.goalId,receipt.goalId);}else assert.equal(after.fork,null,'an unmet goal cannot open a hidden path');if(receipt.goalId==='swift')assert.equal(receipt.goalWon,rounds<=3);assert.equal(after.path.at(-1),pick.id);
- await tap('[data-victory-continue]');await page.locator('.tb-living-tower').waitFor();
+ await safeTap('[data-victory-continue]');for(let i=0;i<8;i++){await quiet();if(await page.locator('.tb-living-tower').isVisible())break;if(await page.locator('[data-card-reward-skip]').first().isVisible()){await safeTap('[data-card-reward-skip]');continue;}if(await page.locator('[data-trial-reward]').first().isVisible()){await safeTap('[data-trial-reward]');continue;}if(await page.locator(home).isVisible()){await safeTap(home);continue;}await page.waitForTimeout(300);}await page.locator('.tb-living-tower').waitFor({timeout:5000});
  await page.waitForTimeout(950);await screenshot('living-after-victory');
  const snapshot=await mapState();
  // Re-render the same saved map. The alternate branch and route receipt are stable.

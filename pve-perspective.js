@@ -179,14 +179,14 @@ function mount(arena,b,location){
  for(const actor of enemies.querySelectorAll(':scope>.new-enemy-item'))anchorEnemyPlate(actor);
  const selected=enemies.querySelector('.new-enemy-item.selected'),top=arena.querySelector('.new-battle-top');
  if(selected&&top){const details=el(d,'tb-reference-target-detail','details'),summary=d.createElement('summary');summary.textContent='Подробнее о цели';details.append(summary);const panel=el(d,'tb-reference-target-content');for(const selector of ['.new-enemy-threat','.new-enemy-tactic','.new-enemy-countdown','.tb-boss-phase','.tb-boss-break-meter','.new-enemy-statuses','.tb-announced-card']){const node=selected.querySelector(selector);if(node&&node.textContent.trim()){
-   // The compact plate deliberately hides the old phase panel and shrinks the
-   // break meter. Those selectors also affect clones inside the disclosure.
-   // Render their actual full accessible descriptions as readable text here.
-   if(selector==='.tb-boss-phase'||selector==='.tb-boss-break-meter'){
-    const isPhase=selector==='.tb-boss-phase',receipt=el(d,isPhase?'tb-reference-boss-phase':'tb-reference-boss-break','p');
-    receipt.dataset.phase=node.dataset.phase||'1';
-    const copy=node.getAttribute('aria-label')||node.getAttribute('title')||node.textContent;
-    receipt.textContent=copy;
+   // Compact actor styling deliberately hides labels and shrinks the boss
+   // meter. Its selectors also affect clones inside the disclosure, so
+   // render full source descriptions for textual information independently.
+   const textClasses={'.new-enemy-threat':'tb-reference-threat','.new-enemy-tactic':'tb-reference-tactic','.new-enemy-countdown':'tb-reference-countdown','.tb-boss-phase':'tb-reference-boss-phase','.tb-boss-break-meter':'tb-reference-boss-break'};
+   if(textClasses[selector]){
+    const receipt=el(d,textClasses[selector],'p');
+    if(node.dataset.phase)receipt.dataset.phase=node.dataset.phase;
+    receipt.textContent=node.getAttribute('aria-label')||node.getAttribute('title')||node.textContent;
     panel.append(receipt);
    }else panel.append(node.cloneNode(true));
   }}const actual=selected.querySelector('.new-enemy-intent');if(actual){const p=d.createElement('p');p.textContent=actual.getAttribute('aria-label')||actual.textContent;panel.prepend(p);}details.append(panel);top.append(details);}
