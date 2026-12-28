@@ -31,15 +31,25 @@ function act(c,f,op,arg,now=Date.now()){
  if(silver)c.silver=(Number(c.silver)||0)+silver;
  return silver?'Получено серебра: '+silver:msg;
 }
+function duration(until){
+ const minutes=Math.ceil((until-Date.now())/60000);
+ return minutes<=0?'Награда готова':minutes>=60?'Осталось '+Math.floor(minutes/60)+' ч '+minutes%60+' мин':'Осталось '+minutes+' мин';
+}
 function panel(f,selected,esc){
  const {r,q,trust,ready}=stats(f),d=book[f.id],s=d.story,b=f.bond;
- const btn=(op,label,arg='',disabled=false)=>'<button type="button" data-action="pet-life" data-pet-id="'+f.id+'" data-op="'+op+'" data-arg="'+arg+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
+ const btn=(op,label,arg='',disabled=false)=>'<button type="button" data-action="pet-life" data-pet-id="'+f.id+'" data-op="'+op+'" '+(op==='evolve'?'aria-pressed="'+(r.form===arg)+'"':'')+' data-arg="'+arg+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
  const path=d.paths.map(([name,desc],i)=>btn('evolve','<img loading="lazy" alt="" src="./assets/familiars/ages/'+f.id+'-'+(4+i)+'.webp"><strong>'+name+'</strong><small>'+desc+'</small>'+(r.form===4+i?'✓ Выбрано':''),4+i,b.kills<150||!!r.until||r.form===4+i)).join('');
  const trip=r.until?'<small>Возвращение · '+new Date(r.until).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'</small>'+btn('return','Забрать серебро · '+reward[r.hours],'',Date.now()<r.until):selected?'<small>Выбери другого спутника или сними этого, чтобы отправить его за серебром.</small>':'<div class="pet-routes">'+[1,4,8].map(h=>btn('trip',h+' ч<small>'+reward[h]+' сер.</small>',h)).join('')+'</div>';
  const talk=r.talk||0;
- return '<section class="tb-bond pet-life" data-until="'+(r.until||0)+'"><div class="pet-name"><input aria-label="Имя фамильяра" placeholder="Дать имя" maxlength="16" value="'+esc(r.name||'')+'">'+btn('name','Сохранить')+'</div><b>Доверие · '+trust+' / 100</b><progress max="100" value="'+trust+'"></progress><small>'+ (r.result==='loss'?d.loss:r.result==='win'?d.win:'Сражайтесь вместе и выполняйте задания, чтобы укрепить связь.')+'</small><b>Лира</b><small>«'+d.lira[talk===2?1:0]+'»</small>'+(talk===2?'':talk===1&&trust<50?'<small>Следующий разговор при доверии 50</small>':btn('talk',talk?'Что ещё ты заметила?':'Познакомлю вас поближе'))+
- '<b>'+s[0]+' · '+q+'/3</b><small>'+s[1+q]+'</small>'+(q===3?'<strong>Титул · '+s[5]+'</strong>':btn('quest',ready?'Забрать награду · '+[60,120,300][q]+' сер.':['Победить 15 врагов вместе','Завершить экспедицию','Победить 75 врагов вместе'][q],'',!ready))+
- '<b>Экспедиции · '+(r.trips||0)+'</b>'+trip+'<b>Эволюция · '+b.kills+' / 150</b><small>После 150 врагов можно менять путь между боями. Эффект срабатывает вместе с командой.</small><div class="pet-forms">'+path+'</div></section>';
+ const fold=(label,summary,body,open=false)=>'<details class="pet-section"'+(open?' open':'')+'><summary><strong>'+label+'</strong><span>'+summary+'</span></summary><div>'+body+'</div></details>';
+ const bond='<div class="pet-name"><input aria-label="Имя фамильяра" autocomplete="off" placeholder="Дать имя" maxlength="16" value="'+esc(r.name||'')+'">'+btn('name','Сохранить')+'</div><progress aria-label="Доверие" max="100" value="'+trust+'"></progress><small>'+ (r.result==='loss'?d.loss:r.result==='win'?d.win:'Сражайтесь вместе и выполняйте задания, чтобы укрепить связь.')+'</small><b>Лира</b><small>«'+d.lira[talk===2?1:0]+'»</small>'+(talk===2?'':talk===1&&trust<50?'<small>Следующий разговор при доверии 50</small>':btn('talk',talk?'Что ещё ты заметила?':'Познакомлю вас поближе'));
+ const quest='<small>'+s[1+q]+'</small>'+(q===3?'<strong>Титул · '+s[5]+'</strong>':btn('quest',ready?'Забрать награду · '+[60,120,300][q]+' сер.':['Победить 15 врагов вместе','Завершить экспедицию','Победить 75 врагов вместе'][q],'',!ready));
+ const evolution='<small>После победы над 150 врагами можно менять путь между боями. Эффект срабатывает вместе с командой.</small><div class="pet-forms">'+path+'</div>';
+ return '<section class="tb-bond pet-life" data-owner="'+f.id+'" data-until="'+(Number(r.until)||0)+'">'+
+  fold('Доверие',trust+' / 100',bond,!r.until&&!ready&&b.kills<150)+
+  fold(s[0],ready?'Награда · '+q+'/3':q+' / 3',quest,ready)+
+  fold('Экспедиции',r.until?'<time>'+duration(r.until)+'</time>':'Завершено · '+(r.trips||0),trip,!!r.until)+
+  fold('Эволюция',r.form?d.paths[r.form-4][0]:b.kills+' / 150',evolution,b.kills>=150&&!r.form)+'</section>';
 }
 function power(rec,c,battle,focus,max,track,draw){
  const p=book[rec.id]?.paths[rec.life?.form-4];if(!p||rec.kills<150)return;
@@ -127,10 +137,21 @@ function rig(img){
 }
 if(typeof document!=='undefined'){
  document.addEventListener('load',e=>{if(e.target.tagName==='IMG')rig(e.target)},true);
- setInterval(()=>{
+ // Only schedule a timer while an expedition is visible.
+ let timer;
+ function clock(){
+  clearTimeout(timer);
   const panel=document.querySelector('.pet-life[data-until]'),btn=panel?.querySelector('[data-op="return"]');
-  if(btn)btn.disabled=Date.now()<Number(panel.dataset.until);
- },1000);
+  if(!btn)return;
+  const until=Number(panel.dataset.until),remaining=until-Date.now();
+  btn.disabled=remaining>0;
+  const label=panel.querySelector('time');
+  if(label)label.textContent=duration(until);
+  if(remaining>0)timer=setTimeout(clock,remaining%60000+30);
+ }
+ document.addEventListener('visibilitychange',clock);
+ document.addEventListener('toggle',e=>{if(e.target.matches?.('.pet-section'))clock()},true);
+ document.addEventListener('load',e=>{if(e.target.matches?.('img.tb-hall-creature'))clock()},true);
 }
 w.TBPetLife={book,act,panel,power,signal,stats};
 })(typeof window==='undefined'?globalThis:window);

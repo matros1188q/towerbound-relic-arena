@@ -266,3 +266,27 @@ html body #tbRpg#tbRpg .tb-item-detail-overlay .tb-item-detail-art img{
  width:100%!important;height:100%!important;max-width:130px!important;max-height:130px!important;
  object-fit:contain!important;object-position:center!important;
 }
+
+@media (max-width:760px),(pointer:coarse){
+ #socPanel .tbg-shell input:not([type=checkbox]):not([type=radio]),html body dialog.tb-build-dialog :is(input,textarea,select){
+  font-size:16px!important;min-height:44px;scroll-margin-block:14px
+ }
+ #socPanel .tbg-shell .tbg-nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ #socPanel .tbg-shell .tbg-nav button{font-size:13px;min-height:44px;padding:6px 3px;white-space:normal;overflow-wrap:anywhere}
+ html body dialog.tb-build-dialog .tb-build-heading button{min-height:44px;flex-basis:44px}
+ html body #tbRpg#tbRpg#tbRpg .tb-v2 .tb-dkx-reference dialog.tb-dkx-modal .tb-dkx-close{
+  width:44px!important;height:44px!important;min-height:44px!important;display:grid!important;place-items:center;touch-action:manipulation;line-height:1!important;
+ }
+ html body #tbRpg#tbRpg#tbRpg .tb-v2 .tb-dkx-reference dialog.tb-dkx-modal .tb-dk-detail{
+  box-sizing:border-box;overscroll-behavior:contain;max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;
+ }
+ html body #tbRpg#tbRpg .tb-hero-hall :is(button,input,summary):focus-visible,
+ html body #tbRpg#tbRpg .tb-dkx-reference button:focus-visible,
+ #socPanel .tbg-shell :is(button,input):focus-visible{outline:2px solid #ffe4a2!important;outline-offset:-3px}
+}
+@media(prefers-reduced-motion:no-preference){
+ html body #tbRpg .tb-dkx-modal[open] .tb-dk-detail,html body dialog.tb-build-dialog[open]{
+  animation:tb-modal-reveal .16s ease-out
+ }
+ @keyframes tb-modal-reveal{from{opacity:0}to{opacity:1}}
+}

@@ -14,6 +14,9 @@ const TABS=[['world','Мир'],['general','Общий'],['guild','Гильдия
 const state={open:false,tab:'general',peer:null,notice:'',net:{world:'',general:''},messages:{world:[],general:[],guild:[]},guild:{signedIn:false,member:false,chat:[],error:''},pm:{},threads:[],friends:[],refreshing:false,scrollNext:false};
 let store=loadStore(),orb=null,panel=null,pollTimer=0,coolTimer=0;
 
+const drafts=new Map(),pending=new Set();
+let releaseViewport,refreshQueued=false;
+const draftKey=()=>JSON.stringify([myUid(),activeChar()?.id,state.tab,state.peer]);
 function loadStore(){
  try{const v=JSON.parse(localStorage.getItem(STORE_KEY)||'{}')||{};return{v:1,local:v.local&&typeof v.local==='object'?v.local:{world:[],general:[],pm:{}},contacts:v.contacts&&typeof v.contacts==='object'?v.contacts:{},generalAt:Number(v.generalAt)||0};}catch(e){return{v:1,local:{world:[],general:[],pm:{}},contacts:{},generalAt:0};}
 }
@@ -93,20 +96,24 @@ async function refreshThread(peer){
  }catch(e){if(!isMissing(e))state.notice=errText(e);}
 }
 async function refreshActive(full){
- if(state.refreshing)return;state.refreshing=true;
+ if(state.refreshing){refreshQueued=true;return}state.refreshing=true;
  try{
   if(state.tab==='world'||state.tab==='general')await refreshChannel(state.tab);
   else if(state.tab==='guild')await refreshGuild();
   else if(state.tab==='pm'){await refreshContacts();if(state.peer)await refreshThread(state.peer);}
-  if(state.open){if(full)renderStage();else{paintLog();paintHint();}}
- }finally{state.refreshing=false;}
+  if(state.open){
+   const peerTitle=panel?.querySelector('.tb-chat-thread-head b');
+   if(peerTitle&&state.peer)peerTitle.textContent=peerName(state.peer);
+   paintLog();paintHint();
+  }
+ }finally{state.refreshing=false;if(refreshQueued&&state.open){refreshQueued=false;refreshActive(false)}}
 }
 
 /* --- sending --- */
-function localPush(channel,body){
+function localPush(channel,body,peer){
  ensureStore();
  const msg={id:'l'+Date.now()+Math.random().toString(36).slice(2,6),nickname:myName(),body,at:Date.now(),mine:true,local:true};
- if(channel==='pm'){const p=store.local.pm[state.peer]||(store.local.pm[state.peer]=[]);p.push(msg);if(p.length>100)p.splice(0,p.length-100);}
+ if(channel==='pm'){const p=store.local.pm[peer]||(store.local.pm[peer]=[]);p.push(msg);if(p.length>100)p.splice(0,p.length-100);}
  else{const list=store.local[channel];list.push(msg);if(list.length>100)list.splice(0,list.length-100);}
  saveStore();
 }
@@ -144,6 +151,7 @@ async function sendGuild(raw){
  state.scrollNext=true;await refreshActive(false);return true;
 }
 async function sendPm(raw){
+ const sender=myUid(),hero=activeChar()?.id;
  const body=String(raw||'').trim(),peer=state.peer;
  if(!peer){return false;}
  if(!body){state.notice='Введи текст сообщения.';paintHint();return false;}
@@ -153,9 +161,10 @@ async function sendPm(raw){
   try{await rpc('tb_pm_send',{p_to:peer,p_body:body});}
   catch(e){
    if(!isMissing(e)){state.notice=errText(e);paintHint();return false;}
-   localPush('pm',body);
+   if(sender!==myUid()||hero!==activeChar()?.id)return false;
+   localPush('pm',body,peer);
   }
- }else localPush('pm',body);
+ }else localPush('pm',body,peer);
  state.scrollNext=true;await refreshActive(false);return true;
 }
 
@@ -213,6 +222,14 @@ function renderStage(){
  }else{
   stage.innerHTML='<div class="tb-chat-log" id="tbChatLog"></div><div class="tb-chat-hint" id="tbChatHint"></div>'+
    '<form class="tb-chat-form" data-chat-form="'+state.tab+'"><input class="tb-chat-input" maxlength="500" autocomplete="off" placeholder="'+(state.tab==='guild'?'Написать в чат гильдии…':'Написать сообщение…')+'"><button type="submit" class="tb-chat-send">Отправить</button></form>';
+ }
+ const input=stage.querySelector('.tb-chat-input');
+ if(input){
+  const key=draftKey();
+  input.value=drafts.get(key)||'';
+  input.dataset.draftKey=key;
+  input.setAttribute('aria-label',input.placeholder);
+  input.addEventListener('input',()=>{if(input.value)drafts.set(key,input.value);else drafts.delete(key)});
  }
  paintLog();paintHint();
 }
@@ -273,7 +290,7 @@ function paintHint(){
  }
  if(state.notice)html='<span class="is-error">'+esc(state.notice)+'</span> '+html;
  hint.innerHTML=html;
- if(form){if(input&&!input.value)input.placeholder=placeholder;else if(input&&placeholder==='Написать сообщение…'&&!input.placeholder)input.placeholder=placeholder;if(sendBtn)sendBtn.disabled=!canSend;}
+ if(form){if(input&&!input.value)input.placeholder=placeholder;else if(input&&placeholder==='Написать сообщение…'&&!input.placeholder)input.placeholder=placeholder;if(sendBtn){const busy=pending.has(draftKey());sendBtn.disabled=!canSend||busy;sendBtn.textContent=busy?'Отправка…':'Отправить';}}
 }
 function updateOrb(){
  if(!orb)return;
@@ -289,13 +306,15 @@ function ensureOrb(){
  updateOrb();
 }
 function openChat(){
+ if(state.open&&panel?.isConnected)return;
  ensureOrb();
  if(!document.body)return;
  state.open=true;
  if(orb)orb.style.setProperty('display','none','important');
  document.body.classList.add('tb-chat-open');
  panel=document.createElement('div');panel.className='tb-chat-panel';panel.id='tbChatPanel';document.body.appendChild(panel);
- render();renderStage();
+ render();releaseViewport=window.TowerboundDialog?.fitViewport?.(panel);
+ panel.querySelector('.tb-chat-close')?.focus?.({preventScroll:true});
  state.scrollNext=true;
  refreshActive(true);
  clearInterval(pollTimer);clearInterval(coolTimer);
@@ -303,10 +322,11 @@ function openChat(){
  coolTimer=setInterval(()=>{if(state.open&&state.tab==='general')paintHint();},500);
 }
 function closeChat(){
+ releaseViewport?.();releaseViewport=null;drafts.clear();refreshQueued=false;
  state.open=false;clearInterval(pollTimer);clearInterval(coolTimer);
  document.body.classList.remove('tb-chat-open');
  panel?.remove();panel=null;state.peer=null;state.notice='';
- updateOrb();
+ updateOrb();orb?.focus?.({preventScroll:true});
 }
 function openShopDiamond(){
  closeChat();
@@ -332,19 +352,29 @@ async function onPanelSubmit(event){
  const form=event.target?.closest?.('.tb-chat-form');if(!form)return;
  event.preventDefault();
  const input=form.querySelector('.tb-chat-input'),body=String(input?.value||'');
- const kind=form.dataset.chatForm;
+ const kind=form.dataset.chatForm,key=draftKey(),origin=panel;
+ if(pending.has(key)||kind!==state.tab)return;
+ if(input?.dataset?.draftKey&&input.dataset.draftKey!==key){closeChat();return;}
+ pending.add(key);paintHint();
  let ok=false;
  try{
   if(kind==='world'||kind==='general')ok=await sendChannel(kind,body);
   else if(kind==='guild')ok=await sendGuild(body);
   else if(kind==='pm')ok=await sendPm(body);
- }catch(e){state.notice=errText(e);paintHint();}
- if(ok&&input){input.value='';paintHint();paintLog();input.focus?.();}
+ }catch(e){if(origin===panel&&key===draftKey())state.notice=errText(e);}
+ finally{pending.delete(key)}
+ if(origin!==panel)return;
+ if(ok&&drafts.get(key)===body)drafts.delete(key);
+ if(key!==draftKey())return;
+ const current=panel.querySelector('.tb-chat-input');
+ if(ok&&current?.value===body)current.value='';
+ paintHint();if(ok)paintLog();
 }
 document.addEventListener('click',event=>{if(panel&&panel.contains(event.target))onPanelClick(event);},true);
 document.addEventListener('submit',event=>{if(panel&&panel.contains(event.target))onPanelSubmit(event);},true);
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&state.open)closeChat();});
 
+window.addEventListener('towerbound-auth-change',()=>{if(state.open)closeChat()});
 function init(){
  ensureOrb();
  new MutationObserver(()=>{ensureOrb();}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-screen','class']});

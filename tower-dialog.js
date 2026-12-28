@@ -16,9 +16,38 @@ function toast(value){
  box.setAttribute('role',error?'alert':'status');
  const mark=node('span','td-gem');mark.setAttribute('aria-hidden','true');
  box.append(mark,node('span','td-copy',message));
- const host=d.querySelector('dialog[open]:last-of-type')||d.body;
+ const host=(active?.isConnected&&active)||Array.from(d.querySelectorAll?.('dialog[open]')||[]).pop()||d.body;
  host.append(box);notice=box;
  timeout=setTimeout(dismiss,Math.min(9000,Math.max(3000,70*message.length)));
+}
+// Track the visible rectangle while the software keyboard or browser chrome moves.
+function fitViewport(el,field){
+ const vv=w.visualViewport;
+ if(!vv||!w.requestAnimationFrame)return ()=>{};
+ let frame=0;
+ const update=()=>{
+  frame=0;
+  if(!el.isConnected)return;
+  const h=Math.floor(vv.height);
+  if(h<=0||vv.scale>1.05){
+   el.removeAttribute('data-compact');
+   for(const key of ['--td-top','--td-height','--td-bottom'])el.style.removeProperty(key);
+   return;
+  }
+  const top=Math.max(0,Math.round(vv.offsetTop||0));
+  el.style.setProperty('--td-top',top+'px');
+  el.style.setProperty('--td-height',h+'px');
+  el.style.setProperty('--td-bottom',Math.max(0,w.innerHeight-top-h)+'px');
+  el.toggleAttribute('data-compact',h<490);
+  if(field&&field===d.activeElement){
+   const body=field.parentElement;
+   body.scrollTop=body.scrollHeight;
+  }
+ };
+ const queue=()=>{if(!frame)frame=w.requestAnimationFrame(update)};
+ vv.addEventListener('resize',queue);vv.addEventListener('scroll',queue);
+ queue();
+ return ()=>{vv.removeEventListener('resize',queue);vv.removeEventListener('scroll',queue);if(frame)w.cancelAnimationFrame(frame)};
 }
 function ask(title,action,message,initial){
  const input=initial!==undefined,negative=input?null:false;
@@ -51,9 +80,10 @@ function ask(title,action,message,initial){
  const session=()=>[w.TowerboundCloud?.session?.user?.id,w.TowerboundRework?.state?.activeCharacterId,w.TowerboundRework?.state?.account];
  const start=session();
  return new Promise(resolve=>{
+  let unfit=()=>{},copyPending=false;
   function finish(result){
    if(active!==dialog)return;
-   active=null;activeAbort=null;
+   active=null;activeAbort=null;unfit();
    w.removeEventListener('pagehide',abort);
    w.removeEventListener('towerbound-auth-change',abort);
    try{if(dialog.open)dialog.close()}catch(_){}
@@ -61,13 +91,15 @@ function ask(title,action,message,initial){
   }
   function abort(){finish(negative)}
   function approve(){
+   if(active!==dialog||copyPending)return;
    const now=session();
    if(now.some((v,i)=>v!==start[i])){abort();toast(tr('Аккаунт или герой изменился. Повтори действие.','Account or hero changed. Please try again.'));return}
    if(field?.readOnly){
     field.select();
-    const manual=()=>{field.select();toast(tr('Скопируй выделенный текст вручную.','Copy the selected text manually.'));};
+    const manual=()=>{if(active!==dialog)return;copyPending=false;ok.disabled=false;field.select();toast(tr('Скопируй выделенный текст вручную.','Copy the selected text manually.'));};
     if(!navigator.clipboard?.writeText){manual();return}
-    navigator.clipboard.writeText(field.value).then(()=>{finish(field.value);toast(tr('Ссылка скопирована','Link copied'))},manual);
+    copyPending=true;ok.disabled=true;
+    try{navigator.clipboard.writeText(field.value).then(()=>{if(active!==dialog)return;finish(field.value);toast(tr('Ссылка скопирована','Link copied'))},manual)}catch(_){manual()}
    }else finish(field?field.value:true);
   }
   active=dialog;activeAbort=abort;dismiss();d.body.append(dialog);
@@ -81,12 +113,12 @@ function ask(title,action,message,initial){
   cancel.onclick=abort;ok.onclick=approve;
   w.addEventListener('pagehide',abort);w.addEventListener('towerbound-auth-change',abort);
   try{
-   dialog.showModal();
+   dialog.showModal();unfit=fitViewport(dialog,field);
    if(field){field.focus({preventScroll:true});field.select()}
    else cancel.focus({preventScroll:true});
   }catch(_){abort();toast(tr('Не удалось открыть окно. Действие отменено.','Dialog unavailable. Action cancelled.'))}
  });
 }
-w.TowerboundDialog=Object.freeze({ask,toast});
+w.TowerboundDialog=Object.freeze({ask,toast,fitViewport});
 w.TowerboundToast=toast;
 })(window,document);
