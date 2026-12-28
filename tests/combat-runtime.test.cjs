@@ -154,10 +154,12 @@ for(const classId of classes){
   assert.match(ui,/const intent=target\.telegraph\?\.label\|\|target\.intent\?\.label/,'enemy intent telegraph remains visible on enemy cards');
   assert.match(ui,/toggle\("disable_screen_shake"/,'screen-shake accessibility setting is exposed in account settings');
  }
- assert.match(ui,/function playSfx\(kind\)[\s\S]*?AudioContext[\s\S]*?catalogue=\{click:[\s\S]*?hit:[\s\S]*?crit:[\s\S]*?hurt:/,"Web Audio feedback covers click, hit, critical and player damage");
+ assert.match(ui,/function playSfx\(kind,\{role=null\}=\{\}\)\{[\s\S]*?AudioContext[\s\S]*?catalogue=\{click:[\s\S]*?hit:[\s\S]*?crit:[\s\S]*?hurt:/,"Web Audio feedback covers click, hit, critical and player damage");
  assert.match(ui,/toggle\("sound_enabled"/,"settings expose a persisted sound toggle");
  assert.match(ui,/toggle\("music_enabled"/,"settings expose a persisted music toggle");
- assert.match(ui,/damagePlayerHp\(c,incoming\);[\s\S]*?if\(incoming>0\)\{[\s\S]*?showFloatingText\("player","-"\+incoming,"#ff596b"\)/,"enemy attacks route actual HP damage and display a floating number");
+ assert.match(ui,/const hpBeforeImpact=Math\.max\(0,Number\(c\.run\.playerHp\)\|\|0\);damagePlayerHp\(c,incoming\);const actualDamage=Math\.max\(0,hpBeforeImpact-Math\.max\(0,Number\(c\.run\.playerHp\)\|\|0\)\)/,"enemy attacks derive displayed damage from actual HP loss");
+ assert.match(ui,/presentPlayerImpact\(cinema,c,actualDamage,impact\)/,"cinema displays the accepted actual HP delta");
+ assert.match(ui,/if\(!presented\)\{showFloatingText\("player","-"\+actualDamage,"#ff596b"\)/,"fallback displays the same actual HP delta without duplication");
  assert.match(ui,/function damagePlayerHp\(c,amount\)\{[\s\S]*?if\(before>after&&battle\)playSfx\("hurt"\)/,"central damage handler plays hurt exactly on actual HP loss");
  assert.match(css,/tb-floating-damage\.is-damage\{color:#fff!important/,"ordinary floating damage is white");
  assert.match(ui,/root\.classList\.add\("tb-death-shaking"\)/,'death applies screen shake unless disabled');

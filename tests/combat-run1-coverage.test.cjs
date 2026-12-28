@@ -19,7 +19,7 @@ for(const id of expected){
  assert.match(animation,new RegExp('tbAttack'+id[0].toUpperCase()+id.slice(1)+'\\{'),'class attack choreography exists for '+id);
  assert.ok(animation.includes('tb-attack-'+id),'class attack CSS selector exists for '+id);
  assert.ok(ui.includes('enqueueCombatPose(attacker,isPlayer?"class-attack":"enemy-attack",isPlayer?{classId:live()?.classId,branch:live()?.branch,technique}'),'class attack is queued with the current specialization after the combat action');
- assert.ok(ui.includes('else if(item.kind==="class-attack")A.classAttack?.(el,item.classId,item.branch,item.eventId,elapsed,item.technique)'),'queued class attack is applied to the rendered hero actor');
+ assert.ok(ui.includes('else if(item.kind==="class-attack")A.classAttack?.(el,item.classId,item.branch,item.eventId,elapsed,item.technique,item.impactId,item.impactHoldMs)'),'queued class attack is applied to the rendered hero actor');
  const entries=combos.filter(item=>item.class===id);
  assert.ok(entries.length>=2,'at least two authored combo patterns exist for '+id);
  for(const combo of entries){
@@ -37,10 +37,10 @@ for(const role of enemyRoles)assert.ok(animation.includes('tb-enemy-attack-'+rol
 for(const fn of ['function enemyAttack(','function heroHit(','function death(','function heroVictory(','function victory(','function impact(','function splash('])assert.ok(animation.includes(fn),'combat animation API exists: '+fn);
 assert.ok(ui.includes('A.hitFx(focus.getBoundingClientRect()'),'card/enemy hit resolves visual impact');
 assert.ok(ui.includes('if(!cinema&&!isPlayer&&defeated&&event&&!event.ghostShown){event.ghostShown=true;A.deathBurst?.(focus.getBoundingClientRect())'),'legacy arenas retain lethal defeat burst');
-assert.ok(ui.includes('fx.hit(el,dealt,options.visualType||damageType,target.hp<=0,battle.fastBattle,!!battle.animCrit,target.maxHp,{execution:options.execution===true&&hpBefore>0&&target.hp<=0,classId:c.classId,branch:c.branch})'),'perspective arena routes actual lethal damage receipt to bounded presenter');
+assert.ok(ui.includes('newVisualImpact({execution:options.execution===true&&hpBefore>0&&target.hp<=0,classId:c.classId,branch:c.branch,absorbed:Math.max(0,shieldBefore-Number(result.shield||0))})')&&ui.includes('impact.presented=fx.hit(el,dealt,options.visualType||damageType,target.hp<=0,battle.fastBattle,!!battle.animCrit,target.maxHp,impact)'),'perspective arena routes actual lethal damage and accepted impact receipt to bounded presenter');
 const cinema=fs.readFileSync(path.join(root,'pve-cinema.js'),'utf8');
 assert.ok(cinema.includes("if(fatal&&!blocked()&&b.src)")&&cinema.includes("add('ghost'"),'perspective lethal receipt preserves actual enemy art for the fade');
 assert.ok(ui.includes('enqueueCombatPose(target,defeated?"death":isPlayer?"hero-hit":crit?"crit":"flinch"'),'lethal actor pose is queued for the post-render DOM node');
 assert.ok(ui.includes('else if(item.kind==="death"){if(!item.ghostShown)A.death?.(el);}'),'deferred death pose is played after render');
-assert.ok(ui.includes('else A.enemyHit?.(el,item.role,item.type,item.identity,item.eventId,item.kind==="crit",elapsed,item.kind==="block"?"block":item.reaction,item.contact)'),'non-lethal actor hit forwards the contact delay for recoil');
+assert.ok(ui.includes('else A.enemyHit?.(el,item.role,item.type,item.identity,item.eventId,item.kind==="crit",elapsed,item.kind==="block"?"block":item.reaction,item.contact,item.impactId)'),'non-lethal actor hit forwards the contact delay for recoil');
 console.log('Combat run 1 coverage passed: 7 classes, 21 specializations, combo definitions, enemy roles, hit/death/victory and 5 status layers.');
