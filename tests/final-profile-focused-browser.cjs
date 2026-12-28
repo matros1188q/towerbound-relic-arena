@@ -24,9 +24,18 @@ const hit=el=>{const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height
     await page.addInitScript(()=>{window.__TB_BALANCE_TEST_MODE=true;localStorage.setItem('tb-new-player-guide-v1','1')});
     await page.goto(url,{waitUntil:'domcontentloaded',timeout:20000});
     await page.waitForFunction(()=>window.TowerboundBalanceQA&&window.TowerboundReworkUI);
-    await page.evaluate(()=>{const q=window.TowerboundBalanceQA;q.createCharacter('Артур','assassin');q.prepareSpecialization('poison',10);const e=q.engine(),c=e.state.characters[0],cards=[...Array(5).fill('strike'),...Array(5).fill('defend'),...Array(5).fill('dash')];c.cardDecks={active:'audit-starter',equipped:'',list:[{id:'audit-starter',name:'Проверочная колода',icon:0,cards}]};e.selectSavedDeck(c.id,'audit-starter');window.TowerboundSaveManager.save(e.state);window.TowerboundReworkUI.showMap()});
+    await page.evaluate(()=>{const q=window.TowerboundBalanceQA;q.createCharacter('Артур','assassin');q.prepareSpecialization('poison',10);const e=q.engine(),c=e.state.characters[0],cards=[...Array(5).fill('strike'),...Array(5).fill('defend'),...Array(5).fill('dash')];c.cardDecks={active:'audit-starter',equipped:'',list:[{id:'audit-starter',name:'Проверочная колода',icon:0,cards}]};e.selectSavedDeck(c.id,'audit-starter');const ids=Object.values(window.TowerboundCardExpansion.cards).filter(card=>card.rarity==='common').slice(0,2).map(card=>card.id);e.state.account.diamonds=30;Object.assign(e.state.account,window.TowerTomes.award(e.state.account,{tier:0,ids}));window.TowerboundSaveManager.save(e.state);window.TowerboundReworkUI.showMap()});
     const closeLira=async()=>{const close=page.locator('.tb-lira-pop:not([aria-hidden="true"]):not(.is-hidden) .tb-lira-close');for(const b of await close.all())if(await b.isVisible()&&(await b.evaluate(hit)).reachable){await b.tap();break;}};
-    const tap=async sel=>{await closeLira();const loc=page.locator(sel).filter({visible:true}).first();await loc.waitFor();await loc.scrollIntoViewIfNeeded();try{await loc.tap()}catch(err){console.error('TAP',sel,await loc.evaluate(hit).catch(()=>null));throw err;}};
+    const tap=async sel=>{await closeLira();const loc=page.locator(sel).filter({visible:true}).first();await loc.waitFor();
+     if(kind.name()==='webkit'){
+      // WebKit can never satisfy Playwright's animation-stability heuristic
+      // during repeated DOM renders. Require a live, hit-tested point instead
+      // and dispatch the same real touchscreen gesture, not a forced click.
+      await loc.evaluate(e=>e.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'}));
+      const point=await page.waitForFunction(selector=>{for(const e of document.querySelectorAll(selector)){const r=e.getBoundingClientRect();if(e.disabled||r.width<=0||r.height<=0)continue;const x=r.x+r.width/2,y=r.y+r.height/2;if(x>=0&&y>=0&&x<innerWidth&&y<innerHeight&&e.contains(document.elementFromPoint(x,y)))return{x,y}}return null;},sel,{timeout:12000,polling:150});
+      const xy=await point.jsonValue();await page.touchscreen.tap(xy.x,xy.y);return;
+     }
+     await loc.scrollIntoViewIfNeeded();try{await loc.tap()}catch(err){console.error('TAP',sel,await loc.evaluate(hit).catch(()=>null));throw err;}};
     // Actual six-button dock stays exactly in place; only reachably hit-tested points count.
     await closeLira();
     const nav=page.locator('#tbGlobalBottomNav [data-nav-tab="profile"]');
@@ -36,7 +45,8 @@ const hit=el=>{const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height
     await page.locator(scope+' .tb-hero-sheet').waitFor();
     // Verify actual scrollport edge and each dock tap point, not just CSS declarations.
     const dock=async label=>{const d=await page.evaluate(s=>{const n=document.querySelector('#tbGlobalBottomNav'),r=n.getBoundingClientRect(),sr=document.querySelector(s).getBoundingClientRect();return {top:r.top,height:r.height,screenBottom:sr.bottom,buttons:[...n.querySelectorAll('button[data-nav-tab]')].map(b=>{const q=b.getBoundingClientRect();return {tab:b.dataset.navTab,reachable:[.60,.78,.88].some(f=>b.contains(document.elementFromPoint(q.x+q.width/2,q.y+q.height*f)))}})}},scope);
-     assert.equal(d.buttons.length,6,label+' six nav buttons');assert.ok(Math.abs(d.height-Math.max(110,Math.min(viewport.width/3,253)))<=1,label+' dock height');const overlap=Math.max(12,Math.min(viewport.width*.0455,20));assert.ok(Math.abs((d.screenBottom-d.top)-overlap)<=1,label+' visual overlap mismatch '+JSON.stringify(d));assert.ok(d.buttons.every(b=>b.reachable),label+' dock click '+JSON.stringify(d));};
+     assert.equal(d.buttons.length,6,label+' six nav buttons');assert.ok(Math.abs(d.height-Math.max(110,Math.min(viewport.width/3,253)))<=1,label+' dock height');// Stats disclosure has a deliberate zero-overlap scrollport (mobile-readability.css); other subpages retain the approved transparent edge.
+     const overlap=label==='stats'?0:Math.max(12,Math.min(viewport.width*.0455,20));assert.ok(Math.abs((d.screenBottom-d.top)-overlap)<=1,label+' visual overlap mismatch '+JSON.stringify(d));assert.ok(d.buttons.every(b=>b.reachable),label+' dock click '+JSON.stringify(d));};
     // renderWithScrollSave restores host/nested offsets during TWO nested RAFs.
     // Previously two separate evaluate calls sampled whichever side of those restores
     // happened to execute. Wait for the real DOM/scrollport to settle first, use native
@@ -81,18 +91,22 @@ const hit=el=>{const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height
       assert.ok(r.rect[0]>=-1&&r.rect[2]<=viewport.width+1&&r.rect[1]>=-1&&r.rect[3]<=r.dockTop+1,label+' not fully in scrollport '+JSON.stringify(r));
      }
     };
-    const gearSub=async tab=>{await tap(scope+' .tb-sheet-tabs button[data-tab="gear"]');await tap(scope+' .tb-sheet-subnav [data-tab="'+tab+'"]');};
+    const gearSub=async tab=>{await tap(scope+' .tb-sheet-tabs button[data-tab="gear"]');if(["collection","relics","stash","merchant"].includes(tab))await tap(scope+' .tb-forge-subnav-more>summary');await tap(scope+' .tb-forge-subnav [data-tab="'+tab+'"]');};
     await dock('stats');
     await gearSub('bag');await page.locator(scope+' .tb-inventory').waitFor();await dock('bag');
-    await probes('bag workshop','.tb-inventory [data-action="open-workshop"]');await probes('bag set','.tb-inv-set>summary');await probes('bag history','[data-refinement-history="global"]>summary');
+    await probes('bag workshop','.tb-inventory [data-action="open-workshop"]');await probes('bag to gear','.tb-inv-gear-link');await tap(scope+' .tb-inv-gear-link');await probes('gear set','.tb-forge-set-panel>summary');await probes('gear history','[data-refinement-history="global"]>summary');
     await gearSub('presets');await page.locator(scope+' .tb-equip-presets-create').waitFor();await dock('presets');
     await probes('presets select','#tbPresetDeck');
     // Input/save must fit the actual outer form, not merely the document viewport.
     const form=await page.locator(scope+' .tb-equip-presets-create').evaluate(el=>{const r=el.getBoundingClientRect();return {width:r.width,scrollWidth:el.scrollWidth,clientWidth:el.clientWidth,controls:[...el.querySelectorAll('input,button,select')].map(b=>{const q=b.getBoundingClientRect();return{left:q.left,right:q.right,height:q.height,contained:q.left>=r.left-1&&q.right<=r.right+1}})}});
     assert.ok(form.scrollWidth<=form.clientWidth+1&&form.controls.length===3&&form.controls.every(b=>b.contained&&b.height>=43.5),'preset overflow/min-height '+JSON.stringify(form));
-    await gearSub('merchant');await page.locator(scope+' .tb-card-merchant-rebuild').waitFor();await dock('merchant');
-    const buys=page.locator(scope+' [data-card-purchase]:not(:disabled)');assert.ok(await buys.count()>=3,'expected multiple eligible, genuine purchases');
-    await probes('merchant purchases','[data-card-purchase]:not(:disabled)',[-3,-2,-1]);
+    await gearSub('merchant');await page.locator(scope+' section.tm-shop').waitFor();await dock('merchant');
+    // The individual card merchant was replaced by the tome library. Verify
+    // both actual controls, all five advertised tiers, and unchanged wallet.
+    assert.equal(await page.locator(scope+' section.tm-shop .tm-row').count(),5);
+    const wallet=await page.locator(scope+' [data-tm-wallet]').innerText();assert.equal(wallet,'20');
+    await probes('tome purchase','[data-tome-spin]:not(:disabled)');await probes('tome history','[data-tome-last]:not(:disabled)');
+    assert.equal(await page.locator(scope+' [data-tm-wallet]').innerText(),wallet);
     // No purchases, claims, or writes performed by probes.
     assert.deepEqual(errors,[]);console.log(kind.name(),viewport,'PASS actual 7 controls + dock/form geometry');
    }finally{await page.close();}

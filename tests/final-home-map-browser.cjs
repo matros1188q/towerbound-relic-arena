@@ -36,15 +36,20 @@ for(const viewport of [{width:440,height:956},{width:440,height:770},{width:375,
  await page.waitForTimeout(400);await dismiss();const nav=page.locator('#tbGlobalBottomNav');assert.equal(await nav.locator('button[data-nav-tab]').count(),6);
  assert.ok(Math.abs((await nav.boundingBox()).height-Math.max(110,Math.min(viewport.width/3,253)))<=1,'unchanged dock height');
  const utilitySize=await page.evaluate(()=>[...document.querySelectorAll('.tb-chat-orb,.tb-lira-orb')].filter(e=>getComputedStyle(e).display!=='none').map(e=>{const r=e.getBoundingClientRect();return{cls:e.className,w:r.width,h:r.height,bottom:innerHeight-r.bottom}}));assert.ok(utilitySize.length>0&&utilitySize.every(e=>Math.abs(e.w-44)<=1&&Math.abs(e.h-44)<=1&&Math.abs(e.bottom-(viewport.width/3*.7+1))<=2),'home utility launchers use visual size and transparent dock boundary: '+JSON.stringify(utilitySize));await screenshot('home');
- const all='.tb-home-prestart [data-action="tower-map-focus"]';assert.equal(await page.locator(all).count(),1,'floor map reachable outside optional details');assert.ok(await hit(all));await tap(all);await page.locator('.tb-tower-map-overlay').waitFor();
+ const all='button[data-action="tower-map-focus"]';assert.equal(await page.locator(all).count(),1,'floor map explicit action exists once');assert.equal(await page.locator(all).evaluate(el=>!!el.closest("details:not([open])")),false,'floor map reachable outside closed optional details');assert.ok(await hit(all));await tap(all);await page.locator('.tb-tower-map-overlay').waitFor();
  await screenshot('all-floors');await tap('.tb-tower-map-overlay [data-action="tower-map-close"]');
- await tap('.tb-home-start-button');await page.locator('.tb-expedition-book').waitFor();await dismiss();assert.ok(!(await nav.isVisible()),'dock hidden on fullscreen map');
- assert.ok(Math.abs((await box('.tb-expedition-book')).height-viewport.height)<=2,'no obsolete 76px bottom reserve');
- const footer=await page.locator('.tb-expedition-footer').evaluate(e=>{const a=e.querySelector('.tb-expedition-progress-copy'),b=e.querySelector('.tb-expedition-boss-copy'),f=e.getBoundingClientRect(),ar=a.getBoundingClientRect(),br=b.getBoundingClientRect();return{progress:a.textContent,boss:b.textContent,maskBefore:getComputedStyle(e,'::before').content,maskAfter:getComputedStyle(e,'::after').content,liveCopyLayers:[getComputedStyle(a).zIndex,getComputedStyle(b).zIndex],footerBottom:f.bottom,labelLeft:ar.left,labelRight:br.right,orbs:[...document.querySelectorAll('.tb-chat-orb,.tb-lira-orb')].filter(e=>getComputedStyle(e).display!=='none').map(e=>{const r=e.getBoundingClientRect();return{width:r.width,bottom:innerHeight-r.bottom,top:r.top,cls:e.className}})}});
- assert.match(footer.progress,/^Открыто: \d+ \/ \d+ событий$/);assert.ok(footer.boss.trim().length>0);assert.equal(footer.maskBefore,'""');assert.equal(footer.maskAfter,'""');assert.ok(footer.liveCopyLayers.every(v=>Number(v)>=2));assert.ok(footer.orbs.every(e=>Math.abs(e.width-44)<=1&&Math.abs(e.bottom-5)<=2),'expedition utilities float at footer edges: '+JSON.stringify(footer)); 
- const available=page.locator('.tb-expedition-node.is-available:not([disabled])');assert.ok(await available.count()>0,'real available nodes');
- const hits=await available.evaluateAll(nodes=>nodes.map(e=>{const r=e.getBoundingClientRect();return {id:e.dataset.expeditionNode,reachable:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}}));assert.ok(hits.every(x=>x.reachable),'all available map nodes reachable: '+JSON.stringify(hits));
- await screenshot('expedition');assert.ok(await hit('.tb-expedition-back'));await tap('.tb-expedition-back');
+ await tap('button.tb-gates-start[data-action="start"]');await page.locator('.tb-living-tower .tb-lt-screen').waitFor();await dismiss();assert.ok(!(await nav.isVisible()),'dock hidden on fullscreen Living Tower');
+ const screen=await box('.tb-living-tower .tb-lt-screen');assert.ok(Math.abs(screen.height-viewport.height)<=2,'no obsolete dock bottom reserve');
+ const available=page.locator('.tb-living-tower .tb-lt-card[data-living-choice]:not([disabled])');assert.ok(await available.count()>0,'real available Living Tower choices');
+ const before=await page.evaluate(()=>TowerboundRework.state.characters[0].run.expeditionMap.currentNodeId);
+ for(const card of await available.all()){
+  await card.scrollIntoViewIfNeeded();
+  assert.ok(await card.evaluate(e=>{const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height*.35;return e.contains(document.elementFromPoint(x,y))}),'available route card is touchable');
+ }
+ await tap('.tb-living-tower .tb-lt-card[data-living-choice]:not([disabled])');await dismiss();
+ const enter=page.locator('.tb-living-tower .tb-lt-enter');assert.ok(await enter.isEnabled(),'chosen route has accessible entry');assert.ok(await hit('.tb-living-tower .tb-lt-enter'),'entry button is reachable');
+ assert.equal(await page.evaluate(()=>TowerboundRework.state.characters[0].run.expeditionMap.currentNodeId),before,'preview does not silently move the hero');
+ await screenshot('expedition');assert.ok(await hit('.tb-living-tower .tb-lt-back[data-action="expedition-back"]'));await tap('.tb-living-tower .tb-lt-back[data-action="expedition-back"]');
  assert.deepEqual(errors,[]);await page.close();console.log(viewport,'roster centered, real touch creation, map accessible, unchanged dock, fullscreen expedition');
 }
 }finally{await browser?.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});

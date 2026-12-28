@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const {chromium,webkit}=require('playwright');
 const source=fs.readFileSync(path.resolve(__dirname,'../towerbound-cloud.js'),'utf8');
-const instrumented=source.replace('\ninit();\nwindow.TowerboundCloudReady=',`
+const instrumented=source.replace(/\nif\(!cfg\.url\|\|!cfg\.publishableKey\)init\(\);\nelse ensureAuthClient\(\)\.catch\(error=>\{[\s\S]*?\n\}\);\nwindow\.TowerboundCloudReady=/,`
 window.__quotaQA={
  async login(remote){
   const copy=x=>JSON.parse(JSON.stringify(x));

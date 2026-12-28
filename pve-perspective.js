@@ -30,7 +30,7 @@ function slotBox(slot,count){
  const layouts={
   1:[[52,7,44,74]],
   2:[[47,2,43,46],[55,49,43,46]],
-  3:[[43,0,35,33],[62,33,36,33],[45,66,35,33]],
+  3:[[40,0,40,39],[62,39,36,30],[45,69,35,30]],
   4:[[31,1,33,45],[66,1,33,45],[31,48,33,45],[66,48,33,45]],
   5:[[4,0,30,38],[35,0,30,38],[66,0,30,38],[33,32,31,40],[66,32,31,40]]
  };
@@ -104,11 +104,14 @@ function silhouetteBounds(art){
 }
 function anchorEnemyPlate(actor){
  const plate=actor.querySelector('.tb-perspective-enemy-plate'),art=actor.querySelector('.new-enemy-img');if(!plate||!art)return;
- const align=()=>{if(!actor.isConnected)return;const box=actor.getBoundingClientRect(),clearance=Math.min(30,Math.max(20,box.height*.2));setLayout(art,{top:clearance+'px',bottom:'auto',height:Math.max(15,box.height-clearance-5)+'px','object-position':'center bottom'});
-  const rect=art.getBoundingClientRect(),bounds=silhouetteBounds(art)||{minX:0,maxX:1,minY:0,maxY:1,footX:.5};
-  const ratio=art.naturalWidth&&art.naturalHeight?Math.min(rect.width/art.naturalWidth,rect.height/art.naturalHeight):1;
-  const w=art.naturalWidth?art.naturalWidth*ratio:rect.width,h=art.naturalHeight?art.naturalHeight*ratio:rect.height;
-  const x=rect.left-box.left+(rect.width-w)/2,y=rect.top-box.top+rect.height-h;
+ // Layout coordinates must not include the entrance/target animation's
+ // transform. Otherwise a mid-animation measurement becomes a persistent
+ // art height and every enemy snaps to a different size on the next render.
+ const align=()=>{if(!actor.isConnected)return;const height=actor.offsetHeight,clearance=Math.min(30,Math.max(20,height*.2));setLayout(art,{top:clearance+'px',bottom:'auto',height:Math.max(15,height-clearance-5)+'px','object-position':'center bottom'});
+  const width=art.offsetWidth,artHeight=art.offsetHeight,bounds=silhouetteBounds(art)||{minX:0,maxX:1,minY:0,maxY:1,footX:.5};
+  const ratio=art.naturalWidth&&art.naturalHeight?Math.min(width/art.naturalWidth,artHeight/art.naturalHeight):1;
+  const w=art.naturalWidth?art.naturalWidth*ratio:width,h=art.naturalHeight?art.naturalHeight*ratio:artHeight;
+  const x=art.offsetLeft+(width-w)/2,y=art.offsetTop+artHeight-h;
   const footX=x+w*bounds.footX,footY=y+h*bounds.maxY,headY=y+h*bounds.minY;
   actor.style.setProperty('--tb-foot-x',footX+'px');actor.style.setProperty('--tb-foot-y',footY+'px');actor.style.setProperty('--tb-ring-w',Math.max(23,Math.min(110,w*(bounds.maxX-bounds.minX)*.8))+'px');
   setLayout(plate,{top:Math.max(0,headY-29)+'px',left:footX+'px'});

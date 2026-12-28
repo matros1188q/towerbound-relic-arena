@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const source=fs.readFileSync('towerbound-cloud.js','utf8');
-const testSource=source.replace('\ninit();\nwindow.TowerboundCloudReady=',`
+const testSource=source.replace(/\nif\(!cfg\.url\|\|!cfg\.publishableKey\)init\(\);\nelse ensureAuthClient\(\)\.catch\(error=>\{[\s\S]*?\n\}\);\nwindow\.TowerboundCloudReady=/,`
 window.__testCloud={
  bind(c,user,rev=0,ready=true){client=c;session={user:{id:user,email:user+'@test.invalid'}};revision=rev;savesReady=ready;dirty=false;conflict=false;syncedBase=null;pendingConflict=null;retryAfter=0;},
  chooseSource,saveLoop,writeRemote,refreshFromServer,reloadAuthoritative,resolveSaveConflict,rememberSynced,restoreLocal,localSnapshot,

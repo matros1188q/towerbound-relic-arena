@@ -20,13 +20,18 @@ runNative({domain:'audit-battle-ui',intercept,fixture:async({page,hero,tap,dismi
  const failures=[];const check=(condition,label)=>{if(!condition)failures.push(label)};
  const layout=()=>page.locator('.new-enemy-item').evaluateAll(nodes=>nodes.map(e=>({id:e.dataset.target,x:e.offsetLeft,y:e.offsetTop,w:e.offsetWidth,h:e.offsetHeight,art:e.querySelector('img').offsetHeight,main:e.classList.contains('tb-formation-main')})));
  phase('ordinary trio targets');await page.evaluate(()=>auditBattleQA.prepare(false));await dismiss();
- const first=await layout();await tap('.new-enemy-item[data-target="2"]',{scroll:false,vertical:.35});await page.waitForFunction(()=>auditBattleQA.target()===2);
- const second=await layout();check(JSON.stringify(first)===JSON.stringify(second),'target changed visual order or layout');check(first.filter(x=>x.main).length===1,'missing stable main slot');
+ await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(300);const first=await layout();await tap('.new-enemy-item[data-target="2"]',{scroll:false,vertical:.35});await page.waitForFunction(()=>auditBattleQA.target()===2);
+ await page.waitForTimeout(300);const second=await layout();check(JSON.stringify(first)===JSON.stringify(second),'target changed visual order or layout');check(first.filter(x=>x.main).length===1,'missing stable main slot');
  phase('speed across fights');await tap('[data-action="toggle-fast-battle"]');check(await page.evaluate(()=>auditBattleQA.speed()),'speed toggle not set');
  await page.evaluate(()=>auditBattleQA.prepare(true,true));await dismiss();
  check(await page.evaluate(()=>auditBattleQA.speed()),'speed reset across encounters');
- phase('boss warnings and disabled potion');const phaseText=await page.locator('.tb-boss-phase').innerText();check(/16/.test(phaseText)&&/смерт/i.test(phaseText),'missing exact boss deadline');
- check(await page.locator('.tb-boss-break-meter').getAttribute('title').then(t=>/сбрасыва/i.test(t||'')),'break reset not explained');
+ phase('boss warnings and disabled potion');
+ // The current design presents the selected boss summary and the target card;
+ // both must agree rather than assuming only one DOM node exists.
+ const phases=await page.locator('.tb-boss-phase').evaluateAll(nodes=>nodes.map(e=>({label:e.getAttribute('aria-label')||'',title:e.title,phase:e.dataset.phase})));
+ check(phases.length>=1&&phases.every(p=>p.phase==='2'&&/16/.test(p.label)&&/смерт/i.test(p.label)&&p.title===p.label),'missing or inconsistent exact boss deadline '+JSON.stringify(phases));
+ const phaseText=phases[0]?.label||'';
+ check(await page.locator('.tb-boss-break-meter').evaluateAll(nodes=>nodes.length>0&&nodes.every(n=>/сбрасыва/i.test(n.title||''))),'break reset not explained in every presentation');
  const potion=page.locator('[data-battle-potion]').first();
  check(await potion.isDisabled(),'prohibited potion enabled');
  check(/нельзя/i.test(await page.locator('.new-hero-potions').innerText()),'missing visible potion reason');
@@ -49,6 +54,6 @@ runNative({domain:'audit-battle-ui',intercept,fixture:async({page,hero,tap,dismi
  await tap('#tbTactics details summary');check(await page.locator('#tbTactics details[open]').innerText().then(s=>/сбрасывается/.test(s)&&/16-м/.test(s)),'touch help does not explain break reset and fatal turn');
  await tap('#tbTactics [data-close]');
  await page.evaluate(()=>auditBattleQA.deadline());
- check(/смерт/i.test(await page.locator('.tb-boss-phase').innerText()),'fatal moment not explicit');
+ check(await page.locator('.tb-boss-phase').evaluateAll(nodes=>nodes.length>0&&nodes.every(n=>n.dataset.bossUrgent==='true'&&/смерт/i.test(n.getAttribute('aria-label')||''))),'fatal moment not explicit in every boss presentation');
  console.log('AUDIT_BATTLE_LAYOUT',JSON.stringify({first,second,group,phaseText,geometry,failures}));assert.deepEqual(failures,[]);
 }}).catch(e=>{console.error(e);process.exitCode=1;});
