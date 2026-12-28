@@ -34,7 +34,7 @@ assert.ok(ui.includes('data-action=\"cloud-recover-local\"')&&ui.includes('cloud
 assert.ok(cloud.includes("from('player_save_history')")&&cloud.includes('recoveredFromHistory:true'),'cloud loader automatically recovers the best progression snapshot from private history');
 assert.ok(cloud.includes('Защита сохранения: облачная версия пуста'));
 assert.ok(cloud.includes('SAVE_GUARD_BLOCKED'));
-assert.ok(cloud.includes("withTimeout(client.auth.getSession()")&&cloud.includes("withTimeout(client.from('player_saves')"));
+assert.ok(cloud.includes("withTimeout(client.auth.getSession()")&&cloud.includes("withCloudRequest(client.from('player_saves')")&&cloud.includes("builder.abortSignal("));
 assert.ok(cloud.includes('button.disabled=true')&&cloud.includes('finally{button.disabled=false;}'));
 assert.ok(cloud.includes("if(hasCharacters){await writeRemote(local,0);")&&cloud.includes("else{revision=0;"));
 const cloudVersion=html.match(/towerbound-cloud\.js\?v=(\d+)/)?.[1],uiVersion=html.match(/rpg-rework-ui\.js\?v=(\d+)/)?.[1],cacheVersion=sw.match(/const CACHE = 'towerbound-v(\d+)'/)?.[1];

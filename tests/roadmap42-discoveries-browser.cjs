@@ -43,7 +43,7 @@ const root=process.cwd(),mime={'.html':'text/html','.js':'application/javascript
      assert.equal(await modal.locator('.tb-discovery-tiles .tb-discovery-cell').count(),1);assert.match(await modal.locator('.tb-discovery-cell.is-found').innerText(),/Получена/);
      await modal.locator('[data-discovery-category="relics"]').click();assert.match(await modal.locator('.tbp-discovery-list').innerText(),/Стальное сердце/);
      assert.deepEqual(await book(),before,'reading/filtering the book cannot mutate discoveries');
-     await modal.locator('[data-progress-tab="lore"]').click();assert(await page.locator('#tbProgressionOverlay .tbp-lore').count());
+     await modal.locator('[data-progress-tab="lore"]').tap();const lore=page.locator('#tbProgressionOverlay .tb-lore-exact');await lore.waitFor({state:'visible'});await lore.locator('[data-lore-page="legend"]').tap();await lore.locator('.tbp-lore-hero').waitFor({state:'visible'});assert.match(await lore.innerText(),/Легенда Башни/);await lore.locator('[data-lore-page="home"]').tap();assert.deepEqual(await book(),before,'reading current lore must not mutate discoveries');
      await page.evaluate(()=>{const E=window.TowerboundRework;window.TowerboundSaveManager.save(E.state);});await page.reload({waitUntil:'domcontentloaded'});
      await page.waitForFunction(()=>window.TowerboundProgression?.openDiscoveries&&window.TowerboundBalanceQA&&window.TowerboundRework.state.characters.length===1);
      await page.evaluate(()=>window.TowerboundProgression.openDiscoveries());await modal.waitFor({state:'visible'});
