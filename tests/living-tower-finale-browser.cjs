@@ -43,11 +43,11 @@ runNative({domain:'living-finale-'+scenario,intercept,fixture:async({page,hero,d
  if(scenario==='echo'){
   await page.locator('#tbRpg .tb-v2[data-screen="battle"]').waitFor();const r=await read();assert(r.mobs.some(x=>x.livingEcho&&['mirror','summoner','bomber'].includes(x.tactic)));assert.match(await page.locator('.new-enemy-tactic').first().textContent(),/Эхо/);await screenshot('finale-echo');return;
  }
- await safeTap('#tbRpg .tb-v2[data-screen="map"] .tb-home-start-button');await page.locator('.tb-living-tower').waitFor();await quiet();
+ await safeTap('#tbRpg .tb-v2[data-screen="map"] .tb-gates-start[data-action="start"]');await page.locator('.tb-living-tower').waitFor();await quiet();
  const enter=async(id)=>{await safeTap('.tb-lt-card[data-living-choice="'+id+'"]');await safeTap('.tb-lt-enter');};
  phase('actual '+scenario+' final mechanic');
  if(scenario==='ritual'){
-  await safeTap('.tb-lt-card[data-living-choice="boss"]');await page.locator('[data-living-ritual]').waitFor();await screenshot('finale-ritual');const before=await read();await safeTap('[data-living-ritual]');await page.locator('.tb-victory-overlay').waitFor();const after=await read();assert.equal(after.stage,before.stage+1);assert.equal(after.kills,before.kills);assert(after.ritual);assert(after.mapDone);assert(after.hp<before.hp);assert(after.xp>before.xp);assert(after.silver>before.silver);return;
+  await safeTap('.tb-lt-card[data-living-choice="boss"]');await safeTap('[data-living-panel="runes"]');await page.locator('[data-living-ritual]').waitFor();await screenshot('finale-ritual');const before=await read();await safeTap('[data-living-ritual]');await page.locator('.tb-victory-overlay').waitFor();const after=await read();assert.equal(after.stage,before.stage+1);assert.equal(after.kills,before.kills);assert(after.ritual);assert(after.mapDone);assert(after.hp<before.hp);assert(after.xp>before.xp);assert(after.silver>before.silver);return;
  }
  if(scenario==='guardian'){
   await enter(f.id);await page.locator('[data-expedition-node-action="seal-portal"]').waitFor();await safeTap('[data-expedition-node-action="seal-portal"]');await page.locator('[data-expedition-node-action="continue"]').waitFor();assert.equal((await read()).combat.pending.sealCount,1);await safeTap('[data-expedition-node-action="continue"]');await page.locator('.tb-living-tower').waitFor();await page.evaluate(()=>__finaleQA.advanceToGate());await enter('boss');await page.locator('#tbRpg .tb-v2[data-screen="battle"]').waitFor();const after=await read();assert(after.mobs.every(x=>x.trialHpMultiplier===.95));assert.equal(after.combat.pending.sealCount,0);await screenshot('finale-guardian');return;

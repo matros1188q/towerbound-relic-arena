@@ -2179,8 +2179,11 @@ function beginExpeditionBattle(plan,voiceFresh=false){
    const entry=collectDeckCards(c).find(row=>row.key===view.key),opts=entry&&D.mutations(entry.card,campCardUpgrade(entry.card))||[];
    overlay.innerHTML='<section class="tb-camp-modal tb-camp-forge tb-run-visual-modal" role="dialog" aria-modal="true"><div class="tb-camp-eyebrow">ПРИВАЛ · МУТАЦИЯ</div><h2>Выбор закалки</h2><div class="tb-run-mutation-hero">'+runVisualCard(entry?.card,null,entry?.card?.description)+'</div><p>Одна необратимая закалка на этот забег, выбери эффект.</p><div class="tb-camp-options tb-mutation-options">'+opts.map(opt=>'<button type="button" class="tb-camp-option tb-run-mutation-choice" data-run-mutation="'+esc(opt.id)+'"><b>'+esc(opt.label)+'</b><small>'+esc(opt.description)+'</small></button>').join("")+'</div><button type="button" data-node-rest-forge>‹ Назад</button></section>';
    overlay.addEventListener("click",event=>{const b=event.target.closest("[data-run-mutation]");if(!b||!overlay.isConnected||live()!==c||pendingRestNode()!==restNode||!collectDeckCards(c).some(row=>row.card===entry?.card))return;
-    if(!D.applyMutation(entry.card,b.dataset.runMutation,D.mutations(entry.card,campCardUpgrade(entry.card)),pendingRestNode().id))return;
+    // A selected mutation is an accepted card upgrade, not merely a preview.
+    const fx=captureRewardVisual(b),nodeId=String(restNode.id);
+    if(!D.applyMutation(entry.card,b.dataset.runMutation,D.mutations(entry.card,campCardUpgrade(entry.card)),nodeId))return;
     finishRestNode("Мутация · "+entry.card.mutation.label+" · "+entry.card.name,undefined,true);
+    if(restNode.status==="cleared"){window.TowerboundCardGallery210?.upgraded(nodeId);playSfx("enhance");rewardVisual("forge-card",fx);}
    });
   }else if(viewId==="reserve"&&D){
    const active=c.run.deckCardIds||[],slots=D.reserve(c.run.deckReserve,active,id=>reserveCardValid(c,id));
