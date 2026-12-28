@@ -1,0 +1,44 @@
+'use strict';
+const fs=require('node:fs'),http=require('node:http'),path=require('node:path'),assert=require('node:assert/strict');
+const {chromium,webkit}=require('playwright'),root=path.join(__dirname,'..'),mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpeg':'image/jpeg','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml'};
+(async()=>{
+ const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://localhost').pathname,f=path.resolve(root,'.'+decodeURIComponent(p==='/'?'/index.html':p));if(!f.startsWith(root+path.sep))return res.writeHead(403).end();fs.readFile(f,(e,b)=>{if(e)return res.writeHead(404).end();res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream'}).end(b);});});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
+ try{
+  browser=await (process.env.TB_TEST_WEBKIT?webkit:chromium).launch({headless:true,...(process.env.TB_TEST_WEBKIT?{}:{args:['--no-sandbox']})});
+  const url='http://127.0.0.1:'+server.address().port;
+  const page=await browser.newPage({viewport:{width:440,height:956},isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:'reduce',serviceWorkers:'block'}),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('ERR_')&&!m.text().includes('404'))console.log('console',m.text().slice(0,200))});
+  await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+  await page.addInitScript(()=>{window.__TB_BALANCE_TEST_MODE=true;localStorage.setItem('tb-new-player-guide-v1','1')});
+  await page.goto(url,{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>window.TowerboundBalanceQA&&window.TowerboundReworkUI&&window.TowerboundRework);
+  await page.evaluate(()=>{let qa=window.TowerboundBalanceQA;qa.createCharacter('Артур','assassin');qa.prepareSpecialization('poison',10);window.TowerboundReworkUI.showMap();});
+  await page.waitForTimeout(500);await page.evaluate(()=>document.querySelector('.tb-lira-pop:not(.is-hidden) .tb-lira-close')?.click());
+  await page.locator('#tbGlobalBottomNav [data-nav-tab=profile]').tap();await page.locator('.tb-sheet-tabs button[data-tab=skills]').tap();
+  const share=page.locator('[data-action=build-share]'),compare=page.locator('[data-action=build-compare]');await share.scrollIntoViewIfNeeded();
+  await page.evaluate(()=>{window.TowerboundRework.state.characters[0].cardDecks.list[0].cards=[...Array(5).fill('strike'),...Array(5).fill('defend'),...Array(5).fill('dash')]});
+  const snap=()=>page.evaluate(()=>{const s=JSON.parse(JSON.stringify(window.TowerboundRework.state));for(const c of s.characters)delete c.progression?.playSeconds;return s;});
+  let before=await snap();await share.tap();let dialog=page.locator('#tbBuildShare');
+  await dialog.locator('[data-build-generate]').tap();let code=await dialog.locator('[data-build-export-code]').inputValue();assert.ok(code.startsWith('TB1.'));
+  const invalid=await page.evaluate(code=>{const A=window.TowerboundBuildTools,p=A.decode(code);p.cards[0]="not-in-game";return A.encode(p)},code);
+  await dialog.locator('[data-build-import-code]').fill(invalid);await dialog.locator('[data-build-preview]').tap();assert.ok(await dialog.locator('[data-build-import]').isDisabled());assert.deepEqual(await snap(),before,'invalid import preview read only');
+  await dialog.locator('[data-build-import-code]').fill(code);await dialog.locator('[data-build-preview]').tap();assert.ok(await dialog.locator('[data-build-import]').isEnabled());assert.deepEqual(await snap(),before,'preview read only');
+  await page.evaluate(()=>window.__TB_BALANCE_TEST_MODE=false);await dialog.locator('[data-build-import]').tap();await dialog.waitFor({state:'detached'});
+  const after=await snap(),actual=after.characters[0],expected=before.characters[0];assert.equal(actual.cardDecks.list.length,expected.cardDecks.list.length+1);assert.equal(actual.cardDecks.active,expected.cardDecks.active);assert.equal(actual.cardDecks.equipped,expected.cardDecks.equipped);assert.deepEqual(actual.gear,expected.gear);assert.deepEqual(actual.bag,expected.bag);assert.deepEqual(actual.talents,expected.talents);assert.deepEqual(actual.cardDecks.list[0],expected.cardDecks.list[0]);
+  const storedCount=await page.evaluate(()=>JSON.parse(localStorage.getItem('tb-rpg-v2')).characters[0].cardDecks.list.length);assert.equal(storedCount,actual.cardDecks.list.length,'real local save persisted new deck');
+  await page.evaluate(()=>window.__TB_BALANCE_TEST_MODE=true);
+  console.log('PASS actual mobile share entry, code and preview, append-only import');
+  await compare.tap();dialog=page.locator('#tbBuildCompare');await dialog.locator('input[name=floor]').fill('35');
+  before=await snap();const savedBefore=await page.evaluate(()=>localStorage.getItem('tb-rpg-v2'));await dialog.locator('button[type=submit]').tap();
+  await page.locator('#tbBuildCompareRunning').waitFor();
+  const actualDeck=await page.evaluate(()=>{const c=window.TowerboundBalanceQA.snapshot().character;return [...c.deck,...c.hand,...c.discard,...c.exhaustPile].filter(card=>!card.sourceType&&!card.battleGenerated).map(card=>card.id).sort()});assert.deepEqual(actualDeck,[...Array(5).fill('defend'),...Array(5).fill('dash'),...Array(5).fill('strike')].sort(),'comparison uses exact custom saved deck, does not re-add default cards');
+  console.log('comparison started');
+  const results=page.locator('#tbBuildCompareResults');await results.waitFor({timeout:180000});
+  const rows=await results.locator('.tb-build-report section dl').allTextContents();assert.equal(rows.length,2);assert.equal(rows[0],rows[1]);assert.ok(/Победа|Поражение|Лимит тренировки/.test(rows[0]));assert.ok(/Урон по здоровью[1-9]/.test(rows[0]),rows[0]);assert.deepEqual(await snap(),before,'comparison leaves actual state unchanged');
+  assert.equal(await page.evaluate(()=>window.TowerboundReworkUI.isTraining()),false);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('tb-rpg-v2')),savedBefore,'exact same persisted save after comparison');
+  await results.locator('[data-build-close]').tap();await compare.tap();dialog=page.locator('#tbBuildCompare');await dialog.locator('input[name=floor]').fill('200');await dialog.locator('button[type=submit]').tap();await page.locator('#tbBuildCompareRunning [data-build-close]').tap();await page.waitForTimeout(500);assert.equal(await page.evaluate(()=>window.TowerboundReworkUI.isTraining()),false);assert.equal(await page.locator('#tbBuildCompareResults').count(),0);assert.deepEqual(await snap(),before,'cancelling comparison cannot mutate hero');
+  assert.deepEqual(errors,[]);console.log('PASS actual two isolated resolver battles, identical result, exact live state preservation:',rows[0]);
+ }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
+})().catch(e=>{console.error(e);process.exitCode=1;});
