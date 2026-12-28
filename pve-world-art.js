@@ -19,7 +19,8 @@ function faceTarget(field,figure,key){
  const dy=b ? b.top+b.height/2-a.top-a.height/2 : -1;
  const threshold=Math.abs(dx)*0.45;
  const angle=dy < -threshold ? 3 : dy > threshold ? 1 : 2;
- const src='./assets/familiars/combat/'+combatNames[key]+'-0'+angle+'.webp';
+ const src='./assets/familiars/ages/'+key+'-'+figure.dataset.age+'.webp';
+ img.style.rotate=(dx<0?-1:1)*(angle-2)*-9+'deg';
  img.style.scale=dx<0?'-1 1':'1 1';
  if(img.getAttribute('src')!==src)img.src=src;
 }
@@ -44,7 +45,7 @@ function placeCompanion(field,figure){
  const bottom=Math.max(0,box.bottom-hud.top+gap);
  figure.style.setProperty('--tb-companion-bottom',Math.max(0,Math.min(bottom,box.height-height-4))+'px');
 }
-function sync(host,location,familiar){
+function sync(host,location,familiar,age=1){
  if(!host?.classList.contains('tb-perspective-pve'))return false;
  const p=profile(location?.src),field=host.querySelector('.new-battle-middle');if(!field)return false;
  host.dataset.worldBiome=p.biome;host.dataset.worldArena=String(p.id);host.style.setProperty('--world-rim',p.rim);host.style.setProperty('--world-zoom',p.zoom+'%');
@@ -55,6 +56,7 @@ function sync(host,location,familiar){
  if(f){
   const d=host.ownerDocument,figure=d.createElement('figure'),img=d.createElement('img');
   figure.className='tb-world-companion';
+  figure.dataset.age=String([1,2,3].includes(age)?age:1);
   figure.title=f.name;
   figure.setAttribute('aria-label',f.name);
   img.alt=f.name;

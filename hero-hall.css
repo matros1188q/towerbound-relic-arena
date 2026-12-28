@@ -49,8 +49,8 @@
 #tbRpg#tbRpg .tb-hall-trophy-tile img{object-fit:cover;filter:none}
 #tbRpg#tbRpg .tb-hall-familiar-tile img[src*="wolf-banner"]{object-fit:cover;transform:none;object-position:center}
 #tbRpg#tbRpg .tb-hall-familiar-tile{background:radial-gradient(ellipse at 75% 55%,#2d3845,#10141b 70%)!important}
-#tbRpg#tbRpg .tb-hall-summon-scene[data-creature="wolf"] .tb-hall-creature{inset:0;width:100%!important;height:100%!important;object-fit:cover;filter:none}
-#tbRpg#tbRpg .tb-hall-summon-scene[data-creature="wolf"] .tb-hall-runes{z-index:3;bottom:13%;height:17%;border-color:#e7b65f35;box-shadow:0 0 8px #f4bc4c44;pointer-events:none}
+#tbRpg#tbRpg .tb-hall-familiar-tile img[src*="/ages/"]{transform:none;object-fit:contain}
+
 #tbRpg#tbRpg .tb-hall-portrait img{object-fit:cover;object-position:center 25%}
 #tbRpg#tbRpg .tb-hall-chest-link img{width:37%!important;max-height:90px!important;object-fit:cover;filter:none}
 #tbRpg#tbRpg .tb-hall-main-title{background:radial-gradient(ellipse at center,#24191a 0,#100f11 66%);border-top:1px solid #79502a75;border-bottom:1px solid #79502a75}
@@ -66,9 +66,9 @@
 #tbRpg#tbRpg .tb-hall-summon-scene[data-creature="raven"]{background:linear-gradient(0deg,#101726 0%,transparent 23%),url('./assets/arenas/vault-21.webp') center 50%/cover no-repeat;--hall-rune:#909adf;--hall-spark:#b3b4ff}
 #tbRpg#tbRpg .tb-hall-summon-scene[data-creature="bat"]{background:linear-gradient(0deg,#110e1a 0%,transparent 25%),url('./assets/arenas/vault-47.webp') center 53%/cover no-repeat;--hall-rune:#9575c4;--hall-spark:#d6adff}
 #tbRpg#tbRpg .tb-hall-summon-scene[data-creature="golem"]{background:linear-gradient(0deg,#18140c 0%,transparent 23%),url('./assets/arenas/vault-04.webp') center 52%/cover no-repeat;--hall-rune:#70d7f0;--hall-spark:#88e3ff}
-#tbRpg#tbRpg .tb-hall-summon-scene:not([data-creature="wolf"]) .tb-hall-runes{border-color:var(--hall-rune);box-shadow:0 0 12px var(--hall-rune),inset 0 0 16px #b4d7f82e;opacity:.63}
-#tbRpg#tbRpg .tb-hall-summon-scene:not([data-creature="wolf"]) .tb-hall-runes:after{border-color:var(--hall-rune)}
-#tbRpg#tbRpg .tb-hall-summon-scene:not([data-creature="wolf"]) .tb-hall-sparks{background:radial-gradient(circle at 12% 38%,var(--hall-spark) 0 1px,transparent 2.7px),radial-gradient(circle at 76% 21%,var(--hall-spark) 0 1px,transparent 3px),radial-gradient(circle at 87% 68%,var(--hall-spark) 0 1px,transparent 2.8px),radial-gradient(circle at 34% 72%,var(--hall-spark) 0 1px,transparent 2.8px)}
+#tbRpg#tbRpg .tb-hall-summon-scene .tb-hall-runes{border-color:var(--hall-rune);box-shadow:0 0 12px var(--hall-rune),inset 0 0 16px #b4d7f82e;opacity:.63}
+#tbRpg#tbRpg .tb-hall-summon-scene .tb-hall-runes:after{border-color:var(--hall-rune)}
+#tbRpg#tbRpg .tb-hall-summon-scene .tb-hall-sparks{background:radial-gradient(circle at 12% 38%,var(--hall-spark) 0 1px,transparent 2.7px),radial-gradient(circle at 76% 21%,var(--hall-spark) 0 1px,transparent 3px),radial-gradient(circle at 87% 68%,var(--hall-spark) 0 1px,transparent 2.8px),radial-gradient(circle at 34% 72%,var(--hall-spark) 0 1px,transparent 2.8px)}
 #tbRpg#tbRpg .tb-hall-summon-scene[data-creature="owl"] .tb-hall-creature{inset:2% 12% 4%;width:76%!important;height:94%!important;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 5px 5px #03070cbf)}
 #tbRpg#tbRpg .tb-hall-summon-scene[data-creature="raven"] .tb-hall-creature{inset:3% 12% 15%;width:76%!important;height:82%!important;object-fit:contain;object-position:center center;filter:drop-shadow(0 8px 8px #000b)}
 #tbRpg#tbRpg .tb-hall-summon-scene[data-creature="bat"] .tb-hall-creature{inset:8% 10% 12%;width:80%!important;height:80%!important;object-fit:contain;object-position:center center;filter:drop-shadow(0 8px 7px #000c)}
@@ -82,7 +82,7 @@
 #tbRpg#tbRpg .tb-hall-summon-scene[data-creature="raven"] .tb-hall-scene-backdrop{object-position:center 50%}
 #tbRpg#tbRpg .tb-hall-summon-scene[data-creature="bat"] .tb-hall-scene-backdrop{object-position:center 53%}
 #tbRpg#tbRpg .tb-hall-summon-scene[data-creature="golem"] .tb-hall-scene-backdrop{object-position:center 52%}
-#tbRpg#tbRpg .tb-hall-summon-scene:not([data-creature="wolf"])::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(0deg,#0d1017 0%,transparent 25%)}
+#tbRpg#tbRpg .tb-hall-summon-scene::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(0deg,#0d1017 0%,transparent 25%)}
 #tbRpg#tbRpg .tb-hall-summon-scene[data-creature="owl"]::before{background:linear-gradient(0deg,#0b1422 0%,transparent 24%)}
 #tbRpg#tbRpg .tb-hall-summon-scene[data-creature="raven"]::before{background:linear-gradient(0deg,#101726 0%,transparent 23%)}
 #tbRpg#tbRpg .tb-hall-summon-scene[data-creature="bat"]::before{background:linear-gradient(0deg,#110e1a 0%,transparent 25%)}
