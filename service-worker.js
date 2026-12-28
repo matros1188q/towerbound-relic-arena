@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1879';
+const CACHE = 'towerbound-v1880';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -422,7 +422,7 @@ const SHELL = [
   './aaa-menu-standard.js?v=1707',
   './aaa-menu-standard.css?v=1707',
 
-  './refuge-ngplus.js?v=1872', './rpg-rework-v2.js?v=1877',
+  './refuge-ngplus.js?v=1872', './rpg-rework-v2.js?v=1880',
   './towerbound-diagnostics.js?v=1',
   './utils.js?v=1704',
   './styles.css?v=1171',
@@ -430,7 +430,7 @@ const SHELL = [
   './premium-dark-fantasy.css?v=11',
   './towerbound-ui-fixes.css?v=8',
   './towerbound-screens-reforge.css?v=9',
-  './battle-aaa-rebuild.css?v=35',
+  './battle-aaa-rebuild.css?v=1880',
   './battle-arena-v2.css?v=5',
   './battle-hud-reference.css?v=8',
   './battle-reference-assets.css?v=4',
@@ -645,7 +645,6 @@ const SHELL = [
   './assets/ui/branch-badges/dragonkin-ice_dragon.png',
   './assets/ui/branch-badges/dragonkin-black_dragon.png',
   './art/assets/status-armor.png',
-  './art/assets/status-bleed.png',
   './art/assets/status-curse.png',
   './art/assets/status-defense.png',
   './art/assets/status-energy.png',
@@ -653,7 +652,6 @@ const SHELL = [
   './art/assets/status-frost.png',
   './art/assets/status-ice.png',
   './art/assets/status-nature.png',
-  './art/assets/status-poison.png',
   './art/assets/status-vulnerability.png',
   './art/assets/status-weakness.png',
   './art/assets/equipment/equipment-greatsword.png',
@@ -776,15 +774,17 @@ const SHELL = [
   './pve-world-art.css?v=1755',
   './chronicle-shop-art.css?v=1757',
   './pve-perspective.js?v=1878',
-  './mob-motion.js?v=1812',
+  './mob-motion.js?v=1880',
   './mob-motion.css?v=1812',
-  './boss-motion.js?v=1816',
+  './boss-motion.js?v=1880',
   './boss-motion.css?v=1816',
   './assets/vendor/gsap.min.js',
-  './aaa-perspective-motion.js?v=1879',
-  './pve-cinema.js?v=1855',
+  './aaa-perspective-motion.js?v=1880',
+  './pve-cinema.js?v=1880',
   './aaa-perspective-motion.css?v=1879',
-  './pve-cinema.css?v=1816',
+  './combat-status-atlas.css?v=1880',
+  './assets/atlases/combat-status.webp',
+  './pve-cinema.css?v=1880',
   './assets/ui/visual210/symbols/idol.webp',
   './assets/ui/main-menu/v2/swords-crossed.png',
   './assets/ui/visual210/symbols/fireball.webp',
@@ -843,7 +843,7 @@ const SHELL = [
   './assets/audio/gameplay/enemy-sfx-resolver.js?v=1754',
   './aaa-tower-ambience.js?v=1754',
   './aaa-gameplay-sfx.js?v=1879',
-  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1872', './player-insights.js?v=1879', './player-insights.css?v=1873', './rpg-rework-ui.js?v=1879',
+  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1872', './player-insights.js?v=1880', './player-insights.css?v=1873', './rpg-rework-ui.js?v=1880',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',
@@ -855,7 +855,7 @@ const SHELL = [
   './battle-stage.css?v=13',
   './towerbound-polish.js?v=1790',
   './combat-visuals.js?v=1689',
-  './combat-animations.js?v=1811',
+  './combat-animations.js?v=1880',
   './enemy-rigs.js?v=1690',
   './assassin-2d-rig.js?v=1684',
   './class-2d-rigs.js?v=1684',

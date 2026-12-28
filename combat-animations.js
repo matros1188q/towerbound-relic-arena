@@ -416,7 +416,7 @@ body:is(.tbp-low-effects,.tbv2199-low) #tbAnimLayer{display:none}
   const id=String(identity||actor?.dataset?.enemyId||"").toLowerCase().replace(/_/g,"-"),raw=String(role||actor?.dataset?.enemyRole||"").toLowerCase();
   return ENEMY_MORPHOLOGY[id]||(["tank","ranged","healer","poison","saboteur","caster"].includes(raw)?raw: type==="boss"?"boss":"melee");
  }
- function classAttack(actor,classId,branch,eventId,elapsed,technique="normal"){
+ function classAttack(actor,classId,branch,eventId,elapsed,technique="normal",impactId,impactHoldMs){
   if(!actor)return;
   const id=String(classId||"").toLowerCase(),key=["assassin","bishop","dragonkin","destroyer","duelist","elemental","shaman"].find(k=>id.includes(k));
   if(!key)return;const art=actorArt(actor)||(actor.classList?.contains("new-hero-side")?doc.querySelector("#tbRpg .new-hero-stage-img"):null);
@@ -426,18 +426,18 @@ body:is(.tbp-low-effects,.tbv2199-low) #tbAnimLayer{display:none}
   delete art.dataset.tbBranchMotion;
   if(motion){const [wx,wr,cx,cr,fx,fr,duration]=motion;art.dataset.tbBranchMotion=key+"."+branch;
    art.style.setProperty("--tb-wind",`translateX(${wx}px) rotate(${wr}deg)`);art.style.setProperty("--tb-contact",`translateX(${cx}px) rotate(${cr}deg)`);art.style.setProperty("--tb-follow",`translateX(${fx}px) rotate(${fr}deg)`);art.style.setProperty("--tb-motion-duration",duration+"ms");}
-  classPlay(art,"tb-attack-"+key,760,{pose:true,eventId,branch,elapsed});
+  classPlay(art,"tb-attack-"+key,760,{pose:true,eventId,branch,elapsed,impactId,impactHoldMs});
  }
  function enemyAttack(actor,role,type,identity,eventId,elapsed,bossAction,enemyAction){
   const art=actorArt(actor);if(!art)return;
   const key=enemyMotion(actor,role,type,identity);art.dataset.tbEnemyMotion=key;
   classPlay(art,"tb-enemy-attack-"+key,900,{pose:true,eventId,identity,morphology:key,elapsed,enemyAction,...(type==="boss"?{bossAction}: {})});
  }
- function enemyHit(actor,role,type,identity,eventId,critical,elapsed,reaction,contact=0){
+ function enemyHit(actor,role,type,identity,eventId,critical,elapsed,reaction,contact=0,impactId){
   const art=actorArt(actor);if(!art)return;const key=enemyMotion(actor,role,type,identity);
   art.dataset.tbReaction=reaction==="block"?"block":critical?"critical":reaction==="poison"?"poison":reaction==="bleed"?"bleed":"normal";
   art.style.setProperty("--tb-hit-distance",(key==="tank"?3:critical?12:7)+"px");art.style.setProperty("--tb-hit-angle",(key==="tank"?1:key==="beast"?5:3)+"deg");
-  classPlay(art,"tb-enemy-hit-react",400+contact,{pose:true,eventId,identity,morphology:key,elapsed,contact});
+  classPlay(art,"tb-enemy-hit-react",400+contact,{pose:true,eventId,identity,morphology:key,elapsed,contact,impactId});
  }
  // A removed enemy cannot animate its old DOM node. Keep only the original image
  // and measured rect, never an interactive actor/HUD clone. At most four ghosts.
@@ -448,7 +448,7 @@ body:is(.tbp-low-effects,.tbv2199-low) #tbAnimLayer{display:none}
   const l=ensure(),ghost=doc.createElement("img");ghost.className="tb-defeat-ghost tb-death-"+k;ghost.src=art.currentSrc||art.src;ghost.alt="";ghost.dataset.tbAnimationEvent=String(eventId);Object.assign(ghost.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px"});
   const old=l.querySelectorAll(".tb-defeat-ghost");if(old.length>=4)old[0].remove();l.appendChild(ghost);ghost.addEventListener("animationend",()=>ghost.remove(),{once:true});setTimeout(()=>ghost.remove(),1150);
  }
- function heroHit(actor,eventId,elapsed,technique="normal"){const art=actorArt(actor)||(actor?.classList?.contains("new-hero-side")?doc.querySelector("#tbRpg .new-hero-stage-img"):null);if(art)art.dataset.tbTechnique=technique;classPlay(art,"tb-hero-hit-react",technique==="heavy"?620:460,{pose:true,eventId,elapsed});}
+ function heroHit(actor,eventId,elapsed,technique="normal",impactId){const art=actorArt(actor)||(actor?.classList?.contains("new-hero-side")?doc.querySelector("#tbRpg .new-hero-stage-img"):null);if(art)art.dataset.tbTechnique=technique;classPlay(art,"tb-hero-hit-react",technique==="heavy"?620:460,{pose:true,eventId,elapsed,impactId});}
  function bossDeathBurst(rect){if(reduced()||!rect)return;const p=center(rect);burst(p,{c:["#fff0bd","#ffb65c","#ff5367","#8f263b"],gravity:-16},34,Math.min(115,root.innerWidth*.26),1050,8);spawn("fx-ring",p.x,p.y,76,76,[{transform:"scale(.25) rotate(-18deg)",opacity:1},{transform:"scale(3.8) rotate(75deg)",opacity:0}],850,{border:"3px solid #ff7180",boxShadow:"0 0 36px #ff4d67"});spawn("fx-ring",p.x,p.y,46,46,[{transform:"scale(.4)",opacity:.9},{transform:"scale(2.7)",opacity:0}],620,{border:"2px solid #ffe4a0",boxShadow:"0 0 28px #ffca78"});}
  function death(actor){const art=actorArt(actor);const boss=!!(actor?.classList?.contains("tb-boss-enemy")||actor?.closest?.(".tb-boss-enemy"));if(boss&&art){classPlay(art,"tb-boss-actor-death",1120);bossDeathBurst(art.getBoundingClientRect());return;}if(!art)return;const hint=[actor?.dataset?.role,actor?.dataset?.enemyType,actor?.dataset?.type,actor?.className].join(" ").toLowerCase(),kind=/tank|heavy|brute|guardian/.test(hint)?"heavy":/assassin|rogue|saboteur|swift/.test(hint)?"swift":/mage|caster|shaman|witch|priest/.test(hint)?"caster":/beast|wolf|hound|boar|creature/.test(hint)?"beast":"";art.classList.remove("tb-death-heavy","tb-death-swift","tb-death-caster","tb-death-beast");if(kind)art.classList.add("tb-death-"+kind);classPlay(art,"tb-actor-death",kind==="swift"?560:kind==="caster"?920:kind==="heavy"?840:760);if(kind){const rect=art.getBoundingClientRect(),p=center(rect),colors=kind==="caster"?["#d8b7ff","#8d5cff"]:kind==="heavy"?["#ffcf85","#a76b35"]:kind==="beast"?["#ff9b70","#8d3434"]:["#e8e4d8","#8e9ba8"];burst(p,{c:colors,gravity:kind==="caster"?-30:18},kind==="heavy"?18:12,kind==="swift"?46:kind==="caster"?58:38,kind==="swift"?520:760,kind==="heavy"?8:6);}}
  function heroVictory(){classPlay(doc.querySelector(".tb-victory-overlay .tb-victory-hero-art")||doc.querySelector("#tbRpg .new-hero-stage-img"),"tb-hero-victory-pose",1300,{pose:true});}

@@ -106,25 +106,39 @@ function actionAccent(action){
  if(['poison','boss_poison','boss_hex'].includes(action))return {id:'venom',timing:.045,force:.9,reach:.65};
  return {id:'normal',timing:0,force:1,reach:1};
 }
+// Existing art-specific contact/force stays authoritative. These family
+// profiles shape anticipation and recoil; secondary arcs are recovery only,
+// never a fabricated second strike or a second damage cue.
+const FAMILY_DIRECTION=Object.freeze({
+ swift:{load:.12,hold:.06,settle:.21,overshoot:.26},blade:{load:.18,hold:.08,settle:.24,overshoot:.16},
+ reaper:{load:.24,hold:.09,settle:.24,overshoot:.22},heavy:{load:.25,hold:.12,settle:.22,overshoot:.10},
+ pounce:{load:.20,hold:.06,settle:.21,overshoot:.28},wing:{load:.17,hold:.07,settle:.23,overshoot:.35},
+ claw:{load:.17,hold:.09,settle:.23,overshoot:.27},crawler:{load:.24,hold:.08,settle:.22,overshoot:.18},
+ dragon:{load:.21,hold:.10,settle:.25,overshoot:.20},mantis:{load:.14,hold:.07,settle:.22,overshoot:.30},
+ bow:{load:.23,hold:.10,settle:.23,overshoot:.16},staff:{load:.24,hold:.10,settle:.22,overshoot:.20},
+ caster:{load:.22,hold:.11,settle:.22,overshoot:.20},specter:{load:.24,hold:.10,settle:.22,overshoot:.24},orb:{load:.24,hold:.10,settle:.22,overshoot:.20}
+});
 function poseFrames(p,mode,reaction,action){
- const s=STYLE[p.kind]||STYLE.blade,accent=mode==='attack'?actionAccent(action):actionAccent(),contact=clamp(p.contact+accent.timing,.30,.58),force=p.force*accent.force;
+ const s=STYLE[p.kind]||STYLE.blade,direction=FAMILY_DIRECTION[p.kind]||FAMILY_DIRECTION.blade,accent=mode==='attack'?actionAccent(action):actionAccent(),contact=clamp(p.contact+accent.timing,.30,.58),force=p.force*accent.force;
  return p.pieces.map((part,index)=>{
   const side=part.side||1,head=part.name==='head',body=part.name==='body'||part.name==='torso',wing=part.name==='wing';
   // Different joints lead contact at distinct times. Feet/support are not animated.
   const power=force*(head?.48:body?.54:p.kind==='dragon'||p.kind==='mantis'||p.kind==='crawler'?.74:1),sign=wing?side:-side;
   const frame=(offset,angle,x=0,y=0)=>({offset:round(clamp(offset,0,1)),transform:(!angle&&!x&&!y)?'none':'translate('+round(x)+'%, '+round(y)+'%) rotate('+round(angle*power*sign)+'deg)'});
   if(mode==='idle'){
-   const mid=.47+(index%2)*.08,angle=(body?1.5:head?2.3:wing?2.8:1.9)*(p.kind==='heavy'?.6:1);
+   const mid=.43+(index%2)*.07,angle=(body?1.5:head?2.3:wing?3.5:1.9)*(p.kind==='heavy'?.6:1);
+   // Bird/wyrm wing feather adjustment versus grounded body breathing.
+   if(wing)return [frame(0,0),frame(.20+index*.04,-angle*.3),frame(mid,angle,0,-.35),frame(.73+index*.04,-angle*.52),frame(1,0)];
    return [frame(0,0),frame(mid,angle,0,body?-.65:0),frame(.78,-angle*.3,0,0),frame(1,0)];
   }
   if(mode==='hit'){
    const impact=(reaction==='critical'?1.35:reaction==='block'?.6:1)*(p.kind==='heavy'?.6:1),kick=s[3]*impact;
    if(reaction==='poison')return [frame(0,0),frame(.18+index*.025,kick*.42,0,.2),frame(.36,-kick*.35,-.1,.12),frame(.55,kick*.32,0,.12),frame(.72,-kick*.13),frame(1,0)];
    if(reaction==='bleed')return [frame(0,0),frame(.13+index*.025,kick*1.12,head?.8:.4,.45),frame(.30,kick*.5,.2,.3),frame(.57,-kick*.28,-.2,0),frame(.81,kick*.09),frame(1,0)];
-   if(reaction==='block')return [frame(0,0),frame(.22+index*.025,-kick*.8,.15,.4),frame(.51,-kick*.65,.1,.25),frame(.77,kick*.18),frame(1,0)];
+   if(reaction==='block')return [frame(0,0),frame(.11+index*.025,-kick*.58,.12,.25),frame(.26+index*.02,-kick*(body?.9:1.17),.15,.42),frame(.52,-kick*.65,.1,.25),frame(.78,kick*.18),frame(1,0)];
    return [frame(0,0),frame(.17+index*.025,kick,head?.7:.35,.4),frame(.44,-kick*.36,-.3,0),frame(.72,kick*.18,0,0),frame(1,0)];
   }
-  const beat=contact+(head?.025:body?.035:index*.018),wind=Math.max(.12,beat-.19);
+  const beat=contact+(head?.025:body?.035:index*.018),wind=Math.max(.10,beat-direction.load);
   const reach=(body?(p.kind==='pounce'?1.25:.55):head?(p.nestedHead?0:p.kind==='pounce'?1.1:.6):0)*accent.reach;
   if(accent.id==='double'){
    const first=clamp(beat*.83,.26,.45),second=first+.32;
@@ -132,9 +146,16 @@ function poseFrames(p,mode,reaction,action){
   }
   if(['bow','caster','staff','orb','specter'].includes(p.kind)){
    const aim=beat-.08;
-   return [frame(0,0),frame(wind,s[0],reach*.38,.35),frame(aim,s[0]*.86,reach*.34,.25),frame(beat,s[1],-reach,-.35),frame(Math.min(.88,beat+.25),s[2],-reach*.18,.1),frame(1,0)];
+   return [frame(0,0),frame(wind,s[0],reach*.38,.35),frame(aim,s[0]*.86,reach*.34,.25),frame(beat,s[1],-reach,-.35),frame(Math.min(.76,beat+direction.hold),s[1]*.55,-reach*.40,-.1),frame(Math.min(.91,beat+direction.hold+direction.settle),s[2]-s[1]*direction.overshoot,-reach*.18,.1),frame(1,0)];
   }
-  return [frame(0,0),frame(wind,s[0],reach*.45,.45),frame(beat,s[1],-reach,-.35),frame(Math.min(.78,beat+.23),s[2],-reach*.25,.15),frame(1,0)];
+  const hold=Math.min(.76,beat+direction.hold),settle=Math.min(.91,hold+direction.settle);
+  // A pounce folds into the grounded body before the head reaches forward;
+  // heavy stone/armour deliberately loads and lingers at contact.
+  const anticipation=frame(wind,s[0]*(p.kind==='heavy'?1.18:1),reach*.45,p.kind==='pounce'&&body?.95:.45);
+  return [frame(0,0),frame(Math.max(.04,wind*.5),s[0]*.23,reach*.1,.18),anticipation,
+   frame(beat,s[1],-reach,p.kind==='heavy'?.25:-.35),
+   frame(hold,s[1]*(p.kind==='heavy'?.9:.70),-reach*.62,-.13),
+   frame(settle,s[2]-s[1]*direction.overshoot,-reach*.14,.12),frame(1,0)];
  });
 }
 const deathStyle=id=>{if(id==='ash-imp')return NAMED[id].death;const named=NAMED[id];if(named)return named.death;const m=String(id).match(/^sentry-([0-9]|1[0-9])$/);return m?SENTRIES[Number(m[1])]?.death||null:null;};
@@ -197,9 +218,10 @@ function ghostBounds(actor){
 function deathFrames(p){
  const type=p.death,fold={heavy:17,swift:29,beast:20,crawler:28,wing:34,specter:12,orb:25}[type]||18;
  return p.pieces.map((part,index)=>{
-  const head=part.name==='head',wing=part.name==='wing',sign=wing?-(part.side||1):head?1:(part.side||1),angle=fold*sign*(head?.65:1),down=type==='specter'?1.5:type==='wing'?5:4;
+  const head=part.name==='head',wing=part.name==='wing',sign=wing?-(part.side||1):head?1:(part.side||1),angle=fold*sign*(head?.65:1),down=type==='specter'?-2:type==='wing'?5:type==='heavy'?3.2:4.5;
   const f=(offset,deg,x,y,opacity)=>({offset,transform:deg||x||y?'translate('+x+'%, '+y+'%) rotate('+deg+'deg)':'none',opacity});
-  return [f(0,0,0,0,1),f(.22+index*.045,-angle*.15,0,.4,.98),f(.62,angle*.76,0,down*.55,.76),f(1,angle,0,down,0)];
+  const mid=type==='heavy'?.72:type==='swift'?.48:type==='wing'?.60:.64;
+  return [f(0,0,0,0,1),f(.19+index*.045,-angle*.15,0,.4,.98),f(mid,angle*.76,0,down*.55,.76),f(.86,angle*.96,0,down*.87,.35),f(1,angle,0,down,0)];
  });
 }
 function decorateDeath(node,source,identity,fast=false){
@@ -222,7 +244,7 @@ function attach(img,p,mode,detail={}){
  if(!budget?.claimSlot&&otherActive>=2||mode==='idle'&&(active||otherActive>0))return false;
  stop();const lease=budget?.claimSlot?.(img,mode==='idle'?0:2,stop);if(budget?.claimSlot&&!lease)return false;img.classList.add('tb-mob-segment-original');const frozen=freeze(img);
  const box=objectRect(img,parent);if(!box){thaw(img,frozen);img.classList.remove('tb-mob-segment-original');budget?.releaseSlot?.(lease);return false;}
- const rig=d.createElement('span');rig.className='tb-mob-motion-rig';rig.dataset.mobPose=mode;rig.dataset.mobIdentity=p.key;rig.dataset.mobAction=mode==="attack"?actionAccent(detail.enemyAction).id:"";rig.setAttribute('aria-hidden','true');
+ const rig=d.createElement('span');rig.className='tb-mob-motion-rig';rig.dataset.mobPose=mode;rig.dataset.mobIdentity=p.key;if(detail.impactId)rig.dataset.mobImpactReceipt=String(detail.impactId);rig.dataset.mobAction=mode==="attack"?actionAccent(detail.enemyAction).id:"";rig.setAttribute('aria-hidden','true');
  Object.assign(rig.style,{left:box.x+'px',top:box.y+'px',width:box.width+'px',height:box.height+'px',zIndex:w.getComputedStyle(img).zIndex||'2'});
  const source=img.currentSrc||img.src,{parts}=buildParts(rig,p,source,mask);
  parent.append(rig);const opacity=img.style.getPropertyValue('opacity'),priority=img.style.getPropertyPriority('opacity');img.style.setProperty('opacity','0','important');

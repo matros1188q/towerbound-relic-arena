@@ -14,8 +14,17 @@ assert.match(runtime,/viewObserver\.observe\(observed/,'the observer attaches to
 assert.match(runtime,/remove\('tb-motion-screen-enter'\)[\s\S]*?offsetWidth[\s\S]*?add\('tb-motion-screen-enter'\)/,'repeated screen changes reliably restart the transition');
 assert.match(css,/#tbRpg \.tb-v2\.tb-motion-screen-enter/,'screen-enter animation has a real CSS target');
 assert.match(css,/@media\(prefers-reduced-motion:reduce\)[\s\S]*?tb-motion-screen-enter/,'screen transitions respect reduced-motion');
-assert.match(html,/towerbound-motion\.js\?v=1706/,'the HTML cache-bust references the fixed runtime');
-assert.match(sw,/towerbound-motion\.js\?v=1706/,'the service worker precaches the fixed runtime');
+const shell=sw.match(/const\s+SHELL\s*=\s*\[([\s\S]*?)\];/);
+assert(shell,'service worker precache shell is declared');
+const precache=new Set([...shell[1].matchAll(/["'](\.\/[^"'\s]+)["']/g)].map(m=>m[1]));
+const declaredAssets=[...html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)=["']([^"']+)["'][^>]*>/gi)].map(m=>m[1]);
+function checkVersionedAsset(file){
+ const prefix='./'+file,refs=declaredAssets.filter(x=>x.split('?')[0]===prefix);
+ assert.equal(refs.length,1,file+' has exactly one HTML declaration');
+ assert.match(refs[0].slice(prefix.length),/^\?v=\d+$/,file+' has a numeric cache-bust');
+ assert(precache.has(refs[0]),file+' exact version is precached by the service worker');
+}
+checkVersionedAsset('towerbound-motion.js');
 
 
 assert.match(actors,/@keyframes tbHeroIdle\{/,'the visible hero has a defined idle animation keyframe');
@@ -35,8 +44,7 @@ const battleLayout=fs.readFileSync(path.join(root,'battle-layout-fit.css'),'utf8
 assert.doesNotMatch(battleLayout,/\.new-hero-stage-img\{[^}]*transform:none!important/,'hero image layout must not block transform keyframes');
 const battleUi=fs.readFileSync(path.join(root,'rpg-rework-ui.js'),'utf8');
 for(const status of ['poison','bleed','burn','weak','vulnerable'])assert(battleUi.includes('tb-status-'+status),'battle renderer applies '+status+' status class');
-assert.match(html,/combat-animations\.js\?v=\d+/,'HTML loads the updated combat animation runtime');
-assert.match(html,/battle-layout-fit\.css\?v=\d+/,'HTML loads the transform-compatible battle layout');
+checkVersionedAsset('combat-animations.js');
+checkVersionedAsset('battle-layout-fit.css');
 assert.match(sw,/towerbound-v\d+/,'service worker cache is bumped for the animation fix');
-assert.match(sw,/combat-animations\.js\?v=\d+/,'service worker precaches the updated combat animation runtime');
 console.log('Motion runtime regression checks passed.');

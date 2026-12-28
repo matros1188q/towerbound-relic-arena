@@ -107,3 +107,11 @@ test('genuine ordinary mob collapse uses anchored source-art pieces with family-
 test('morphing the same mob image clears the old segmented source immediately, even while currentSrc still holds old pixels',()=>{
  const f=makeFixture(),{img}=f.actor('ash-wolf','ash-wolf.png');f.receipt(img,1);img.src='image_11.png';assert.equal(f.M.status().active,0);assert.equal(img.style.getPropertyValue('opacity'),'');
 });
+test('family choreography has ordered load/contact hold/recovery and returns to source rest',()=>{
+ const M=require('../mob-motion.js'),ids=['shadow-goblin','rune-golem','ash-wolf','ash-imp','plague-witch','grave-archer'];
+ const signatures=[];
+ for(const id of ids){const p=M.profileFor(id==='ash-imp'?'image_11.png':id+'.png',id),frames=M.poseFrames(p,'attack','normal','attack');assert.ok(p);
+  for(const f of frames){assert.ok(f.length>=6,id);assert.ok(f.every((v,i)=>!i||v.offset>f[i-1].offset),id+' strictly ordered');assert.equal(f.at(-1).transform,'none');}
+  signatures.push(JSON.stringify(frames));
+ }assert.equal(new Set(signatures).size,ids.length);
+});

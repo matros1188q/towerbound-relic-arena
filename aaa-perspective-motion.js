@@ -403,7 +403,10 @@ function limbFrames(id,mode,frames,profileKey=''){
  const key=(offset,deg,x=0,y=0)=>({offset,transform:transform(deg,x,y)});
  if(id==='grip')return frames.arm;
  if(id==='offhand'){
-  if(profileKey==='male-assassin'&&['attack','ultimate','finisher'].includes(mode))return [key(0,0),key(.20,18),key(.42,-38),key(.57,-26),key(.76,-8),key(1,0)];
+  // Rear-view assassin: the anatomical left weapon arm draws slightly
+  // inward and then rises outward on its own side. Never cross the back
+  // or rotate an elbow as if the character faced the camera.
+  if(profileKey==='male-assassin'&&['attack','ultimate','finisher'].includes(mode))return [key(0,0),key(.20,-7),key(.42,26),key(.57,19),key(.76,7),key(1,0)];
   return frames.arm.map(f=>({...f,transform:f.transform==='none'?'none':f.transform.replace(/rotate\(([-.0-9]+)deg\)/,(_,v)=>'rotate('+(-Number(v)*.72)+'deg)')}));
  }
  const side=id==='left-boot'?-1:1,attack=['attack','ultimate','finisher'].includes(mode);
@@ -434,22 +437,31 @@ function attackDirection(classId,branch){
  const p=HERO_STYLE[classId+'.'+branch]||HERO_STYLE[classId];if(!p)return null;
  return {wind:p[0],contact:p[1],follow:p[2],ease:CLASS_EASE[classId]};
 }
-function stageAttack(a,frames,mode,classId,branch,duration,elapsed,eventId){
+function holdContactTrack(keys,at,hold){
+ if(!hold||at<=0||at>=1)return keys;
+ const before=keys.filter(k=>k.offset<at),after=keys.filter(k=>k.offset>at),exact=keys.find(k=>k.offset===at);
+ if(!before.length||!after.length)return keys;
+ const a=before.at(-1),b=after[0],x=trackTransform(a.transform),y=trackTransform(b.transform),t=(at-a.offset)/(b.offset-a.offset);
+ const lerp=(u,v)=>u+(v-u)*t;
+ const pose=exact?.transform||transform(lerp(x.rotation,y.rotation),lerp(x.xPercent,y.xPercent),lerp(x.yPercent,y.yPercent));
+ return [...before,{offset:at,transform:pose},{offset:at+hold,transform:pose},...after.map(k=>({...k,offset:at+hold+(k.offset-at)*(1-at-hold)/(1-at)}))];
+}
+function stageAttack(a,frames,mode,classId,branch,duration,elapsed,eventId,impactHoldMs){
  const gsap=w.gsap,dir=attackDirection(classId,branch);
  if(eventId==null||!dir||!gsap?.timeline)return false;
- const seconds=duration/1000;let timeline;
+ const seconds=duration/1000,hold=Math.min(.085,clamp(finite(impactHoldMs,42),20,60)/duration);let timeline;
  try{
   timeline=gsap.timeline({paused:true,data:'tb-attack-receipt',smoothChildTiming:false,autoRemoveChildren:false});
-  timeline.addLabel('wind-up',dir.wind*seconds).addLabel('contact',dir.contact*seconds).addLabel('follow-through',dir.follow*seconds).addLabel('stance',seconds);
-  for(const [part,keys] of actorTracks(a,frames,mode)){
-   timeline.set(part,trackTransform(keys[0].transform),0);
+  timeline.addLabel('wind-up',dir.wind*seconds).addLabel('contact',dir.contact*seconds).addLabel('contact-release',(dir.contact+hold)*seconds).addLabel('follow-through',dir.follow*seconds).addLabel('stance',seconds);
+  for(const [part,sourceKeys] of actorTracks(a,frames,mode)){
+   const keys=holdContactTrack(sourceKeys,dir.contact,hold);timeline.set(part,trackTransform(keys[0].transform),0);
    for(let i=1;i<keys.length;i++){
     const prev=keys[i-1],next=keys[i],offset=next.offset;
     const phase=offset<=dir.wind?0:offset<=dir.contact?1:offset<=dir.follow?2:3;
     timeline.to(part,{...trackTransform(next.transform),duration:(offset-prev.offset)*seconds,ease:dir.ease[phase],overwrite:false},prev.offset*seconds);
    }
   }
-  a.clips.push({cancel:()=>timeline.kill()});a.node.dataset.rigDirector='gsap';a.node.dataset.rigEvent=String(eventId);a.node.dataset.rigContactMs=String(Math.round(dir.contact*duration));
+  a.clips.push({cancel:()=>timeline.kill()});a.node.dataset.rigDirector='gsap';a.node.dataset.rigHoldMs=String(Math.round(hold*duration));a.node.dataset.rigEvent=String(eventId);a.node.dataset.rigContactMs=String(Math.round(dir.contact*duration));
   timeline.play(Math.max(elapsed,duration*.08)/1000);
   return true;
  }catch(_){timeline?.kill();for(const [part] of actorTracks(a,frames,mode))part.style.removeProperty('transform');return false;}
@@ -485,11 +497,11 @@ function onAnimation(e){
  const technique=hero?String(img.dataset?.tbTechnique||''):'';
  const mode=evade?'evade':support?'support':attack?'attack':hero&&technique==='block'?'block':'hit',motionMode=support&&['heal','ward','buff'].includes(e.detail?.supportKind)?'support-'+e.detail.supportKind:hero&&attack&&['ultimate','finisher'].includes(technique)?technique:mode,frames=poseFrames(classId,motionMode,branch,!hero,{armSide:profile.arm?.side||'right',rigid:!!profile.weapon,impact:technique==='heavy'?'heavy':'normal'});
  const duration=clamp(finite(e.detail?.duration,attack?600:400),250,850),elapsed=clamp(finite(e.detail?.elapsed),0,duration-50);
- const directed=hero&&attack&&stageAttack(a,frames,motionMode,classId,branch,duration,elapsed,eventId);
+ const directed=hero&&attack&&stageAttack(a,frames,motionMode,classId,branch,duration,elapsed,eventId,e.detail?.impactHoldMs);
  if(!directed)try{for(const [part,keys] of actorTracks(a,frames,motionMode)){
   const clip=part.animate(easeTrack(keys,motionMode),{duration,easing:'linear',fill:'both'});clip.currentTime=Math.max(elapsed,attack?duration*.10:0);a.clips.push(clip);
  }}catch(_){stop(img);return;}
- a.node.dataset.rigPose=mode;if(hero)a.node.dataset.rigTechnique=motionMode;a.node.dataset.rigClass=classId||e.detail?.morphology||'enemy';
+ a.node.dataset.rigPose=mode;if(e.detail?.impactId)a.node.dataset.rigImpactReceipt=String(e.detail.impactId);if(hero)a.node.dataset.rigTechnique=motionMode;a.node.dataset.rigClass=classId||e.detail?.morphology||'enemy';
  a.timer=setTimeout(()=>stop(img),Math.max(50,duration-elapsed)+70);
 }
 function decorateHeroDefeat(node,source,classId,branch,fast=false){
@@ -533,5 +545,5 @@ function sync(host,b){
 }
 function status(){prune();return {active:active.size,cap:CAP,painted,canvas:0,maxParts:CAP*8};}
 if(d){d.addEventListener('tb:combat-animation',onAnimation,true);d.addEventListener('visibilitychange',()=>{if(d.hidden)clear()});w.addEventListener?.('pagehide',clear);motion?.addEventListener?.('change',()=>{if(blocked())clear()});w.addEventListener?.('resize',clear,{passive:true});}
-return Object.freeze({profileFor,poseFrames,limbFrames,attackDirection,trackTransform,easeTrack,effectProfile,decorateHeroDefeat,evade,support,sync,clear,status,claimSlot,releaseSlot,slotStatus,acceptActorReceipt,freezeSource,thawSource,stopActor});
+return Object.freeze({profileFor,poseFrames,limbFrames,attackDirection,trackTransform,holdContactTrack,easeTrack,effectProfile,decorateHeroDefeat,evade,support,sync,clear,status,claimSlot,releaseSlot,slotStatus,acceptActorReceipt,freezeSource,thawSource,stopActor});
 });

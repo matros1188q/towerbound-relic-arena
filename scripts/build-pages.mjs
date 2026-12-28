@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { gzipSync } from 'node:zlib';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'dist');
@@ -44,6 +46,33 @@ for (const name of fs.readdirSync(root)) {
   if (runtimeExtensions.has(path.extname(name).toLowerCase())) {
     fs.copyFileSync(source, path.join(out, name));
   }
+}
+
+// Only the tested deployment subset is transformed. Keep classic script order,
+// top-level names, properties, UTF-8, license comments, source and URL versions.
+// Local builds without TB_ESBUILD_BIN remain the source-byte diagnostic mode.
+// Pages CI always supplies the exact verified Linux x64 executable.
+if (process.env.TB_ESBUILD_BIN) {
+  const binary = path.resolve(process.env.TB_ESBUILD_BIN);
+  const sha256 = createHash('sha256').update(fs.readFileSync(binary)).digest('hex');
+  if (sha256 !== 'e1698a3d5c6c0798fee4fd3b5cc816651f460c63d390a7a26ea4beb0b1884100') {
+    throw new Error('TB_ESBUILD_BIN SHA-256 does not match verified esbuild 0.28.2 Linux x64');
+  }
+  if (execFileSync(binary, ['--version'], { encoding: 'utf8' }).trim() !== '0.28.2') throw new Error('Unexpected verified esbuild version');
+  const files = ['rpg-rework-v2.js', 'rpg-rework-ui.js', 'battle-aaa-rebuild.css'];
+  const metrics = [];
+  for (const name of files) {
+    const file = path.join(out, name), source = fs.readFileSync(file);
+    // No bundle, syntax/identifier/property minification, target lowering, sourcemap or global IIFE.
+    const optimized = execFileSync(binary, [file, '--target=esnext', '--charset=utf8', '--legal-comments=inline', '--minify-whitespace', '--log-level=warning', '--log-override:duplicate-case=error', '--log-override:duplicate-object-key=error'], { maxBuffer: 8 * 1024 * 1024, stdio: ['ignore', 'pipe', 'inherit'] });
+    if (!optimized.length || optimized.includes(Buffer.from('sourceMappingURL='))) throw new Error('Invalid minified output for ' + name);
+    const raw = source.length, compact = optimized.length, gzip = gzipSync(source).length, compactGzip = gzipSync(optimized).length;
+    if (compact > raw || compactGzip > gzip) throw new Error('Minification grew ' + name + ': review the explicit Pages allowlist');
+    fs.writeFileSync(file, optimized);
+    if (name.endsWith('.js')) execFileSync(process.execPath, ['--check', file], { stdio: 'inherit' });
+    metrics.push({ name, raw, compact, gzip, compactGzip, sha256: createHash('sha256').update(optimized).digest('hex') });
+  }
+  console.log('Verified esbuild 0.28.2 whitespace-only deploy metrics:', JSON.stringify(metrics));
 }
 
 fs.writeFileSync(path.join(out, '.nojekyll'), '');

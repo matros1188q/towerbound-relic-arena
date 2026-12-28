@@ -1,0 +1,8 @@
+/* GENERATED: scripts/build-combat-status-atlas.cjs; exact RGBA source rects. */
+#tbRpg span.new-enemy-status-icon.tb-status-atlas{position:relative;display:inline-block;vertical-align:middle;flex:none;pointer-events:none}
+#tbRpg .tb-status-atlas-crop{position:absolute;overflow:hidden;pointer-events:none}
+#tbRpg .tb-status-atlas-crop>img{position:absolute!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;display:block!important;object-fit:fill!important;pointer-events:none!important;margin:0!important;padding:0!important;border:0!important}
+#tbRpg .tb-status-atlas-bleed .tb-status-atlas-crop{width:97.5609756098%;height:100.0000000000%;left:1.2195121951%;top:0.0000000000%}
+#tbRpg .tb-status-atlas-bleed .tb-status-atlas-crop>img{width:213.3333333333%!important;height:106.5040650407%!important;left:-3.3333333333%;top:-3.2520325203%}
+#tbRpg .tb-status-atlas-poison .tb-status-atlas-crop{width:97.5609756098%;height:100.0000000000%;left:1.2195121951%;top:0.0000000000%}
+#tbRpg .tb-status-atlas-poison .tb-status-atlas-crop>img{width:213.3333333333%!important;height:106.5040650407%!important;left:-110.0000000000%;top:-3.2520325203%}

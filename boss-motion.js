@@ -128,20 +128,25 @@ function poseFrames(profile,mode='attack',action='attack',phase=1,critical=false
   appendage.push(frame(.29,limb*.25*breath),frame(.66,-limb*.10));
  }else if(mode==='hit'){
   duration=fast?235:critical?490:390;
-  body.push(frame(.18,wind*.72*strength,.65,.6),frame(.48,-wind*.26,0,0),frame(.76,wind*.12));
+  const heavyBody=['colossus','root'].includes(profile.family),back=heavyBody?.55:.88;
+  body.push(frame(.12,wind*.42*strength,.38,.35),frame(.26,wind*back*strength,.75,heavyBody?.7:.47),frame(.48,-wind*.26,0,0),frame(.76,wind*.12));
   face.push(frame(.24,head*-.8*strength,0,.5),frame(.62,head*.27));
   appendage.push(frame(.22,limb*.36*strength,0,.4),frame(.62,-limb*.1));
  }else if(mode==='block'){
   duration=fast?230:420;
   body.push(frame(.22,wind*.45,.45,1.1),frame(.54,-wind*.12,0,.25));
   face.push(frame(.26,head*.42,0,.6),frame(.64,-head*.1));
-  appendage.push(frame(.25,-limb*.52),frame(.58,limb*.15));
+  appendage.push(frame(.12,-limb*.31),frame(.29,-limb*.90),frame(.49,-limb*.68),frame(.76,limb*.12));
  }else if(mode==='phase'||mode==='intro'){
   duration=fast?350:mode==='intro'?820:860;
   const power=mode==='phase'?Math.min(1.3,.8+finite(phase,1)*.1):.8;
-  body.push(frame(.20,wind*.55*power,0,1),frame(.49,-wind*.65*power,-.5,-1.2,1,1.025),frame(.78,wind*.18,0,.2));
-  face.push(frame(.22,-head*.65,0,.4),frame(.52,head*.8,0,-.8),frame(.82,-head*.15));
-  appendage.push(frame(.21,limb*.4),frame(.55,-limb*.72*power),frame(.83,limb*.12));
+  const airy=['winged','oracle','staff'].includes(profile.family),coiled=['serpent','tentacle','beast'].includes(profile.family),heavyBody=['colossus','root'].includes(profile.family);
+  // Distinct phase tells: winged/oracles lift and hold, serpents coil,
+  // colossi load and release weight; no new attack/contact is inferred.
+  const reveal=airy?.42:coiled?.54:heavyBody?.61:.50;
+  body.push(frame(.19,wind*.55*power,0,heavyBody?1.4:.75),frame(reveal,-wind*(coiled?.82:.65)*power,-.5,airy?-1.6:-.9,1,airy?1.025:1),frame(Math.min(.82,reveal+.16),-wind*.24*power,-.15,-.3),frame(.88,wind*.12,0,.2));
+  face.push(frame(.22,-head*.65,0,.4),frame(reveal+.035,head*(coiled?.95:.8),0,-.8),frame(.84,-head*.15));
+  appendage.push(frame(.21,limb*.4),frame(reveal,-limb*(airy?1.05:coiled?.92:.72)*power),frame(Math.min(.86,reveal+.26),limb*.12));
  }else if(action==='boss_double'){
   duration=fast?320:740;
   body.push(frame(.15,wind*.65,.3,.2),frame(.32,contact*1.08,-1.2,-.4),frame(.50,wind*.55,.2,.3),frame(.68,contact*.9,-.9,-.3),frame(.86,wind*.12));
@@ -156,7 +161,8 @@ function poseFrames(profile,mode='attack',action='attack',phase=1,critical=false
   const heavy=/heavy|quake/.test(action),magic=/hex|drain|poison/.test(action),power=heavy?1.15:magic?.88:1;
   duration=fast?Math.round(duration*.48):heavy?duration+45:duration;
   const contactAt=clamp(t+(heavy?.07:magic?.025:0),.32,.68);
-  body.push(frame(.10,wind*.38,.35,.4),frame(contactAt-.16,wind*.75,.6,.35),frame(contactAt,contact*.78*power,-1.4,heavy?1:-.7),frame(.79,contact*.25,-.35,.2));
+  const ponderous=['colossus','root'].includes(profile.family),swing=['blade','beast','serpent'].includes(profile.family);
+  body.push(frame(.10,wind*.38,.35,.4),frame(contactAt-.16,wind*(ponderous?.92:.75),.6,.35),frame(contactAt,contact*.78*power,-1.4,heavy?1:-.7),frame(Math.min(.81,contactAt+(ponderous?.15:.09)),contact*(ponderous?.67:.48)*power,-.75,heavy?.45:-.25),frame(.89,swing?-contact*.12:contact*.12,-.2,.15));
   face.push(frame(.23,-head*.5),frame(contactAt+.03,head*power,0,-.4),frame(.81,head*.2));
   appendage.push(frame(.18,-limb*.39),frame(contactAt-.13,-limb*.52),frame(contactAt,limb*power),frame(.78,limb*.22));
  }
@@ -293,7 +299,7 @@ function play(img,request={}){
  img.classList.add('tb-boss-rig-original');const frozen=freezeSource(img);let b=null;try{b=imageBox(img,parent)}catch(_){}
  if(!b){img.classList.remove('tb-boss-rig-original');thawSource(img,frozen);budget?.releaseSlot?.(lease);return false;}
  Object.assign(node.style,{left:b.x+'px',top:b.y+'px',width:b.width+'px',height:b.height+'px',zIndex:w.getComputedStyle(img).zIndex||'2'});
- node.dataset.bossRigIdentity=p.id;node.dataset.bossRigPose=mode;node.dataset.bossRigAction=String(request.action||'');node.dataset.bossRigSerial=String(++serial);
+ node.dataset.bossRigIdentity=p.id;node.dataset.bossRigPose=mode;if(request.impactId)node.dataset.bossImpactReceipt=String(request.impactId);node.dataset.bossRigAction=String(request.action||'');node.dataset.bossRigSerial=String(++serial);
  let a;
  try{
   a={...build(node,source,p,img.dataset.bossPartState),node,mode,opacity:img.style.getPropertyValue('opacity'),priority:img.style.getPropertyPriority('opacity'),timer:0,lease,frozen,source,requestedSrc:img.src,parent};
@@ -324,7 +330,7 @@ function event(e){
  if(w.TowerboundAAASpriteMotion?.acceptActorReceipt?.(img,detail.eventId)===false)return;
  cancelIdle();
  const reaction=img.dataset.tbReaction,fast=!!img.closest?.('.tb-fast-battle');
- play(img,{mode:attack?'attack':reaction==='block'?'block':'hit',action:detail.bossAction||img.parentElement.dataset.tbBossAction||'attack',critical:reaction==='critical',phase:Number(img.parentElement.dataset.bossPhase)||1,elapsed:detail.elapsed,fast});
+ play(img,{mode:attack?'attack':reaction==='block'?'block':'hit',action:detail.bossAction||img.parentElement.dataset.tbBossAction||'attack',critical:reaction==='critical',phase:Number(img.parentElement.dataset.bossPhase)||1,elapsed:detail.elapsed,impactId:detail.impactId,fast});
 }
 function bossKey(boss){return String(boss.index)+'|'+String(boss.mobId||boss.bossArchetype||boss.id||'');}
 function queuePhase(key,boss,mode,b){

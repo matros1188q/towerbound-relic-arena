@@ -22,7 +22,7 @@
 @keyframes tbCinePortal{0%{opacity:0;transform:translate(-50%,-50%) scale(.25) scaleY(.35)}28%,52%{opacity:.9;transform:translate(-50%,-50%) scale(1.2) scaleY(.35)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.5) scaleY(.35)}}
 @keyframes tbCineTitle{0%{opacity:0;transform:translate(-50%,-50%) scale(.95)}14%,72%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-60%) scale(1.02)}}
 .tb-perspective-pve.tb-cine-zoom>.tb-arena-bg-layer{animation:tbCineCamera .44s ease-out!important;transform-origin:center 53%!important}
-@keyframes tbCineCamera{0%,100%{transform:scale(1)}26%{transform:scale(1.035)}}
+@keyframes tbCineCamera{0%,100%{transform:scale(1)}12%{transform:translate(-1px,0) scale(1.025)}26%{transform:translate(1.5px,-1px) scale(1.035)}44%{transform:translate(-.6px,.4px) scale(1.015)}}
 html body #tbRpg#tbRpg .tb-perspective-pve .new-enemy-item.tb-cine-target-preview .tb-perspective-enemy-plate{outline:1px solid #ffe3a3;border-radius:4px!important;outline-offset:1px}
 html body #tbRpg#tbRpg .tb-perspective-pve .new-enemy-hp-bar{position:relative!important;overflow:hidden!important}
 .tb-cine-loss{position:absolute!important;top:0!important;bottom:0!important;background:repeating-linear-gradient(45deg,#ffdfa0 0 3px,#ed6f42 3px 6px)!important;z-index:5!important;pointer-events:none!important}
@@ -268,3 +268,19 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new
 @media(prefers-reduced-motion:reduce){.tb-cine-transformation{display:none!important}.tb-cine-transformation>*{animation:none!important}}
 
 html body #tbRpg#tbRpg .tb-perspective-pve img.tb-transform-concealed{opacity:0!important}
+/* Accepted contact composition: immediate flash/number, short visual-only
+   hold, then capped lightweight spark travel. No simulation or timer freeze. */
+.tb-cine-contact-flash,.tb-cine-contact-spark{position:absolute;display:block;pointer-events:none;left:50%;top:50%;background:currentColor;border-radius:50%}
+.tb-cine-contact-flash{width:12px;height:12px;animation:tbCineContactHold calc(var(--cine-hold,42ms) + 115ms) linear both}
+.tb-cine-contact-spark{width:3px;height:5px;border-radius:2px;animation:tbCineContactSpark 200ms ease-out both}
+@keyframes tbCineContactHold{0%,30%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(2.4)}}
+@keyframes tbCineContactSpark{0%,20%{opacity:1;transform:translate(-50%,-50%) rotate(var(--cine-spark-angle)) scale(.7)}100%{opacity:0;transform:translate(calc(-50% + var(--cine-spark-x)),calc(-50% + var(--cine-spark-y))) rotate(var(--cine-spark-angle)) scale(.3)}}
+.tb-cine-number[data-cine-impact]:not(.tb-cine-static){animation-name:tbCineReceiptNumber}
+@keyframes tbCineReceiptNumber{0%{opacity:1;transform:translate(-50%,-45%) scale(.95)}18%,55%{opacity:1;transform:translate(-50%,-65%) scale(1.05)}100%{opacity:0;transform:translate(-50%,-130%)}}
+.tb-cine-slash[data-cine-impact]{animation-name:tbCineReceiptSlash}
+@keyframes tbCineReceiptSlash{0%,12%{opacity:1;transform:translate(-50%,-50%) rotate(-24deg) scaleX(.9)}100%{opacity:0;transform:translate(-50%,-50%) rotate(-24deg) scaleX(1.8)}}
+.tb-cine-ring[data-cine-impact]{animation-name:tbCineReceiptRing}
+@keyframes tbCineReceiptRing{0%,12%{opacity:.9;transform:translate(-50%,-50%) scale(.85)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.8)}}
+.tb-cine-critical[data-cine-impact]{animation-name:tbCineReceiptCritical}
+@keyframes tbCineReceiptCritical{0%,12%{opacity:1;transform:translate(-50%,-50%) scale(.95) rotate(0)}49%{opacity:.8;transform:translate(-50%,-51%) scale(1.13) rotate(4deg)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.45) rotate(8deg)}}
+@media(prefers-reduced-motion:reduce){.tb-cine-contact-flash,.tb-cine-contact-spark{display:none!important;animation:none!important}}

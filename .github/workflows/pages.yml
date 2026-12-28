@@ -35,6 +35,7 @@ jobs:
           node --check class-2d-rigs.js
           node --check towerbound-engine.js
           node tests/event-combat-transition.test.cjs
+          node --test tests/duplicate-runtime-cleanup.test.cjs
   deploy:
     needs: core-syntax-check
     if: github.event_name != 'pull_request'
@@ -78,8 +79,22 @@ jobs:
           grep -q 'createClient' supabase-2.120.0.js
           sed -i 's|https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0|./supabase-2.120.0.js|g' index.html
           grep -Fq 'src="./supabase-2.120.0.js"' index.html
+      - name: Prepare verified esbuild executable (build only)
+        run: |
+          set -euo pipefail
+          # Exact binary package: no npm install lifecycle scripts or runtime dependency.
+          pkg=$(npm pack --silent --ignore-scripts --registry=https://registry.npmjs.org --pack-destination "$RUNNER_TEMP" @esbuild/linux-x64@0.28.2)
+          tarball="$RUNNER_TEMP/$pkg"
+          node -e 'const fs=require("node:fs"),c=require("node:crypto");const actual=c.createHash("sha512").update(fs.readFileSync(process.argv[1])).digest("base64");if(actual!=="4xTZr1FUmSoQW4XIWmit3tzQrUTZM+N3P0XV8xROKYF50XfI7xeO90+1bZvNwxIufQ9hDQVRJH5YhgPVF8A/HQ==")process.exit(1)' "$tarball"
+          tar -xOf "$tarball" package/bin/esbuild > "$RUNNER_TEMP/tb-esbuild"
+          echo "e1698a3d5c6c0798fee4fd3b5cc816651f460c63d390a7a26ea4beb0b1884100  $RUNNER_TEMP/tb-esbuild" | sha256sum --check --strict
+          chmod 700 "$RUNNER_TEMP/tb-esbuild"
+          echo "TB_ESBUILD_BIN=$RUNNER_TEMP/tb-esbuild" >> "$GITHUB_ENV"
       - name: Build and validate clean Pages dist
-        run: node scripts/build-pages.mjs
+        run: |
+          set -euo pipefail
+          node tests/pages-minification.test.cjs
+          node scripts/build-pages.mjs
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site
@@ -104,7 +119,8 @@ jobs:
           expected_ui=$(grep -oE 'rpg-rework-ui\.js\?v=[0-9]+' dist/index.html | tail -1)
           test -n "$expected_ui"
           for attempt in $(seq 1 18); do
-            if curl --fail --silent --show-error --location --header 'Cache-Control: no-cache' "${PAGE_URL}?release=${GITHUB_SHA}&attempt=${attempt}" -o /tmp/towerbound-index.html &&
+            if curl --fail --silent --show-error --location --compressed --header 'Cache-Control: no-cache' "${PAGE_URL}?release=${GITHUB_SHA}&attempt=${attempt}" -o /tmp/towerbound-index.html &&
+               cmp -s dist/index.html /tmp/towerbound-index.html &&
                grep -Fq "$expected_ui" /tmp/towerbound-index.html &&
                ! grep -q 'rpg-mode.js' /tmp/towerbound-index.html; then
               echo "Verified current UI release: $expected_ui"
@@ -117,9 +133,19 @@ jobs:
             fi
             sleep 5
           done
-          for asset in rpg-rework-v2.js rpg-rework-ui.js battle-aaa-rebuild.css inventory-shop-equipment-polish.css towerbound-engine.js native-pwa.css styles.css specialization-panel.css talent-tree-mobile.css towerbound-cloud.js service-worker.js; do
-            curl --fail --silent --show-error --location "${PAGE_URL}${asset}" -o /dev/null
-            echo "Verified published active asset: ${asset}"
+          for asset in rpg-rework-v2.js rpg-rework-ui.js battle-aaa-rebuild.css inventory-shop-equipment-polish.css towerbound-engine.js native-pwa.css styles.css specialization-panel.css talent-tree-mobile.css towerbound-cloud.js service-worker.js manifest.json media-hashes.js; do
+            # Compare actual served bytes to this run's artifact, not unminified source files.
+            # When present, keep the exact versioned URL requested by the game shell.
+            ref=$(grep -oE "${asset//./\.}\?v=[0-9]+" dist/index.html | tail -1 || true)
+            if [ -n "$ref" ]; then request="${ref}&"; else request="${asset}?"; fi
+            for attempt in $(seq 1 12); do
+              if curl --fail --silent --show-error --location --compressed --header 'Cache-Control: no-cache' "${PAGE_URL}${request}release=${GITHUB_SHA}&attempt=${attempt}" -o /tmp/towerbound-published-asset && cmp -s "dist/$asset" /tmp/towerbound-published-asset; then
+                echo "Verified exact published asset: ${asset} $(sha256sum "dist/$asset" | cut -d' ' -f1)"
+                break
+              fi
+              if [ "$attempt" -eq 12 ]; then echo "Published byte mismatch: $asset"; exit 1; fi
+              sleep 5
+            done
           done
           echo "Published GitHub Pages site is reachable and critical RPG assets are served."
       - name: Verify browser startup on the published site

@@ -12,9 +12,9 @@ assert.notEqual(fixture,original);
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const url='http://127.0.0.1:'+server.address().port;
  try{for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([name])=>!process.env.TB_BOSS_BROWSER||name.toLowerCase()===process.env.TB_BOSS_BROWSER)){
-  const browser=await engine.launch({headless:true,args:name==='Chromium'?['--no-sandbox']:[]});
+  const browser=await engine.launch({headless:true,...(name==='Chromium'&&process.env.TB_CHROMIUM_PATH?{executablePath:process.env.TB_CHROMIUM_PATH}:{}),args:name==='Chromium'?['--no-sandbox']:[]});
   try{for(const height of [770,956].filter(h=>!process.env.TB_NATIVE_HEIGHT||h===Number(process.env.TB_NATIVE_HEIGHT)))for(const stage of [20,80].filter(s=>!process.env.TB_BOSS_STAGE||s===Number(process.env.TB_BOSS_STAGE))){
-   const page=await browser.newPage({viewport:{width:440,height},isMobile:true,hasTouch:true,deviceScaleFactor:1,serviceWorkers:'block'}),errors=[];
+   const page=await browser.newPage({viewport:{width:440,height},isMobile:true,hasTouch:true,deviceScaleFactor:1,serviceWorkers:'block',...(process.env.TB_ENEMY_VIDEO?{recordVideo:{dir:process.env.TB_ENEMY_VIDEO,size:{width:440,height}}}:{})}),errors=[];
    try{
     page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
     await page.addInitScript(()=>{window.__TB_BALANCE_TEST_MODE=true;localStorage.setItem('tb-new-player-guide-v1','1')});
@@ -37,7 +37,7 @@ assert.notEqual(fixture,original);
     const frame=await page.evaluate(()=>window.__bossFrame);
     assert.equal(frame.id,stage===20?'ash-patriarch':'void-hunter-boss');
     assert.equal(frame.action,expected.action);assert.ok(frame.actual>=3);assert.deepEqual(errors,[]);
-    console.log(name,height,stage,'real accepted boss animation',JSON.stringify(frame));
+    console.log(name,height,stage,'real accepted boss animation',JSON.stringify(frame));if(process.env.TB_ENEMY_VIDEO){fs.writeFileSync(path.join(process.env.TB_ENEMY_VIDEO,name+'-'+stage+'-'+height+'.json'),JSON.stringify(frame));await page.waitForTimeout(600);}
    }finally{await page.close();}
   }}finally{await browser.close();}
  }}finally{server.close();}

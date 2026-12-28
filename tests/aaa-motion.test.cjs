@@ -54,3 +54,9 @@ test('GSAP direction preserves distinct authored class timing and local transfor
  assert.deepEqual(S.trackTransform('none'),{xPercent:0,yPercent:0,rotation:0,force3D:false});
  assert.equal(S.attackDirection('unknown',''),null);
 });
+test('visual contact hold repeats the local pose but never extends total clip duration',()=>{
+ const f=S.poseFrames('assassin','attack','').torso,k=S.holdContactTrack(f,.38,.055);
+ assert.equal(k.at(-1).offset,1);assert.equal(k.at(-1).transform,'none');
+ assert.equal(k.find(v=>v.offset===.38).transform,k.find(v=>Math.abs(v.offset-.435)<1e-8).transform);
+ assert.ok(k.every((v,i)=>!i||v.offset>k[i-1].offset));
+});

@@ -1,0 +1,74 @@
+{
+  "frames": {
+    "status-bleed.png": {
+      "frame": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 123
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 120,
+        "h": 123
+      },
+      "sourceSize": {
+        "w": 120,
+        "h": 123
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "source": "art/assets/status-bleed.png",
+      "sha256": "f59ecd72931b5eac5f968bfd56b1905fc1c11719a033c172cbc4f17c1bd51b72"
+    },
+    "status-poison.png": {
+      "frame": {
+        "x": 132,
+        "y": 4,
+        "w": 120,
+        "h": 123
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 120,
+        "h": 123
+      },
+      "sourceSize": {
+        "w": 120,
+        "h": 123
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "source": "art/assets/status-poison.png",
+      "sha256": "92abb1b8a84caa235857a172aa0bbe07aceb0984ec82ed80767f8f793d4df335"
+    }
+  },
+  "meta": {
+    "app": "https://github.com/odrick/free-tex-packer-core",
+    "version": "0.5.0",
+    "image": "combat-status.webp",
+    "format": "RGBA8888",
+    "size": {
+      "w": 256,
+      "h": 131
+    },
+    "scale": 1,
+    "padding": 2,
+    "extrude": 2,
+    "rotation": false,
+    "trim": false,
+    "encoder": "Pillow lossless WebP exact RGBA",
+    "sourceBytes": 9805,
+    "textureBytes": 8682
+  }
+}
