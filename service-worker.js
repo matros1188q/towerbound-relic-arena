@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1850';
+const CACHE = 'towerbound-v1851';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -307,7 +307,7 @@ const SHELL = [
   './aaa-onboarding.css?v=1707',
   './living-tower.css?v=1704',
   './living-reference.css?v=1774',
-  './combat-reference-layout.css?v=1843',
+  './combat-reference-layout.css?v=1851',
   './gothic-art.css?v=1662',
   './towerbound-reference-map-assets.css?v=15',
   './art/assets/TowerBound_UI_Assets/map-custom/map-node-sprite.jpg',
@@ -774,7 +774,7 @@ const SHELL = [
   './pve-world-art.js?v=1754-fam3',
   './pve-world-art.css?v=1755',
   './chronicle-shop-art.css?v=1757',
-  './pve-perspective.js?v=1850',
+  './pve-perspective.js?v=1851',
   './mob-motion.js?v=1812',
   './mob-motion.css?v=1812',
   './boss-motion.js?v=1816',
@@ -841,7 +841,7 @@ const SHELL = [
   './assets/audio/gameplay/enemy-sfx-resolver.js?v=1754',
   './aaa-tower-ambience.js?v=1754',
   './aaa-gameplay-sfx.js?v=1754',
-  './rpg-rework-ui.js?v=1846',
+  './rpg-rework-ui.js?v=1851',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',

@@ -718,25 +718,44 @@ function enforceReadableText(){
    if(node===host)nestedScroll.push({path,top:el.scrollTop,left:el.scrollLeft});
   });
   const sameView=host?.dataset.screen===String(screen)&&host.dataset.profileTab===String(profileTab);
+  const generation=renderWithScrollSave.generation=(renderWithScrollSave.generation||0)+1;
+  let mountedHost=null,pageExpected=null;
+  const scrollExpected=new WeakMap();
+  const currentMount=()=>renderWithScrollSave.generation===generation&&!!mountedHost&&root.querySelector(".tb-v2")===mountedHost&&oldScreen===screen&&oldTab===profileTab;
+  const position=el=>({top:Number(el.scrollTop)||0,left:Number(el.scrollLeft)||0});
+  const remember=el=>{if(el)scrollExpected.set(el,position(el));};
+  const restorePort=(el,top,left)=>{
+   if(!el)return;
+   const expected=scrollExpected.get(el),now=position(el);
+   // A real scroll after render owns the viewport. The second RAF is a
+   // fallback for Safari's delayed layout, not permission to rewind a gesture.
+   if(!expected||Math.abs(now.top-expected.top)>1||Math.abs(now.left-expected.left)>1){scrollExpected.delete(el);return;}
+   if(top!==undefined)el.scrollTop=top;
+   if(left!==undefined)el.scrollLeft=left;
+   remember(el);
+  };
+  const pathTarget=(host,path)=>{let target=host;for(const index of path)target=target?.children?.[index];return target;};
+  const restorePage=(x,y)=>{
+   if(!pageExpected||Math.abs((window.scrollX||0)-pageExpected.x)>1||Math.abs((window.scrollY||0)-pageExpected.y)>1){pageExpected=null;return;}
+   window.scrollTo(x,y);pageExpected={x:window.scrollX||0,y:window.scrollY||0};
+  };
   const restore=()=>{
-   if(!sameView||oldScreen!==screen||oldTab!==profileTab)return;
-   const next=root.querySelector(".tb-v2");if(!next)return;
-   next.scrollTop=scrollTop;
-   nestedScroll.forEach(saved=>{
-    let target=next;
-    for(const index of saved.path)target=target?.children?.[index];
-    if(target){target.scrollTop=saved.top;target.scrollLeft=saved.left;}
-   });
-   const newSchools=next.querySelector(".tb-talent-schools");if(schoolScroll&&newSchools?.dataset.schoolHero===schoolScroll.hero){const scroll=newSchools.querySelector(".tb-tn-tiers");if(scroll)scroll.scrollTop=schoolScroll.top;}
-   const nextItem=next.querySelector(".tb-item-detail-overlay");
-   if(itemScroll&&nextItem?.dataset.itemModalId===itemScroll.id){const content=nextItem.querySelector(".tb-item-detail-scroll");if(content)content.scrollTop=itemScroll.top;}
-   if(screen!=="battle")window.scrollTo(pageX,pageY);
+   if(!sameView||!currentMount())return;
+   const next=mountedHost;
+   restorePort(next,scrollTop);
+   nestedScroll.forEach(saved=>restorePort(pathTarget(next,saved.path),saved.top,saved.left));
+   const newSchools=next.querySelector(".tb-talent-schools");if(schoolScroll&&newSchools?.dataset.schoolHero===schoolScroll.hero)restorePort(newSchools.querySelector(".tb-tn-tiers"),schoolScroll.top);
+   const nextItem=next.querySelector(".tb-item-detail-overlay");if(itemScroll&&nextItem?.dataset.itemModalId===itemScroll.id)restorePort(nextItem.querySelector(".tb-item-detail-scroll"),itemScroll.top);
+   if(screen!=="battle")restorePage(pageX,pageY);
   };
   renderView();
+  mountedHost=root.querySelector(".tb-v2");remember(mountedHost);
+  if(mountedHost){nestedScroll.forEach(saved=>remember(pathTarget(mountedHost,saved.path)));remember(mountedHost.querySelector(".tb-talent-schools .tb-tn-tiers"));remember(mountedHost.querySelector(".tb-item-detail-overlay .tb-item-detail-scroll"));}
+  pageExpected={x:window.scrollX||0,y:window.scrollY||0};
   if(arenaHandScroll){const nextHand=root.querySelector(".tb-at-hand[data-hand-key], .tb-perspective-pve #cardHand[data-hand-key]");if(nextHand?.dataset.handKey===arenaHandScroll.key)nextHand.scrollLeft=arenaHandScroll.left;}
   if(sameView){requestAnimationFrame(()=>{restore();requestAnimationFrame(restore);});}
   else{
-   const resetPage=()=>{const next=root.querySelector(".tb-v2");if(next)next.scrollTop=0;window.scrollTo(0,0);};
+   const resetPage=()=>{if(!currentMount())return;restorePort(mountedHost,0);restorePage(0,0);};
    requestAnimationFrame(()=>{resetPage();requestAnimationFrame(resetPage);});
   }
  }

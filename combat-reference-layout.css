@@ -161,3 +161,10 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .new-enemies-side>.new-enemy-item.tb-status-poison.tb-status-bleed{
  background-image:url('./assets/ui/visual210/combat/bleed-streaks.svg'),radial-gradient(ellipse at 50% 47%,#9ce86722 25%,#548e4164 48%,transparent 74%)!important;background-size:94% 70%,95% 80%!important;background-repeat:no-repeat!important;background-position:center 18%,center 20%!important;
 }
+
+/* Full selected-target statuses are not the compact actor plate. Keep the
+   actual buttons and their source-aware tooltip while wrapping inside the
+   detail scrollport so every status is a genuine mobile hit target. */
+.tb-reference-target-content>.tb-reference-status-list{display:flex!important;flex-wrap:wrap!important;gap:4px;align-items:center;justify-content:flex-start;min-width:0;width:100%;height:auto!important;max-height:none!important;overflow:visible!important}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-status-list button.tb-combat-status{position:relative!important;inset:auto!important;transform:none!important;float:none!important;display:inline-flex!important;min-width:44px!important;width:auto!important;height:44px!important;min-height:44px!important;max-height:44px!important;padding:4px!important;gap:3px!important;margin:0!important;align-items:center!important;justify-content:center!important}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-status-list button.tb-combat-status .new-enemy-status-icon{width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important}

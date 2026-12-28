@@ -188,6 +188,12 @@ function mount(arena,b,location){
     if(node.dataset.phase)receipt.dataset.phase=node.dataset.phase;
     receipt.textContent=node.getAttribute('aria-label')||node.getAttribute('title')||node.textContent;
     panel.append(receipt);
+   }else if(selector==='.new-enemy-statuses'){
+    // Keep real interactive status buttons, not the actor's clipped compact
+    // status-row geometry. The scrollable details panel can fit wrapped targets.
+    const list=el(d,'tb-reference-status-list');
+    for(const child of node.children)list.append(child.cloneNode(true));
+    panel.append(list);
    }else panel.append(node.cloneNode(true));
   }}const actual=selected.querySelector('.new-enemy-intent');if(actual){const p=d.createElement('p');p.textContent=actual.getAttribute('aria-label')||actual.textContent;panel.prepend(p);}details.append(panel);top.append(details);}
  resetPreview(arena,b?.enemies?.find(x=>x.index===b.targetIndex&&x.alive&&x.hp>0));return true;

@@ -3,10 +3,10 @@
 // No production session, state mutations from opening either preview, or purchase.
 const assert=require('node:assert/strict'),{runNative}=require('./visual210-p2-native.cjs');
 if(process.env.TB_CHROMIUM_PATH){const {chromium}=require('playwright'),launch=chromium.launch.bind(chromium);chromium.launch=opts=>launch({...opts,executablePath:process.env.TB_CHROMIUM_PATH,args:[...(opts.args||[]),'--disable-dev-shm-usage','--disable-gpu']});}
-const kind=process.env.TB_MARKED_UI_TARGET||'gear';
-assert.ok(['gear','arena'].includes(kind));
+const kinds=process.env.TB_MARKED_UI_TARGET?[process.env.TB_MARKED_UI_TARGET]:['gear','arena'];
+assert.ok(kinds.every(kind=>['gear','arena'].includes(kind)));
 const snapshot=p=>p.evaluate(()=>{const e=TowerboundRework,c=e.state.characters[0];return JSON.stringify({gear:c.gear,bag:c.bag,silver:c.silver,pvpPoints:e.state.account.pvpPoints,classEpics:e.state.account.classEpics})});
-runNative({domain:'marked-'+kind,fixture:async({page,phase,hero,dock,dismiss,tap,screenshot})=>{
+(async()=>{const failures=[];for(const kind of kinds){try{await runNative({domain:'marked-'+kind,fixture:async({page,phase,hero,dock,dismiss,tap,screenshot})=>{
  await hero({classId:'assassin',branch:'poison',level:52});await dismiss();
  if(kind==='gear'){
   phase('real equipped offhand details, no removal preview');
@@ -16,7 +16,7 @@ runNative({domain:'marked-'+kind,fixture:async({page,phase,hero,dock,dismiss,tap
    window.TowerboundReworkUI.showMap();
   });
   const before=await snapshot(page);await dismiss();await dock('profile');await dismiss();await tap('.tb-sheet-tabs [data-tab="gear"]');await dismiss();
-  await tap('.tb-paper-slot[data-item-select="marked-gear-6"]');
+  await tap('.tb-paper-slot[data-action="forge-slot-open"][data-item-select="marked-gear-6"]');await page.locator('.tb-forge-picker[open]').waitFor();await tap('.tb-forge-picker [data-item-select="marked-gear-6"]');
   const sheet=page.locator('.tb-item-detail-sheet');await sheet.waitFor();
   assert.equal(await sheet.locator('[data-equipment-preview="unequip"]').count(),0);
   assert.equal(await sheet.locator('[data-unequip-slot="6"]').count(),1);
@@ -26,15 +26,23 @@ runNative({domain:'marked-'+kind,fixture:async({page,phase,hero,dock,dismiss,tap
  }else{
   phase('real nine arena reward thumbnails, full unclipped art and prices unchanged');
   const before=await snapshot(page);await dismiss();
-  const more=page.locator('.tb-home-more');await more.waitFor();if(!await more.evaluate(x=>x.open))await tap('.tb-home-more > summary');
-  const arena=page.locator('.tb-map-pvp');await arena.waitFor();if(!await arena.evaluate(x=>x.open))await tap('.tb-map-pvp > summary');
+  phase('open current conditions');const more=page.locator('.tb-home-more');await more.waitFor();if(!await more.evaluate(x=>x.open))await tap('.tb-home-more > summary');
+  phase('open arena rewards');const arena=page.locator('.tb-map-pvp');await arena.waitFor();if(!await arena.evaluate(x=>x.open))await tap('.tb-map-pvp > summary');
   const products=arena.locator('.tb-system-product');assert.equal(await products.count(),9);
-  await products.first().evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));
-  await page.waitForTimeout(250);
-  const result=await products.evaluateAll(async nodes=>{const r=e=>{const b=e.getBoundingClientRect();return {left:b.left,top:b.top,right:b.right,bottom:b.bottom,width:b.width,height:b.height}};return await Promise.all(nodes.map(async el=>{
-   const frame=el.querySelector('.tb-system-product-art'),wrap=frame.querySelector('.tb-item-art-wrap'),im=wrap.querySelector('img');await im.decode();
-   return {id:el.querySelector('button').dataset.pvpBuy,button:el.querySelector('button').textContent,disabled:el.querySelector('button').disabled,text:el.querySelector('.tb-system-product-copy').textContent,src:im.getAttribute('src'),size:[im.naturalWidth,im.naturalHeight],frame:r(frame),wrap:r(wrap),art:r(im),fit:getComputedStyle(im).objectFit,minHeight:getComputedStyle(im).minHeight};
-  }));});
+  const result=[];
+  // Scroll each actual reward into the viewport before decoding lazy art.
+  // WebKit need not request offscreen images merely because decode is awaited.
+  for(const product of await products.all()){
+   phase('decode reward '+(await product.locator('[data-pvp-buy]').getAttribute('data-pvp-buy')));
+   await product.evaluate(e=>{const port=e.closest('.tb-v2'),r=e.getBoundingClientRect(),v=port.getBoundingClientRect();port.scrollTop+=r.top+r.height/2-v.top-v.height/2;});
+   await page.waitForFunction(e=>{const r=e.getBoundingClientRect(),v=e.closest('.tb-v2').getBoundingClientRect();return r.top>=v.top-1&&r.bottom<=v.bottom+1},await product.elementHandle(),{timeout:8000,polling:100});
+   await product.locator('.tb-item-art-wrap img').waitFor({state:'visible',timeout:8000});
+   const image=product.locator('.tb-item-art-wrap img');try{await page.waitForFunction(im=>im?.complete&&im.naturalWidth>0,await image.elementHandle(),{timeout:10000,polling:100});}catch(error){console.error('ARENA_IMAGE_READY_DIAG',JSON.stringify(await image.evaluate(im=>{const ancestors=[];for(let e=im;e&&ancestors.length<15;e=e.parentElement){const s=getComputedStyle(e),b=e.getBoundingClientRect();ancestors.push({cls:String(e.className),rect:b.toJSON(),display:s.display,overflow:s.overflow,scroll:e.scrollTop,height:e.clientHeight,scrollHeight:e.scrollHeight})}const b=im.getBoundingClientRect();return {src:im.currentSrc,loading:im.loading,complete:im.complete,width:im.naturalWidth,viewport:[innerWidth,innerHeight],hit:document.elementsFromPoint(b.x+b.width/2,b.y+b.height/2).slice(0,5).map(e=>String(e.className)),ancestors};})));throw error;}
+   result.push(await product.evaluate(el=>{const r=e=>{const b=e.getBoundingClientRect();return {left:b.left,top:b.top,right:b.right,bottom:b.bottom,width:b.width,height:b.height}};
+    const frame=el.querySelector('.tb-system-product-art'),wrap=frame.querySelector('.tb-item-art-wrap'),im=wrap.querySelector('img');
+    return {id:el.querySelector('button').dataset.pvpBuy,button:el.querySelector('button').textContent,disabled:el.querySelector('button').disabled,text:el.querySelector('.tb-system-product-copy').textContent,src:im.getAttribute('src'),size:[im.naturalWidth,im.naturalHeight],frame:r(frame),wrap:r(wrap),art:r(im),fit:getComputedStyle(im).objectFit,minHeight:getComputedStyle(im).minHeight};
+   }));
+  }
   await screenshot('marked-arena-rewards');
   console.log('ARENA_ART_GEOMETRY',JSON.stringify(result));assert.equal(result.length,9);
   for(const row of result){
@@ -46,4 +54,4 @@ runNative({domain:'marked-'+kind,fixture:async({page,phase,hero,dock,dismiss,tap
   }
   assert.equal(await snapshot(page),before,'browsing rewards must not spend or purchase');
  }
-}}).catch(e=>{console.error(e);process.exitCode=1});
+}});}catch(e){failures.push(kind+': '+String(e));}}assert.deepEqual(failures,[],'all marked gear and arena domains');})().catch(e=>{console.error(e);process.exitCode=1});
