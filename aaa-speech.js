@@ -40,6 +40,50 @@ function recordedPlan(id,text,language,canon=w.TowerboundVoiceManifest,chat=w.To
  return resolve(0)||[];
 }
 let active=null,observer=null,liraSession=null,liraEnabled=true,liraPreferenceVolatile=false,preferences=()=>({}),audioContext=()=>null;
+// Pure, bounded lip-pose sampling. Use the exact buffers already decoded for
+// playback; there is no new voice synthesis, download or audio connection.
+const SILENT_POSE=Object.freeze({speaking:false,level:0,spread:0,kind:'silent'});
+function poseFromBuffer(buffer,seconds){
+ if(!buffer||!Number.isFinite(seconds)||seconds<0||seconds>=buffer.duration)return SILENT_POSE;
+ try{
+  const data=buffer.getChannelData(0),rate=buffer.sampleRate;
+  if(!data?.length||!Number.isFinite(rate)||rate<=0)return SILENT_POSE;
+  const start=Math.max(0,Math.floor((seconds-.012)*rate)),end=Math.min(data.length,Math.ceil((seconds+.023)*rate)),step=Math.max(1,Math.floor(rate/3200));
+  let energy=0,n=0,changes=0,last=0;
+  for(let i=start;i<end;i+=step){
+   const a=data[i];energy+=a*a;
+   if(n&&Math.abs(a)>.009&&Math.abs(last)>.009&&(a>0)!==(last>0))changes++;
+   last=a;n++;
+  }
+  const rms=n?Math.sqrt(energy/n):0,level=Math.min(1,Math.max(0,(rms-.011)/(rms+.065)*1.24));
+  return {speaking:true,level,spread:level?Math.max(-1,Math.min(1,changes/(n||1)*12-.35)):0,kind:'pcm'};
+ }catch(_){return SILENT_POSE;}
+}
+function poseFromMedia(audio){
+ // Some devices have no available WebAudio decoder and the existing
+ // HTMLAudio fallback remains authoritative. Never interfere with its sound.
+ // Approximate articulation only while media is actually advancing.
+ if(!audio||audio.paused||audio.ended||audio.seeking||audio.readyState<3||!Number.isFinite(audio.currentTime)||audio.currentTime<=0||(Number.isFinite(audio.duration)&&audio.currentTime>=audio.duration))return SILENT_POSE;
+ const t=audio.currentTime,pulse=Math.pow(.5+.5*Math.sin(t*24+Math.sin(t*10)*1.4),1.4);
+ return {speaking:true,level:.13+.54*pulse,spread:.45*Math.sin(t*12),kind:'media-clock'};
+}
+function getLiraSpeechPose(panel){
+ const a=active;if(!a?.lira||a.panel!==panel||!validLira(a)||!liraEnabled||liraVolume()<=0)return SILENT_POSE;
+ if(a.voiceCtx?.state==='running'){
+  const t=a.voiceCtx.currentTime;
+  for(const segment of a.timeline||[])if(t>=segment.start&&t<segment.start+segment.buffer.duration)return poseFromBuffer(segment.buffer,t-segment.start);
+  return SILENT_POSE;
+ }
+ if(a.audio){
+  const clock=poseFromMedia(a.audio);if(!clock.speaking)return clock;
+  const marker=a.mediaAnalysis,stamp=w.performance?.now?.()||Date.now(),seconds=a.audio.currentTime;
+  if(marker){if(!marker.clock||marker.clock.seconds!==seconds)marker.clock={seconds,stamp};else if(stamp-marker.clock.stamp>170)return SILENT_POSE;}
+  const decoded=a.mediaAnalysis?.buffers?.[a.mediaAnalysis.index];
+  return decoded?poseFromBuffer(decoded,a.audio.currentTime):clock;
+ }
+ return SILENT_POSE;
+}
+
 function liraVolume(){try{const p=preferences()||{};return p.sound_enabled===false?0:Math.max(0,Math.min(1,(p.volume_master??1)*(p.volume_effects??.8)))*.82;}catch(_){return .0;}}
 function sync(){if(active?.lira){const v=liraVolume();if(v<=0){cancel();return;}try{if(active.gain)active.gain.gain.value=v;else if(active.audio)active.audio.volume=v;}catch(_){}}}
 const LIRA_PREF='tb_lira_voice_enabled';
@@ -55,7 +99,7 @@ function resetControls(a){if(a?.button?.isConnected){if(a.lira){liraLabel(a);a.s
 function disposeLira(a,stop){
  try{a.abort?.abort();}catch(_){}
  for(const source of a.sources||[]){try{source.onended=null;if(stop)source.stop();}catch(_){}try{source.disconnect();}catch(_){}}
- a.sources=[];try{a.gain?.disconnect();}catch(_){}a.gain=null;
+ a.sources=[];a.timeline=[];a.voiceCtx=null;a.mediaAnalysis=null;try{a.gain?.disconnect();}catch(_){}a.gain=null;
 }
 function finish(a){if(active!==a)return;active=null;disposeLira(a,false);observer?.disconnect();observer=null;resetControls(a);syncScore();}
 function cancel(){clearLiraRetry();if(active){const a=active;active=null;disposeLira(a,true);try{if(a.audio){a.audio.pause();a.audio.removeAttribute('src');a.audio.load();}else if(a.utterance)w.speechSynthesis?.cancel();}catch(_){}resetControls(a);syncScore();}observer?.disconnect();observer=null;}
@@ -103,10 +147,10 @@ function mountLira(panel,text,mood,id,language='ru'){
   const run={};a.run=run;active=a;a.audio=null;a.sources=[];a.gain=null;a.abort=null;status.textContent=language==='en'?'Lira · speaking':'Лира · говорит';watch(a);syncScore();
   const current=()=>active===a&&a.run===run&&validLira(a)&&liraEnabled&&liraVolume()>0;
   const failed=(err)=>{if(active!==a||a.run!==run)return;cancel();if(err?.name==='NotAllowedError'&&validLira(a)&&liraEnabled){status.textContent=language==='en'?'Voice will start after a tap':'Голос начнётся после касания';a.retry=ev=>{if(ev.isTrusted===false||ev.target===button||!validLira(a))return;clearLiraRetry(a);start();};doc.addEventListener?.('click',a.retry);doc.addEventListener?.('touchend',a.retry);}else status.textContent=language==='en'?'Recording unavailable':'Запись недоступна';};
-  function media(){
-   if(!current())return;disposeLira(a,true);
+  function media(buffers=[]){
+   if(!current())return;disposeLira(a,true);a.mediaAnalysis={buffers,index:0,clock:null};
    const audio=new w.Audio(a.paths[0]);a.audio=audio;audio.preload='auto';audio.volume=liraVolume();let index=0;
-   function next(){if(!current())return;if(++index>=a.paths.length){finish(a);return;}audio.src=a.paths[index];play();}
+   function next(){if(!current())return;if(++index>=a.paths.length){finish(a);return;}a.mediaAnalysis.index=index;a.mediaAnalysis.clock=null;audio.src=a.paths[index];play();}
    function play(){try{const p=audio.play();if(p?.catch)p.catch(failed);}catch(err){failed(err);}}
    audio.onended=next;audio.onerror=failed;play();
   }
@@ -116,9 +160,9 @@ function mountLira(panel,text,mood,id,language='ru'){
     if(typeof w.AbortController==='function')a.abort=new w.AbortController();
     const resume=ctx.state==='running'?Promise.resolve():Promise.resolve(ctx.resume());
     Promise.all([resume,...a.paths.map(path=>w.fetch(path,{credentials:'same-origin',...(a.abort?{signal:a.abort.signal}:{})}).then(r=>{if(!r.ok)throw new Error('Voice HTTP');return r.arrayBuffer();}).then(data=>ctx.decodeAudioData(data)))])
-     .then(([, ...buffers])=>{if(!current())return;if(ctx.state!=='running'){media();return;}
-      a.gain=ctx.createGain();a.gain.gain.value=liraVolume();a.gain.connect(ctx.destination);let start=ctx.currentTime+.025;
-      for(let i=0;i<buffers.length;i++){const source=ctx.createBufferSource();source.buffer=buffers[i];source.connect(a.gain);a.sources.push(source);if(i===buffers.length-1)source.onended=()=>{if(current())finish(a);};source.start(start);start+=buffers[i].duration+.07;}
+     .then(([, ...buffers])=>{if(!current())return;if(ctx.state!=='running'){media(buffers);return;}
+      a.gain=ctx.createGain();a.gain.gain.value=liraVolume();a.gain.connect(ctx.destination);a.voiceCtx=ctx;a.timeline=[];let start=ctx.currentTime+.025;
+      for(let i=0;i<buffers.length;i++){const source=ctx.createBufferSource();source.buffer=buffers[i];source.connect(a.gain);a.sources.push(source);a.timeline.push({start,buffer:buffers[i]});if(i===buffers.length-1)source.onended=()=>{if(current())finish(a);};source.start(start);start+=buffers[i].duration+.07;}
      }).catch(()=>{if(current())media();});return;
    }catch(_){}
   }
@@ -128,5 +172,5 @@ function mountLira(panel,text,mood,id,language='ru'){
  if(liraEnabled)start();return true;
 }
 if(w.document){w.document.addEventListener('visibilitychange',()=>{if(w.document.hidden)cancel();});w.addEventListener?.('pagehide',cancel);}
-return Object.freeze({clean,selectVoice,speechLabels,bossLine,recordedEntry,recordedPlan,mountLira,isLiraVoiceEnabled,configure:({prefs,context}={})=>{if(typeof prefs==='function')preferences=prefs;if(typeof context==='function')audioContext=context;},sync,mountBoss:(panel,name,phase)=>mount(panel,bossLine(name,phase),'boss',w.TowerboundLocale?.getLanguage?.()||'ru'),cancel,isPlaying:()=>!!active});
+return Object.freeze({clean,selectVoice,speechLabels,bossLine,recordedEntry,recordedPlan,mountLira,isLiraVoiceEnabled,getLiraSpeechPose,poseFromBuffer,poseFromMedia,configure:({prefs,context}={})=>{if(typeof prefs==='function')preferences=prefs;if(typeof context==='function')audioContext=context;},sync,mountBoss:(panel,name,phase)=>mount(panel,bossLine(name,phase),'boss',w.TowerboundLocale?.getLanguage?.()||'ru'),cancel,isPlaying:()=>!!active});
 });

@@ -1,0 +1,288 @@
+/* Lira's authored portraits: a bounded local 2D skinning rig.
+   No new artwork, network audio, game state, layout changes, transforms of
+   the full image, WebGL, or perpetual animation outside an open dialogue. */
+(function(root,factory){
+ 'use strict';
+ const api=factory(root);
+ if(typeof module==='object'&&module.exports)module.exports=api;
+ else root.TowerboundLiraLive=api;
+})(typeof window!=='undefined'?window:globalThis,function(w){
+ 'use strict';
+ // All approved images are 576 x 768; landmarks are independently calibrated.
+ // [x, y, rx, ry, tilt radians, inner half aperture] in authored pixels.
+ const PROFILES=Object.freeze({
+  smirk:{eyes:[[264,195,29,17,.18,6.3],[329,218,23,16,.27,6.8]],mouth:[296,256,37,30,.20,5.4],torso:[322,532,216,192],secondary:[323,551,164,122],shoulders:[239,398,198,90]},
+  laugh:{eyes:[[256,192,29,17,.20,6.8],[321,214,25,17,.31,7.2]],mouth:[288,257,43,34,.31,13],torso:[310,526,217,190],secondary:[314,550,166,123],shoulders:[228,403,199,86],laugh:true},
+  annoyed:{eyes:[[285,223,27,18,.16,7.4],[350,226,25,17,-.28,7.0]],mouth:[312,291,28,29,.09,5.9],torso:[348,531,213,192],secondary:[348,546,165,120],shoulders:[251,415,198,78]},
+  flirt:{eyes:[[288,157,26,15,.20,5.7],[347,168,22,15,.27,5.8]],mouth:[325,210,29,29,.13,5.3],torso:[275,489,173,175],secondary:[267,498,109,110],shoulders:[275,364,158,88]}
+ });
+ const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+ const TAU=Math.PI*2;
+ function moodFromSource(src){
+  const m=String(src||'').split(/[?#]/)[0].match(/(?:^|\/)assets\/lira\/(smirk|laugh|annoyed|flirt)\.jpg$/);
+  return m?.[1]||null;
+ }
+ function idleMotion(ms){
+  const slow=ms/1000,phase=TAU*(slow/4.85+.023*Math.sin(slow*.39));
+  const breath=.5-.5*Math.cos(phase);
+  // Delayed, damped secondary response follows the torso rather than moving
+  // in a separate rhythmic loop. Tiny irregularity keeps the cycle alive.
+  const lag=.5-.5*Math.cos(phase-.46);
+  return {breath,sway:(lag-breath)*1.25+.15*lag};
+ }
+ function blinkAmount(ms){
+  if(ms<0||ms>=210)return 0;
+  if(ms<88){const t=ms/88;return t*t*(3-2*t);}
+  if(ms<108)return 1;
+  const t=(ms-108)/102;return 1-t*t*(3-2*t);
+ }
+ function soft(x,y,rx,ry){
+  const d=(x/rx)**2+(y/ry)**2;
+  return d<1?(1-d)**2:0;
+ }
+ function bounds(cx,cy,rx,ry,width,height){
+  const x=Math.max(0,Math.floor(cx-rx)-2),y=Math.max(0,Math.floor(cy-ry)-2);
+  const r=Math.min(width,Math.ceil(cx+rx)+3),b=Math.min(height,Math.ceil(cy+ry)+3);
+  return {x,y,w:r-x,h:b-y};
+ }
+ function patch(kind,b){
+  return {...b,kind,out:new Uint8ClampedArray(b.w*b.h*4)};
+ }
+ function bodyPatch(profile,width,height,sx,sy){
+  const fields=[profile.torso,profile.secondary,profile.shoulders].map(([x,y,rx,ry])=>[x*sx,y*sy,rx*sx,ry*sy]);
+  const x0=Math.min(...fields.map(f=>f[0]-f[2])),y0=Math.min(...fields.map(f=>f[1]-f[3]));
+  const x1=Math.max(...fields.map(f=>f[0]+f[2])),y1=Math.max(...fields.map(f=>f[1]+f[3]));
+  const p=patch('body',bounds((x0+x1)/2,(y0+y1)/2,(x1-x0)/2,(y1-y0)/2,width,height));
+  const n=p.w*p.h;
+  p.dx=new Float32Array(n);p.dy=new Float32Array(n);p.sx=new Float32Array(n);p.sy=new Float32Array(n);
+  const [a,b,c]=fields;
+  for(let j=0,i=0;j<p.h;j++)for(let k=0;k<p.w;k++,i++){
+   const x=p.x+k,y=p.y+j,A=soft(x-a[0],y-a[1],a[2],a[3]),B=soft(x-b[0],y-b[1],b[2],b[3]),C=soft(x-c[0],y-c[1],c[2],c[3]);
+   // Inhalation raises the rib cage and shoulders, with mild outward expansion.
+   // The fitted garment follows that motion with secondary inertia; neckline,
+   // armor detail and silhouette all warp through continuous falloff.
+   p.dx[i]=(x-a[0])*.027*A+(x-b[0])*.038*B+(x-c[0])*.012*C;
+   p.dy[i]=-(5.3*A+4.2*B+2.8*C)*sy;
+   p.sx[i]=(x-b[0])*.016*B;
+   p.sy[i]=-5.4*sy*B;
+  }
+  return p;
+ }
+ function facePatch(kind,feature,width,height,sx,sy,laugh=false){
+  const [cx0,cy0,rx0,ry0,angle,inner0]=feature,cx=cx0*sx,cy=cy0*sy,rx=rx0*sx,ry=ry0*sy;
+  const c=Math.cos(angle),s=Math.sin(angle);
+  const p=patch(kind,bounds(cx,cy,Math.abs(c)*rx+Math.abs(s)*ry,Math.abs(s)*rx+Math.abs(c)*ry,width,height));
+  p.cos=c;p.sin=s;p.rx=rx;p.ry=ry;p.inner=inner0*sy;p.laugh=laugh;
+  const n=p.w*p.h;p.localX=new Float32Array(n);p.localY=new Float32Array(n);
+  for(let j=0,i=0;j<p.h;j++)for(let k=0;k<p.w;k++,i++){
+   const x=p.x+k-cx,y=p.y+j-cy;
+   p.localX[i]=c*x+s*y;p.localY[i]=-s*x+c*y;
+  }
+  return p;
+ }
+ function makeRig(mood,width,height,base){
+  const profile=PROFILES[mood];if(!profile||!width||!height||!base||base.length!==width*height*4)return null;
+  const sx=width/576,sy=height/768;
+  return {width,height,base,patches:[bodyPatch(profile,width,height,sx,sy),...profile.eyes.map(e=>facePatch('eye',e,width,height,sx,sy)),facePatch('mouth',profile.mouth,width,height,sx,sy,!!profile.laugh)]};
+ }
+ // Piecewise linear inverse mapping: preserves the surrounding skin and
+ // does not create a seam at the outer patch boundary.
+ function mapAxis(value,inner,outer,dest){
+  const sign=value<0?-1:1,v=Math.abs(value);
+  if(v>=outer)return value;
+  const d=clamp(dest,.15,outer-.15);
+  return sign*(v<d?v*inner/d:inner+(v-d)*(outer-inner)/(outer-d));
+ }
+ function sample(out,index,rig,x,y){
+  const W=rig.width,H=rig.height,src=rig.base;
+  x=clamp(x,0,W-1);y=clamp(y,0,H-1);
+  const X=Math.floor(x),Y=Math.floor(y),u=x-X,v=y-Y;
+  const a=(Y*W+X)*4,b=(Y*W+Math.min(W-1,X+1))*4,c=(Math.min(H-1,Y+1)*W+X)*4,d=(Math.min(H-1,Y+1)*W+Math.min(W-1,X+1))*4;
+  if(u===0&&v===0){out[index]=src[a];out[index+1]=src[a+1];out[index+2]=src[a+2];out[index+3]=src[a+3];return;}
+  const z=(1-u)*(1-v),z2=u*(1-v),z3=(1-u)*v,z4=u*v;
+  out[index]=src[a]*z+src[b]*z2+src[c]*z3+src[d]*z4;
+  out[index+1]=src[a+1]*z+src[b+1]*z2+src[c+1]*z3+src[d+1]*z4;
+  out[index+2]=src[a+2]*z+src[b+2]*z2+src[c+2]*z3+src[d+2]*z4;
+  out[index+3]=src[a+3]*z+src[b+3]*z2+src[c+3]*z3+src[d+3]*z4;
+ }
+ function renderPatch(p,rig,motion){
+  const dest=p.out,breath=clamp(motion.breath||0),sway=clamp(motion.sway||0,-1,1),blink=clamp(motion.blink||0),mouth=clamp(motion.mouth||0),spread=clamp(motion.spread||0,-1,1);
+  const speaking=!!motion.speaking||mouth>.015;
+  for(let j=0,i=0;j<p.h;j++)for(let k=0;k<p.w;k++,i++){
+   const x=p.x+k,y=p.y+j;let dx=0,dy=0;
+   if(p.kind==='body'){
+    dx=-(p.dx[i]*breath+p.sx[i]*sway);
+    dy=-(p.dy[i]*breath+p.sy[i]*sway);
+   }else{
+    const X=p.localX[i],Y=p.localY[i];
+    if(Math.abs(X)<p.rx&&Math.abs(Y)<p.ry){
+     const edge=(1-(X/p.rx)**2)**2;
+     let Y2=Y,X2=X;
+     if(p.kind==='eye'&&blink>0){
+      // Real eyelids converge: the actual painted eye opening compresses
+      // while nearby cheek and brow pixels follow the outer fixed boundary.
+      const t=clamp((1-Math.abs(X)/p.rx)/.47),lid=t*t*(3-2*t);
+      Y2=mapAxis(Y,p.inner,p.ry,p.inner*(1-.94*blink*lid));
+     }else if(p.kind==='mouth'&&speaking){
+      const factor=p.laugh?1+(.72+.57*mouth-1)*edge:1+1.05*mouth*edge;
+      Y2=mapAxis(Y,p.inner,p.ry,p.inner*factor);
+      const around=(1-(Y/p.ry)**2)**2;
+      X2=X-X*.10*spread*mouth*edge*around;
+      // A short secondary jaw displacement follows articulated openings.
+      Y2-=p.ry*.10*mouth*soft(X,Y-p.ry*.42,p.rx*.9,p.ry*.5);
+     }
+     const localDx=X2-X,localDy=Y2-Y;
+     dx=p.cos*localDx-p.sin*localDy;dy=p.sin*localDx+p.cos*localDy;
+    }
+   }
+   sample(dest,i*4,rig,x+dx,y+dy);
+  }
+  return dest;
+ }
+
+ let current=null;
+ const isOpen=r=>r.panel.isConnected&&!r.panel.hidden&&r.panel.getAttribute('aria-hidden')!=='true'&&!r.panel.classList.contains('is-hidden')&&!r.panel.classList.contains('tb-aaa-campaign-open')&&!r.panel.classList.contains('is-leaving');
+ function disabled(r){return !isOpen(r)||r.doc.hidden||r.media?.matches||r.doc.body?.classList.contains('tbp-low-effects');}
+ function saveStyle(r){
+  if(r.savedStyle)return;
+  r.savedStyle=['animation','transform'].map(k=>[k,r.img.style.getPropertyValue(k),r.img.style.getPropertyPriority(k)]);
+  for(const k of ['animation','transform'])r.img.style.setProperty(k,'none','important');
+ }
+ function restoreStyle(r){
+  if(!r.savedStyle)return;
+  for(const [k,v,p] of r.savedStyle){if(v)r.img.style.setProperty(k,v,p);else r.img.style.removeProperty(k);}
+  r.savedStyle=null;
+ }
+ function layout(r){
+  if(!r.canvas||!r.img.isConnected)return false;
+  const s=w.getComputedStyle(r.img),num=k=>parseFloat(s[k])||0;
+  let width=r.img.clientWidth-num('paddingLeft')-num('paddingRight'),height=r.img.clientHeight-num('paddingTop')-num('paddingBottom');
+  if(width<1||height<1)return false;
+  // The original image keeps its layout, border, alt text and fallback.
+  // The absolutely-positioned canvas covers only its content box.
+  Object.assign(r.canvas.style,{left:r.img.offsetLeft+num('borderLeftWidth')+num('paddingLeft')+'px',top:r.img.offsetTop+num('borderTopWidth')+num('paddingTop')+'px',width:width+'px',height:height+'px',objectFit:s.objectFit,objectPosition:s.objectPosition,borderRadius:s.borderRadius,pointerEvents:'none',zIndex:s.zIndex==='auto'?'1':s.zIndex});
+  return true;
+ }
+ function pause(r){
+  if(r.raf){w.cancelAnimationFrame(r.raf);r.raf=0;}
+  if(r.canvas)r.canvas.hidden=true;
+  r.mouth=0;r.spread=0;r.speaking=false;r.blink=0;r.last=0;
+ }
+ function release(r){
+  pause(r);restoreStyle(r);r.resize?.disconnect();r.resize=null;
+  if(r.canvas){r.canvas.width=0;r.canvas.height=0;r.canvas.remove();}
+  r.canvas=null;r.ctx=null;r.rig=null;r.mood=null;
+ }
+ function build(r){
+  if(r!==current||disabled(r)||!r.img.complete||!r.img.naturalWidth)return false;
+  const mood=moodFromSource(r.img.currentSrc||r.img.src);
+  if(!mood)return false;
+  if(r.rig&&r.mood===mood)return true;
+  release(r);
+  const canvas=r.doc.createElement('canvas');
+  canvas.className='tb-lira-live-portrait';canvas.setAttribute('aria-hidden','true');canvas.hidden=true;
+  canvas.width=Math.min(384,r.img.naturalWidth);canvas.height=Math.round(canvas.width*r.img.naturalHeight/r.img.naturalWidth);
+  if(canvas.width<100||canvas.height>600)return false;
+  Object.assign(canvas.style,{position:'absolute',display:'block',pointerEvents:'none',margin:'0',padding:'0',border:'0',maxWidth:'none',maxHeight:'none'});
+  // hidden attribute takes precedence over inline display in UA defaults only
+  // when explicitly styled; keep a hidden canvas invisible on all browsers.
+  canvas.style.visibility='hidden';
+  try{
+   const ctx=canvas.getContext('2d',{alpha:false,willReadFrequently:true});if(!ctx)return false;
+   ctx.drawImage(r.img,0,0,canvas.width,canvas.height);
+   const original=ctx.getImageData(0,0,canvas.width,canvas.height);
+   const rig=makeRig(mood,canvas.width,canvas.height,original.data);if(!rig)return false;
+   r.canvas=canvas;r.ctx=ctx;r.rig=rig;r.mood=mood;
+   for(const p of rig.patches){p.frame=ctx.createImageData(p.w,p.h);}
+   r.holder.insertBefore(canvas,r.img.nextSibling);
+   saveStyle(r);if(!layout(r)){release(r);return false;}
+   if(w.ResizeObserver){r.resize=new w.ResizeObserver(()=>{if(r===current&&r.canvas)layout(r);});r.resize.observe(r.holder);r.resize.observe(r.img);}
+   return true;
+  }catch(_){release(r);return false;}
+ }
+ function paint(r,p,motion){
+  const out=renderPatch(p,r.rig,motion);
+  p.frame.data.set(out);
+  r.ctx.putImageData(p.frame,p.x,p.y);
+ }
+ function frame(r,ms){
+  r.raf=0;
+  if(r!==current)return;
+  if(!r.panel.isConnected){unmount();return;}
+  if(disabled(r)){pause(r);if(r.canvas)r.canvas.style.visibility='hidden';return;}
+  if(!r.rig||moodFromSource(r.img.currentSrc||r.img.src)!==r.mood){release(r);sync(r);return;}
+  // Use only the browser's frame clock; older WebKit/WPE environments
+  // need not share performance.now()'s time origin with RAF timestamps.
+  if(r.started==null){r.started=ms;r.nextPaint=ms;r.nextBlink=ms+1400+Math.random()*1400;}
+  const dt=ms-(r.last||ms-42);
+  if(ms>=r.nextPaint){
+   r.nextPaint=Math.max(ms-42,r.nextPaint+1000/24);
+   const motion=idleMotion(ms-r.started);
+   if(ms>=r.nextBlink){
+    r.blinkElapsed=0;r.blinks++;r.nextBlink=ms+2400+Math.random()*3200;
+   }else if(r.blinkElapsed<210){
+    // Preserve at least a visible closing/opening phase on slow devices
+    // instead of jumping across the entire blink in a single delayed frame.
+    r.blinkElapsed+=Math.min(74,Math.max(0,dt));
+   }
+   const blink=blinkAmount(r.blinkElapsed);
+   let pose;try{pose=w.TowerboundSpeech?.getLiraSpeechPose?.(r.panel);}catch(_){}
+   const target=pose?.speaking?clamp(pose.level||0):0;
+   const smooth=1-Math.exp(-Math.min(120,dt)/(target>r.mouth?55:90));
+   r.mouth+=(target-r.mouth)*smooth;
+   r.spread+=((pose?.speaking?clamp(pose.spread||0,-1,1):0)-r.spread)*.34;
+   if(!pose?.speaking&&r.mouth<.015)r.mouth=0;
+   const speaking=!!pose?.speaking||r.mouth>.015;
+   motion.breath=clamp(motion.breath+r.mouth*.07);motion.blink=blink;motion.mouth=r.mouth;motion.spread=r.spread;motion.speaking=speaking;
+   try{
+    paint(r,r.rig.patches[0],motion);
+    if(blink>0||r.blink>0){paint(r,r.rig.patches[1],motion);paint(r,r.rig.patches[2],motion);}
+    if(speaking||r.speaking){paint(r,r.rig.patches[3],motion);}
+   }catch(_){release(r);return;}
+   r.blink=blink;r.speaking=speaking;r.last=ms;r.frames++;
+  }
+  r.raf=w.requestAnimationFrame(t=>frame(r,t));
+ }
+ function sync(r){
+  if(r!==current)return;
+  if(disabled(r)){pause(r);if(r.canvas)r.canvas.style.visibility='hidden';return;}
+  if(!build(r))return;
+  saveStyle(r);layout(r);
+  if(!r.raf){
+   r.started=null;r.last=0;r.nextPaint=0;r.nextBlink=0;r.blinkElapsed=210;r.blink=0;r.mouth=0;r.speaking=false;r.spread=0;
+   // Repaint at neutral on each reactivation, so no frozen mid-blink frame.
+   for(const p of r.rig.patches)paint(r,p,{breath:0,sway:0,blink:0,mouth:0,spread:0,speaking:false});
+   r.canvas.hidden=false;r.canvas.style.visibility='visible';
+   r.raf=w.requestAnimationFrame(t=>frame(r,t));
+  }
+ }
+ function unmount(){
+  const r=current;if(!r)return false;current=null;
+  release(r);r.observer?.disconnect();
+  r.img.removeEventListener('load',r.changed);r.img.removeEventListener('error',r.failed);
+  r.doc.removeEventListener('visibilitychange',r.changed);
+  w.removeEventListener?.('pagehide',r.hide);
+  if(r.media?.removeEventListener)r.media.removeEventListener('change',r.changed);else r.media?.removeListener?.(r.changed);
+  return true;
+ }
+ function mount(panel){
+  unmount();
+  if(!panel?.matches?.('.tb-lira-pop')||!panel.isConnected||!w.requestAnimationFrame)return false;
+  const img=panel.querySelector('.tb-lira-portrait img'),holder=img?.parentElement;
+  if(!img||!holder)return false;
+  const r={panel,img,holder,doc:panel.ownerDocument,media:w.matchMedia?.('(prefers-reduced-motion: reduce)'),frames:0,blinks:0,raf:0,last:0,canvas:null,rig:null};
+  current=r;r.changed=()=>sync(r);r.failed=()=>release(r);r.hide=()=>unmount();
+  img.addEventListener('load',r.changed);img.addEventListener('error',r.failed);
+  r.doc.addEventListener('visibilitychange',r.changed);w.addEventListener?.('pagehide',r.hide);
+  if(r.media?.addEventListener)r.media.addEventListener('change',r.changed);else r.media?.addListener?.(r.changed);
+  if(w.MutationObserver){
+   r.observer=new w.MutationObserver(()=>sync(r));
+   r.observer.observe(panel,{attributes:true,attributeFilter:['aria-hidden','hidden','class']});
+   r.observer.observe(img,{attributes:true,attributeFilter:['src']});
+   if(r.doc.body)r.observer.observe(r.doc.body,{attributes:true,attributeFilter:['class']});
+  }
+  sync(r);return true;
+ }
+ function status(){const r=current;return {mounted:!!r,running:!!r?.raf,mood:r?.mood||null,frames:r?.frames||0,blinks:r?.blinks||0,blink:r?.blink||0,mouth:r?.mouth||0,speaking:!!r?.speaking};}
+ return Object.freeze({PROFILES,moodFromSource,idleMotion,blinkAmount,makeRig,renderPatch,mount,unmount,status});
+});
