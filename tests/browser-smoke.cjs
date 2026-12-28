@@ -1432,7 +1432,7 @@ async function councilJourney(type,name,url){
      const before=qa.snapshot().battle.cardsPlayedThisTurn;
      // Arm before the touch, so an expensive WebKit redraw cannot hide
      // the entire effect between browser automation round trips.
-     window.councilStrikeFrame=null;window.councilRearFrame=null;window.councilRearEffect=null;
+     window.councilStrikeFrame=null;window.councilRearFrame=null;window.councilRearEffect=null;window.councilAtlasSamples=new Map();
      const deadline=performance.now()+12000;window.councilMotionDiag={samples:0,accepted:before,pose:null,casts:0};
      document.addEventListener('tb:combat-animation',e=>{if(e.detail?.className?.startsWith('tb-attack-'))window.councilMotionDiag.motionEvent=e.detail.className;},true);
      function captureStrike(){
@@ -1446,8 +1446,20 @@ async function councilJourney(type,name,url){
       if(rear&&activeImg?.classList.contains('tb-aaa-segment-original')&&window.councilMotionDiag.motionEvent?.startsWith('tb-attack-')){
        const rig=activeImg.parentElement?.querySelector('.tb-aaa-motion-rig'),rect=rig?.getBoundingClientRect();
        if(rig&&rig.dataset.rigPose==='attack'&&rect.width>20&&rect.height>20&&getComputedStyle(rig).display!=='none'){
+        // An approved base male Assassin may instead use the actual native 3D
+        // frame atlas. Demand two distinct nontransparent rendered frames of
+        // the same accepted receipt rather than legacy WAAPI limb matrices.
+        if(rig.dataset.rigDirector==='atlas-30fps'){
+         const frame=Number(rig.dataset.atlasFrame),canvas=rig.querySelector('canvas.tb-aaa-assassin-atlas-canvas');
+         if(activeImg.closest('.new-hero-stage')?.dataset.heroClass==='assassin'&&canvas?.width===296&&canvas.height===320&&Number.isInteger(frame)&&frame>=20&&frame<=66&&Number(rig.dataset.rigImpactReceipt)>0){
+          const bytes=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+          let pixels=0,hash=2166136261;for(let i=0;i<bytes.length;i+=4){if(bytes[i+3]>16)pixels++;hash=Math.imul(hash^bytes[i+3],16777619);}
+          if(pixels>1000){window.councilAtlasSamples.set(frame,hash>>>0);const samples=[...window.councilAtlasSamples.entries()];if(samples.length>=2&&new Set(samples.map(x=>x[1])).size>=2)window.councilRearFrame={mode:'approved-atlas',attackEvent:window.councilMotionDiag.motionEvent,frames:samples.map(x=>x[0]),uniquePixels:new Set(samples.map(x=>x[1])).size,receipt:Number(rig.dataset.rigImpactReceipt),pixels};}
+         }
+        }else{
         const parts=[...rig.querySelectorAll('.tb-aaa-motion-upper,.tb-aaa-motion-part')].map(part=>{const style=getComputedStyle(part),matrix=style.transform;let moved=false;try{const m=new DOMMatrixReadOnly(matrix);moved=!m.isIdentity;}catch(_){}return{part:part.className,matrix,moved,visible:style.display!=='none'&&Number(style.opacity)>.12,art:style.backgroundImage};});
         if(parts.some(part=>part.moved&&part.visible)&&parts.some(part=>part.visible&&part.art!=='none'))window.councilRearFrame={mode:'articulated',attackEvent:window.councilMotionDiag.motionEvent,serial:rig.dataset.rigSerial,parts:parts.filter(part=>part.moved&&part.visible)};
+        }
        }
       }
       if(rear){const effect=document.querySelector('.tb-rear-cast-effect'),cs=effect&&getComputedStyle(effect),box=effect?.getBoundingClientRect();if(effect&&box.width>5&&box.height>2&&Number(cs.opacity)>.12&&cs.backgroundImage!=='none'){window.councilRearEffect={width:box.width,height:box.height,opacity:cs.opacity,gradient:cs.backgroundImage};if(window.councilRearFrame)return;}}
@@ -1475,7 +1487,7 @@ async function councilJourney(type,name,url){
     if(result.rear){
      try{await page.waitForFunction(()=>!!window.councilRearFrame&&!!window.councilRearEffect,null,{timeout:10000});}catch(e){console.error('REAR_MOTION_DIAG',name,id,JSON.stringify(await page.evaluate(()=>({diag:window.councilMotionDiag,pose:window.councilRearFrame,effect:window.councilRearEffect,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,body:document.body.className}))));throw e;}
      const {pose,effect}=await page.evaluate(()=>({pose:window.councilRearFrame,effect:window.councilRearEffect}));
-     if(pose.mode==='articulated'){assert.match(pose.attackEvent,/^tb-attack-/,name+' accepted articulated attack '+id);assert.ok(pose.parts.some(part=>part.moved&&part.visible),name+' visible articulated pose '+id);}else assert.match(pose.animation,/tbRearPerspectiveAttack/,name+' genuine rear attack pose '+id);
+     if(pose.mode==='approved-atlas'){assert.equal(id,'assassin');assert.match(pose.attackEvent,/^tb-attack-assassin$/);assert.ok(pose.receipt>0&&pose.frames.length>=2&&pose.uniquePixels>=2&&pose.pixels>1000,name+' genuine painted 3D atlas attack '+id);}else if(pose.mode==='articulated'){assert.match(pose.attackEvent,/^tb-attack-/,name+' accepted articulated attack '+id);assert.ok(pose.parts.some(part=>part.moved&&part.visible),name+' visible articulated pose '+id);}else assert.match(pose.animation,/tbRearPerspectiveAttack/,name+' genuine rear attack pose '+id);
      assert.ok(effect.width>5&&Number(effect.opacity)>.12&&effect.gradient!=='none',name+' actual painted native cast '+id);
      console.log(name,id,'accepted native pose/cast',JSON.stringify({pose,effect}));
      await page.locator('.tb-rear-cast-effect').waitFor({state:'detached',timeout:5000});

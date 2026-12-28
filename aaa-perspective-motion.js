@@ -1,5 +1,5 @@
 /* TowerBound AAA: bounded actor-local cutout bones for the approved rear-view art.
-   No canvas, no frame loop, no game-state mutations, and no new illustrations.
+   Bounded approved base-Assassin pre-rendered 3D atlas; no game-state mutations.
    Legs are grounded; torso and head move independently around authored pivots.
    Unknown creature silhouettes keep their native presentation. */
 (function(w,factory){const api=factory(w);if(typeof module==='object'&&module.exports)module.exports=api;else w.TowerboundAAASpriteMotion=api;})(typeof window==='undefined'?globalThis:window,function(w){
@@ -334,7 +334,7 @@ function thawSource(img,values){for(const [key,value,priority] of values||[]){if
 function stop(img){const a=active.get(img);if(!a)return;active.delete(img);releaseSlot(a.lease);clearTimeout(a.timer);a.clips.forEach(c=>{try{c.cancel()}catch(_){}});a.node.remove();img.classList.remove('tb-aaa-segment-original');thawSource(img,a.frozen);if(a.opacityValue)img.style.setProperty('opacity',a.opacityValue,a.opacityPriority);else img.style.removeProperty('opacity');}
 function stopActor(img){if(!img)return;decodeTickets.delete(img);stop(img);}
 function cancelIdle(){if(idleTimer)clearTimeout(idleTimer);idleTimer=0;}
-function clear(){cancelIdle();receiptEpoch++;for(const img of [...active.keys()])stop(img);}
+function clear(){cancelIdle();receiptEpoch++;for(const img of [...active.keys()])stop(img);if(d?.hidden||blocked())disposeAssassinAtlas();}
 function prune(){for(const [img,a] of active)if(!img.isConnected||img.parentElement!==a.parent||img.src!==a.requestedSrc||img.currentSrc&&img.currentSrc!==a.source)stopActor(img);}
 function objectRect(img,parent){
  const r=img.getBoundingClientRect(),p=parent.getBoundingClientRect(),iw=img.naturalWidth,ih=img.naturalHeight;
@@ -343,6 +343,131 @@ function objectRect(img,parent){
  const pos=w.getComputedStyle(img).objectPosition.split(/\s+/),pct=(v)=>v==='left'||v==='top'?0:v==='right'||v==='bottom'?1:v?.endsWith('%')?clamp(parseFloat(v)/100,0,1):.5;
  const x=(r.left-p.left)+(r.width-width)*pct(pos[0]),y=(r.top-p.top)+(r.height-height)*pct(pos[1]||pos[0]);
  return [x,y,width,height].every(Number.isFinite)&&width>18&&height>32?{x,y,width,height}:null;
+}
+// Only the approved base rear portrait and an accepted damage swing may use
+// the registered 3D-rendered sprite sequence; all other roles keep their rig.
+const ASSASSIN_SOURCE='assets/characters/rear/male-assassin.webp';
+const ASSASSIN_ATLAS='./assets/characters/rear/motion/male-assassin-v1/manifest.json';
+function approvedAssassinSource(source,stage,detail){
+ return typeof source==='string'&&new RegExp('(?:^|/)'+ASSASSIN_SOURCE.replaceAll('.','\\.')+'(?:[?#].*)?$').test(source)
+  &&stage?.heroRear==='true'&&stage.heroClass==='assassin'&&stage.heroGender==='male'&&!stage.heroBranch
+  &&detail?.className==='tb-attack-assassin'&&Number.isSafeInteger(detail.eventId)&&detail.eventId>0&&Number.isSafeInteger(detail.impactId)&&detail.impactId>0
+  &&Number.isFinite(Number(detail.elapsed||0))&&Number(detail.elapsed||0)>=0&&Number(detail.elapsed||0)<=80;
+}
+function assassinAtlasBox(box,m){
+ if(!box||!m?.source||!Array.isArray(m.crop)||!Array.isArray(m.renderPivot)||!Array.isArray(m.source.pivot))return null;
+ const [cx,cy,x1,y1]=m.crop,[rx,ry]=m.renderPivot,[sx,sy]=m.source.pivot,scale=box.width/m.source.width,ratio=scale/m.sourceToRenderScale;
+ const result={x:box.x+(sx-(rx-cx)/m.sourceToRenderScale)*scale,y:box.y+(sy-(ry-cy)/m.sourceToRenderScale)*scale,width:(x1-cx)*ratio,height:(y1-cy)*ratio};
+ return scale>0&&[box.height,result.x,result.y,result.width,result.height].every(Number.isFinite)&&box.height>0&&result.width>0&&result.height>0?result:null;
+}
+function assassinAtlasFrame(m,elapsed){
+ if(!Number.isFinite(elapsed)||elapsed<0)return null;
+ const frame=m.active[0]+Math.floor(elapsed*m.frameRate/1000);
+ return frame<=m.active[1]?frame:null;
+}
+// Six compressed lossless pages; keep at most a current and a lookahead
+// decoded page. Preload only in a live eligible male base Assassin scene.
+const ASSASSIN_SOURCE_SHA='d350ec517fa773d41337b88389c2c5720c55a5242a2ccf5bdbacaac8432a702c';
+const ASSASSIN_APPROVED_MP4='730ad51d9a03221a70bffd5df5d9ec54be472f2e267d0c5487498105f95c9f0a';
+const atlasBase=ASSASSIN_ATLAS.slice(0,ASSASSIN_ATLAS.lastIndexOf('/')+1);
+let assassinAtlas=null,lastAssassinAtlasReceipt=0,atlasPainted=0;
+function baseAssassin(img){
+ const stage=img?.parentElement?.dataset;
+ return stage?.heroRear==='true'&&stage.heroClass==='assassin'&&stage.heroGender==='male'&&!stage.heroBranch&&new RegExp('(?:^|/)'+ASSASSIN_SOURCE.replaceAll('.','\\.')+'(?:[?#].*)?$').test(img.currentSrc||img.src||'');
+}
+function validAssassinAtlas(m){
+ if(m?.schemaVersion!==1||m.source?.path!==ASSASSIN_SOURCE||m.source.sha256!==ASSASSIN_SOURCE_SHA||m.source.width!==680||m.source.height!==872||m.approvedMP4SHA256!==ASSASSIN_APPROVED_MP4||m.frameRate!==30||m.active?.join(',')!=='20,66'||m.crop?.join(',')!=='90,98,386,418'||m.canvas?.join(',')!=='512,512'||m.pages?.length!==6||m.frames?.length!==120||!Number.isFinite(m.sourceToRenderScale)||m.sourceToRenderScale<=0)return false;
+ if(!assassinAtlasBox({x:0,y:0,width:680,height:872},m))return false;
+ if(!m.pages.every((page,i)=>page.page===i&&page.file==='assassin-native-0'+i+'.webp'&&page.width===900&&page.height===(i===5?648:972)&&Number.isSafeInteger(page.bytes)&&page.bytes>0&&page.bytes<=500000))return false;
+ return m.frames.every((f,i)=>f.sourceFrame===i+1&&Number.isInteger(f.page)&&f.page>=0&&f.page<m.pages.length&&Number.isInteger(f.x)&&Number.isInteger(f.y)&&f.x>=0&&f.y>=0&&f.w===296&&f.h===320&&f.x+f.w<=m.pages[f.page].width&&f.y+f.h<=m.pages[f.page].height);
+}
+function closeAtlasPage(image){try{image?.close?.();if(image?.tagName==='IMG')image.src='';}catch(_){}}
+function disposeAssassinAtlas(){
+ const a=assassinAtlas;if(!a)return;assassinAtlas=null;a.disposed=true;a.controller.abort();for(const image of a.decoded.values())closeAtlasPage(image);a.decoded.clear();
+}
+async function decodeAtlasPage(a,index){
+ if(a.disposed||index<0||index>=a.manifest.pages.length||a.decoded.has(index))return a.decoded.get(index);
+ if(a.pending.has(index))return a.pending.get(index);
+ const promise=(async()=>{
+  let image;
+  try{
+   const blob=a.blobs[index];if(!blob)return null;
+   if(typeof w.createImageBitmap==='function')image=await w.createImageBitmap(blob);
+   else{const url=w.URL.createObjectURL(blob);try{image=new w.Image();image.src=url;await image.decode();}finally{w.URL.revokeObjectURL(url);}}
+   const page=a.manifest.pages[index];if(a.disposed||image.width!==page.width||image.height!==page.height||!a.wanted.has(index)){closeAtlasPage(image);return null;}
+   a.decoded.set(index,image);return image;
+  }catch(_){closeAtlasPage(image);return null;}
+ })();
+ a.pending.set(index,promise);try{return await promise;}finally{a.pending.delete(index);}
+}
+function keepAtlasPages(a,index){
+ a.wanted=new Set([index,index+1].filter(i=>i<a.manifest.pages.length));
+ for(const [i,image] of a.decoded)if(!a.wanted.has(i)){a.decoded.delete(i);closeAtlasPage(image);}
+ for(const i of a.wanted)if(!a.decoded.has(i))void decodeAtlasPage(a,i);
+}
+function warmAssassinAtlas(){
+ if(assassinAtlas||blocked()||typeof w.fetch!=='function'||typeof w.AbortController!=='function')return;
+ const a={controller:new w.AbortController(),disposed:false,manifest:null,blobs:[],decoded:new Map(),pending:new Map(),wanted:new Set(),failed:false};assassinAtlas=a;
+ (async()=>{
+  try{
+   const raw=await w.fetch(ASSASSIN_ATLAS,{signal:a.controller.signal});if(!raw.ok)throw Error('atlas manifest');
+   const m=await raw.json();if(!validAssassinAtlas(m)||a.disposed)throw Error('atlas format');
+   a.manifest=m;a.blobs=await Promise.all(m.pages.map(async page=>{const response=await w.fetch(atlasBase+page.file,{signal:a.controller.signal});if(!response.ok)throw Error('atlas page');const blob=await response.blob();if(blob.size!==page.bytes)throw Error('atlas bytes');return blob;}));
+   if(a.disposed)return;keepAtlasPages(a,m.frames[m.active[0]-1].page);
+  }catch(_){if(!a.disposed)a.failed=true;}
+ })();
+}
+function assassinAtlasReady(){
+ const a=assassinAtlas;return !!(a&&!a.failed&&a.manifest&&a.decoded.has(0)&&a.decoded.has(1));
+}
+function attachAssassinAtlas(img,detail){
+ const a=assassinAtlas;
+ if(!assassinAtlasReady()||!img?.isConnected||!img.complete||img.naturalWidth!==a.manifest.source.width||img.naturalHeight!==a.manifest.source.height)return false;
+ prune();stop(img);const parent=img.parentElement;if(!parent)return false;
+ const lease=claimSlot(img,2,()=>stop(img));if(!lease)return false;
+ const frozen=freezeSource(img),node=d.createElement('span'),canvas=d.createElement('canvas');
+ let box,ctx;
+ try{box=assassinAtlasBox(objectRect(img,parent),a.manifest);ctx=canvas.getContext('2d',{alpha:true});}catch(_){}
+ if(!box||!ctx){thawSource(img,frozen);releaseSlot(lease);return false;}
+ canvas.width=296;canvas.height=320;canvas.className='tb-aaa-assassin-atlas-canvas';canvas.setAttribute('aria-hidden','true');
+ canvas.style.cssText='display:block;width:100%;height:100%;pointer-events:none;';
+ node.className='tb-aaa-motion-rig tb-aaa-assassin-prerender';node.setAttribute('aria-hidden','true');
+ Object.assign(node.style,{left:box.x+'px',top:box.y+'px',width:box.width+'px',height:box.height+'px',zIndex:w.getComputedStyle(img).zIndex||'2'});
+ Object.assign(node.dataset,{rigMode:'prerendered-3d',rigDirector:'atlas-30fps',rigPose:'attack',rigClass:'assassin',rigTechnique:'attack',rigEvent:String(detail.eventId),rigImpactReceipt:String(detail.impactId)});
+ const draw=frame=>{
+  const f=a.manifest.frames[frame-1],page=a.decoded.get(f.page);if(!page)return false;
+  ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(page,f.x,f.y,f.w,f.h,0,0,canvas.width,canvas.height);node.dataset.atlasFrame=String(frame);return true;
+ };
+ const first=a.manifest.active[0];
+ try{if(!draw(first))throw Error('missing first frame');}catch(_){thawSource(img,frozen);releaseSlot(lease);return false;}
+ node.append(canvas);parent.append(node);
+ const opacityValue=img.style.getPropertyValue('opacity'),opacityPriority=img.style.getPropertyPriority('opacity'),source=img.currentSrc||img.src;
+ img.classList.add('tb-aaa-segment-original');img.style.setProperty('opacity','0','important');
+ const track={node,clips:[],timer:0,lease,frozen,opacityValue,opacityPriority,source,requestedSrc:img.src,parent};active.set(img,track);painted++;atlasPainted++;
+ lastAssassinAtlasReceipt=detail.eventId;let raf=0,last=first,page=0;const start=w.performance.now();
+ const cancel=()=>{if(raf)w.cancelAnimationFrame(raf);raf=0;canvas.width=canvas.height=0;if(!a.disposed)keepAtlasPages(a,0);};
+ track.clips.push({cancel});
+ const tick=()=>{
+  if(active.get(img)!==track)return;
+  if(blocked()||a.disposed||!img.isConnected||img.parentElement!==parent||img.src!==track.requestedSrc||img.currentSrc&&img.currentSrc!==source){stopActor(img);return;}
+  const elapsed=w.performance.now()-start,frame=assassinAtlasFrame(a.manifest,elapsed),settled=a.manifest.active[1];
+  // A busy compositor may skip frames. Never restart or extend the authored
+  // motion; look ahead to the page for the current time, preserving the last
+  // good paint while its async bitmap resolves. Show the final settled frame
+  // once if a slow refresh skipped it, then restore the native source.
+  if(frame===null){
+   if(last!==settled){const f=a.manifest.frames[settled-1];try{if(a.decoded.has(f.page)&&draw(settled)){last=settled;raf=w.requestAnimationFrame(tick);return;}}catch(_){}}
+   stopActor(img);return;
+  }
+  if(frame!==last){try{
+   const next=a.manifest.frames[frame-1].page;
+   if(next!==page){page=next;keepAtlasPages(a,page);}
+   if(draw(frame))last=frame;
+  }catch(_){stopActor(img);return;}}
+  raf=w.requestAnimationFrame(tick);
+ };
+ raf=w.requestAnimationFrame(tick);track.timer=setTimeout(()=>{if(active.get(img)===track)stopActor(img);},Math.ceil((a.manifest.active[1]-first+1)*1000/a.manifest.frameRate)+100);
+ return true;
 }
 const px=v=>Math.round(v*100)/100+'%';
 const pair=p=>px(p[0])+' '+px(p[1]);
@@ -493,8 +618,10 @@ function onAnimation(e){
   if(typeof img.decode==='function')img.decode().then(retry,()=>{});else img.addEventListener('load',retry,{once:true});
   return;
  }
- const a=attach(img,profile);if(!a)return;
  const technique=hero?String(img.dataset?.tbTechnique||''):'';
+ if(hero&&attack&&baseAssassin(img)&&Number.isSafeInteger(eventId)&&eventId===lastAssassinAtlasReceipt){img.classList.remove(name);return;}
+ if(hero&&attack&&technique==='normal'&&!idleBattle?.fastBattle&&approvedAssassinSource(img.currentSrc||img.src,parent.dataset,e.detail)&&attachAssassinAtlas(img,e.detail))return;
+ const a=attach(img,profile);if(!a)return;
  const mode=evade?'evade':support?'support':attack?'attack':hero&&technique==='block'?'block':'hit',motionMode=support&&['heal','ward','buff'].includes(e.detail?.supportKind)?'support-'+e.detail.supportKind:hero&&attack&&['ultimate','finisher'].includes(technique)?technique:mode,frames=poseFrames(classId,motionMode,branch,!hero,{armSide:profile.arm?.side||'right',rigid:!!profile.weapon,impact:technique==='heavy'?'heavy':'normal'});
  const duration=clamp(finite(e.detail?.duration,attack?600:400),250,850),elapsed=clamp(finite(e.detail?.elapsed),0,duration-50);
  const directed=hero&&attack&&stageAttack(a,frames,motionMode,classId,branch,duration,elapsed,eventId,e.detail?.impactHoldMs);
@@ -528,7 +655,8 @@ function evade(img){if(!img?.isConnected||blocked())return false;onAnimation({ta
 function support(img,kind,fast=false){if(!img?.isConnected||blocked())return false;onAnimation({target:img,detail:{className:'tb-hero-support',supportKind:kind,duration:fast?280:kind==='heal'?650:560,elapsed:0}});return true;}
 function sync(host,b){
  prune();if(host!==lastHost)lastHost=host;
- if(!host||blocked()){clear();if(!host){idleBattle=null;idleRound=-1;}return;}
+ if(!host||blocked()){clear();disposeAssassinAtlas();if(!host){idleBattle=null;idleRound=-1;}return;}
+ if(baseAssassin(host.querySelector('.new-hero-stage-img'))&&!b?.fastBattle)warmAssassinAtlas();else disposeAssassinAtlas();
  if(!b)return;
  if(b!==idleBattle){cancelIdle();idleBattle=b;idleRound=-1;}
  if(b.paused||b.busy||b.actor?.type!=='player'){cancelIdle();for(const [img,a] of active)if(a.node.dataset.rigPose==='idle')stop(img);return;}
@@ -543,7 +671,7 @@ function sync(host,b){
   a.timer=setTimeout(()=>{if(active.get(img)===a)stop(img);},1720);
  },2300);
 }
-function status(){prune();return {active:active.size,cap:CAP,painted,canvas:0,maxParts:CAP*8};}
+function status(){prune();return {active:active.size,cap:CAP,painted,canvas:[...active.values()].filter(a=>a.node.dataset.rigDirector==='atlas-30fps').length,maxParts:CAP*8};}
 if(d){d.addEventListener('tb:combat-animation',onAnimation,true);d.addEventListener('visibilitychange',()=>{if(d.hidden)clear()});w.addEventListener?.('pagehide',clear);motion?.addEventListener?.('change',()=>{if(blocked())clear()});w.addEventListener?.('resize',clear,{passive:true});}
-return Object.freeze({profileFor,poseFrames,limbFrames,attackDirection,trackTransform,holdContactTrack,easeTrack,effectProfile,decorateHeroDefeat,evade,support,sync,clear,status,claimSlot,releaseSlot,slotStatus,acceptActorReceipt,freezeSource,thawSource,stopActor});
+return Object.freeze({profileFor,poseFrames,limbFrames,attackDirection,trackTransform,holdContactTrack,easeTrack,effectProfile,decorateHeroDefeat,evade,support,sync,clear,status,claimSlot,releaseSlot,slotStatus,acceptActorReceipt,freezeSource,thawSource,stopActor,assassinAtlasStatus:()=>({ready:assassinAtlasReady(),decoded:assassinAtlas?.decoded.size||0,failed:!!assassinAtlas?.failed,painted:atlasPainted}),validAssassinAtlas,approvedAssassinSource,assassinAtlasBox,assassinAtlasFrame});
 });

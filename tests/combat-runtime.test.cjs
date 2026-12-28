@@ -154,7 +154,7 @@ for(const classId of classes){
   assert.match(ui,/const intent=target\.telegraph\?\.label\|\|target\.intent\?\.label/,'enemy intent telegraph remains visible on enemy cards');
   assert.match(ui,/toggle\("disable_screen_shake"/,'screen-shake accessibility setting is exposed in account settings');
  }
- assert.match(ui,/function playSfx\(kind,\{role=null\}=\{\}\)\{[\s\S]*?AudioContext[\s\S]*?catalogue=\{click:[\s\S]*?hit:[\s\S]*?crit:[\s\S]*?hurt:/,"Web Audio feedback covers click, hit, critical and player damage");
+ assert.match(ui,/function playSfx\(kind,\{role=null\}=\{\}\)\{[\s\S]*?AudioContext[\s\S]*?catalogue=\{[^}]*?\bclick:[^}]*?\bhit:[^}]*?\bcrit:[^}]*?\bhurt:/,"Web Audio feedback covers click, hit, critical and player damage");
  assert.match(ui,/toggle\("sound_enabled"/,"settings expose a persisted sound toggle");
  assert.match(ui,/toggle\("music_enabled"/,"settings expose a persisted music toggle");
  assert.match(ui,/const hpBeforeImpact=Math\.max\(0,Number\(c\.run\.playerHp\)\|\|0\);damagePlayerHp\(c,incoming\);const actualDamage=Math\.max\(0,hpBeforeImpact-Math\.max\(0,Number\(c\.run\.playerHp\)\|\|0\)\)/,"enemy attacks derive displayed damage from actual HP loss");
