@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1856';
+const CACHE = 'towerbound-v1857';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -364,7 +364,7 @@ const SHELL = [
   './sheet-assets-v4.css?v=6',
   './animations-v1.css?v=13',
   './animations-v1.js?v=1689',
-  './lira-name.js?v=1838',
+  './lira-name.js?v=1857',
   './wayfinder.css?v=1797',
   './alert-badges.js?v=1839',
   './lira-companion.js?v=1832',
@@ -841,7 +841,7 @@ const SHELL = [
   './assets/audio/gameplay/enemy-sfx-resolver.js?v=1754',
   './aaa-tower-ambience.js?v=1754',
   './aaa-gameplay-sfx.js?v=1754',
-  './rpg-rework-ui.js?v=1853',
+  './rpg-rework-ui.js?v=1857',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',
@@ -882,7 +882,7 @@ const SHELL = [
   './towerbound-cloud.js?v=1836',
   './towerbound-online.js?v=1854',
   './towerbound-guild.css?v=8',
-  './towerbound-guild.js?v=1839',
+  './towerbound-guild.js?v=1857',
   './towerbound-chat.css?v=4',
   './towerbound-chat.js?v=1797',
   './configs/talents_tree.json',

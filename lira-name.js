@@ -10,7 +10,7 @@ function goals(){const p=progress();return[{t:'Пройти 250 этажей',v:
 function allGoals(){return goals().every(g=>g.v>=g.m)}
 function state(){const s=read();return{n:s.n,letters:NAME.slice(0,s.n),done:s.n>=6,gold:s.gold&&s.n>=6,gated:s.n>=FREE&&!allGoals()}}
 function conceal(value){const text=String(value??"");if(state().done)return text;return text.replace(/мирел[ьяиюем]+|mirel(?:le)?/giu,"…");}
-function grant(){const s=read();if(s.n>=6)return null;if(s.n>=FREE&&!allGoals())return{gated:true};const letter=NAME[s.n];s.n+=1;s.paid=s.n*PER;if(!write(s))return null;try{window.TowerboundReworkUI?.grantDiamonds?.(PER)}catch(e){}refresh();return{letter,diamonds:PER,done:s.n>=6}}
+function grant(){const s=read();if(s.n>=6)return null;if(s.n>=FREE&&!allGoals())return{gated:true};const letter=NAME[s.n];s.n+=1;s.paid=s.n*PER;if(!write(s))return null;refresh();return{letter,diamonds:PER,done:s.n>=6}}
 function applyGold(){document.documentElement.classList.toggle('tb-gold-nick',state().gold)}
 let shown=state().n,owner=heroId();
 function panel(){const s=state(),fresh=owner===heroId()&&s.n>shown;owner=heroId();if(s.n!==shown)shown=s.n;const cells=NAME.split('').map((ch,i)=>'<i class="'+(i<s.n?'on':'')+(fresh&&i===s.n-1?' new':'')+'">'+(i<s.n?ch:'?')+'</i>').join('');

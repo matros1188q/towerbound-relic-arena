@@ -178,6 +178,7 @@ async function createGuild(){
 }
 async function joinGuild(id){await rpc('tb_guild_join',{p_guild:id});inside=true;view='boss';await load();notify('Ты вступил в гильдию');renderSocial();}
 async function deposit(currency){
+ const stillCurrent=pendingGuildAction();
  const id=currency==='silver'?'#tbgSilverAmount':'#tbgDiamondAmount',amount=Math.floor(Number($(id)?.value)||0),cl=cloud(),userId=cl?.session?.user?.id;
  if(!cl?.signedIn||!cl.syncNow)throw new Error('Сначала дождись подключения облачного аккаунта');
  if(window.TowerboundReworkUI?.inspect?.()?.battle)throw new Error('Сначала заверши бой');
@@ -185,7 +186,7 @@ async function deposit(currency){
  // delegated click handler holds its busy flag through this entire operation.
  window.saveTowerboundRework?.();await cl.syncNow();
  if(!cl.signedIn||!cl.savesReady||cl.session?.user?.id!==userId)throw new Error('Сессия аккаунта изменилась');
- await rpc('tb_guild_deposit',{p_currency:currency,p_amount:amount});
+ stillCurrent();await rpc('tb_guild_deposit',{p_currency:currency,p_amount:amount});
  notify('Взнос принят. Обновляем облачный баланс…');
  if(cloud()?.refreshFromServer)await cloud().refreshFromServer();
  await load();renderSocial();
@@ -209,7 +210,14 @@ async function startRaid(){
   }catch(e){notify(errorText(e));inside=true;view='boss';await load().catch(()=>{});window.TowerboundSocial?.openTab?.('guild');}
  });
 }
+function pendingGuildAction(){
+ const key=identity(),epoch=generation,gid=snapshot?.guild?.id;
+ return ()=>{
+  if(!gid||key!==identity()||epoch!==generation||gid!==snapshot?.guild?.id)throw Error('Герой или гильдия изменились. Действие отменено.');
+ };
+}
 async function action(name,b){
+ const stillCurrent=pendingGuildAction();
  if(name==='login'){cloud()?.requireLogin?.();return;}
  if(name==='enter'){inside=true;view='boss';renderSocial();return;}
  if(name==='back'){clearTasks();inside=false;view='directory';renderSocial();return;}
@@ -223,8 +231,8 @@ async function action(name,b){
  if(name==='buy-buff'){await buyBuff(b.dataset.buff);return;}
  if(name==='send'){await sendMessage();return;}
  if(name==='start-raid'){await startRaid();return;}
- if(name==='leave'){if(!await window.TowerboundDialog.ask("Выход из гильдии","Покинуть",window.TowerboundLocaleSocial?.text('Покинуть гильдию?')??'Покинуть гильдию?'))return;await rpc('tb_guild_leave');clearTasks();inside=false;view='directory';await load();notify('Ты покинул гильдию');renderSocial();return;}
- if(name==='disband'){if(!await window.TowerboundDialog.ask("Роспуск гильдии","Распустить",window.TowerboundLocaleSocial?.text('Распустить гильдию? Все данные, казна и рейтинг этой гильдии будут удалены.')??'Распустить гильдию? Все данные, казна и рейтинг этой гильдии будут удалены.'))return;await rpc('tb_guild_disband');clearTasks();inside=false;view='directory';await load();notify('Гильдия распущена');renderSocial();return;}
+ if(name==='leave'){if(!await window.TowerboundDialog.ask("Выход из гильдии","Покинуть",window.TowerboundLocaleSocial?.text('Покинуть гильдию?')??'Покинуть гильдию?'))return;stillCurrent();await rpc('tb_guild_leave');clearTasks();inside=false;view='directory';await load();notify('Ты покинул гильдию');renderSocial();return;}
+ if(name==='disband'){if(!await window.TowerboundDialog.ask("Роспуск гильдии","Распустить",window.TowerboundLocaleSocial?.text('Распустить гильдию? Все данные, казна и рейтинг этой гильдии будут удалены.')??'Распустить гильдию? Все данные, казна и рейтинг этой гильдии будут удалены.'))return;stillCurrent();await rpc('tb_guild_disband');clearTasks();inside=false;view='directory';await load();notify('Гильдия распущена');renderSocial();return;}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('#socPanel [data-soc="open-guild"],#socPanel [data-eg="open-guild"]');if(b&&snapshot?.member){clearTasks();inside=true;view='boss';}},true);
 document.addEventListener('click',async e=>{

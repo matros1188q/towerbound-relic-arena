@@ -2158,7 +2158,7 @@ function beginExpeditionBattle(plan,voiceFresh=false){
   }
  }
  function reserveCardValid(c,id){
-  const card=cardDefinition(id);return !!card&&deckClassScope(c,card)&&deckOwnedIds(c).has(id)&&cardIsOpen(card,c)&&window.TowerboundRunDeck?.playable(card)&&!String(id).startsWith("gear_");
+  const card=cardDefinition(id);return !!card&&deckClassScope(c,card)&&deckOwnedIds(c).has(id)&&(cardIsOpen(card,c)||Number(engine.state.account?.tomeCopies?.[id])>0)&&window.TowerboundRunDeck?.playable(card)&&!String(id).startsWith("gear_");
  }
  function runVisualCard(card,label,subtitle){
   if(!card)return '<span class="tb-run-visual-empty">'+esc(label||"Выбери карту")+'</span>';
@@ -3388,6 +3388,20 @@ function beginStage(){
   }
   return false;
  }
+ async function guildDeletionBlock(heroId){
+  const cloud=window.TowerboundCloud;
+  if(window.__TB_BALANCE_TEST_MODE)return "";
+  const uid=cloud?.session?.user?.id;
+  const unavailable="Не удалось проверить гильдию. Герой сохранён. Проверь соединение и повтори.";
+  if(!uid||!cloud.signedIn||!cloud.savesReady||!cloud.client)return unavailable;
+  try{
+   const {data,error}=await cloud.client.rpc("tb_hero_guild_deletion_check",{p_character_id:heroId});
+   if(error||cloud!==window.TowerboundCloud||uid!==cloud.session?.user?.id||!cloud.signedIn||!cloud.savesReady)return unavailable;
+   if(data==="leader")return "Этот герой возглавляет гильдию. Пока он глава, удалить его нельзя.";
+   if(data==="member")return "Сначала выйди из гильдии этим героем в разделе «Общение».";
+   return data==="none"?"":unavailable;
+  }catch(_){return unavailable;}
+ }
  async function handleModernClick(event){
   const diag=shopDiag&&event.target?.closest?.(".tb-shop-overlay");if(diag)shopDiag.trace("modern entry "+event.type+" root="+root.contains(event.target));
   if(document.querySelector(".tb-card-inspect-overlay")&&event.target?.closest?.("[data-card-play]")){event.preventDefault();event.stopPropagation();return;}
@@ -3461,6 +3475,12 @@ function beginStage(){
   if(t.dataset.action==="delete-hero-confirm"){
    const target=engine.state.characters.find(item=>item.id===deleteHeroPickId);
    if(!target){notify("Сначала выбери героя для удаления");return;}
+   if(t.disabled)return;
+   t.disabled=true;
+   const block=await guildDeletionBlock(target.id);
+   t.disabled=false;
+   if(!root.contains(t)||!deleteHeroMode||target.id!==deleteHeroPickId||!engine.state.characters.includes(target))return;
+   if(block){notify(block);return;}
    try{engine.deleteCharacter(target.id,target.name,true);}catch(error){notify(error.message);return;}
    if(selectedId===target.id)selectedId=null;
    deleteHeroMode=false;deleteHeroPickId=null;
@@ -9063,6 +9083,29 @@ root.addEventListener("change",event=>{
   }).catch(showFailure);
  }
  boot();
+ function commitLiraName(v){
+  const hero=live(),account=engine?.state?.account;
+  if(!hero||!account||temporaryDisplayRender||trainingSession||guildRaid||dailyBossSession||towerFloorSession||battle)return false;
+  const prior=hero.liraName,balance=account.diamonds,oldN=Math.min(6,Math.max(0,Math.floor(Number(prior?.n)||0)));
+  const advance=v.n===oldN+1&&v.n<=6;
+  if(!advance&&!(oldN===6&&v.n===6))return false;
+  const gain=advance?50:0;
+  hero.liraName={n:v.n,gold:v.n===6&&!!v.gold,paid:v.n*50};
+  account.diamonds=(Number(balance)||0)+gain;
+  try{
+   if(!window.__TB_BALANCE_TEST_MODE&&window.TowerboundSaveManager?.save(engine.state)!==true)throw Error("LOCAL_WRITE_FAILED");
+  }catch(error){
+   if(prior)hero.liraName=prior;else delete hero.liraName;
+   account.diamonds=balance;
+   notify("Не удалось сохранить тайну Лиры. Повтори разговор.");
+   return false;
+  }
+  if(!window.__TB_BALANCE_TEST_MODE){
+   try{window.TowerboundCloud?.queueSave?.()}catch(error){window.TowerboundErrorJournal?.record("CLOUD_SAVE_FAILED",{screen,error})}
+  }
+  if(gain)render();
+  return true;
+ }
  function guideContext(){
   if(!engine||trainingSession||towerFloorSession||guildRaid||dailyBossSession||!["profile","map"].includes(screen)||battle&&!battle.paused)return null;
   const c=live();if(!c||window.TowerboundCloud?.signedIn&&window.TowerboundCloud.savesReady===false)return null;
@@ -9075,7 +9118,7 @@ root.addEventListener("change",event=>{
   try{out.quests=[...engine.dailySnapshot(c.id).quests,...engine.weeklySnapshot(c.id)].filter(q=>q.complete&&!q.claimed).length}catch{}
   return out;
  }
- window.TowerboundReworkUI={guideContext,discoveryIconHtml,itemBagTitle,openCommunityArena:()=>{if(!live()||screen==="battle"||trainingSession||towerFloorSession?.challengeOriginalEngine)return false;const tournament=arenaTournamentUI();if(!tournament)return false;communityArenaReturn=true;activityScreen="pvp";tournament.open();render();return true;},isTraining:()=>!!(trainingSession||towerFloorSession?.challengeOriginalEngine),alerts:()=>{const out={profile:false,talents:false,map:false,progress:false};if(trainingSession||towerFloorSession?.challengeOriginalEngine)return out;try{const c=live();if(!c)return out;const spent=Object.values(c.talents||{}).reduce((t,v)=>t+(Number(v)||0),0);out.talents=!!c.branch&&(Number(c.talentPoints)||0)-spent>0;out.profile=out.talents;let chest=false;try{chest=!!engine.dailyChestSnapshot(c.id).available}catch(e){}let quest=false;try{quest=engine.dailySnapshot(c.id).quests.some(q=>q.complete&&!q.claimed)}catch(e){}out.map=chest||quest;const reached=Math.max(Number(c.progress?.highestEver)||0,Number(c.progress?.currentStage)||0),read=new Set(c.loreRead||[]);out.progress=((engine.balance?.lore?.entries)||[]).some(x=>reached>=(Number(x.unlock_stage)||0)&&!read.has(x.id))}catch(e){}return out},liraNameHero:()=>live()?.id||null,liraNameGet:()=>live()?.liraName||null,liraNameSet:v=>{if(trainingSession||towerFloorSession?.challengeOriginalEngine||!engine?.state?.account)return false;const hero=live();if(!hero)return false;hero.liraName={n:Math.max(0,Math.min(6,Number(v.n)||0)),gold:!!v.gold,paid:Math.max(0,Number(v.paid)||0)};try{save()}catch(e){}return true},grantDiamonds:n=>{if(trainingSession||towerFloorSession?.challengeOriginalEngine)return 0;const v=Math.max(0,Math.floor(Number(n)||0));if(!v||!engine?.state?.account)return 0;engine.state.account.diamonds=(Number(engine.state.account.diamonds)||0)+v;try{save();render()}catch(e){}return v},progress:()=>{const c=trainingSession?trainingSession.originalEngine.state.characters.find(hero=>hero.id===trainingSession.selectedId):towerFloorSession?.challengeOriginalEngine?towerFloorSession.challengeOriginalEngine.state.characters.find(hero=>hero.id===selectedId):live();return c?{level:Number(c.level)||1,highest:Math.max(Number(c.progress?.highestEver)||0,Math.max(0,(Number(c.progress?.currentStage)||1)-1)),current:Number(c.progress?.currentStage)||1}:{level:1,highest:0,current:1}},showMap:()=>{if(trainingSession)return finishTraining("abort");if(towerFloorSession&&!towerFloorSession.finishing)finishTowerFloor(false,{abort:true});stopBattleStatusLoop();clearPendingTurnTimer();if(battle)battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;battle=null;guildRaid=null;dailyBossSession=null;screen="map";render();save();},openProfileTab,canStartGuildRaid,startGuildRaid,startTowerFloor,inspect:()=>{if(trainingSession||towerFloorSession?.challengeOriginalEngine)return null;const c=live();return{screen,character:c?{id:c.id,name:c.name,classId:c.classId,branch:c.branch,level:Number(c.level)||1,currentStage:Number(c.progress?.currentStage)||1,hp:Number(c.run?.playerHp)||Number(c.hp)||0,maxHp:engine.maxHp(c),kills:Number(c.stats?.kills)||0,bossKills:Number(c.stats?.boss_kills)||0,liraRescueOutcome:c.run?.liraRescueOutcome?{...c.run.liraRescueOutcome}:null,liraRouteReceipts:(Array.isArray(c.liraRouteReceipts)?c.liraRouteReceipts:[]).slice(-40).map(r=>({...r}))}:null,battle:battle?{cardsPlayedThisTurn:Number(battle.cardsPlayedThisTurn)||0,guildRaid:!!guildRaid,stage:Number(battle.stage)||0,prisonerRescue:!!battle.prisonerRescue}:null};}};
+ window.TowerboundReworkUI={guideContext,discoveryIconHtml,itemBagTitle,openCommunityArena:()=>{if(!live()||screen==="battle"||trainingSession||towerFloorSession?.challengeOriginalEngine)return false;const tournament=arenaTournamentUI();if(!tournament)return false;communityArenaReturn=true;activityScreen="pvp";tournament.open();render();return true;},isTraining:()=>!!(trainingSession||towerFloorSession?.challengeOriginalEngine),alerts:()=>{const out={profile:false,talents:false,map:false,progress:false};if(trainingSession||towerFloorSession?.challengeOriginalEngine)return out;try{const c=live();if(!c)return out;const spent=Object.values(c.talents||{}).reduce((t,v)=>t+(Number(v)||0),0);out.talents=!!c.branch&&(Number(c.talentPoints)||0)-spent>0;out.profile=out.talents;let chest=false;try{chest=!!engine.dailyChestSnapshot(c.id).available}catch(e){}let quest=false;try{quest=engine.dailySnapshot(c.id).quests.some(q=>q.complete&&!q.claimed)}catch(e){}out.map=chest||quest;const reached=Math.max(Number(c.progress?.highestEver)||0,Number(c.progress?.currentStage)||0),read=new Set(c.loreRead||[]);out.progress=((engine.balance?.lore?.entries)||[]).some(x=>reached>=(Number(x.unlock_stage)||0)&&!read.has(x.id))}catch(e){}return out},liraNameHero:()=>live()?.id||null,liraNameGet:()=>live()?.liraName||null,liraNameSet:commitLiraName,grantDiamonds:n=>{if(trainingSession||towerFloorSession?.challengeOriginalEngine)return 0;const v=Math.max(0,Math.floor(Number(n)||0));if(!v||!engine?.state?.account)return 0;engine.state.account.diamonds=(Number(engine.state.account.diamonds)||0)+v;try{save();render()}catch(e){}return v},progress:()=>{const c=trainingSession?trainingSession.originalEngine.state.characters.find(hero=>hero.id===trainingSession.selectedId):towerFloorSession?.challengeOriginalEngine?towerFloorSession.challengeOriginalEngine.state.characters.find(hero=>hero.id===selectedId):live();return c?{level:Number(c.level)||1,highest:Math.max(Number(c.progress?.highestEver)||0,Math.max(0,(Number(c.progress?.currentStage)||1)-1)),current:Number(c.progress?.currentStage)||1}:{level:1,highest:0,current:1}},showMap:()=>{if(trainingSession)return finishTraining("abort");if(towerFloorSession&&!towerFloorSession.finishing)finishTowerFloor(false,{abort:true});stopBattleStatusLoop();clearPendingTurnTimer();if(battle)battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;battle=null;guildRaid=null;dailyBossSession=null;screen="map";render();save();},openProfileTab,canStartGuildRaid,startGuildRaid,startTowerFloor,inspect:()=>{if(trainingSession||towerFloorSession?.challengeOriginalEngine)return null;const c=live();return{screen,character:c?{id:c.id,name:c.name,classId:c.classId,branch:c.branch,level:Number(c.level)||1,currentStage:Number(c.progress?.currentStage)||1,hp:Number(c.run?.playerHp)||Number(c.hp)||0,maxHp:engine.maxHp(c),kills:Number(c.stats?.kills)||0,bossKills:Number(c.stats?.boss_kills)||0,liraRescueOutcome:c.run?.liraRescueOutcome?{...c.run.liraRescueOutcome}:null,liraRouteReceipts:(Array.isArray(c.liraRouteReceipts)?c.liraRouteReceipts:[]).slice(-40).map(r=>({...r}))}:null,battle:battle?{cardsPlayedThisTurn:Number(battle.cardsPlayedThisTurn)||0,guildRaid:!!guildRaid,stage:Number(battle.stage)||0,prisonerRescue:!!battle.prisonerRescue}:null};}};
  if(window.__TB_BALANCE_TEST_MODE){
   const balanceSnapshot=()=>{const c=live();return JSON.parse(JSON.stringify({screen,selectedStage,character:c||null,battle:battle||null,postBattleSummary:postBattleSummary||null}));};
   const allocateBalanceTalents=()=>{
