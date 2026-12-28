@@ -2585,7 +2585,7 @@
      if(resourceProducer(card))resourceSpent.add(card);if(card.exhaust||card.upgradedExhaust||!durableCombatCard(card))exhaust.push(card);else discard.push(card);
      history.push(resolvedCombo.kind);if(combo?.list?.length){for(const key of combo.once)usedCombos[key]=true;synergyProcs++;}
      const attack=isAttack(effects);
-     const isMagic=!!effects.magic||card.type==="spell"||["fire","ice","dark","lightning","water","earth","arcane"].includes(String(effects.damageType||card.damageType||"").toLowerCase());
+     const isMagic=!!(card.id==="elemental_storm"||effects.magic||card.magic||card.type==="spell"||["fire","ice","dark","lightning","water","earth","arcane"].includes(String(effects.damageType||card.damageType||"").toLowerCase()));
      let classFlat=character.classId==="destroyer"?Math.max(0,Number(character.rage)||0):0,classMultiplier=1;
      if(character.classId==="bishop"&&attack){classFlat+=Math.max(0,Number(character.faith)||0)*bishopFaithDamagePerPoint(character,stage);character.faith=0;}
      if(character.classId==="assassin"&&attack&&Number(character.combo)>0){classMultiplier*=1+Math.min(3,Number(character.combo)||0)*.5;character.combo=0;}
@@ -2599,7 +2599,12 @@
      const specializationCard=!!character.branch&&(card.branchId===character.branch||card.specializationId===character.branch);
      const specializationDamage=specializationCard?Math.max(0,Number(stats.specializationDamage)||0):0;
      const specializationPower=specializationCard?Math.max(0,Number(stats.specializationPower)||0):0;
-     const rawFor=base=>attack&&base>0?Math.max(0,Math.round((base+classFlat+battleStrength+nextAttackDamage+(isMagic?spellPowerBonus:0))*(1+Math.max(0,Number(stats.attack)||0)/100)*Math.max(.1,Number(stats.damageMultiplier)||1)*(1+specializationDamage)*(1+specializationPower)*classMultiplier)):0,comboScale=1+(Number(combo?.damageBonus)||0),singleRaw=Math.round(rawFor(singleBase)*comboScale),areaRaw=rawFor(areaBase);if(attack)nextAttackDamage=0;
+     // The live card resolver adds weapon refinement to every actual attack,
+     // treats spell power/magic equipment as percentage scaling, and honors
+     // guild magic buffs. Auto replay previously silently dropped these stats
+     // (and incorrectly treated spell power as flat base damage).
+     const weaponRefine=Math.max(0,Number((character.gear||[]).find(item=>item&&(item.slot==="weapon"||item.slot===0))?.refine)||0),spellPower=isMagic?Math.max(0,Number(spellPowerBonus)||0):0,magicEquipment=isMagic&&!character.run.dailyChallengeActive?Math.max(0,Number(stats.magicDamage)||0):0,guildMagic=isMagic?1+Math.max(0,Number(character.guildBuffs?.magic_attack)||0)*.02:1;
+     const rawFor=base=>attack&&base>0?Math.max(0,Math.round((base+classFlat+battleStrength+nextAttackDamage+weaponRefine*2)*(1+(Math.max(0,Number(stats.attack)||0)+spellPower+magicEquipment)/100)*Math.max(.1,Number(stats.damageMultiplier)||1)*(1+specializationDamage)*(1+specializationPower)*classMultiplier*guildMagic)):0,comboScale=1+(Number(combo?.damageBonus)||0),singleRaw=Math.round(rawFor(singleBase)*comboScale),areaRaw=rawFor(areaBase);if(attack)nextAttackDamage=0;
      if(combo?.interrupt&&target.alive)target.stun=1;
 
      const type=effects.damageType||card.damageType||"physical";

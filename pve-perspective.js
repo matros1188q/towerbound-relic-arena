@@ -102,6 +102,14 @@ function silhouetteBounds(art){
  }catch(_){}
  if(silhouetteCache.size>=128)silhouetteCache.clear();silhouetteCache.set(key,result);return result;
 }
+// Uneven silhouettes can shift the foot anchor far off-center. Keep the
+// complete target HUD inside its own local hit cell, without moving the actor,
+// art, foot ring, or other targets. Local widths exclude animation transforms.
+function plateCenter(footX,actorWidth,plateWidth){
+ const width=Math.max(0,Number(actorWidth)||0),half=Math.min(width,Math.max(0,Number(plateWidth)||width))/2;
+ const inset=Math.min(1,Math.max(0,width/2-half)),min=half+inset,max=width-half-inset;
+ return Math.max(min,Math.min(max,Number.isFinite(footX)?footX:width/2));
+}
 function anchorEnemyPlate(actor){
  const plate=actor.querySelector('.tb-perspective-enemy-plate'),art=actor.querySelector('.new-enemy-img');if(!plate||!art)return;
  // Layout coordinates must not include the entrance/target animation's
@@ -114,7 +122,7 @@ function anchorEnemyPlate(actor){
   const x=art.offsetLeft+(width-w)/2,y=art.offsetTop+artHeight-h;
   const footX=x+w*bounds.footX,footY=y+h*bounds.maxY,headY=y+h*bounds.minY;
   actor.style.setProperty('--tb-foot-x',footX+'px');actor.style.setProperty('--tb-foot-y',footY+'px');actor.style.setProperty('--tb-ring-w',Math.max(23,Math.min(110,w*(bounds.maxX-bounds.minX)*.8))+'px');
-  setLayout(plate,{top:Math.max(0,headY-29)+'px',left:footX+'px'});
+  setLayout(plate,{top:Math.max(0,headY-29)+'px',left:plateCenter(footX,actor.offsetWidth,plate.offsetWidth)+'px'});
  };
  align();if(!art.complete)art.addEventListener('load',align,{once:true});actor.ownerDocument.defaultView?.requestAnimationFrame(align);
 }
@@ -173,5 +181,5 @@ function mount(arena,b,location){
  if(selected&&top){const details=el(d,'tb-reference-target-detail','details'),summary=d.createElement('summary');summary.textContent='Подробнее о цели';details.append(summary);const panel=el(d,'tb-reference-target-content');for(const selector of ['.new-enemy-threat','.new-enemy-tactic','.new-enemy-countdown','.tb-boss-phase','.tb-boss-break-meter','.new-enemy-statuses','.tb-announced-card']){const node=selected.querySelector(selector);if(node&&node.textContent.trim())panel.append(node.cloneNode(true));}const actual=selected.querySelector('.new-enemy-intent');if(actual){const p=d.createElement('p');p.textContent=actual.getAttribute('aria-label')||actual.textContent;panel.prepend(p);}details.append(panel);top.append(details);}
  resetPreview(arena,b?.enemies?.find(x=>x.index===b.targetIndex&&x.alive&&x.hp>0));return true;
 }
-return Object.freeze({APPROVED,SPECIALIZED,rearArt,active,formation,slotBox,intentArt,mount,preview,resetPreview});
+return Object.freeze({APPROVED,SPECIALIZED,rearArt,active,formation,slotBox,plateCenter,intentArt,mount,preview,resetPreview});
 });

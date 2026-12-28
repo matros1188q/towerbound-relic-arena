@@ -1,0 +1,17 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),Module=require('node:module');
+const root=path.resolve(__dirname,'..'),filename=root+'/rpg-rework-v2.js',src=fs.readFileSync(filename,'utf8'),ui=fs.readFileSync(root+'/rpg-rework-ui.js','utf8'),C=require(root+'/supabase/functions/towerbound-arena-v1/catalog.json'),balance=require(root+'/configs/balance/bundle.json').configs;
+const section=(a,b)=>{const i=ui.indexOf(a),j=ui.indexOf(b,i+a.length);assert(i>=0&&j>i);return ui.slice(i,j);};
+const raw=vm.runInNewContext(section('function positionCardMultiplier(position,magic)','function ',)+'\n'+section('function rawCardHit(base,context,state,critical)','function cardHitContext')+'\nrawCardHit');
+const marker='if(attack)nextAttackDamage=0;';assert.equal(src.split(marker).length,2);
+const formula=src.replace(marker,'globalThis.__tbAutoParityTrace({cardId:card.id,base:singleBase,raw:singleRaw,attack,isMagic,classFlat,battleStrength,classMultiplier,stats,spellPowerBonus,nextAttackDamage,comboScale,refine:Number((character.gear||[]).find(item=>item&&(item.slot==="weapon"||item.slot===0))?.refine)||0,guildMagic:1+Math.max(0,Number(character.guildBuffs?.magic_attack)||0)*.02});'+marker);
+const mod=new Module(filename,module);mod.filename=filename;mod.paths=Module._nodeModulePaths(path.dirname(filename));let trace=[],outcomes=[];globalThis.__tbAutoParityTrace=x=>trace.push(x);globalThis.TowerboundCards={database:C};try{
+ mod._compile(formula,filename);
+ for(const [classId,id,traceIndex,stage] of [['assassin','strike',0,1],['elemental','elemental_chain',0,1],['elemental','gear_staff_bolt',1,91]]){
+  const e=mod.exports.createEngine(structuredClone(balance),{random:()=>.9,now:()=>1700000000000});e.createCharacter('Auto QA',classId);const c=e.state.characters[0];c.progress.highestEver=stage+10;c.progress.currentStage=stage;c.run.active=true;
+  c.gear[0]={id:'qa-refined-weapon',slot:'weapon',type:'equipment',name:'QA',classId,itemLevel:1,rarity:'Редкая',stats:{attack:5,spellPower:50},refine:10,sockets:[],installedGems:[]};c.guildBuffs={magic_attack:3};c.run.playerHp=e.maxHp(c);c.deck=Array.from({length:5},(_,i)=>({...structuredClone(C[id]),instanceId:id+'-'+i}));c.hand=[];c.discard=[];c.exhaustPile=[];c.energy=c.currentEnergy=3;trace=[];e.autoBattle(c.id,{maxStages:1});const r=trace[traceIndex];assert(r&&r.attack&&r.refine===10);if(r.isMagic)assert(r.stats.magicDamage>0);if(traceIndex===1)assert.ok(r.spellPowerBonus>0,'prior real staff cast must contribute accumulated spell power');
+  const ctx={attackCard:r.attack,magicCard:r.isMagic,campaign:true,weaponRefine:r.refine,classFlat:r.classFlat+r.battleStrength,classMultiplier:r.classMultiplier,stats:r.stats,scale:Math.max(.1,r.stats.damageMultiplier||1),weakScale:1,furyScale:1,guildMagic:r.isMagic?r.guildMagic:1,guildCrit:1};const state={cardSpellPower:r.spellPowerBonus,nextAttackDamageBonus:r.nextAttackDamage};
+  const expected=Math.round(raw(r.base,ctx,state,false)*r.comboScale);console.log(JSON.stringify({classId,id,raw:r.raw,expected,refine:r.refine,magic:r.stats.magicDamage,spellPower:r.spellPowerBonus,attack:r.stats.attack}));outcomes.push({classId,id,raw:r.raw,expected});
+ }
+ assert.deepEqual(outcomes.map(x=>x.raw),outcomes.map(x=>x.expected),'automatic raw damage must match actual manual UI weapon refinement, accumulated spell power and magic gear/guild formula');
+}finally{delete globalThis.__tbAutoParityTrace;delete globalThis.TowerboundCards;}

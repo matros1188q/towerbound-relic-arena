@@ -28,6 +28,10 @@ assert.deepEqual(P.formation([{index:0,type:'normal'}]),{main:0,slots:{0:'main'}
 assert.deepEqual(P.formation([{index:0,type:'normal'},{index:1,type:'elite'}]),{main:1,slots:{0:'right',1:'main'},count:2});
 assert.ok(parseFloat(P.slotBox('main',3).height)>parseFloat(P.slotBox('left',3).height),'primary enemy is larger in a trio');
 assert.ok(parseFloat(P.slotBox('main',3).height)>parseFloat(P.slotBox('right',3).height),'primary enemy is larger than both summons');
+assert.equal(P.plateCenter(76,128,110),72,'right-shifted silhouette cannot push the bar outside the cell');
+assert.equal(P.plateCenter(35,128,110),56,'left-shifted silhouette cannot push the bar into another cell');
+assert.equal(P.plateCenter(64,128,110),64,'already centered HUD preserves approved alignment');
+assert.equal(P.plateCenter(80,100,100),50,'full-width HUD centers even on a narrow hit cell');
 assert.equal(P.slotBox('left-high',5).top,P.slotBox('right-high',5).top);
 assert.equal(P.slotBox('left',5).top,P.slotBox('right',5).top);
 for(let count=6;count<=12;count++){const f=P.formation(Array.from({length:count},(_,index)=>({index,type:'normal'}))),boxes=Object.values(f.slots).map(slot=>P.slotBox(slot,count));assert.equal(new Set(boxes.map(b=>b.left+'|'+b.top)).size,count,'unique slot for each actor at count '+count);}

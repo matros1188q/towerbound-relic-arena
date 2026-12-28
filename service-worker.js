@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1837';
+const CACHE = 'towerbound-v1840';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -364,9 +364,9 @@ const SHELL = [
   './sheet-assets-v4.css?v=6',
   './animations-v1.css?v=13',
   './animations-v1.js?v=1689',
-  './lira-name.js?v=1772',
+  './lira-name.js?v=1838',
   './wayfinder.css?v=1797',
-  './alert-badges.js?v=1797',
+  './alert-badges.js?v=1839',
   './lira-companion.js?v=1832',
   './assets/companions/lira/lira-main.svg',
   './assets/companions/lira/lira-smirk.svg',
@@ -421,7 +421,7 @@ const SHELL = [
   './aaa-menu-standard.js?v=1707',
   './aaa-menu-standard.css?v=1707',
 
-  './rpg-rework-v2.js?v=1826',
+  './rpg-rework-v2.js?v=1840',
   './towerbound-diagnostics.js?v=1',
   './utils.js?v=1704',
   './styles.css?v=1171',
@@ -774,7 +774,7 @@ const SHELL = [
   './pve-world-art.js?v=1754-fam3',
   './pve-world-art.css?v=1755',
   './chronicle-shop-art.css?v=1757',
-  './pve-perspective.js?v=1837',
+  './pve-perspective.js?v=1840',
   './mob-motion.js?v=1812',
   './mob-motion.css?v=1812',
   './boss-motion.js?v=1816',
@@ -841,7 +841,7 @@ const SHELL = [
   './assets/audio/gameplay/enemy-sfx-resolver.js?v=1754',
   './aaa-tower-ambience.js?v=1754',
   './aaa-gameplay-sfx.js?v=1754',
-  './rpg-rework-ui.js?v=1834',
+  './rpg-rework-ui.js?v=1838',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',
@@ -882,7 +882,7 @@ const SHELL = [
   './towerbound-cloud.js?v=1836',
   './towerbound-online.js?v=1790',
   './towerbound-guild.css?v=8',
-  './towerbound-guild.js?v=1830',
+  './towerbound-guild.js?v=1839',
   './towerbound-chat.css?v=4',
   './towerbound-chat.js?v=1797',
   './configs/talents_tree.json',
