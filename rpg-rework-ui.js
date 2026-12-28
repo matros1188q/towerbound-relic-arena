@@ -694,6 +694,7 @@ function enforceReadableText(){
 }
  function render(){try{
   const fallen=live();
+  if(document.body?.dataset)document.body.dataset.look=engine?.state?.account?.activeLook||"classic";
   if(screen==="death"&&fallen?.run&&typeof fallen.run.rebirthOffer!=="boolean"&&autoReplayDead(fallen)){
    rebirthPage=false;rebirthChoice=null;engine.prepareRebirth(fallen.id);save();
   }
@@ -1328,12 +1329,12 @@ function captureTemporaryCombat(c){
    if(portalPlanMatches(portal,portalChallengePlan(c,map,node)))renderExpeditionMap();
   }
  }
- function startShortExpedition(){
+ function startShortExpedition(vault=null){
   const c=live();if(!canStartTraining()||!c)return false;
   const pool=Object.values(CARD_DATABASE).filter(card=>card&&card.id&&(card.classId===c.classId||card.class_id===c.classId)&&!card.status&&!card.curse&&Number(card.cost)>=0);
   const picks=[];for(let i=0;i<4&&pool.length;i++){const j=Math.floor(nativeRandom()*pool.length);picks.push(pool.splice(j,1)[0].id);}
   const base=Math.max(1,Math.min(246,Number(c.progress?.highestEver)||1));
-  return startTraining("normal",base,{short:{round:1,total:5,base,picks,hp:null}});
+  return startTraining("normal",base,{short:{round:1,total:vault?3:5,base,picks,hp:null,vault}});
  }
  function startTraining(kind,floor,options={}){
   const portal=options.portal||null,rematch=options.rematch||null,challenge=options.challenge||null;if(challenge&&(options.short||portal||rematch||kind!=="normal"||floor!==1))return false;
@@ -1359,6 +1360,7 @@ function captureTemporaryCombat(c){
    // No saved expedition, daily/seasonal attempt, checkpoint, or potion cooldown in this practice fight.
    c.run={active:true,id:"training",stage:null,experience:0,foundItemIds:[],playerHp:engine.maxHp(c),lastPotionStage:null,speed2:false,difficulty:c.difficulty||balance.difficulty.default,buffs:{}};
    if(session.short){
+    if(session.short.vault)c.potionBelt=[];
     c.bag=(c.bag||[]).filter(item=>item.type!=="healing_potion");
     const deckIds=["strike","strike","strike","strike","defend","defend","defend","defend","dash",...session.short.picks];
     c.deck=deckIds.map(createCardInstance).filter(Boolean);c.hand=[];c.discard=[];c.exhaustPile=[];c.cardDeckVersion=3;
@@ -1368,6 +1370,12 @@ function captureTemporaryCombat(c){
    const plan=engine.beginStage(c.id,floor),template=JSON.parse(JSON.stringify((rematch?plan.mobs?.find(mob=>mob.type==="boss"):plan.mobs?.[0])||{}));
    const mob={...template,index:0,type:kind,role:kind==="boss"?"boss":"normal",name:rematch?rematch.bossName:portal?"Эхо Разлома":kind==="boss"?"Тренировочный босс":kind==="elite"?"Тренировочная элита":"Тренировочный противник"};
    delete mob.tactic;delete mob.champion;delete mob.trialHpMultiplier;delete mob.trialDamageMultiplier;
+   if(session.short?.vault){
+    const v=session.short.vault;
+    mob.name=v.name+" · "+["Страж","Смотритель","Владыка"][session.short.round-1];
+    if(v.key==="veil")mob.trialHpMultiplier=1.18;
+    if(v.key==="ember")mob.trialDamageMultiplier=1.12;
+   }
    if(rematch){mob.trialHpMultiplier=rematch.hpMultiplier;mob.trialDamageMultiplier=rematch.damageMultiplier;}
    if(kind==="elite")mob.mechanic=template.mechanic||balance.map.elite_mechanics?.[0]||null;else mob.mechanic=null;
    c.run.stage={...c.run.stage,mobs:[mob],count:1,boss:kind==="boss",killedIndices:[],enemyIndex:0,targetIndex:0,temporaryEncounterType:"training"};
@@ -1375,6 +1383,9 @@ function captureTemporaryCombat(c){
    battle={characterId:c.id,stage:floor,count:1,training:true,ancientSetPieces:Math.max(0,Math.min(4,Number(c.run.stage.relicSetPieces)||0)),enemies:null,targetIndex:0,enemy:null,enemyHp:0,enemyMax:0,shield:0,actor:{type:"player",id:"player",name:c.name},isPlayerTurn:true,playerTurnCount:0,round:1,cardsPlayedThisTurn:0,cardBlock:0,busy:false,paused:false,isCardAnimating:false,enemyQueueToken:0,enemyQueueState:null,actionDamageLedger:{},combatLog:[],comboProgress:{},bossDeadlineTurns:null};
    if(challenge){c.deck=challenge.deck.map(createCardInstance);c.hand=[];c.discard=[];c.exhaustPile=[];c.cardDeckVersion=3;c.energy=3;c.currentEnergy=3;drawCards(5);}else{resetCardBattle(c);prepareEquipmentEnergyForBattle(c);drawCards(5);}
    loadBattleEnemy();
+   if(session.short?.vault?.key==="frost"){
+    battle.shield=battle.enemies[0].shield=Math.ceil(battle.enemies[0].maxHp*.12);
+   }
    if(challenge){const enemy=battle.enemies[0];enemy.maxHp=enemy.hp=challenge.hp;battle.enemyMax=battle.enemyHp=challenge.hp;enemy.trialHpMultiplier=1;const base=engine.getEnemyStats(c.id,floor,enemy);enemy.trialDamageMultiplier=challenge.enemyDamage/Math.max(1,Number(base.damage)||1);c.run.stage.mobs[0].trialDamageMultiplier=enemy.trialDamageMultiplier;battle.enemyStats=engine.getEnemyStats(c.id,floor,enemy);planEnemyIntents();}
    if(!battle?.enemies?.length)throw new Error("Не удалось создать тренировочного противника");
    screen="battle";if(!challenge)applyRelicOpening(c);render();notify(challenge?challenge.title+" · победа за "+challenge.roundLimit+" ходов":session.short?"Экспедиция · бой "+session.short.round+" / "+session.short.total:rematch?"Реванш · +15% ОЗ и +10% урона босса":portal?"ЭХО РАЗЛОМА · 3 раунда, без наград и изменений героя":"Тренировка · без наград и изменений героя");return true;
@@ -1397,8 +1408,13 @@ function captureTemporaryCombat(c){
   if(session.short&&!options.silent){
    if(result==="win"&&session.short.round<session.short.total&&shortHp>0){
     const next={...session.short,round:session.short.round+1,hp:shortHp};
-    const kind=next.round===next.total?"boss":next.round>=3?"elite":"normal";
+    const kind=next.round===next.total?"boss":next.round>=(next.vault?2:3)?"elite":"normal";
     if(startTraining(kind,next.base+next.round-1,{short:next}))return true;
+   }
+   if(session.short.vault){
+    const v=session.short.vault,won=result==="win"&&session.short.round===3;
+    if(won)window.TowerEvents.unlock(engine.state.account,v.key,save);
+    renderTrainingReturn();notify(won?"Подземелье пройдено · "+window.TowerEvents.skins[v.key]:"Подземелье покинуто · герой восстановлен");return true;
    }
    renderTrainingReturn();notify(result==="win"&&session.short.round===session.short.total?"Экспедиция завершена · 5 побед, герой не изменён":"Экспедиция завершена · прогресс героя не изменён");return true;
   }
@@ -3666,6 +3682,26 @@ function beginStage(){
    case "delete-hero-open":case "delete-hero-cancel":case "delete-hero-confirm":break;// handled above, before the switch
    case "training-open":openTrainingSetup();break;
    case "ranked-weekly":openRankedWeekly();break;
+   case "world-siege":{
+    if(live()&&!battle&&!trainingSession)window.TowerEvents.siege(live().id,engine.state.account,save);
+    break;
+   }
+   case "world-vault":{
+    if(!startShortExpedition(window.TowerEvents.vault(tacticalWeek())))notify("Заверши текущий бой и забери награды");
+    break;
+   }
+   case "world-look":{
+    const key=t.dataset.look,a=engine.state.account;
+    if(!battle&&!trainingSession&&Object.hasOwn(window.TowerEvents.skins,key)&&(key==="classic"||a.eventLooks?.[key])){
+     a.activeLook=key;save();document.body.dataset.look=key;
+     for(const button of root.querySelectorAll("[data-look][data-action=world-look]")){
+      button.disabled=button.dataset.look===key||!(button.dataset.look==="classic"||a.eventLooks?.[button.dataset.look]);
+      button.setAttribute("aria-pressed",String(button.dataset.look===key));
+      button.textContent=(button.dataset.look===key?"✓ ":"")+button.textContent.replace(/^✓ /,"");
+     }
+    }
+    break;
+   }
    case "tactical-weekly":startTactical("weekly");break;
    case "tactical-puzzle-1":startTactical("puzzle-1");break;
    case "tactical-puzzle-2":startTactical("puzzle-2");break;
@@ -5658,7 +5694,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
    '<div class="tb-bottom-strip"><span>Прогресс героя сохраняется между забегами</span><span>'+(c.heroic?"ГЕРОИЧЕСКИЙ РЕЖИМ":"ОБЫЧНЫЙ РЕЖИМ")+'</span></div></div></details>';
   return header()+
    '<section class="tb-map-screen tb-home-reference-screen tb-map-gates-page">'+
-    topIdentity+sceneMarkup+prestartMarkup+quickActions+'<button type="button" data-way-launch>Путеводитель</button><details class="tb-system-card tb-challenges"><summary>Испытания и задачи</summary>'+tacticalMarkup()+'</details>'+moreMarkup.replace('<button type="button" data-action="open-daily-boss">ДНЕВНОЙ БОСС</button>','')+
+    topIdentity+sceneMarkup+prestartMarkup+quickActions+'<button type="button" data-way-launch>Путеводитель</button><details class="tb-system-card tb-challenges"><summary>Испытания и задачи</summary>'+(window.TowerEvents?.markup(engine.state.account,tacticalWeek())||"")+tacticalMarkup()+'</details>'+moreMarkup.replace('<button type="button" data-action="open-daily-boss">ДНЕВНОЙ БОСС</button>','')+
     '<div class="tb-map-layout tb-map-layout-legacy" hidden style="display:none!important" aria-hidden="true"><div class="tb-map-scroll"><div class="tb-map-grid">'+nodes+'</div></div></div>'+towerMapMarkup+
    '</section>';
  }

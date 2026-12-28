@@ -1,0 +1,19 @@
+.tb-events{display:grid;gap:10px;padding:14px;background:linear-gradient(145deg,#321d26,#130f17);border:1px solid #aa8559;border-radius:12px;color:#f5e1be;font:15px/1.45 system-ui;text-align:center;min-width:0;margin:12px 0}
+.tb-events :is(h2,h3,b,summary){font:700 19px/1.25 Georgia,serif;color:#ffdd9b;margin:0}
+.tb-events p{margin:4px 0;overflow-wrap:anywhere}
+.tb-events summary{cursor:pointer;padding:12px 0}
+.tb-events button,#tbRpg .tb-events button{width:100%;min-height:44px;height:auto;margin:3px 0;border:1px solid #bc925d;border-radius:8px;background:linear-gradient(#702225,#381019);color:#ffebc5;font:600 15px/1.35 system-ui;white-space:normal;padding:9px}
+.tb-events button:disabled,#tbRpg .tb-events button:disabled{background:#1b161d;color:#cbbda6;opacity:1}
+#tbRpg .tb-events button[aria-pressed=true]{border-color:#ffdc81;color:#ffe395;background:#2c3025}
+dialog.tb-siege:not([open]){display:none}
+dialog.tb-siege[open]{margin:auto;box-sizing:border-box;width:min(92vw,420px);max-height:86dvh;overflow:auto;overscroll-behavior:contain}
+.tb-siege::backdrop{background:#050308df}
+.tb-siege img{height:clamp(96px,23dvh,230px);width:100%;object-fit:contain;background:radial-gradient(ellipse,#ad604a66,transparent 70%)}
+.tb-siege progress{width:100%;accent-color:#c83835}
+.tb-siege>div{display:flex;gap:6px}
+body[data-look=eclipse]{--robe:#e6ac50;--degrees:35deg}
+body[data-look=frost]{--robe:#89dafa;--degrees:190deg}
+body[data-look=ember]{--robe:#ff5d38;--degrees:340deg}
+body[data-look=veil]{--robe:#bc77fa;--degrees:280deg}
+body[data-look]:not([data-look=classic]) #tbRpg :is(.tb-world-companion,.new-hero-stage-img,.tb-hall-creature){filter:sepia(.52) saturate(1.7) hue-rotate(var(--degrees,0deg)) drop-shadow(0 0 5px var(--robe))!important}
+body[data-look]:not([data-look=classic]) #tbRpg :is(.tb-battle-hero-portrait,[data-card-play],.tb-dk-detail-card){outline:1px solid var(--robe);outline-offset:-3px}
