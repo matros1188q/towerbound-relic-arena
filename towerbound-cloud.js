@@ -50,6 +50,15 @@ async function cloudRest(path,params,options,label,ms,fallback){
   throw error;
  }finally{clearTimeout(timeout);}
 }
+async function submitBugReport(payload){
+ const userId=session?.user?.id,generation=sessionGeneration;
+ if(!userId||!client)throw Object.assign(new Error('AUTH_REQUIRED'),{code:'AUTH_REQUIRED'});
+ const body={p_request_id:payload?.requestId,p_description:payload?.description,p_diagnostic:payload?.diagnostic,p_screenshot:payload?.screenshot??null};
+ const result=await cloudRest('rpc/tb_submit_bug_report_v1',{}, {method:'POST',body},'Отправка отчёта',20000,()=>client.rpc('tb_submit_bug_report_v1',body));
+ if(session?.user?.id!==userId||sessionGeneration!==generation)throw Object.assign(new Error('SESSION_CHANGED'),{code:'SESSION_CHANGED'});
+ if(result.error){const allowed=['TOO_MANY_REPORTS','INVALID_IMAGE','DESCRIPTION_REQUIRED','DESCRIPTION_TOO_LONG','INVALID_DIAGNOSTIC','INVALID_REQUEST','AUTH_REQUIRED'];const code=allowed.includes(result.error.message)?result.error.message:'REPORT_UNAVAILABLE';throw Object.assign(new Error(code),{code});}
+ return result.data;
+}
 function cloudSaveRow(fields,userId,label,ms){
  return cloudRest('player_saves',{select:fields,user_id:'eq.'+userId},{single:true},label,ms,()=>client.from('player_saves').select(fields).eq('user_id',userId).maybeSingle());
 }
@@ -903,5 +912,5 @@ else ensureAuthClient().catch(error=>{
  resolveCloudBootstrap({ready:false,reason:'sdk-unavailable'});
  window.dispatchEvent(new Event('towerbound-cloud-ready'));
 });
-window.TowerboundCloudReady=cloudBootstrap;window.TowerboundCloud={get configured(){return !!client;},get signedIn(){return !!session;},get savesReady(){return savesReady;},get revision(){return revision;},get client(){return client;},get session(){return session;},open,recoveryStatus:cloudRecoveryStatus,loadGame:trackedCloud(loadGame),refreshFromServer:trackedCloud(refreshFromServer),reloadAuthoritative:trackedCloud(reloadAuthoritative),saveGame:trackedCloud(saveGame),queueSave,flushSave:trackedCloud(flushSave),syncNow:trackedCloud(syncNow),retryLoad:async()=>{if(pendingConflict)throw new Error('SAVE_CONFLICT · Выбери источник прогресса');if(reconcilePending&&Date.now()<retryAfter)throw new Error('Облако ожидает подтверждения версии. Повтори позже. Локальный прогресс сохранён.');if(!session)throw new Error('Сначала войди в аккаунт');await onSession(session,true);if(!savesReady)throw new Error(lastCloudError||'Облачное сохранение не подтверждено');return true;},signIn:trackedCloud(signIn),signUp:trackedCloud(signUp),signOut:trackedCloud(signOut),status:()=>({...status,remoteHasCharacters,localBackup:localBackupSummary()}),inspectLocalBackup:localBackupSummary,restoreLocalBackup:trackedCloud(restoreLocalBackup),requireLogin:()=>showLoginGate(true)};
+window.TowerboundCloudReady=cloudBootstrap;window.TowerboundCloud={get configured(){return !!client;},get signedIn(){return !!session;},get savesReady(){return savesReady;},get revision(){return revision;},get client(){return client;},get session(){return session;},open,recoveryStatus:cloudRecoveryStatus,loadGame:trackedCloud(loadGame),refreshFromServer:trackedCloud(refreshFromServer),reloadAuthoritative:trackedCloud(reloadAuthoritative),saveGame:trackedCloud(saveGame),queueSave,submitBugReport:trackedCloud(submitBugReport),flushSave:trackedCloud(flushSave),syncNow:trackedCloud(syncNow),retryLoad:async()=>{if(pendingConflict)throw new Error('SAVE_CONFLICT · Выбери источник прогресса');if(reconcilePending&&Date.now()<retryAfter)throw new Error('Облако ожидает подтверждения версии. Повтори позже. Локальный прогресс сохранён.');if(!session)throw new Error('Сначала войди в аккаунт');await onSession(session,true);if(!savesReady)throw new Error(lastCloudError||'Облачное сохранение не подтверждено');return true;},signIn:trackedCloud(signIn),signUp:trackedCloud(signUp),signOut:trackedCloud(signOut),status:()=>({...status,remoteHasCharacters,localBackup:localBackupSummary()}),inspectLocalBackup:localBackupSummary,restoreLocalBackup:trackedCloud(restoreLocalBackup),requireLogin:()=>showLoginGate(true)};
 })();
