@@ -44,7 +44,7 @@ const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css'
    assert.match(await offer.innerText(),/без наград/);
    const snapshot=()=>page.evaluate(()=>{const E=window.TowerboundRework,c=E.state.characters[0];return {state:JSON.stringify(E.state),disk:localStorage.getItem('tb-rpg-v2'),hp:c.run.playerHp,silver:c.silver,receipts:c.liraRouteReceipts||[],status:window.TowerboundExpeditionMap.getNode(c.run.expeditionMap,c.run.expeditionMap.currentNodeId).status};});
    await dismissLira();const before=await snapshot();await tap(temp);await page.waitForFunction(()=>window.TowerboundReworkUI.isTraining());
-   assert.match(await page.locator('.new-round-label').innerText(),/ЭХО РАЗЛОМА.*1\/3/);
+   assert.match(await page.locator('.new-round-label').innerText(),/ЭХО(?: РАЗЛОМА)?\s*·?\s*1\/3/);
    assert.equal(await offer.count(),0);assert.deepEqual(await snapshot(),before,'actual state unchanged while inside');
    const exit=page.locator('[data-action=training-exit]');await tap(exit);await page.waitForFunction(()=>!window.TowerboundReworkUI.isTraining());
    await offer.waitFor();assert.deepEqual(await snapshot(),before,'return restores exact actual hero/map/save');assert.equal(await temp.isEnabled(),true);
@@ -52,7 +52,7 @@ const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css'
     await tap(offer.locator('[data-expedition-node-action=seal-portal]'));
     const result=page.locator('.tb-map-event-overlay[data-expedition-node-state=result]');await result.waitFor();assert.match(await result.innerText(),/Портал запечатан/);
     const after=await snapshot();assert.equal(after.status,'cleared');assert.equal(after.receipts.length,before.receipts.length+1);assert.equal(after.receipts.at(-1).outcome,'portal_sealed');assert.ok(after.silver>=before.silver+60&&after.silver<=before.silver+100);
-    await tap(result.locator('[data-expedition-node-action=continue]'));assert.ok(await page.locator('[data-expedition-node="'+fixture.successors[0]+'"]').isEnabled());
+    await tap(result.locator('[data-expedition-node-action=continue]'));assert.ok(await page.locator('[data-living-choice="'+fixture.successors[0]+'"]').isEnabled());
    }else{
     await tap(offer.locator('[data-expedition-node-action=destroy-portal]'));await page.waitForFunction(()=>!!window.TowerboundBalanceQA.snapshot().battle);
     assert.equal(await page.evaluate(()=>window.TowerboundReworkUI.isTraining()),false);
