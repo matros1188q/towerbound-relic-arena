@@ -178,7 +178,18 @@ function mount(arena,b,location){
  positionActors(enemies,form);
  for(const actor of enemies.querySelectorAll(':scope>.new-enemy-item'))anchorEnemyPlate(actor);
  const selected=enemies.querySelector('.new-enemy-item.selected'),top=arena.querySelector('.new-battle-top');
- if(selected&&top){const details=el(d,'tb-reference-target-detail','details'),summary=d.createElement('summary');summary.textContent='Подробнее о цели';details.append(summary);const panel=el(d,'tb-reference-target-content');for(const selector of ['.new-enemy-threat','.new-enemy-tactic','.new-enemy-countdown','.tb-boss-phase','.tb-boss-break-meter','.new-enemy-statuses','.tb-announced-card']){const node=selected.querySelector(selector);if(node&&node.textContent.trim())panel.append(node.cloneNode(true));}const actual=selected.querySelector('.new-enemy-intent');if(actual){const p=d.createElement('p');p.textContent=actual.getAttribute('aria-label')||actual.textContent;panel.prepend(p);}details.append(panel);top.append(details);}
+ if(selected&&top){const details=el(d,'tb-reference-target-detail','details'),summary=d.createElement('summary');summary.textContent='Подробнее о цели';details.append(summary);const panel=el(d,'tb-reference-target-content');for(const selector of ['.new-enemy-threat','.new-enemy-tactic','.new-enemy-countdown','.tb-boss-phase','.tb-boss-break-meter','.new-enemy-statuses','.tb-announced-card']){const node=selected.querySelector(selector);if(node&&node.textContent.trim()){
+   // The compact plate deliberately hides the old phase panel and shrinks the
+   // break meter. Those selectors also affect clones inside the disclosure.
+   // Render their actual full accessible descriptions as readable text here.
+   if(selector==='.tb-boss-phase'||selector==='.tb-boss-break-meter'){
+    const isPhase=selector==='.tb-boss-phase',receipt=el(d,isPhase?'tb-reference-boss-phase':'tb-reference-boss-break','p');
+    receipt.dataset.phase=node.dataset.phase||'1';
+    const copy=node.getAttribute('aria-label')||node.getAttribute('title')||node.textContent;
+    receipt.textContent=copy;
+    panel.append(receipt);
+   }else panel.append(node.cloneNode(true));
+  }}const actual=selected.querySelector('.new-enemy-intent');if(actual){const p=d.createElement('p');p.textContent=actual.getAttribute('aria-label')||actual.textContent;panel.prepend(p);}details.append(panel);top.append(details);}
  resetPreview(arena,b?.enemies?.find(x=>x.index===b.targetIndex&&x.alive&&x.hp>0));return true;
 }
 return Object.freeze({APPROVED,SPECIALIZED,rearArt,active,formation,slotBox,plateCenter,intentArt,mount,preview,resetPreview});
