@@ -132,7 +132,7 @@ body .tb-dk-extra-filters[open] .tb-dk-filter-grid{max-height:24dvh;overflow-y:a
 #tbRpg .tb-dk-search-controls{display:grid!important;grid-template-columns:minmax(0,1fr) 108px!important;align-items:center}
 #tbRpg .tb-dk-search-controls .tb-dk-search-row{grid-column:1;min-width:0!important}
 #tbRpg .tb-dk-search-controls .tb-dk-extra-filters{grid-column:2;min-width:0}
-#tbRpg .tb-dk-extra-filters summary{font:600 13px/1.3 system-ui!important;min-height:40px!important}
+#tbRpg .tb-dk-extra-filters summary{font:600 13px/1.3 system-ui!important;min-height:44px!important}
 #tbRpg .tb-dk-search-controls .tb-dk-extra-filters[open],#tbRpg .tb-dk-search-controls:has(details[open]) .tb-dk-search-row,#tbRpg .tb-dk-search-controls .tb-dk-results-row{grid-column:1/-1}
 #tbRpg .tb-dk-extra-filters:not([open])>:not(summary){display:none!important}
 #tbRpg .tb-dk-extra-filters[open] .tb-dk-type-row{margin-block:6px}
