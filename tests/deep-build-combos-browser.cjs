@@ -23,6 +23,7 @@ const hooks=` window.ritualNativeSetup=()=>{const A=window.TowerboundDeepBuilds,
   });
   await page.goto(origin+'/',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.TowerboundReworkUI&&window.TowerboundCloud);await page.evaluate(()=>window.dispatchEvent(new Event('towerbound-auth-change')));
   const recipe=await page.evaluate(()=>window.ritualNativeSetup());
+  const analysis=page.locator('details.tb-dk-analysis');await analysis.waitFor({state:'visible'});if(!await analysis.evaluate(e=>e.open))await analysis.locator(':scope > summary').tap();
   await page.locator('[data-deep-build=bleed] summary').tap();
   const panel=page.locator('[data-deep-build=bleed]');assert.match(await panel.innerText(),/готов/);assert.match(await panel.innerText(),/Пепельный волк/);
   assert.match(await panel.innerText(),/оба надеты/);
