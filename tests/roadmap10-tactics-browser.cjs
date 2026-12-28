@@ -24,30 +24,19 @@ const root=path.resolve(__dirname,'..'),mime={'.html':'text/html','.css':'text/c
    const live=await page.evaluate(()=>window.TowerboundBalanceQA.snapshot().battle);
    assert.ok(live.enemies.filter(e=>e.alive).every(e=>e.intent?.label&&Number.isFinite(e.intent.damage)));
    assert.ok(await page.locator('.new-enemy-intent').first().isVisible(),'Enemy intent is shown directly in the arena');
-   if(stage===3){
-    const guardian=live.enemies.find(enemy=>enemy.tactic==='guardian');
-    assert.ok(guardian,'stage 3 introduces allied guardian');
-    const badge=page.locator('.new-enemy-item[data-target="'+guardian.index+'"] .new-enemy-tactic');
-    assert.ok(await badge.isVisible(),'compact group reaction is visible on the actual portrait');
-    const box=await badge.boundingBox();assert.ok(box.height>0&&box.height<=30,'badge fits without expanding the fight');
-    assert.match(await badge.getAttribute('aria-label'),/Защитник/);
-   }
-   const badge=page.locator('.new-enemy-item>.new-enemy-tactic').first();
-   assert.ok(await badge.isVisible(),'existing tactic badge is shown on mobile');
-   assert.match(await badge.innerText(),/Оберег|Нет союзников/);
-   assert.match(await badge.getAttribute('aria-label'),/Защитник/);
-   const b=await badge.boundingBox(),parent=await badge.locator('..').boundingBox(),hud=await page.locator('.new-hero-side').boundingBox();
-   assert.ok(b.height>0&&b.height<=27&&b.y>=parent.y-1&&b.y+b.height<=hud.y+1,'compact badge stays in the enemy area, above command panel');
-   assert.equal(await badge.evaluate(e=>getComputedStyle(e).position),'absolute','badge must not change battlefield layout');
+   const guardian=live.enemies.find(enemy=>enemy.tactic==='guardian');assert.ok(guardian,'stage 3 guardian fixture');
+   const actor=page.locator('.new-enemy-item[data-target="'+guardian.index+'"]');await actor.tap();assert.equal(await actor.getAttribute('aria-pressed'),'true');
+   const source=await actor.locator('.new-enemy-tactic').getAttribute('aria-label');assert.match(source,/Защитник/);const summary=page.locator('.tb-reference-target-detail > summary');await summary.tap();const badge=page.locator('.tb-reference-target-content .tb-reference-tactic');
+   assert.ok(await badge.isVisible());assert.equal(await badge.innerText(),source);assert.match(source,/Оберег|Нет союзников/);const b=await badge.boundingBox(),panel=await page.locator('.tb-reference-target-content').boundingBox(),hud=await page.locator('.new-hero-side').boundingBox();assert.ok(b.height>0&&b.x>=panel.x&&b.x+b.width<=panel.x+panel.width+1&&panel.y+panel.height<=hud.y+1);await summary.tap();
    if(live.objective)assert.ok(await page.locator('.tb-fight-objective').isVisible());
    if(process.env.TB_LAYOUT_CAPTURE)await page.screenshot({path:process.env.TB_LAYOUT_CAPTURE+'-stage-'+stage+'.png'});
-   await page.locator('[data-action="open-tactics"]').click();
+   await page.locator('[data-action="open-tactics"]').tap();
    await page.locator('#tbTactics').waitFor();
-   await page.locator('#tbTactics [data-view="1"]').click();
+   await page.locator('#tbTactics [data-view="1"]').tap();
    assert.match(await page.locator('#tbTactics section').innerText(),/Защитник/);
    if(stage===3)assert.match(await page.locator('#tbTactics section').innerText(),/Защитник/);
-   await page.locator('#tbTactics [data-close]').click();
-   assert.equal(errors.length,0,errors.join('; '));
+   await page.locator('#tbTactics [data-close]').tap();
+   assert.equal(errors.length,0,errors.join('; '));console.log('NATIVE_GUARDIAN_DISCLOSURE_PASS',viewport);
    await page.close();
   }
  }finally{await browser?.close();server.close()}
