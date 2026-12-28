@@ -15,16 +15,16 @@ runNative({domain:'living-evolution',intercept,fixture:async({page,hero,dismiss,
  const safeTap=async(sel)=>{for(let i=0;i<3;i++){try{await tap(sel);return}catch(e){if(i===2||!String(e).includes("tb-lira"))throw e;await quiet()}}};
  await hero({classId:'assassin',branch:'bleed',level:52});const fixture=await page.evaluate(()=>__evoQA.floor());await quiet();
  phase('open actual new map, view live reconnaissance and sealed portal');
- await safeTap('#tbRpg .tb-v2[data-screen="map"] .tb-home-start-button');await page.locator('.tb-living-tower').waitFor();await quiet();
+ await safeTap('#tbRpg .tb-v2[data-screen="map"] .tb-gates-start[data-action="start"]');await page.locator('.tb-living-tower').waitFor();await quiet();
  const before=await read();assert(before.evolution);assert(before.choices.includes(fixture.id));assert.equal(before.mapId,'start');
- assert.match(await page.locator('.tb-lt-intelligence').textContent(),/РУНЫ.*0\/2.*ДАВЛЕНИЕ.*0\/3/);
+ assert.match(await page.locator('.tb-lt-rune-summary').textContent(),/РУНЫ.*0\/2.*ДАВЛЕНИЕ.*0\/3/);
  await safeTap('.tb-lt-card[data-living-choice="'+fixture.id+'"]');assert.equal((await read()).mapId,'start');
- assert.match(await page.locator('.tb-lt-intelligence').textContent(),/Разведка/);await screenshot('evolution-recon');
+ await safeTap('[data-living-panel="runes"]');assert.match(await page.locator('.tb-lt-intelligence[aria-label="Разведка и руны"]').textContent(),/Разведка/);await screenshot('evolution-recon');await safeTap('.tb-lt-page-back[data-living-panel="route"]');
  phase('settle actual portal action, receive real rune and conditional door');
  await safeTap('.tb-lt-enter');await page.locator('[data-expedition-node-action="seal-portal"]').waitFor();await safeTap('[data-expedition-node-action="seal-portal"]');
  await page.locator('[data-expedition-node-action="continue"]').waitFor();const real=await read();
  assert(real.silver>before.silver,'ordinary actual portal reward');assert.equal(real.evolution.runes.real,fixture.id);assert.equal(real.profile.rooms,1);assert.equal(real.view.branch.reason,'cross-world');assert.equal(real.view.branch.requiredWorld,'reflection');assert.equal(real.view.branch.available,false);assert(!real.choices.includes(real.view.branch.id));
- await safeTap('[data-expedition-node-action="continue"]');await page.locator('.tb-living-tower .tb-lt-intel-unlock').waitFor();assert.match(await page.locator('.tb-lt-intel-unlock').textContent(),/Перейди в отражение/);await screenshot('evolution-linked-door');
+ await safeTap('[data-expedition-node-action="continue"]');await safeTap('[data-living-panel="runes"]');await page.locator('.tb-living-tower .tb-lt-intel-unlock').waitFor();assert.match(await page.locator('.tb-lt-intel-unlock').textContent(),/Перейди в отражение/);await screenshot('evolution-linked-door');await safeTap('.tb-lt-page-back[data-living-panel="route"]');
  phase('change reality and enter the genuine replacement room');
  await safeTap('button[data-living-world="reflection"]');const mirror=await read();assert.equal(mirror.world,'reflection');assert(mirror.choices.includes(real.view.branch.id));assert.equal(mirror.mapId,real.mapId);
  await safeTap('.tb-lt-card[data-living-choice="'+real.view.branch.id+'"]');await screenshot('evolution-reflection-branch');await safeTap('.tb-lt-enter');await page.locator('[data-expedition-node-action="claim"]').waitFor();await safeTap('[data-expedition-node-action="claim"]');await page.locator('[data-expedition-node-action="continue"]').waitFor();
@@ -36,7 +36,7 @@ runNative({domain:'living-evolution',intercept,fixture:async({page,hero,dismiss,
   await page.evaluate(()=>TowerboundSaveManager.save(TowerboundRework.state));await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.__evoQA&&TowerboundRework?.state?.characters?.[0]?.run?.expeditionMap?.living?.evolution);
   const restored=await read();assert.deepEqual(restored.evolution,claimed.evolution);assert.deepEqual(restored.profile,claimed.profile);assert.equal(restored.xp,claimed.xp);assert.equal(restored.silver,claimed.silver);
-  await page.evaluate(()=>window.dispatchEvent(new Event('towerbound-auth-change')));await quiet();await safeTap('#tbRpg [data-action="play"]');await quiet();await safeTap('#tbRpg .tb-v2[data-screen="map"] .tb-home-start-button');await page.locator('.tb-living-tower').waitFor();assert.deepEqual((await read()).evolution,claimed.evolution);assert(!((await read()).choices.includes(real.view.branch.id)));
+  await page.evaluate(()=>window.dispatchEvent(new Event('towerbound-auth-change')));await quiet();await safeTap('#tbRpg [data-action="play"]');await quiet();await safeTap('#tbRpg .tb-v2[data-screen="map"] .tb-gates-start[data-action="start"]');await page.locator('.tb-living-tower').waitFor();assert.deepEqual((await read()).evolution,claimed.evolution);assert(!((await read()).choices.includes(real.view.branch.id)));
  }
  console.log('EVOLUTION_BROWSER_PASS' ,JSON.stringify({before:before.view,after:claimed.view}));
 }});
