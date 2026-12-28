@@ -159,25 +159,26 @@ function go(id,selector){
 }
 function remoteUpdate(){
  const cloud=W.TowerboundCloud,uid=cloud?.session?.user?.id||'';
- if(actor!==uid){actor=uid;epoch++;remote={};pending=false;nextFetch=0}
+ const hero=ui()?.guideContext?.()?.id,identity=uid+'|'+hero;
+ if(actor!==identity){actor=identity;epoch++;remote={};pending=false;nextFetch=0}
  if(!uid||!cloud.signedIn||!cloud.client||navigator.onLine===false||pending||Date.now()<nextFetch)return;
  const token=epoch;
  pending=true;nextFetch=Date.now()+60000;
  const read=async(name,args={})=>{const r=await cloud.client.rpc(name,args);if(r.error)throw r.error;return r.data};
  Promise.allSettled([read('tb_friend_requests_list').then(data=>{if(token===epoch)remote.requests=data?.incoming?.length||0}),
  (async()=>{
-  const snap=await read('tb_guild_snapshot');
+  if(!hero)return;const snap=await read('tb_hero_guild_snapshot',{p_character_id:hero});
   if(token!==epoch)return;
   remote.guild=snap;remote.mine=null;
   if(snap?.member&&snap.guild?.id){
-   const data=await read('tb_guild_class_task_status',{p_expected_user:uid,p_expected_guild:snap.guild.id});
+   const data=await read('tb_hero_guild_class_task_status',{p_character_id:hero,p_expected_user:uid,p_expected_guild:snap.guild.id});
    if(token===epoch)remote.mine=data?.mine;
   }
  })()]).finally(()=>{if(token===epoch){pending=false;dirty()}})
 }
 function actions(ctx){
  const items=[],add=(id,title,selector)=>items.push({id,title,selector});
- const g=W.TowerboundCloud?.signedIn?(remote.guild??W.TowerboundGuild?.snapshot):null;
+ const g=W.TowerboundCloud?.signedIn?(W.TowerboundGuild?.snapshot??remote.guild):null;
  if(ctx.chest)add('rewards','Открыть сундук','[data-action="claim-reward"]');
  if(ctx.talents)add('talents','Распределить очки талантов');
  if(ctx.branchReady)add('stats','Выбрать специализацию');

@@ -9,17 +9,42 @@ const cloud=()=>window.TowerboundCloud,client=()=>cloud()?.client;
 function notify(m){window.TowerboundDialog.toast(L(m))}
 function errorText(e){
  const s=String(e?.message||e||'');
- const map={AUTH_REQUIRED:'Войди в игровой аккаунт.',ALREADY_IN_GUILD:'Ты уже состоишь в гильдии.',GUILD_NAME_LENGTH:'Название должно содержать от 3 до 24 символов.',GUILD_TAG_LENGTH:'Тег должен содержать от 2 до 5 символов.',GUILD_NOT_FOUND:'Гильдия не найдена или закрыта.',LEADER_CANNOT_LEAVE:'Глава не может покинуть гильдию. Передай руководство или распусти её.',LEADER_ONLY:'Это действие доступно только главе гильдии.',NOT_IN_GUILD:'Ты не состоишь в гильдии.',SILVER_RANGE:'За один раз можно внести от 1 000 до 100 000 серебра.',DIAMOND_RANGE:'За один раз можно внести от 5 до 100 алмазов.',DAILY_DEPOSIT_LIMIT:'Лимит 5 взносов этой валютой на сегодня исчерпан.',NOT_ENOUGH_SILVER:'Недостаточно серебра у персонажа.',NOT_ENOUGH_DIAMONDS:'Недостаточно алмазов на аккаунте.',TREASURY_NOT_ENOUGH:'В казне недостаточно средств для улучшения.',BUFF_MAX_LEVEL:'Этот баф уже достиг 5 уровня.',INVALID_BUFF:'Неизвестный баф.',MESSAGE_LENGTH:'Сообщение должно содержать от 1 до 500 символов.',CHAT_COOLDOWN:'Писать в чат можно раз в 5 секунд.',RAID_COOLDOWN:'Ты уже участвовал в рейде. Следующая попытка будет доступна через 60 минут.',BOSS_DEFEATED:'Гильдия уже победила босса на этой неделе.',RAID_WEEK_CLOSED:'Недельный рейд закрыт. Награды распределены, новый босс появится после сброса.',EXACTLY_THREE_CARDS_REQUIRED:'Для попытки нужно сыграть ровно 3 карты.',PLAYER_SAVE_NOT_FOUND:'Облачное сохранение игрока не найдено. Перезайди в игру.'};
+ const map={GUILD_HERO_SYNC:'Дождись сохранения героя в облаке и обнови гильдию.',AUTH_REQUIRED:'Войди в игровой аккаунт.',ALREADY_IN_GUILD:'Ты уже состоишь в гильдии.',GUILD_NAME_LENGTH:'Название должно содержать от 3 до 24 символов.',GUILD_TAG_LENGTH:'Тег должен содержать от 2 до 5 символов.',GUILD_NOT_FOUND:'Гильдия не найдена или закрыта.',LEADER_CANNOT_LEAVE:'Глава не может покинуть гильдию. Передай руководство или распусти её.',LEADER_ONLY:'Это действие доступно только главе гильдии.',NOT_IN_GUILD:'Ты не состоишь в гильдии.',SILVER_RANGE:'За один раз можно внести от 1 000 до 100 000 серебра.',DIAMOND_RANGE:'За один раз можно внести от 5 до 100 алмазов.',DAILY_DEPOSIT_LIMIT:'Лимит 5 взносов этой валютой на сегодня исчерпан.',NOT_ENOUGH_SILVER:'Недостаточно серебра у персонажа.',NOT_ENOUGH_DIAMONDS:'Недостаточно алмазов на аккаунте.',TREASURY_NOT_ENOUGH:'В казне недостаточно средств для улучшения.',BUFF_MAX_LEVEL:'Этот баф уже достиг 5 уровня.',INVALID_BUFF:'Неизвестный баф.',MESSAGE_LENGTH:'Сообщение должно содержать от 1 до 500 символов.',CHAT_COOLDOWN:'Писать в чат можно раз в 5 секунд.',RAID_COOLDOWN:'Ты уже участвовал в рейде. Следующая попытка будет доступна через 60 минут.',BOSS_DEFEATED:'Гильдия уже победила босса на этой неделе.',RAID_WEEK_CLOSED:'Недельный рейд закрыт. Награды распределены, новый босс появится после сброса.',EXACTLY_THREE_CARDS_REQUIRED:'Для попытки нужно сыграть ровно 3 карты.',PLAYER_SAVE_NOT_FOUND:'Облачное сохранение игрока не найдено. Перезайди в игру.'};
  for(const [k,v] of Object.entries(map))if(s.includes(k))return v;
  return s||'Не удалось выполнить действие.';
 }
-async function rpc(name,args={}){const c=client();if(!cloud()?.signedIn||!c)throw new Error('AUTH_REQUIRED');const {data,error}=await c.rpc(name,args);if(error)throw error;return data;}
-function activeCharacter(){const e=game||window.TowerboundRework;return e?.state?.characters?.find(c=>c.id===e.state.activeCharacterId)||e?.state?.characters?.[0]||null;}
+function activeCharacter(){const e=game||window.TowerboundRework;return e?.state?.characters?.find(c=>c.id===e.state.activeCharacterId)||null;}
+const identity=()=>[cloud()?.session?.user?.id,activeCharacter()?.id].join('|');
+let owner='',generation=0;
+function selectOwner(){
+ const key=identity();
+ if(key===owner)return false;
+ owner=key;generation++;clearTasks();snapshot=null;inside=false;view='directory';searchText='';
+ lastError='';nextLoadAt=0;loadFailureCount=0;loadTask=null;lastPresence=0;setRuntimeBuffs();
+ return true;
+}
+async function rpc(name,args={}){
+ const c=client(),id=activeCharacter()?.id,key=identity();
+ if(!cloud()?.signedIn||!c)throw new Error('AUTH_REQUIRED');
+ if(!id||!cloud()?.savesReady)throw Error('GUILD_HERO_SYNC');
+ const search=name==='tb_guild_search';
+ const send=()=>search?c.rpc(name,args):c.rpc(name.replace('tb_guild_','tb_hero_guild_'),{...args,p_character_id:id});
+ let response=await send();
+ if(key!==identity())throw Error('GUILD_HERO_SYNC');
+ if(response.error?.message?.includes('GUILD_HERO_SYNC')&&name==='tb_guild_snapshot'&&cloud()?.syncNow&&!window.TowerboundReworkUI?.inspect?.()?.battle){
+  await cloud().syncNow();
+  if(key!==identity())throw Error('GUILD_HERO_SYNC');
+  response=await send();
+ }
+ if(key!==identity())throw Error('GUILD_HERO_SYNC');
+ if(response.error)throw response.error;
+ return response.data;
+}
 // Weekly missions are opt-in and separate from raid damage, treasury and rewards.
 const classTasks={assassin:['Убийца','Победи 12 противников',12],bishop:['Епископ','Заверши 3 этажа',3],dragonkin:['Драконит','Победи 1 босса',1],destroyer:['Разрушитель','Победи 2 элитных противников',2],elemental:['Владыка стихий','Победи 10 обычных противников',10],duelist:['Дуэлянт','Заверши 3 столкновения без лечебного зелья',3],shaman:['Шаман','Победи 3 элитных противников или боссов',3]};
 const taskState={nonce:0,key:null,data:null,error:'',loading:false};
 function clearTasks(){taskState.nonce++;Object.assign(taskState,{key:null,data:null,error:'',loading:false});}
-function taskContext(){const uid=cloud()?.session?.user?.id,gid=snapshot?.member&&snapshot?.guild?.id,member=snapshot?.members?.find(m=>m.user_id===uid);return uid&&gid&&member?.joined_at?{uid,gid,since:member.joined_at,key:uid+'|'+gid+'|'+member.joined_at}:null;}
+function taskContext(){const uid=cloud()?.session?.user?.id,gid=snapshot?.member&&snapshot?.guild?.id,member=snapshot?.members?.find(m=>m.user_id===uid&&m.character_id===activeCharacter()?.id);return uid&&gid&&member?.joined_at?{uid,gid,since:member.joined_at,key:uid+'|'+gid+'|'+member.joined_at}:null;}
 function taskVisible(){return inside&&view==='tasks'&&$('#socPanel')?.dataset.tab==='guild'&&!document.hidden;}
 function ownTaskHero(ctx){try{if(!ctx||!cloud()?.savesReady||localStorage.getItem('tb-cloud-user-id')!==ctx.uid)return null;const c=activeCharacter(),e=game||window.TowerboundRework;return c?.id===e?.state?.activeCharacterId&&Object.hasOwn(classTasks,c.classId)?c:null;}catch(_){return null;}}
 function validTaskData(value){if(value?.verification!=='cloud_snapshot_not_anticheat'||typeof value.week_start!=='string')throw Error('TASK_STATUS_INVALID');const classes={};for(const id of Object.keys(classTasks)){const n=value.classes?.[id];classes[id]=Number.isSafeInteger(n)&&n>=0?n:0;}const r=value.mine;
@@ -60,17 +85,19 @@ async function syncServerRevision(){
  return revisionCheckTask;
 }
 async function load(checkRevision=true,force=false){
+ selectOwner();const epoch=generation;
+ if(!activeCharacter()||!cloud()?.savesReady)return null;
  if(!cloud()?.signedIn){snapshot=null;syncShortcut();setRuntimeBuffs();return null;}
  if(loadTask)return loadTask;
  if(!force&&Date.now()<nextLoadAt){if(snapshot)return snapshot;throw lastLoadError||new Error('Повторная загрузка гильдии временно отложена');}
  loadTask=(async()=>{try{
-  snapshot=await rpc('tb_guild_snapshot');
+  const next=await rpc('tb_guild_snapshot');if(epoch!==generation)return null;snapshot=next;
   syncShortcut();
-  if(snapshot?.member&&checkRevision)await syncServerRevision();
+  if(snapshot?.member&&checkRevision)await syncServerRevision();if(epoch!==generation)return null;
   setRuntimeBuffs();loadFailureCount=0;nextLoadAt=0;lastLoadError=null;lastError='';lastPresence=Date.now();
   return snapshot;
- }catch(error){loadFailureCount++;const delay=Math.min(120000,5000*Math.pow(2,Math.min(loadFailureCount-1,4)));nextLoadAt=Date.now()+delay;lastLoadError=error;lastPresence=Date.now();throw error;
- }finally{loadTask=null;}})();
+ }catch(error){if(epoch!==generation)return null;loadFailureCount++;const delay=Math.min(120000,5000*Math.pow(2,Math.min(loadFailureCount-1,4)));nextLoadAt=Date.now()+delay;lastLoadError=error;lastPresence=Date.now();throw error;
+ }finally{if(epoch===generation)loadTask=null;}})();
  return loadTask;
 }
 function fmt(n){return Math.max(0,Number(n)||0).toLocaleString(lang())}
@@ -88,8 +115,8 @@ function guildHall(){return '<figure class="tbct-guild-hall"><img class="tbct-sc
 function header(g){return '<div class="tbg-head tbct-guild-name'+(view==='boss'?' tbct-boss-banner':'')+'">'+guildShield()+'<div><h3 title="'+esc(g.name)+'"><span data-locale-raw>'+esc(g.name)+'</span> <small data-locale-raw>['+esc(g.tag)+']</small></h3><p>Глава · <span data-locale-raw>'+esc(snapshot.members?.find(m=>m.role==='leader')?.nickname||'—')+'</span></p></div></div>'}
 function setRuntimeBuffs(){
  const e=game||window.TowerboundRework,characters=Array.isArray(e?.state?.characters)?e.state.characters:[activeCharacter()].filter(Boolean);
- const buffs=snapshot?.member?(snapshot.buffs||{}):{},daily=snapshot?.member?(snapshot.daily_bonus||{}):{};
- for(const c of characters){if(!c)continue;try{Object.defineProperty(c,'guildBuffs',{value:{...buffs},writable:true,configurable:true,enumerable:false});Object.defineProperty(c,'guildDailyBonus',{value:{exp_bonus_percent:Number(daily.exp_bonus_percent)||0,drop_bonus_percent:Number(daily.drop_bonus_percent)||0},writable:true,configurable:true,enumerable:false});}catch(_){c.guildBuffs={...buffs};c.guildDailyBonus={...daily};}}
+ const memberId=snapshot?.member&&owner===identity()?activeCharacter()?.id:null;
+ for(const c of characters){if(!c)continue;const buffs=c.id===memberId?snapshot.buffs||{}:{},daily=c.id===memberId?snapshot.daily_bonus||{}:{};try{Object.defineProperty(c,'guildBuffs',{value:{...buffs},writable:true,configurable:true,enumerable:false});Object.defineProperty(c,'guildDailyBonus',{value:{exp_bonus_percent:Number(daily.exp_bonus_percent)||0,drop_bonus_percent:Number(daily.drop_bonus_percent)||0},writable:true,configurable:true,enumerable:false});}catch(_){c.guildBuffs={...buffs};c.guildDailyBonus={...daily};}}
 }
 function nav(){const items=[['members','Состав','members'],['chat','Чат','chat'],['treasury','Казна','treasury'],['overview','Обзор','overview'],['boss','Рейд','boss'],['buffs','Баффы','buffs'],['tasks','Задания','tasks']];const paths={members:'<circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><path d="M1 21v-4c0-4 12-4 12 0v4m-1-8c4-3 11-1 11 4v4"/>',chat:'<path d="M3 3h18v14h-9l-5 5v-5H3zM7 8h10M7 12h7"/>',treasury:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v5c0 4 16 4 16 0V5M4 10v5c0 4 16 4 16 0v-5M4 15v4c0 4 16 4 16 0v-4"/>',overview:'<path d="M3 22h18M5 22V10l7-7 7 7v12M9 22v-6h6v6"/>',boss:'<path d="m3 2 2 5 14 14 2-2L7 5zM21 2l-5 3L2 19l2 2L19 7zM14 16l6-6"/>',buffs:'<path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/>',tasks:'<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h6"/>'};return '<nav class="tbg-nav tbct-guild-nav" aria-label="Разделы гильдии">'+items.map(([id,label,icon])=>'<button type="button" data-guild="tab" data-tab="'+id+'" class="'+(view===id?'is-active':'')+(['members','chat','treasury'].includes(id)&&lang()==='ru-RU'?' tbct-art-ru':'')+'" aria-pressed="'+(view===id)+'">'+(id==='members'?tbgSprite('646 1000 190 114','tbct-guild-nav-art'):id==='chat'?tbgSprite('845 1000 190 114','tbct-guild-nav-art'):id==='treasury'?tbgSprite('1045 1000 195 114','tbct-guild-nav-art'):tbgPlate()+tbgSprite(({overview:'249 541 132 132',boss:'902 220 132 132',buffs:'260 174 130 130',tasks:'367 742 130 130'})[id],'tbct-guild-small-icon'))+'<span>'+label+'</span></button>').join('')+'</nav>'}
 function overview(){
@@ -114,7 +141,7 @@ function buffs(){
 }
 function boss(){
  const b=snapshot.boss||{},hp=Math.max(0,Number(b.hp)||0),max=Math.max(1,Number(b.max_hp)||50000000),pct=Math.max(0,Math.min(100,hp/max*100)),rows=snapshot.leaderboard||[],last=snapshot.my_last_attempt?new Date(snapshot.my_last_attempt).getTime():0,left=Math.max(0,3600000-(Date.now()-last)),mins=Math.ceil(left/60000),killed=!!b.killed,closed=!!b.rewards_distributed,name=b.boss_name||'Древний Пожиратель';
- const rankRows=rows.slice(0,5).map((m,i)=>{const member=(snapshot.members||[]).find(x=>(m.user_id&&m.user_id===x.user_id)||(!m.user_id&&m.nickname===x.nickname));return '<div class="tbg-rank tbct-raid-rank"><b class="tbct-rank-medal" data-place="'+(i+1)+'">'+(i<3?tbgSprite('669 '+(803+i*60)+' 58 51','tbct-rank-laurel'):'')+'<span>'+(i+1)+'</span></b><div class="tbct-guild-rank-portrait">'+guildPortrait(member||m)+'</div><span data-locale-raw>'+esc(m.nickname)+'</span><strong>'+fmt(m.damage)+'</strong>'+tbgSprite('1179 809 35 40','tbct-rank-damage-icon')+'</div>'}).join('');
+ const rankRows=rows.slice(0,5).map((m,i)=>{const member=(snapshot.members||[]).find(x=>(m.user_id&&m.user_id===x.user_id&&m.character_id===x.character_id)||(!m.user_id&&m.nickname===x.nickname));return '<div class="tbg-rank tbct-raid-rank"><b class="tbct-rank-medal" data-place="'+(i+1)+'">'+(i<3?tbgSprite('669 '+(803+i*60)+' 58 51','tbct-rank-laurel'):'')+'<span>'+(i+1)+'</span></b><div class="tbct-guild-rank-portrait">'+guildPortrait(member||m)+'</div><span data-locale-raw>'+esc(m.nickname)+'</span><strong>'+fmt(m.damage)+'</strong>'+tbgSprite('1179 809 35 40','tbct-rank-damage-icon')+'</div>'}).join('');
  return '<article class="tbg-card tbg-boss tbct-raid-card"><figure class="tbct-raid-scene tbct-ref-boss">'+tbgSprite('630 144 621 355','tbct-ref-boss-art')+'<figcaption><h4>'+esc(name)+'</h4></figcaption></figure><div class="tbct-boss-status"><div class="tbg-hp" role="progressbar" aria-label="Здоровье босса" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct.toFixed(2)+'">'+tbgSprite('675 548 530 39','tbct-hp-frame')+'<span class="tbct-hp-track"><i style="width:'+pct+'%"></i></span><strong>'+Math.round(pct)+'%</strong></div><div class="tbg-hp-label"><b>'+fmt(hp)+' HP</b><span>из '+fmt(max)+'</span></div>'+(killed?'<div class="tbg-success">Босс повержен. Награды за победу начислены участникам гильдии.</div>':closed?'<div class="tbg-success">Награды за неделю начислены. Следующий босс появится после недельного сброса.</div>':'<button class="tbg-primary tbct-attack-cta'+(left===0&&lang()==='ru-RU'?' tbct-art-ru':'')+'" data-guild="start-raid" '+(left>0?'disabled':'')+'>'+tbgSprite('690 587 507 164','tbct-attack-ornament')+'<span>'+(left>0?'Следующая попытка через ~'+mins+' мин.':'Атаковать')+'</span></button><small class="tbct-raid-note">Рейд · ровно 3 карты · 1 попытка в час</small>')+'</div></article><article class="tbg-card tbct-raid-leaders"><div class="tbg-card-title"><h4>Топ 5 урона гильдии</h4><span>Эта неделя</span></div>'+(rows.length?rankRows:'<p class="tbg-muted">Рейтинг появится после первых рейдов.</p>')+'</article>'+nav()+'<article class="tbg-card tbct-raid-rules"><details><summary>Правила рейда</summary><p>'+(killed?'Босс повержен! Гильдия победила на этой неделе.':closed?'Недельный рейд завершён. Рейтинг закрыт, награды распределены.':'У каждого участника одна попытка в час. За попытку можно сыграть ровно три карты без затрат энергии. Босс не атакует.')+'</p><p>Нанесённый урон сохраняется в общем рейтинге этой гильдии. Босс полностью восстанавливается каждый понедельник.</p></details><details><summary>Награды за неделю</summary>'+(killed?'<p>Глава: 100 💎 · последний удар: 500 💎 · топ-5 урона: по 50 💎 · остальные участники: по 10 💎.</p>':closed?'<p>Недельные награды уже начислены: 1-е место — 50 💎, 2-е место — 40 💎, 3-е место — 30 💎, 4-е место — 20 💎, 5-е место — 10 💎.</p>':'<p>Если босс останется жив к воскресенью 23:59 (время Берлина): 1-е место — 50 💎, 2-е место — 40 💎, 3-е место — 30 💎, 4-е место — 20 💎, 5-е место — 10 💎.</p>')+'</details></article>';
 }
 function myGuild(){
@@ -124,11 +151,13 @@ function myGuild(){
 }
 function directory(){
  const gs=snapshot?.guilds||[];
- return '<section class="tbg-shell tbct-social-pane" data-guild-view="directory">'+guildHall()+'<article class="tbg-card tbg-join-hero"><small>ГИЛЬДИЯ · БРАТСТВО</small><h3>Гильдии Башни</h3><p>Вместе к вершине Башни! Создай гильдию бесплатно или вступи в уже существующую.</p><div class="tbg-metrics"><div><small>ГИЛЬДИЙ В СПИСКЕ</small><b>'+gs.length+'</b></div><div><small>ТВОЙ СТАТУС</small><b>Не в гильдии</b></div></div><button type="button" class="tbg-primary tbg-join-btn" data-guild="search">Вступить в гильдию</button></article><article class="tbg-card"><h4>Создать гильдию</h4><form data-guild-form="create"><label>Название · 3–24 символа</label><input id="tbgCreateName" maxlength="24" minlength="3" placeholder="Например, Стражи Башни" required><label>Тег · 2–5 символов</label><input id="tbgCreateTag" maxlength="5" minlength="2" placeholder="TWR" required><button type="submit" class="tbg-primary">Создать бесплатно</button></form><small>На время тестирования создание не требует серебра или алмазов.</small></article><article class="tbg-card"><div class="tbg-card-title"><h4>Найти гильдию</h4><button data-guild="search">Найти</button></div><input id="tbgGuildSearch" maxlength="24" placeholder="Название или тег" value="'+esc(searchText)+'">'+(gs.length?gs.map(g=>'<div class="tbg-guild-list-row"><div><b>'+esc(g.name)+' ['+esc(g.tag)+']</b><small>Участников: '+Number(g.members||0)+'</small></div><button data-guild="join" data-id="'+esc(g.id)+'">Вступить</button></div>').join(''):'<p class="tbg-muted">Пока нет открытых гильдий. Создай первую.</p>')+'</article></section>';
+ return '<section class="tbg-shell tbct-social-pane" data-guild-view="directory">'+guildHall()+'<article class="tbg-card tbg-join-hero"><small>ГИЛЬДИЯ · БРАТСТВО</small><h3>Гильдии Башни</h3><p>Герой '+esc(activeCharacter()?.name)+' пока без гильдии. Создай свою или вступи в существующую.</p><div class="tbg-metrics"><div><small>ГИЛЬДИЙ В СПИСКЕ</small><b>'+gs.length+'</b></div><div><small>ТВОЙ СТАТУС</small><b>Не в гильдии</b></div></div><button type="button" class="tbg-primary tbg-join-btn" data-guild="search">Вступить в гильдию</button></article><article class="tbg-card"><h4>Создать гильдию</h4><form data-guild-form="create"><label>Название · 3–24 символа</label><input id="tbgCreateName" maxlength="24" minlength="3" placeholder="Например, Стражи Башни" required><label>Тег · 2–5 символов</label><input id="tbgCreateTag" maxlength="5" minlength="2" placeholder="TWR" required><button type="submit" class="tbg-primary">Создать бесплатно</button></form><small>У каждого героя своя гильдия. Можно вступить в одну гильдию разными героями.</small></article><article class="tbg-card"><div class="tbg-card-title"><h4>Найти гильдию</h4><button data-guild="search">Найти</button></div><input id="tbgGuildSearch" maxlength="24" placeholder="Название или тег" value="'+esc(searchText)+'">'+(gs.length?gs.map(g=>'<div class="tbg-guild-list-row"><div><b>'+esc(g.name)+' ['+esc(g.tag)+']</b><small>Участников: '+Number(g.members||0)+'</small></div><button data-guild="join" data-id="'+esc(g.id)+'">Вступить</button></div>').join(''):'<p class="tbg-muted">Пока нет открытых гильдий. Создай первую.</p>')+'</article></section>';
 }
 function render(){
+ selectOwner();
  let output='';
  if(!cloud()?.signedIn){output='<section class="tbg-shell tbct-social-pane">'+guildHall()+'<article class="tbg-card"><h3>Нужен игровой аккаунт</h3><p>Для создания гильдии, казны, чата и рейдов войди в облачный аккаунт.</p><button class="tbg-primary" data-guild="login">Войти в аккаунт</button></article></section>';}
+ else if(!activeCharacter()||!cloud()?.savesReady)output='<section class="tbg-shell"><article class="tbg-card">Выбери героя и дождись облачного сохранения.<button data-guild="refresh">Обновить</button></article></section>';
  else if(lastError)output='<section class="tbg-shell tbct-social-pane">'+guildHall()+'<article class="tbg-card"><h3>Не удалось загрузить гильдии</h3><p>'+esc(lastError)+'</p><button data-guild="refresh">Повторить</button></article></section>';
  else if(!snapshot){
   // One render-owned fetch. A failed initial fetch keeps snapshot null, so
@@ -200,10 +229,10 @@ async function action(name,b){
 document.addEventListener('click',e=>{const b=e.target.closest('#socPanel [data-soc="open-guild"],#socPanel [data-eg="open-guild"]');if(b&&snapshot?.member){clearTasks();inside=true;view='boss';}},true);
 document.addEventListener('click',async e=>{
  const b=e.target.closest('#socPanel [data-guild]');if(!b)return;e.preventDefault();e.stopPropagation();if(b.dataset.guild==='tab')b.dataset.tab=b.dataset.tab||'overview';
- if(busy)return;busy=true;try{await action(b.dataset.guild,b);}catch(err){notify(errorText(err));}finally{busy=false;if(view==='tasks'&&taskVisible())renderSocial();}
+ if(selectOwner()){renderSocial();return;}if(busy)return;busy=true;try{await action(b.dataset.guild,b);}catch(err){notify(errorText(err));}finally{busy=false;if(view==='tasks'&&taskVisible())renderSocial();}
 },true);
 document.addEventListener('submit',async e=>{
- const f=e.target.closest('#socPanel [data-guild-form]');if(!f)return;e.preventDefault();if(busy)return;busy=true;
+ const f=e.target.closest('#socPanel [data-guild-form]');if(!f)return;e.preventDefault();if(selectOwner()){renderSocial();return;}if(busy)return;busy=true;
  try{if(f.dataset.guildForm==='create')await createGuild();if(f.dataset.guildForm==='chat')await sendMessage();}catch(err){notify(errorText(err));}finally{busy=false;}
 },true);
 // A background snapshot refresh must update live values without collapsing the
@@ -222,7 +251,15 @@ function startPolling(){clearInterval(pollTimer);pollTimer=setInterval(async()=>
 window.addEventListener('towerbound-auth-change',()=>{clearTasks();snapshot=null;inside=false;load().then(()=>renderSocial()).catch(()=>syncShortcut());});document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTasks();if(view==='tasks')renderSocial();}else if(cloud()?.signedIn&&snapshot?.member)load().then(()=>{if(taskVisible())loadTasks();}).catch(()=>{});});
 window.addEventListener('offline',()=>{clearTasks();if(taskVisible()){taskState.key=taskContext()?.key;taskState.error='Нет подключения. Задания скрыты до обновления.';renderSocial();}});
 window.addEventListener('online',()=>{if(taskVisible())loadTasks();});
-window.TowerboundGuild={render,refresh,load,get snapshot(){return snapshot;}};
+window.TowerboundGuild={render,refresh,load,get snapshot(){return owner===identity()?snapshot:null;}};
+let readyOwner='';
+setInterval(()=>{
+ selectOwner();
+ const key=cloud()?.signedIn&&cloud()?.savesReady&&activeCharacter()?identity():'';
+ if(key===readyOwner)return;
+ readyOwner=key;
+ if(key)load().then(()=>{if($('#socPanel')?.dataset.tab==='guild')renderSocial()}).catch(()=>{});
+},500);
 const old=window.TowerboundEndgame?.renderCommunity;
 if(window.TowerboundEndgame&&typeof old==='function')window.TowerboundEndgame.renderCommunity=(tab='home')=>tab==='guild'?render():old(tab);
 if(window.TowerboundReworkReady&&typeof window.TowerboundReworkReady.then==='function')window.TowerboundReworkReady.then(e=>{game=e;setRuntimeBuffs();if(cloud()?.signedIn)load().then(()=>renderSocial()).catch(()=>{});}).catch(()=>{});
