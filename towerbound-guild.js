@@ -19,7 +19,7 @@ let owner='',generation=0;
 function selectOwner(){
  const key=identity();
  if(key===owner)return false;
- campaign=null;frontVersion++;owner=key;generation++;clearTasks();snapshot=null;inside=false;view='directory';searchText='';
+ jointCache=null;jointRequest++;campaign=null;frontVersion++;owner=key;generation++;clearTasks();snapshot=null;inside=false;view='directory';searchText='';
  lastError='';nextLoadAt=0;loadFailureCount=0;loadTask=null;lastPresence=0;setRuntimeBuffs();
  return true;
 }
@@ -43,13 +43,83 @@ async function rpc(name,args={}){
 // Weekly missions are opt-in and separate from raid damage, treasury and rewards.
 const classTasks={assassin:['Убийца','Победи 12 противников',12],bishop:['Епископ','Заверши 3 этажа',3],dragonkin:['Драконит','Победи 1 босса',1],destroyer:['Разрушитель','Победи 2 элитных противников',2],elemental:['Владыка стихий','Победи 10 обычных противников',10],duelist:['Дуэлянт','Заверши 3 столкновения без лечебного зелья',3],shaman:['Шаман','Победи 3 элитных противников или боссов',3]};
 const taskState={nonce:0,key:null,data:null,error:'',loading:false};
+// Guild growth uses the permanent, server-returned levels only. Fort boosts never count.
+const studies=[
+ ['Клинки дозора',['attack','crit_damage'],'bleed','Кровотечение'],
+ ['Пламенные руны',['magic_attack','crit_chance'],'burn','Горение'],
+ ['Каменный круг',['hp','defense'],'block','Блок'],
+ ['Алхимия следопытов',['poison_resist','bleed_resist'],'poison','Яд'],
+ ['Походная библиотека',['drop','experience'],'draw','Добор']
+];
+function academy(base){
+ const level=k=>{const n=Number(base?.[k]);return Number.isInteger(n)&&n>=0&&n<=5?n:0;};
+ const points=order.reduce((sum,k)=>sum+level(k),0);
+ const branches=studies.map(([name,keys,kind,label])=>{
+  const min=Math.min(...keys.map(level)),rank=[1,3,5].filter(x=>min>=x).length;
+  const amount=kind==='draw'?Number(rank>=2):rank;
+  const text=kind==='draw'?['','Блок 1% ОЗ','Добор 1 карты и блок 1% ОЗ','Добор 1 карты и блок 2% ОЗ'][rank]:label+' +'+amount+(kind==='block'?'% ОЗ':'');
+  return {name,keys,kind,amount,rank,text,levels:keys.map(level),next:[1,3,5][rank]};
+ });
+ return {points,level:1+Math.floor(points/5),branches};
+}
+function academyPanel(full){
+ const a=academy(snapshot.buffs);
+ const rows=a.branches.map(b=>'<div class="tbg-study"><b>'+b.name+' · '+b.rank+'/3</b><small>'+b.keys.map((k,i)=>names[k]+' '+b.levels[i]+'/5').join(' · ')+'</small>'+
+  (b.rank?'<strong>'+b.text+'</strong>':'')+(b.next?'<small>Следующая ступень · оба умения от ур. '+b.next+'</small>':'<small>Завершено</small>')+'</div>').join('');
+ return '<article class="tbg-card tbg-academy"><small>АКАДЕМИЯ ГИЛЬДИИ</small><h4>Уровень '+a.level+' из 11</h4><progress max="50" value="'+a.points+'"></progress><p>'+a.points+'/50 улучшений · '+(a.points===50?'Достигнут высший уровень':'До следующего уровня ещё '+(5-a.points%5))+'</p>'+
+ (full?'<p>Исследования открываются автоматически на 1, 3 и 5 уровнях обоих умений. Бонусы действуют при старте обычных боёв экспедиции. Статусы получает первая цель. Временные усиления крепостей не учитываются.</p>'+rows:
+ '<p>Исследовано ступеней · '+a.branches.reduce((n,b)=>n+b.rank,0)+'/15</p><button type="button" data-guild="tab" data-tab="buffs">Исследования и умения</button>')+'</article>';
+}
+function jointGoals(classes){
+ const counts=Object.keys(classTasks).map(id=>classes?.[id]||0),total=counts.reduce((a,b)=>a+b,0),unique=counts.filter(Boolean).length;
+ return [['Первый дозор',total,1,'Вклады'],['Союз школ',unique,3,'Разные классы'],['Общий поход',total,5,'Вклады']].map(([title,n,target,label])=>({title,n,target,label,done:n>=target}));
+}
+function jointPanel(data){
+ const goals=jointGoals(data.classes);
+ return '<article class="tbg-card tbg-academy"><h4>Общий поход недели</h4><p>Каждая выполненная цель даёт всем героям гильдии стартовый блок 1% макс. ОЗ в экспедиции до сброса недели. Сейчас +'+goals.filter(g=>g.done).length+'%.</p>'+
+ goals.map(g=>'<div class="tbg-study"><b>'+(g.done?'✓ ':'')+g.title+' · '+g.label+' '+Math.min(g.n,g.target)+'/'+g.target+'</b><progress max="'+g.target+'" value="'+Math.min(g.n,g.target)+'"></progress></div>').join('')+'</article>';
+}
+function berlinWeek(time){
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(time);
+ const val=k=>+parts.find(x=>x.type===k).value;
+ const d=new Date(Date.UTC(val('year'),val('month')-1,val('day')));
+ d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);
+ return d.toISOString().slice(0,10);
+}
+let jointCache=null,jointRequest=0;
+function jointKey(ctx){return ctx?JSON.stringify([identity(),ctx.key]):'';}
+function acceptJoint(ctx,data){
+ if(!ctx||jointKey(ctx)!==jointKey(taskContext())||data.week_start!==berlinWeek(Date.now()))return;
+ ++jointRequest;
+ jointCache={key:jointKey(ctx),time:Date.now(),week:data.week_start,bonus:jointGoals(data.classes).filter(g=>g.done).length};
+}
+async function refreshJoint(){
+ const ctx=taskContext(),key=jointKey(ctx);
+ if(!ctx||navigator.onLine===false||taskVisible()||!ownTaskHero(ctx))return;
+ if(jointCache?.key===key&&jointCache.week===berlinWeek(Date.now())&&Date.now()-jointCache.time<300000)return;
+ const seq=++jointRequest;
+ const result=validTaskData(await rpc('tb_guild_class_task_status',{p_expected_user:ctx.uid,p_expected_guild:ctx.gid}));
+ if(seq===jointRequest&&key===jointKey(taskContext()))acceptJoint(ctx,result);
+}
+function expeditionResearch(heroId){
+ if(!heroId||owner!==identity()||!cloud()?.signedIn||!cloud()?.savesReady||!snapshot?.member||activeCharacter()?.id!==heroId)return null;
+ const ctx=taskContext();
+ if(!ctx||!ownTaskHero(ctx))return null;
+ const effects={block:0,bleed:0,burn:0,poison:0,draw:0};
+ for(const b of academy(snapshot.buffs).branches){
+  effects[b.kind]+=b.amount;
+  if(b.kind==='draw'&&b.rank)effects.block+=b.rank===3?2:1;
+ }
+ if(jointCache?.key===jointKey(ctx)&&jointCache.week===berlinWeek(Date.now()))effects.block+=jointCache.bonus;
+ return effects;
+}
 function clearTasks(){taskState.nonce++;Object.assign(taskState,{key:null,data:null,error:'',loading:false});}
 function taskContext(){const uid=cloud()?.session?.user?.id,gid=snapshot?.member&&snapshot?.guild?.id,member=snapshot?.members?.find(m=>m.user_id===uid&&m.character_id===activeCharacter()?.id);return uid&&gid&&member?.joined_at?{uid,gid,since:member.joined_at,key:uid+'|'+gid+'|'+member.joined_at}:null;}
 function taskVisible(){return inside&&view==='tasks'&&$('#socPanel')?.dataset.tab==='guild'&&!document.hidden;}
 function ownTaskHero(ctx){try{if(!ctx||!cloud()?.savesReady||localStorage.getItem('tb-cloud-user-id')!==ctx.uid)return null;const c=activeCharacter(),e=game||window.TowerboundRework;return c?.id===e?.state?.activeCharacterId&&Object.hasOwn(classTasks,c.classId)?c:null;}catch(_){return null;}}
 function validTaskData(value){if(value?.verification!=='cloud_snapshot_not_anticheat'||typeof value.week_start!=='string')throw Error('TASK_STATUS_INVALID');const classes={};for(const id of Object.keys(classTasks)){const n=value.classes?.[id];classes[id]=Number.isSafeInteger(n)&&n>=0?n:0;}const r=value.mine;
  let mine=null;if(r?.locked===true)mine={locked:true};else if(r){const cfg=classTasks[r.class_id];if(!Object.hasOwn(classTasks,r.class_id)||r.target!==cfg[2]||!Number.isInteger(r.progress)||r.progress<0||r.progress>r.target||typeof r.completed!=='boolean'||typeof r.active_match!=='boolean')throw Error('TASK_STATUS_INVALID');mine={class_id:r.class_id,target:r.target,progress:r.progress,completed:r.completed,active_match:r.active_match,locked:false};}return{week_start:value.week_start,classes,mine};}
-async function loadTasks(){const ctx=taskContext();if(!ctx||!taskVisible()){clearTasks();return;}const nonce=++taskState.nonce;Object.assign(taskState,{key:ctx.key,data:null,error:'',loading:true});renderSocial();try{if(navigator.onLine===false)throw Error('Нет подключения.');const data=validTaskData(await rpc('tb_guild_class_task_status',{p_expected_user:ctx.uid,p_expected_guild:ctx.gid}));if(taskState.nonce===nonce&&taskContext()?.key===ctx.key&&taskVisible())taskState.data=data;}catch(e){if(taskState.nonce===nonce&&taskContext()?.key===ctx.key)taskState.error='Не удалось загрузить задания. '+errorText(e);}finally{if(taskState.nonce===nonce&&taskContext()?.key===ctx.key){taskState.loading=false;if(taskVisible())renderSocial();}}}
+async function loadTasks(){const ctx=taskContext();if(!ctx||!taskVisible()){clearTasks();return;}const nonce=++taskState.nonce;Object.assign(taskState,{key:ctx.key,data:null,error:'',loading:true});renderSocial();try{if(navigator.onLine===false)throw Error('Нет подключения.');const data=validTaskData(await rpc('tb_guild_class_task_status',{p_expected_user:ctx.uid,p_expected_guild:ctx.gid}));if(taskState.nonce===nonce&&taskContext()?.key===ctx.key&&taskVisible()){taskState.data=data;acceptJoint(ctx,data);}}catch(e){if(taskState.nonce===nonce&&taskContext()?.key===ctx.key)taskState.error='Не удалось загрузить задания. '+errorText(e);}finally{if(taskState.nonce===nonce&&taskContext()?.key===ctx.key){taskState.loading=false;if(taskVisible())renderSocial();}}}
 function tasks(){
  const ctx=taskContext(),data=ctx?.key===taskState.key?taskState.data:null,c=ownTaskHero(ctx),mine=data?.mine;
  let personal='';
@@ -59,7 +129,7 @@ function tasks(){
  else if(c){personal='<h4>'+esc(classTasks[c.classId][0])+'</h4><p>'+esc(classTasks[c.classId][1])+'. Считаются действия после принятия.</p><button class="tbg-primary" data-guild="task-enroll" '+(busy?'disabled':'')+'>Принять задание на неделю</button>';}
  else personal='<p>Дождись загрузки своего облачного сохранения и выбери героя.</p>';}
  const rows=data?Object.entries(classTasks).map(([id,cfg])=>'<div class="tbg-rank" data-class-task="'+esc(id)+'"><b>◆</b><span>'+esc(cfg[0])+'<br><small>'+esc(cfg[1])+'</small></span><strong>'+fmt(data.classes[id])+'</strong></div>').join(''):'';
- return '<article class="tbg-card"><div class="tbg-card-title"><h4>Классовые задания</h4><button data-guild="task-refresh" '+(taskState.loading||busy?'disabled':'')+'>Обновить</button></div><p>Один добровольный вклад от аккаунта в неделю. Проверка по облачному сохранению, не античит; без дополнительных валют, наград и расходов.</p>'+(data?'<small>Неделя с '+esc(data.week_start)+' · сброс в понедельник по Берлину</small>':'')+(taskState.error&&ctx?.key===taskState.key?'<p>'+esc(taskState.error)+'</p>':'')+(!data&&!taskState.error?'<p>Загружаем задания…</p>':'')+personal+'</article>'+(data?'<article class="tbg-card"><h4>Выполнено заданий по классам</h4>'+rows+'</article>':'');
+ return '<article class="tbg-card"><div class="tbg-card-title"><h4>Классовые задания</h4><button data-guild="task-refresh" '+(taskState.loading||busy?'disabled':'')+'>Обновить</button></div><p>Один добровольный вклад от аккаунта в неделю. Проверка по облачному сохранению, не античит; без затрат и личных выплат.</p>'+(data?'<small>Неделя с '+esc(data.week_start)+' · сброс в понедельник по Берлину</small>':'')+(taskState.error&&ctx?.key===taskState.key?'<p>'+esc(taskState.error)+'</p>':'')+(!data&&!taskState.error?'<p>Загружаем задания…</p>':'')+personal+'</article>'+(data?jointPanel(data)+'<article class="tbg-card"><h4>Выполнено заданий по классам</h4>'+rows+'</article>':'');
 }
 async function classTaskAction(kind){
  const ctx=taskContext(),c=ownTaskHero(ctx),cl=cloud(),data=taskState.data;
@@ -75,7 +145,7 @@ async function classTaskAction(kind){
  if(!same()||!cl.savesReady)throw Error('Сессия или герой изменились.');
  const result=validTaskData(await rpc('tb_guild_class_task_action',{p_expected_user:ctx.uid,p_expected_guild:ctx.gid,p_expected_joined_at:ctx.since,p_expected_week:data.week_start,p_expected_hero:heroId,p_action:enroll?'enroll':'claim'}));
  if(!same())return;
- taskState.data=result;taskState.error='';notify(enroll?'Классовое задание принято.':'Вклад зачислен.');renderSocial();
+ taskState.data=result;acceptJoint(ctx,result);taskState.error='';notify(enroll?'Классовое задание принято.':'Вклад зачислен.');renderSocial();
 }
 function syncShortcut(){const button=$("#tbMyGuildShortcut");if(button)button.remove();}
 async function syncServerRevision(){
@@ -91,11 +161,11 @@ async function load(checkRevision=true,force=false){
  if(loadTask)return loadTask;
  if(!force&&Date.now()<nextLoadAt){if(snapshot)return snapshot;throw lastLoadError||new Error('Повторная загрузка гильдии временно отложена');}
  loadTask=(async()=>{try{
-  const next=await rpc('tb_guild_snapshot');if(epoch!==generation)return null;const prev=snapshot?.guild?.id;snapshot=next;if(prev!==next?.guild?.id&&typeof window.dispatchEvent==='function')window.dispatchEvent(new Event('towerbound-guild-membership'));
+  const next=await rpc('tb_guild_snapshot');if(epoch!==generation)return null;const prev=snapshot?.guild?.id;snapshot=next;if(prev!==next?.guild?.id){jointCache=null;jointRequest++;}if(prev!==next?.guild?.id&&typeof window.dispatchEvent==='function')window.dispatchEvent(new Event('towerbound-guild-membership'));
   syncShortcut();
   if(snapshot?.member&&checkRevision)await syncServerRevision();if(epoch!==generation)return null;
   if(next?.member&&!busy){try{await refreshFront();}catch{}if(epoch!==generation)return null;}
-  setRuntimeBuffs();loadFailureCount=0;nextLoadAt=0;lastLoadError=null;lastError='';lastPresence=Date.now();
+  setRuntimeBuffs();if(next?.member)refreshJoint().catch(()=>{});loadFailureCount=0;nextLoadAt=0;lastLoadError=null;lastError='';lastPresence=Date.now();
   return snapshot;
  }catch(error){if(epoch!==generation)return null;loadFailureCount++;const delay=Math.min(120000,5000*Math.pow(2,Math.min(loadFailureCount-1,4)));nextLoadAt=Date.now()+delay;lastLoadError=error;lastPresence=Date.now();throw error;
  }finally{if(epoch===generation)loadTask=null;}})();
@@ -173,7 +243,7 @@ function boss(){
 }
 function myGuild(){
  const g=snapshot.guild;
- const content=view==='treasury'?treasury():view==='members'?members():view==='chat'?chat():view==='buffs'?buffs():view==='boss'?boss()+campaignPanel():view==='tasks'?tasks():overview()+campaignPanel();
+ const content=view==='treasury'?treasury():view==='members'?members():view==='chat'?chat():view==='buffs'?academyPanel(true)+buffs():view==='boss'?boss()+campaignPanel():view==='tasks'?tasks():overview()+academyPanel(false)+campaignPanel();
  return '<section class="tbg-shell tbct-social-pane" data-guild-view="'+esc(view)+'">'+header(g)+(view==='boss'?'':nav())+'<div class="tbg-content"><button type="button" class="tblv-entry" data-league-open="league">'+(lang()==='en-US'?'GUILD LEAGUE':'ЛИГА ГИЛЬДИЙ')+'</button>'+content+'</div></section>';
 }
 function directory(){
@@ -291,10 +361,10 @@ function refreshPollingPane(panel,main){
  }
 }
 function startPolling(){clearInterval(pollTimer);pollTimer=setInterval(async()=>{if(!cloud()?.signedIn)return;const panel=$('#socPanel');if(!panel||panel.dataset.tab!=='guild'||panel.hidden||!panel.getClientRects().length)return;const now=Date.now(),due=view==='chat'?5000:(view==='members'||view==='boss')?15000:30000;if(now-lastPresence<due||loadTask||busy||now<nextLoadAt)return;try{await load(false);if(taskVisible()&&!busy)await loadTasks();if(now-lastRevisionCheck>60000)await syncServerRevision();if($('#socPanel')!==panel||panel.dataset.tab!=='guild'||panel.hidden||!panel.getClientRects().length)return;const main=panel.querySelector('main');if(main&&!busy&&!main.querySelector('input:focus,textarea:focus'))refreshPollingPane(panel,main);}catch(e){console.warn('[guild] refresh failed; backing off',e)}},5000);}
-window.addEventListener('towerbound-auth-change',()=>{clearTasks();snapshot=null;inside=false;load().then(()=>renderSocial()).catch(()=>syncShortcut());});document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTasks();if(view==='tasks')renderSocial();}else if(cloud()?.signedIn&&snapshot?.member)load().then(()=>{if(taskVisible())loadTasks();}).catch(()=>{});});
+window.addEventListener('towerbound-auth-change',()=>{jointCache=null;jointRequest++;clearTasks();snapshot=null;inside=false;load().then(()=>renderSocial()).catch(()=>syncShortcut());});document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTasks();if(view==='tasks')renderSocial();}else if(cloud()?.signedIn&&snapshot?.member)load().then(()=>{if(taskVisible())loadTasks();}).catch(()=>{});});
 window.addEventListener('offline',()=>{clearTasks();if(taskVisible()){taskState.key=taskContext()?.key;taskState.error='Нет подключения. Задания скрыты до обновления.';renderSocial();}});
 window.addEventListener('online',()=>{if(taskVisible())loadTasks();});
-window.TowerboundGuild={render,refresh,load,get snapshot(){return owner===identity()?snapshot:null;}};
+window.TowerboundGuild={render,refresh,load,expeditionResearch,get snapshot(){return owner===identity()?snapshot:null;}};
 let readyOwner='';
 setInterval(()=>{
  selectOwner();

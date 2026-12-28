@@ -38,12 +38,28 @@ let active=null,serial=0;
 function close(){if(!active)return;const a=active;active=null;serial++;try{a.dialog.close?.();}catch(_){}a.dialog.remove();if(a.opener?.isConnected)a.opener.focus?.({preventScroll:true});}
 const row=r=>'<li class="tblv-row'+(r.isMine?' is-mine':'')+'"><b>#'+n(r.rank)+'</b><span><strong>'+e(r.name)+' ['+e(r.tag)+']</strong><small>'+n(r.players)+' / 10 '+t('участников','players')+(r.isMine?' · '+t('Твоя гильдия','Your guild'):'')+'</small></span><b>'+n(r.points)+'</b></li>';
 const list=rows=>rows.length?'<ol class="tblv-board">'+rows.map(row).join('')+'</ol>':'<p class="tblv-empty">'+t('Пока нет подтверждённых побед.','No verified wins yet.')+'</p>';
+function raceMarkup(rows){
+ const own=rows.find(r=>r.isMine);
+ if(!own)return '';
+ const above=rows.filter(r=>r.points>own.points).sort((a,b)=>a.points-b.points)[0];
+ const tied=rows.filter(r=>!r.isMine&&r.points===own.points);
+ const below=rows.filter(r=>r.points<own.points).sort((a,b)=>b.points-a.points)[0];
+ const opponent=above||tied[0]||below;
+ const gap=above?above.points-own.points:0;
+ const free=10-own.players,limit=11000-own.points;
+ const caption=above?t('Чтобы опередить ','To pass ')+e(above.name)+(gap+1>limit?t(' нужно превысить лимит. Можно сравнять счёт.',' would require exceeding the cap. A tie is possible.'):t(' нужно ещё ',' you need ')+n(gap+1)+t(' очк.',' more points.')):
+ tied.length?t('Делите первое место.','Tied for first place.'):below?t('Отрыв от ближайшего соперника · ','Lead over nearest rival · ')+n(own.points-below.points):t('Пока вы единственные в таблице.','Only team on the board so far.');
+ return '<section class="tblv-personal"><h4>'+t('Гонка недели','Weekly race')+'</h4><p>№'+own.rank+' · '+e(own.name)+' · '+n(own.points)+'</p>'+
+ (opponent?'<p>№'+opponent.rank+' · '+e(opponent.name)+' · '+n(opponent.points)+'</p>':'')+
+ '<p>'+caption+'</p><small>'+t('Результатов в зачёте · ','Scoring results · ')+own.players+'/10 · '+
+ (free?t('Свободных мест · ','Open places · ')+free:t('Новый результат должен улучшить лучшую десятку.','New results must improve the top ten.'))+'</small></section>';
+}
 function leagueMarkup(s){
  return '<section class="tblv-hero"><small>'+t('СЕТЕВАЯ КОМАНДНАЯ ЛИГА','ONLINE TEAM LEAGUE')+'</small><h3>'+t('Неделя с ','Week from ')+e(s.weekStart)+'</h3><span>'+t('До ','Until ')+e(date(s.endAt))+'</span></section>'+
  '<p>'+t('Сражайся в недельном тактическом турнире: сервер засчитывает лучшую подтверждённую победу после вступления в лигу. Очки десяти лучших аккаунтов складываются. При равном счёте — одинаковое место. Новая неделя начинается в понедельник (UTC). Снаряжение и покупки не дают преимущества.','Play the weekly tactical tournament: the server counts your best verified win after enrollment. The ten best account scores per guild are summed. Equal scores share a place. A new week starts Monday (UTC). Gear and purchases confer no advantage.')+'</p>'+
  '<section class="tblv-personal"><h4>'+t('Мой вклад','My contribution')+'</h4>'+
  (s.lockedElsewhere?'<p>'+t('Аккаунт уже закреплён за другим участием этой недели.','Account is already bound to another entry this week.')+'</p>':s.enrolled?'<p>'+t('Лучший результат: ','Best result: ')+(s.myScore===null?t('пока без побед','no win yet'):n(s.myScore))+'</p><button class="tblv-action" data-tblv="play">'+t('К недельному турниру','Go to weekly tournament')+'</button><small>'+t('Если бой начался до регистрации, начни новую попытку.','If the battle began before enrollment, start a new attempt.')+'</small>':s.canEnroll?'<button class="tblv-action" data-tblv="enroll">'+t('Представлять эту гильдию','Represent this guild')+'</button><small>'+t('Один герой и одна гильдия на аккаунт в неделю; сменить нельзя.','One hero and one guild per account each week; cannot switch.')+'</small>':'<p>'+t('Для участия выбери героя гильдии и синхронизируй его.','To enter, select a guild hero and sync it.')+'</p>')+'</section>'+
- '<h4>'+t('Таблица лиги · ТОП 100','League standings · TOP 100')+'</h4>'+list(s.rows)+'<details><summary>'+t('Прошлая неделя · ТОП 10','Previous week · TOP 10')+'</summary>'+list(s.previous)+'</details>';
+ raceMarkup(s.rows)+'<h4>'+t('Таблица лиги · ТОП 100','League standings · TOP 100')+'</h4>'+list(s.rows)+'<details><summary>'+t('Прошлая неделя · ТОП 10','Previous week · TOP 10')+'</summary>'+list(s.previous)+'</details>';
 }
 function tally(s){return '<ul class="tblv-tally">'+s.rows.map(r=>'<li><span>'+e(optionName(r.choice))+'</span><b>'+n(r.votes)+(s.total?' · '+Math.round(r.votes*100/s.total)+'%':'')+'</b></li>').join('')+'</ul>';}
 function voteMarkup(s){

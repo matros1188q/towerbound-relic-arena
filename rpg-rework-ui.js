@@ -1923,6 +1923,29 @@ function prepareLivingTrials(c,plan){
  plan.mobs=stage.mobs;
  return {ctx,flight,effects,adventure,map,node};
 }
+function applyGuildResearch(c){
+ const stage=c?.run?.stage;
+ if(!battle||battle.guildResearchUsed||!stage?.expedition||stage.secretFloorNodeId||stage.expeditionRoute==="swift"||trainingSession||!bossReactionEnabled(c))return;
+ let research;
+ try{research=window.TowerboundGuild?.expeditionResearch?.(c.id);}
+ catch(error){console.warn("[guild] unavailable opening bonus",error);return;}
+ if(!research)return;
+ const target=battle.enemy,notes=[];
+ battle.guildResearchUsed=true;
+ if(research.block){
+  const n=Math.max(1,Math.floor(engine.maxHp(c)*research.block/100));
+  battle.cardBlock=(Number(battle.cardBlock)||0)+n;
+  notes.push("блок +"+n);
+ }
+ for(const [k,name] of [["bleed","кровотечение"],["poison","яд"],["burn","горение"]]){
+  if(target?.alive&&target.hp>0&&research[k]){
+   trackStatusValue(target,k,(Number(target[k])||0)+research[k],"Академия гильдии");
+   notes.push(name+" +"+research[k]);
+  }
+ }
+ if(research.draw&&c.hand.length<10&&drawCards(1))notes.push("добор +1");
+ if(notes.length)logCombatEvent("Гильдия · "+notes.join(", "),"#f2cf89");
+}
 function applySetOpening(c){
  if(!battle||battle.setOpeningDone||!c?.run?.stage?.expedition||trainingSession||!bossReactionEnabled(c)||c.run.stage.secretFloorNodeId)return;
  const plan=engine.getSetBonuses(c.id)?.stance;
@@ -1990,7 +2013,7 @@ function beginExpeditionBattle(plan,voiceFresh=false){
     applyEventEncounter(current,plan);applyTeamTactics(current,plan);
     const livingPrep=prepareLivingTrials(current,plan);
     battle={characterId:current.id,stage:plan.stage,count:plan.count||1,ancientSetPieces:Math.max(0,Math.min(4,Number(current.run.stage?.relicSetPieces)||0)),enemies:null,targetIndex:0,enemy:null,enemyHp:0,enemyMax:0,shield:0,actor:{type:"player",id:"player",name:current.name},isPlayerTurn:true,playerTurnCount:0,round:1,cardsPlayedThisTurn:0,cardBlock:0,busy:false,paused:false,isCardAnimating:false,enemyQueueToken:0,enemyQueueState:null,actionDamageLedger:{},combatLog:[],comboProgress:{},bossDeadlineTurns:null};
-    resetCardBattle(current);prepareEquipmentEnergyForBattle(current);drawCards(chapterOpeningDraw(current));loadBattleEnemy();rollBattleObjective(current,plan,null);applyLivingTrialOpening(current,livingPrep);screen="battle";applyRelicOpening(current);applySetOpening(current);
+    resetCardBattle(current);prepareEquipmentEnergyForBattle(current);drawCards(chapterOpeningDraw(current));loadBattleEnemy();rollBattleObjective(current,plan,null);applyLivingTrialOpening(current,livingPrep);screen="battle";applyRelicOpening(current);applySetOpening(current);applyGuildResearch(current);
     const summit=summitHint(current,battle.stage);
     if(summit)logCombatEvent(summit,"#f1ca89");
     noteSelectedDeckDiscoveries(current,plan.stage);save();render();if(voiceFresh)characterVoiceBattleStart(current,battle);
