@@ -1,0 +1,32 @@
+/* Independent, bounded dialog: does not alter any existing social pane layout. */
+html body #socPanel .tblv-entry{display:block;width:100%;margin:8px 0;min-height:44px;background:linear-gradient(180deg,#614225,#2b2017);border:1px solid #b68b49;border-radius:8px;color:#ffe9b8;font:700 14px/1.3 Georgia,serif;padding:10px;overflow-wrap:anywhere;cursor:pointer}
+html body>.tblv-dialog{position:fixed;inset:0;margin:auto!important;padding:0!important;width:min(560px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:min(90dvh,780px);height:auto;overflow:hidden;background:linear-gradient(150deg,#1d1b19,#101114);color:#f3e7d2;border:1px solid #b78a4b;border-radius:12px;box-shadow:0 12px 40px #000b;font:14px/1.45 system-ui,sans-serif;z-index:2147483605;resize:none;box-sizing:border-box}
+html body>.tblv-dialog[open]{display:flex;flex-direction:column}
+.tblv-dialog::backdrop{background:#05070ddd}
+.tblv-dialog *{box-sizing:border-box;min-width:0}
+.tblv-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid #aa834b66;flex:none}
+.tblv-head h2{color:#f6dfa5;font:700 20px/1.2 Georgia,serif;margin:0}
+.tblv-close{flex:none;width:44px;height:44px;border:1px solid #b78a4b;background:#24201e;color:#ffe2ab;border-radius:8px;font-size:26px;cursor:pointer}
+.tblv-scroll{padding:10px 14px 14px;min-height:0;overflow:auto;overscroll-behavior:contain}
+.tblv-scroll h3,.tblv-scroll h4{margin:8px 0;color:#eac88a;font-family:Georgia,serif}
+.tblv-scroll p{margin:8px 0;overflow-wrap:anywhere}
+.tblv-hero,.tblv-personal,.tblv-options article,.tblv-confirm{border:1px solid #916b3c99;border-radius:9px;background:linear-gradient(145deg,#392c22,#211d1a);padding:10px;margin-bottom:10px}
+.tblv-hero{background:linear-gradient(90deg,#201912e6,#251e16b3),url('./assets/ui/sections/community/tower-cathedral.webp') center/cover}
+.tblv-hero small,.tblv-personal small{color:#e1c696;display:block;margin:4px 0}
+.tblv-action{display:block;width:100%;padding:10px;min-height:44px;background:linear-gradient(#74512c,#362415);color:#ffebbe;border-radius:7px;border:1px solid #b78a4b;font-weight:700;cursor:pointer;overflow-wrap:anywhere}
+.tblv-action.secondary{background:#2c2521}
+.tblv-action:disabled{opacity:.5;cursor:default}
+.tblv-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tblv-options article{display:flex;flex-direction:column;justify-content:space-between;margin:0}
+.tblv-board,.tblv-tally{padding:0;list-style:none;margin:0 0 12px}
+.tblv-row,.tblv-tally li{display:flex;gap:10px;align-items:center;border-bottom:1px solid #76603e77;padding:8px 4px;overflow:hidden}
+.tblv-row>span,.tblv-tally li>span{flex:1;overflow-wrap:anywhere;min-width:0}
+.tblv-row strong,.tblv-row small{display:block}
+.tblv-row small,.tblv-empty{color:#c3b39c}
+.tblv-row.is-mine{background:#65522b4d}
+.tblv-confirm{position:sticky;bottom:0;background:#292117;box-shadow:0 -4px 15px #0009}
+.tblv-confirm .secondary{margin-top:5px}
+.tblv-dialog footer{flex:none;padding:8px 14px;border-top:1px solid #aa834b66}
+.tblv-error{color:#ffbaa8}
+.tblv-dialog details>summary{min-height:44px;display:list-item;padding:10px;border:1px solid #87643b;cursor:pointer;border-radius:6px;color:#ead6a9}
+@media(max-width:360px){.tblv-options{grid-template-columns:1fr}}

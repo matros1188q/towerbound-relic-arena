@@ -49,6 +49,7 @@
  // Historical entries refer to verified released work, not simulated balance changes.
  // Future releases append immutable IDs and narrowly scoped class/branch/card/gear facts.
  const registry=Object.freeze([
+  {id:'1874-guild-season',release:1874,title:'Лига гильдий и выбор сезона',body:'В Общении доступна недельная лига с подтверждёнными результатами турнира и голосование за модификатор следующего сезона.',scope:{all:true}},
   {id:'1873-player-insights',release:1873,title:'Статистика карт и отчёты',body:'В Колоде добавлена личная статистика фактически сыгранных карт и завершённых ручных боёв; из настроек можно отправить отчёт об ошибке с подтверждением.',scope:{all:true}},
   {id:'1872-refuge',release:1872,title:'Личное убежище',body:'Общее место аккаунта для героев, фамильяров и трофеев. Украшения открываются за достижения.',scope:{all:true}},
   {id:'1872-ngplus',release:1872,title:'Новая игра+',body:'После подтверждённой победы над боссом 250-го этажа доступно добровольное восхождение с усиленными противниками и отдельными целями.',scope:{all:true}},
@@ -98,7 +99,7 @@
  function redact(value){return String(value??'').slice(0,4000).replace(/https?:\/\/[^\s<>"']+/gi,'[ссылка скрыта]').replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi,'[адрес скрыт]').replace(/\bBearer\s+[^\s,;]+/gi,'[токен скрыт]').replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g,'[токен скрыт]').replace(/(?:password|passwd|passphrase|access[_ -]?token|refresh[_ -]?token|token|session(?:[_ -]?id)?|api[_ -]?key|authorization|пароль|токен|сессия)\s*[:=]\s*(?:"[^"]*"|'[^']*'|[^\s,;]+)/giu,'[секрет скрыт]').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').trim().slice(0,600);}
  function install(root,api){
   const d=root.document,release=count(d.currentScript?.dataset?.release,999999)||Math.max(...registry.map(x=>x.release));
-  let context=()=>null,current=null,offered=new Set(),pending=null;
+  let context=()=>null,current=null;
   const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const cloudUser=()=>root.TowerboundCloud?.session?.user?.id||null;
   const format=n=>Number(n||0).toLocaleString('ru-RU');
@@ -140,14 +141,8 @@
    const ctx=getContext(),n=ctx.hero&&ctx.account?api.notes(ctx).filter(x=>!x.seen).length:0;
    return '<div class="tb-insights-entry"><button type="button" data-player-insights="stats">Статистика карт</button><button type="button" data-player-insights="notes">Обновления моего героя'+(n?' · '+n:'')+'</button><button type="button" data-player-insights="report">Сообщить об ошибке</button></div>';
   }
-  function afterRender(){
-   if(root.__TB_BALANCE_TEST_MODE||current||pending)return;
-   const ctx=getContext(),user=cloudUser();if(!user||!root.TowerboundCloud?.savesReady||ctx.screen!=='map'||ctx.training||!ctx.hero||!ctx.account||!api.notes(ctx).some(x=>!x.seen))return;
-   const key=user+'|'+buildKey(ctx.hero)+'|'+release;if(offered.has(key))return;
-   pending=root.setTimeout(()=>{pending=null;const fresh=getContext();if(cloudUser()!==user||fresh.screen!=='map'||fresh.hero!==ctx.hero||fresh.training||current||d.hidden||[...d.querySelectorAll('.tb-lira-pop:not([aria-hidden="true"]):not(.is-hidden),.tb-expedition-overlay,.tb-living-tower,.tb-victory-overlay,.tb-map-event-overlay,.tb-level-up-overlay,.tb-rest-node-overlay,#tbCloudOverlay.open,.tb-card-inspect-overlay,[role="dialog"]:not([hidden])')].some(e=>e.getClientRects().length&&root.getComputedStyle(e).visibility!=='hidden'))return;
-    if(!api.notes(fresh).some(x=>!x.seen))return;offered.add(key);showNotes();
-   },900);
-  }
+  // New notes are available via the unread counter, never by interrupting gameplay.
+  function afterRender(){}
   function technical(){
    const ctx=getContext();return api.diagnostic({release,screen:ctx.screen||'unknown',width:root.innerWidth,height:root.innerHeight,userAgent:root.navigator?.userAgent,online:root.navigator?.onLine===true,events:root.TowerboundErrorJournal?.entries?.()||[]});
   }

@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1873';
+const CACHE = 'towerbound-v1874';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -422,7 +422,7 @@ const SHELL = [
   './aaa-menu-standard.js?v=1707',
   './aaa-menu-standard.css?v=1707',
 
-  './refuge-ngplus.js?v=1872', './rpg-rework-v2.js?v=1872',
+  './refuge-ngplus.js?v=1872', './rpg-rework-v2.js?v=1874',
   './towerbound-diagnostics.js?v=1',
   './utils.js?v=1704',
   './styles.css?v=1171',
@@ -842,7 +842,7 @@ const SHELL = [
   './assets/audio/gameplay/enemy-sfx-resolver.js?v=1754',
   './aaa-tower-ambience.js?v=1754',
   './aaa-gameplay-sfx.js?v=1754',
-  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1872', './player-insights.js?v=1873', './player-insights.css?v=1873', './rpg-rework-ui.js?v=1873',
+  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1872', './player-insights.js?v=1874', './player-insights.css?v=1873', './rpg-rework-ui.js?v=1874',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',
@@ -860,7 +860,7 @@ const SHELL = [
   './class-2d-rigs.js?v=1684',
   './assets/vfx/physical-slash.svg',
   './progression-24.js?v=1853',
-  './social-endgame.js?v=1854',
+  './social-endgame.js?v=1874',
   './citadel.css?v=1760',
   './citadel-night-shell.css?v=1766',
   './citadel-guild-friends.css?v=1770',
@@ -880,11 +880,11 @@ const SHELL = [
   './endgame-systems.js?v=1790',
   './juice-pwa.js?v=1821',
   './supabase-config.js?v=1',
-  './towerbound-cloud.js?v=1873',
+  './towerbound-cloud.js?v=1874',
   './towerbound-online.js?v=1854',
   './towerbound-guild.css?v=8',
   './fortress.css?v=1',
-  './towerbound-guild.js?v=1862',
+  './towerbound-guild.js?v=1874', './guild-league-season-vote.js?v=1874', './guild-league-season-vote.css?v=1874',
   './towerbound-chat.css?v=4',
   './towerbound-chat.js?v=1797',
   './configs/talents_tree.json',

@@ -401,6 +401,20 @@
    return a[yKey]+(b[yKey]-a[yKey])*t;
   };
   const accountLevel=()=>Math.min(balance.account.level_cap,1+Math.floor((state.account.xp||0)/balance.account.xp_per_level));
+  // Election receipts contain only a closed poll ID and a curated modifier
+  // ID. Never accept arbitrary effect values from the network and never
+  // rewrite a character's deep-copied, locked run.season.
+  function applySeasonElection(receipt){
+   const length=(balance.seasons.season_length_days||90)*86400000,seasonId=Math.floor(now()/length);
+   if(receipt?.source!=="closed_season_poll"||!Number.isSafeInteger(receipt.seasonId)||receipt.seasonId!==seasonId)return false;
+   if(receipt.selectedChoice===null)return true; // no votes, preserve original selection
+   const modifier=(balance.seasons.modifiers||[]).find(m=>m.id===receipt.selectedChoice);
+   if(!modifier)return false;
+   if(state.season?.id===seasonId){
+    state.season.modifier=clone(modifier);
+   }else state.season={id:seasonId,startedAt:seasonId*length,modifier:clone(modifier),firstClearRewardClaimed:false};
+   return true;
+  }
   const ensureSeason=()=>{
    const length=(balance.seasons.season_length_days||90)*86400000,seasonId=Math.floor(now()/length);
    if(!state.season||state.season.id!==seasonId){
@@ -1268,8 +1282,11 @@
    character.run.campStopsUsed.push(stageNumber);
    return{stage:stageNumber,used:true};
   }
+  let seasonElectionGate=null;
+  function setSeasonElectionGate(fn){seasonElectionGate=typeof fn==="function"?fn:null;}
   function beginRun(character){
    if(character.run.active)return;
+   if(seasonElectionGate&&!seasonElectionGate())throw new Error("Проверяем выбор сезона. Повтори попытку через несколько секунд.");
    character.progressionCurveVersion=2;
    if(!character.run.runModifierId){const offered=runModifierOptions(character.id);if(offered.length)character.run.runModifierId=offered[0].id;}
    const season=ensureSeason(),difficulty=difficultyOf(character);
@@ -3946,7 +3963,7 @@
    ensurePvpDaily,matchmakePvp,resolvePvpDuel,simulatePvpDuel,createPvpGhostBuild,getPvpPending,discardPvpDuel,purchasePvpItem,publishGhostSnapshot,friendRunGhostSummary,submitWeeklyRating,weeklyLeaderboard,stashDeposit,stashWithdraw,deleteCharacter,resetCharacter,
    tutorialStep,claimTutorialReward,claimAchievement,achievementState,readLore,logCombatEvent,saveSettings,assignParagon,resetParagon,
    syncCheckpointSnapshot:(characterId,options)=>syncCheckpointSnapshot(getChar(characterId),options),
-   setRunModifier,runModifierOptions,getRunModifierPlan,reviveFromDeath,weeklySnapshot,recordWeeklyProgress:(characterId,metric,amount)=>recordWeeklyProgress(getChar(characterId),metric,amount),claimWeeklyQuest,getArtisanContracts,claimArtisanContract,buyCosmeticChest,equipCosmetic,cardAppearanceOptions,activeCardAppearance,unlockCardAppearance,equipCardAppearance,chapterForStage};
+   setRunModifier,runModifierOptions,getRunModifierPlan,applySeasonElection,setSeasonElectionGate,reviveFromDeath,weeklySnapshot,recordWeeklyProgress:(characterId,metric,amount)=>recordWeeklyProgress(getChar(characterId),metric,amount),claimWeeklyQuest,getArtisanContracts,claimArtisanContract,buyCosmeticChest,equipCosmetic,cardAppearanceOptions,activeCardAppearance,unlockCardAppearance,equipCardAppearance,chapterForStage};
  }
  return{familiarBond,cardEvolution,evolvedEffects,countCardFind,createEngine,bossFirstClearReward,durableCombatCard};
 });

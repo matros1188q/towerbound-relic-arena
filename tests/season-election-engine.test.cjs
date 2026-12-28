@@ -1,0 +1,27 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {createEngine}=require('../rpg-rework-v2.js');
+const names=['combat','xp_curve','map','elite_mechanics','death','healing','auto_battle','drop_tables','equipment','economy','heroic','pvp','classes','skill_effects','mobs','bosses','character_curves','item_level','bp','difficulty','materials','account','stash','tutorial','achievements','lore','settings','seasons','paragon','pvp_store','resources','skills','combos','procs','run_modifiers','heroic_mobs','chapters','weekly_quests','cosmetics','skill_combos'];
+const balance=Object.fromEntries(names.map(n=>[n,JSON.parse(fs.readFileSync(path.join(__dirname,'../configs/balance',n+'.json'),'utf8'))]));
+
+let time=Date.UTC(2026,10,4,12);
+const e=createEngine(balance,{random:()=>0.1,now:()=>time}),a=e.createCharacter('Past season','assassin');
+e.beginStage(a.id,1);
+const old=e.state.characters.find(c=>c.id===a.id).run.season,oldJson=JSON.stringify(old);
+time+=30*86400000;
+const seasonId=Math.floor(time/(30*86400000)),receipt={source:'closed_season_poll',seasonId,selectedChoice:'double_elites',enemy_damage_multiplier:999};
+assert.equal(e.applySeasonElection({...receipt,seasonId:seasonId-1}),false);
+assert.equal(e.applySeasonElection({...receipt,selectedChoice:'unknown'}),false);
+assert.equal(e.applySeasonElection(receipt),true);
+assert.equal(JSON.stringify(old),oldJson);
+assert.equal(e.state.season.modifier.id,'double_elites');
+assert.equal(e.state.season.modifier.enemy_damage_multiplier,undefined);
+e.state.season.firstClearRewardClaimed=true;assert.equal(e.applySeasonElection(receipt),true);assert.equal(e.state.season.firstClearRewardClaimed,true);
+assert.equal(e.applySeasonElection({...receipt,selectedChoice:null}),true);assert.equal(e.state.season.modifier.id,'double_elites');
+const b=e.createCharacter('Next season','bishop');
+e.setSeasonElectionGate(()=>false);assert.throws(()=>e.beginStage(b.id,1),/Проверяем выбор сезона/);assert.equal(e.state.characters.find(c=>c.id===b.id).run.active,false);
+e.setSeasonElectionGate(()=>true);e.beginStage(b.id,1);assert.equal(e.state.characters.find(c=>c.id===b.id).run.season.modifier.id,'double_elites');
+assert.equal(JSON.stringify(e.state.characters.find(c=>c.id===a.id).run.season),oldJson);
+console.log('Closed election applies canonical modifier only to new runs and preserves locked old runs: PASS');

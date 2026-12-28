@@ -174,7 +174,7 @@ function boss(){
 function myGuild(){
  const g=snapshot.guild;
  const content=view==='treasury'?treasury():view==='members'?members():view==='chat'?chat():view==='buffs'?buffs():view==='boss'?boss()+campaignPanel():view==='tasks'?tasks():overview()+campaignPanel();
- return '<section class="tbg-shell tbct-social-pane" data-guild-view="'+esc(view)+'">'+header(g)+(view==='boss'?'':nav())+'<div class="tbg-content">'+content+'</div></section>';
+ return '<section class="tbg-shell tbct-social-pane" data-guild-view="'+esc(view)+'">'+header(g)+(view==='boss'?'':nav())+'<div class="tbg-content"><button type="button" class="tblv-entry" data-league-open="league">'+(lang()==='en-US'?'GUILD LEAGUE':'ЛИГА ГИЛЬДИЙ')+'</button>'+content+'</div></section>';
 }
 function directory(){
  const gs=snapshot?.guilds||[];
