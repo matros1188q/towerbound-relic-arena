@@ -108,9 +108,10 @@
   return result;
  }
  function familiarBond(c,id){
-  const row=c.towerTrail?.bonds?.[id],kills=Math.min(75,Math.max(0,Number(row?.kills)||0));
+  const row=c.towerTrail?.bonds?.[id],kills=Math.min(150,Math.max(0,Number(row?.kills)||0));
   const age=kills>=75?3:kills>=15?2:1;
-  return {kills,age,alternate:age>=2&&row?.alternate===true};
+  const life={...row?.life};if(kills<150||![4,5].includes(life.form))delete life.form;
+  return {kills,age,life,alternate:age>=2&&row?.alternate===true};
  }
  function createEngine(balance,options){
   options=options||{};
@@ -1124,13 +1125,13 @@
    return record.receipt={itemId:item.itemId,name:item.name,effect:item.effect,amount};
   }
   function familiarOffer(c){const ledger=trailLedger(c);return {selected:ownsFamiliar(ledger.familiar)?ledger.familiar:null,options:familiarCatalog.map(f=>({...f,bond:familiarBond(c,f.id),unlocked:ownsFamiliar(f.id)})),nemesis:clone(ledger.nemesis||null),history:clone(ledger.nemesisHistory.slice(-5)),trophies:clone(ledger.trophies),huntGear:huntGearView(c)};}
-  function chooseFamiliar(c,value){if(value!==null&&!ownsFamiliar(value))throw new Error("Фамильяр ещё не открыт");if(c.run?.stage?.uiBattleSnapshot)throw new Error("Сменить фамильяра можно между боями");trailLedger(c).familiar=value;return familiarOffer(c);}
+  function chooseFamiliar(c,value){if(value&&c.towerTrail?.bonds?.[value]?.life?.until)throw new Error("Сначала заверши экспедицию");if(value!==null&&!ownsFamiliar(value))throw new Error("Фамильяр ещё не открыт");if(c.run?.stage?.uiBattleSnapshot)throw new Error("Сменить фамильяра можно между боями");trailLedger(c).familiar=value;return familiarOffer(c);}
   function lockFamiliar(c,stage=c.run?.stage){
    if(!trailEligible(c,stage))return null;
    const key=trailEncounterKey(c,stage);
    if(stage.familiarV1?.key===key)return stage.familiarV1;
    // Old saved battles cannot gain a new opening proc on upgrade.
-   const f=familiarById(trailLedger(c).familiar),available=f&&ownsFamiliar(f.id)&&!stage.uiBattleSnapshot;
+   const f=familiarById(trailLedger(c).familiar),available=f&&ownsFamiliar(f.id)&&!c.towerTrail?.bonds?.[f.id]?.life?.until&&!stage.uiBattleSnapshot;
    return stage.familiarV1={key,id:available?f.id:null,...(available?familiarBond(c,f.id):{}),opened:false,attempts:0,proc:null};
   }
   function familiarOpening(c){
@@ -2324,7 +2325,7 @@
    if(!rewardless&&!quickExpedition&&partner?.opened&&familiarById(partner.id)&&trailEligible(character,stageData)){
     const bonds=trailLedger(character).bonds??={};
     const bond=familiarBond(character,partner.id);
-    bonds[partner.id]={kills:Math.min(75,bond.kills+1),alternate:bond.alternate};
+    bonds[partner.id]={...bonds[partner.id],kills:Math.min(150,bond.kills+1),alternate:bond.alternate,life:{...bond.life,result:stageData.killedIndices.length>=stageData.mobs.length?"win":bond.life.result}};
    }
    if(!rewardless)recordArtisanDrop(character,stageData,stage,enemy,firstClear,materials);
    const encounterComplete=stageData.killedIndices.length>=stageData.mobs.length,done=encounterComplete&&(!stageData.expedition||!!stageData.expeditionFinal);
@@ -2561,7 +2562,14 @@
    const wasActive=!!character.run.active;
    if(!autoReplayDeath&&Number(character.run.playerHp)<=0&&Number.isInteger(character.run.stage?.stage))recordFriendRunGhost(character,character.run.stage.stage,"defeat");
 
-   if(!autoReplayDeath)trailDeath(character);
+   if(!autoReplayDeath){
+    const partner=character.run.stage?.familiarV1;
+    if(partner?.opened&&familiarById(partner.id)&&trailEligible(character)&&character.run.playerHp<=0){
+     const rows=trailLedger(character).bonds??={},row=rows[partner.id]??={};
+     row.life={...row.life,result:"loss"};
+    }
+    trailDeath(character);
+   }
    const ghost=publishGhost(character,"death");
    character.xp=Math.max(0,character.xp-preview.experienceLoss);recalcLevel(character);
    const lossWeights=balance.difficulty.item_loss_by_rarity||[];

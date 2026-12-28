@@ -676,7 +676,7 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
   const forgeSet=root.querySelector(".tb-forge-set-panel");forgeSet?.addEventListener("toggle",()=>{if(forgeSet.isConnected)forgeSetOpen=forgeSet.open;});
   window.TowerboundLocaleFlow?.mountScreen(root,screen,render);
   syncGameToast();
-  if(isBattle){const arena=root.querySelector(".new-battle-wrap");if(arena){applyArenaBackground(arena,battle.stage);const hero=live();if(arena.classList.contains('tb-perspective-pve'))window.TowerboundPveWorldArt?.sync(arena,arenaLocationForStage(battle.stage),hero?.towerTrail?.familiar,hero?window.TowerboundReworkCore.familiarBond(hero,hero.towerTrail?.familiar).age:1);window.TowerboundPveCinema?.sync(arena.classList.contains("tb-perspective-pve")?arena:null,battle,hero,hero?engine.maxHp(hero):0,arenaLocationForStage(battle.stage).src,Math.floor((battle.stage-1)/50));}}else window.TowerboundPveCinema?.sync(null);
+  if(isBattle){const arena=root.querySelector(".new-battle-wrap");if(arena){applyArenaBackground(arena,battle.stage);const hero=live();if(arena.classList.contains('tb-perspective-pve'))window.TowerboundPveWorldArt?.sync(arena,arenaLocationForStage(battle.stage),hero?.towerTrail?.familiar,hero?window.TowerboundReworkCore.familiarBond(hero,hero.towerTrail?.familiar):1);window.TowerboundPveCinema?.sync(arena.classList.contains("tb-perspective-pve")?arena:null,battle,hero,hero?engine.maxHp(hero):0,arenaLocationForStage(battle.stage).src,Math.floor((battle.stage-1)/50));}}else window.TowerboundPveCinema?.sync(null);
   syncCardChoiceDialog();
  }
 function enforceReadableText(){
@@ -3124,11 +3124,11 @@ function beginStage(){
  }
  function petCommandText(rec,c){
   const [name,,n,label]=bondAttacks[rec.id];
-  return (rec.alternate?name+" · цель +"+n+" "+label:familiarCommands[rec.id])+(rec.age===3?" · "+bondBonus(c):"");
+  return (rec.alternate?name+" · цель +"+n+" "+label:familiarCommands[rec.id])+(rec.age===3?" · "+bondBonus(c):"")+(rec.life?.form&&window.TBPetLife?" · "+window.TBPetLife.book[rec.id].paths[rec.life.form-4][0]:"");
  }
  function petGrowth(c,f){
   if(!f.unlocked||!f.bond)return "";
-  const {age,kills,alternate}=f.bond,goal=age===1?15:75;
+  const {age,kills,alternate}=f.bond,goal=age===1?15:age===2?75:150;
   const option=(alt,label)=>'<button type="button" data-action="pet-path" data-pet-id="'+esc(f.id)+'" data-pet-mode="'+(alt?"alt":"base")+'" aria-pressed="'+(alt===alternate)+'" '+(age===1||alt===alternate?'disabled':'')+'>'+esc(label)+'</button>';
   return '<section class="tb-bond"><b>'+["","Юный","Зрелый","Древний"][age]+' · '+kills+' / '+goal+'</b><progress value="'+kills+'" max="'+goal+'"></progress><small>'+(age===1?"Победи 15 врагов вместе в Башне, чтобы выбрать команду.":"Одна команда за бой. Вторая применяется вручную через «Тактику».")+'</small>'+option(false,familiarCommands[f.id])+option(true,petCommandText({id:f.id,alternate:true},c))+'<small>'+(age===3?"Связь с героем":"После 75 побед")+' · '+bondBonus(c)+'</small></section>';
  }
@@ -3159,6 +3159,10 @@ function beginStage(){
    else if(["assassin","dragonkin"].includes(c.classId))trackStatusValue(focus,"bleed",(Number(focus.bleed)||0)+2,"Связь с героем");
    else if(c.hand.length<10)drawCards(1);
   }
+  const evolution=window.TBPetLife?.power(rec,c,battle,focus,max,trackStatusValue,drawCards);
+  window.TBPetLife?.signal(rec.id);
+  if(rec.id==="wolf")playSfx("growl");
+  if(evolution)logCombatEvent(evolution,"#ffca65");
   logCombatEvent((automatic?"СИНЕРГИЯ ФАМИЛЬЯРА · ":"")+petCommandText(rec,c),"#ffdc90");
   showFloatingText("player",petCommandText(rec,c).split(" · ")[0],"#ffdc90");
   return true;
@@ -3617,6 +3621,19 @@ function beginStage(){
   if(diag)shopDiag.trace("modern candidate="+(t?"yes":"none")+" root="+!!(t&&root.contains(t)));
   if(!t||!root.contains(t)||t.matches("input,textarea,select"))return;
   if(t.dataset.action==="player-market-open"){event.preventDefault();window.TowerboundPlayerMarket?.open(()=>{save();return !diagnosticLocalSaveFailed;},t);return;}
+  if(t.dataset.action==="pet-life"){
+   const c=live();if(!c||battle||trainingSession||guildRaid||dailyBossSession||towerFloorSession||temporaryDisplayRender)return;
+   const f=engine.familiarOffer(c.id).options.find(p=>p.id===t.dataset.petId);
+   if(!f?.unlocked)return;
+   const silver=c.silver,rows=c.towerTrail.bonds??={},old=rows[f.id];
+   try{
+    const msg=window.TBPetLife.act(c,f,t.dataset.op,t.dataset.op==="name"?t.closest(".pet-life").querySelector("input").value:t.dataset.arg);
+    save();
+    if(diagnosticLocalSaveFailed){c.silver=silver;if(old)rows[f.id]=old;else delete rows[f.id];engine.syncCheckpointSnapshot?.(c.id);return;}
+    renderWithScrollSave();notify(msg);
+   }catch(error){notify(error.message);}
+   return;
+  }
   if(t.dataset.action==="pet-path"){
    const c=live(),f=c&&engine.familiarOffer(c.id).options.find(p=>p.id===t.dataset.petId);
    if(!f?.unlocked||!(f.bond?.age>=2)||battle||c.run?.stage?.uiBattleSnapshot)return notify("Сменить команду можно после боя");
@@ -5940,7 +5957,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
    const AudioCtor=window.AudioContext||window.webkitAudioContext;if(!AudioCtor)return;
    if(!audioContext)audioContext=new AudioCtor();
    const ctx=audioContext;if(ctx.state==="suspended"){const r=ctx.resume();r?.catch?.(()=>{});}
-   const catalogue={click:["triangle",720,500,.045,.1],card:["triangle",1250,690,.075,.08],endturn:["sawtooth",245,58,.19,.12],hit:["triangle",180,45,.11,.14],physical:["triangle",210,48,.10,.17],crit:["square",920,115,.16,.13],hurt:["sawtooth",105,42,.16,.14],
+   const catalogue={growl:["sawtooth",102,39,.42,.12],click:["triangle",720,500,.045,.1],card:["triangle",1250,690,.075,.08],endturn:["sawtooth",245,58,.19,.12],hit:["triangle",180,45,.11,.14],physical:["triangle",210,48,.10,.17],crit:["square",920,115,.16,.13],hurt:["sawtooth",105,42,.16,.14],
     fire:["sawtooth",430,85,.17,.12],ice:["sine",1760,1190,.19,.12],water:["sine",430,720,.16,.13],earth:["triangle",82,30,.20,.18],poison:["triangle",510,270,.22,.11],dark:["sine",175,52,.24,.14],light:["sine",880,1320,.21,.11],lightning:["square",1550,210,.08,.095],arcane:["triangle",760,1140,.18,.11],bleed:["sawtooth",315,135,.10,.09],block:["triangle",480,205,.12,.17],heal:["sine",523,1046,.24,.11]};
    const key=({holy:"light",frost:"ice",magic:"arcane"})[kind]||kind,p=catalogue[key]||catalogue.click;
    let bank=playSfx.bank;if(!bank||bank.ctx!==ctx){const gain=ctx.createGain();gain.connect(ctx.destination);bank=playSfx.bank={ctx,gain,voices:new Set(),last:new Map()};}
@@ -8078,7 +8095,7 @@ function accountSettingsMarkup(){
  }
  let hallFamiliarPreview=null,hallFamiliarHero=null;
  function familiarAgeArt(f){
-  return "./assets/familiars/ages/"+f.id+"-"+(f.bond?.age||1)+".webp";
+  return "./assets/familiars/ages/"+f.id+"-"+(f.bond?.life?.form||f.bond?.age||1)+".webp";
  }
  const hallArt="./assets/ui/hero-hall/";
  const hallTabs=["hall-familiars","hall-nemesis","hall-trophies","hall-chest","hall-paragon"];
@@ -8126,7 +8143,7 @@ function accountSettingsMarkup(){
  function hallMarkup(c){
   const view=engine.familiarOffer(c.id),active=view.options.find(f=>f.id===view.selected),count=view.options.filter(f=>f.unlocked).length,nemesis=view.nemesis&&!view.nemesis.defeated?view.nemesis:null;
   const tile=(tab,title,sub,art,variant="")=>'<button type="button" class="tb-hall-tile '+variant+'" '+(tab==="shop"?'data-shop-open':'data-tab="'+tab+'"')+'><span class="tb-hall-tile-art"><img src="'+esc(art)+'" alt=""></span><span class="tb-hall-tile-caption"><b>'+esc(title)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span></button>';
-  return '<section class="tb-hero-hall"><header class="tb-hall-heading tb-hall-main-title"><h2>Зал героя</h2></header><div class="tb-hall-tiles">'+tile("hall-familiars","Фамильяры",(active?active.name:"Без спутника")+' · Коллекция '+count+'/'+view.options.length,(active?.id?familiarAgeArt(active):hallArt+"wolf-banner.webp"),"tb-hall-familiar-tile")+tile("hall-nemesis","Личный враг",nemesis?nemesis.name:"Нет преследователя",nemesis?enemyPortrait(nemesis):hallArt+"nemesis.webp","tb-hall-enemy-tile")+tile("hall-trophies","Трофеи",view.trophies.length+' из 5',hallArt+"trophy.webp","tb-hall-trophy-tile")+tile("hall-paragon","Парагон",c.level>=100?"Уровень "+(Number(c.paragon?.level)||0):"С 100 уровня",hallArt+"paragon.webp")+tile("shop","Магазин Башни","",hallArt+"merchant.webp")+'</div></section>';
+  return '<section class="tb-hero-hall"><header class="tb-hall-heading tb-hall-main-title"><h2>Зал героя</h2></header><div class="tb-hall-tiles">'+tile("hall-familiars","Фамильяры",(active?(active.bond?.life?.name||active.name):"Без спутника")+' · Коллекция '+count+'/'+view.options.length,(active?.id?familiarAgeArt(active):hallArt+"wolf-banner.webp"),"tb-hall-familiar-tile")+tile("hall-nemesis","Личный враг",nemesis?nemesis.name:"Нет преследователя",nemesis?enemyPortrait(nemesis):hallArt+"nemesis.webp","tb-hall-enemy-tile")+tile("hall-trophies","Трофеи",view.trophies.length+' из 5',hallArt+"trophy.webp","tb-hall-trophy-tile")+tile("hall-paragon","Парагон",c.level>=100?"Уровень "+(Number(c.paragon?.level)||0):"С 100 уровня",hallArt+"paragon.webp")+tile("shop","Магазин Башни","",hallArt+"merchant.webp")+'</div></section>';
  }
  function hallFamiliarMarkup(c){
   const view=engine.familiarOffer(c.id),count=view.options.filter(f=>f.unlocked).length;
@@ -8134,7 +8151,7 @@ function accountSettingsMarkup(){
   const f=view.options.find(x=>x.id===hallFamiliarPreview)||view.options.find(x=>x.id===view.selected)||view.options[0],selected=f.id===view.selected;
   const sceneArt=({wolf:"vault-01.webp",owl:"vault-09.webp",raven:"vault-21.webp",bat:"vault-47.webp",golem:"vault-04.webp"})[f.id];
   const portraits=[...view.options].sort((a,b)=>["wolf","owl","raven","bat","golem"].indexOf(a.id)-["wolf","owl","raven","bat","golem"].indexOf(b.id)).map(x=>'<button type="button" class="tb-hall-portrait'+(x.id===f.id?' is-preview':'')+(x.id===view.selected?' is-chosen':'')+(!x.unlocked?' is-hall-locked':'')+'" data-action="hall-familiar-preview" data-hall-familiar="'+esc(x.id)+'" aria-label="'+esc(x.name+(x.unlocked?'':' — закрыт'))+'" aria-pressed="'+(x.id===f.id)+'"><img src="'+esc(familiarAgeArt(x))+'" alt="">'+(!x.unlocked?'<span class="tb-hall-lock" aria-hidden="true"></span>':x.id===view.selected?'<span class="tb-hall-selected-mark" aria-hidden="true">✓</span>':'')+'</button>').join("");
-  return '<section class="tb-hero-hall tb-hall-detail">'+hallHeading('Фамильяры '+count+'/'+view.options.length)+'<div class="tb-hall-summon-scene" data-age="'+(f.bond?.age||1)+'" data-creature="'+esc(f.id)+'">'+(sceneArt?'<img class="tb-hall-scene-backdrop" src="./assets/arenas/'+sceneArt+'" alt="" aria-hidden="true" fetchpriority="high" decoding="async">':"")+'<div class="tb-hall-runes" aria-hidden="true"></div><img class="tb-hall-creature" fetchpriority="high" decoding="async" src="'+esc(familiarAgeArt(f))+'" alt="'+esc(f.name)+'"><span class="tb-hall-sparks" aria-hidden="true"></span></div><div class="tb-hall-familiar-copy"><div class="tb-hall-familiar-name"><h3>'+esc(f.name)+'</h3><button type="button" class="tb-hall-choose'+(selected?' is-chosen':'')+'" data-action="trail-familiar" data-familiar-id="'+esc(f.id)+'" '+(selected||!f.unlocked?'disabled':'')+'>'+(selected?'✓ Выбран':f.unlocked?'Выбрать':'Закрыт')+'</button></div><p>'+esc(f.bond?.alternate?f.description:familiarDescription(f))+'</p></div><div class="tb-hall-portraits">'+portraits+'</div>'+petGrowth(c,f)+'<button type="button" class="tb-hall-chest-link" data-tab="hall-chest"><span><b>Сундук спутников</b><small>Награды и шансы ›</small></span><img src="'+esc(hallArt+"chest.webp")+'" alt=""></button>'+(view.selected?'<button class="tb-hall-none" type="button" data-action="trail-familiar" data-familiar-id="">Без спутника</button>':'')+'</section>';
+  return '<section class="tb-hero-hall tb-hall-detail">'+hallHeading('Фамильяры '+count+'/'+view.options.length)+'<div class="tb-hall-summon-scene" data-age="'+(f.bond?.age||1)+'" data-creature="'+esc(f.id)+'">'+(sceneArt?'<img class="tb-hall-scene-backdrop" src="./assets/arenas/'+sceneArt+'" alt="" aria-hidden="true" fetchpriority="high" decoding="async">':"")+'<div class="tb-hall-runes" aria-hidden="true"></div><img class="tb-hall-creature" fetchpriority="high" decoding="async" src="'+esc(familiarAgeArt(f))+'" alt="'+esc(f.name)+'"><span class="tb-hall-sparks" aria-hidden="true"></span></div><div class="tb-hall-familiar-copy"><div class="tb-hall-familiar-name"><h3>'+esc(f.bond?.life?.name||f.name)+'</h3><button type="button" class="tb-hall-choose'+(selected?' is-chosen':'')+'" data-action="trail-familiar" data-familiar-id="'+esc(f.id)+'" '+(selected||!f.unlocked||f.bond?.life?.until?'disabled':'')+'>'+(selected?'✓ Выбран':f.bond?.life?.until?'В пути':f.unlocked?'Выбрать':'Закрыт')+'</button></div><p>'+esc(f.bond?.alternate?f.description:familiarDescription(f))+'</p></div><div class="tb-hall-portraits">'+portraits+'</div>'+petGrowth(c,f)+(f.unlocked&&window.TBPetLife?window.TBPetLife.panel(f,selected,esc):'')+'<button type="button" class="tb-hall-chest-link" data-tab="hall-chest"><span><b>Сундук спутников</b><small>Награды и шансы ›</small></span><img src="'+esc(hallArt+"chest.webp")+'" alt=""></button>'+(view.selected?'<button class="tb-hall-none" type="button" data-action="trail-familiar" data-familiar-id="">Без спутника</button>':'')+'</section>';
  }
  function towerTrailMarkup(c,section=null){
   if(!engine.familiarOffer)return "";

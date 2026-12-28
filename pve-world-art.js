@@ -56,9 +56,11 @@ function sync(host,location,familiar,age=1){
  if(f){
   const d=host.ownerDocument,figure=d.createElement('figure'),img=d.createElement('img');
   figure.className='tb-world-companion';
-  figure.dataset.age=String([1,2,3].includes(age)?age:1);
-  figure.title=f.name;
-  figure.setAttribute('aria-label',f.name);
+    const form=age?.life?.form||age?.age||age;
+  figure.dataset.creature=familiar;
+  figure.dataset.age=String([1,2,3,4,5].includes(form)?form:1);
+  figure.title=age?.life?.name||f.name;
+  figure.setAttribute('aria-label',figure.title);
   img.alt=f.name;
   img.style.height='100%';
   img.onerror=()=>{img.onerror=null;img.src=f.src;};
