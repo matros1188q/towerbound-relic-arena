@@ -159,6 +159,32 @@
     const book=((c.progression??={}).lyraMemories??={});
     (book[cls]??={}).pending={path,floor:floor+1};return true;
   }
+  const GUARDS={
+    assassin:['Чёрная метка','Дважды попади по стражу','HH','weak'],
+    bishop:['Обет молчания','Сыграй две защиты','DD','block'],
+    dragonkin:['Пепельная сеть','Потрать 3 энергии на карты','EEE','weak'],
+    destroyer:['Каменный захват','Сыграй защиту, затем попади по стражу','DH','block'],
+    elemental:['Застывший миг','Сыграй карты двух разных типов','XY','weak'],
+    duelist:['Обманный выпад','Попади по стражу, затем сыграй защиту','HD','block'],
+    shaman:['Дальний зов','Сыграй три карты','CCC','weak']
+  };
+  function guardView(cls){
+    if(!Object.hasOwn(GUARDS,cls))return null;
+    const [name,hint,pattern,reward]=GUARDS[cls];
+    return {name,hint,pattern,reward,prize:reward==='weak'?'слабость стража +1':'блок +6'};
+  }
+  function guardStep(g,action,round){
+    const rule=guardView(g?.cls);
+    if(!rule||g.done||round<1||round>2)return null;
+    if(!action){if(round===2){g.done='shield';return g.done;}return null;}
+    if(!(action.cost>0)||!['attack','defense','skill'].includes(action.kind))return null;
+    const token=rule.pattern[g.count];
+    if(token==='X')g.first=action.kind;
+    if(token==='E')g.count=Math.min(3,g.count+action.cost);
+    else if(token==='C'||token==='X'||token==='Y'&&action.kind!==g.first||token==='H'&&action.hit||token==='D'&&action.kind==='defense')g.count++;
+    if(g.count===rule.pattern.length){g.done=rule.reward;return g.done;}
+    return null;
+  }
   function memoryTrial(c,m){
     const v=memoryView(c),p=v?.pending;
     if(!p||stage(m)<p.floor||!m.living||m.completed)return null;
@@ -185,7 +211,7 @@
     if(c?.features?.includes('memory')&&contextClass(c)&&!c.memory?.pending&&stage(m)<250&&(event||type==='rest')&&key(m,n,'memory')%3===0){
       const t=MEMORIES[c.classId],options=[];
       if(!c.memory?.mercy)options.push(choice('memory-mercy',t[2]+' · 6 блока в следующем финале'));
-      if(!c.memory?.challenge)options.push(choice('memory-challenge',t[3]+' · '+t[4]+' в следующем финале (+12% ОЗ, +5% урона)'));
+      if(!c.memory?.challenge)options.push(choice('memory-challenge',t[3]+' · '+t[4]+' в следующем финале (+12% ОЗ, +5% урона)',0,guardView(c.classId).hint+' за два хода платными картами, иначе страж получит щит'));
       if(options.length)return panel('memory',t[0],'Лира — «'+t[1]+'» Встреча продолжится со следующего этажа.',options);
     }
     if(c?.features?.includes('caravan')&&type==='merchant'&&!s.pact&&!used('caravan')&&key(m,n,'caravan')%3===0){
@@ -395,6 +421,6 @@
     if(Number(maxHp)>0)c.run.playerHp=Math.min(maxHp,Math.max(1,Number(c.run.playerHp)||1)+Math.round(maxHp*.25*boost));
     return 'Семь печатей завершены · голос освобождён, восстановлено до '+Math.round(25*boost)+'% ОЗ.';
   }
-  return Object.freeze({VERSION,memoryView,acceptMemory,memoryTrial,finishMemory,bossSeal,breaksSeal,ensure,realmAllowed,offer,resolve,complete,frontier,isAvailable,battlePlan,finishFloor,describe,riddleAnswer,getLoreFragments,recordLoreFragment,storyView,chooseStory,finishStory});
+  return Object.freeze({VERSION,guardView,guardStep,memoryView,acceptMemory,memoryTrial,finishMemory,bossSeal,breaksSeal,ensure,realmAllowed,offer,resolve,complete,frontier,isAvailable,battlePlan,finishFloor,describe,riddleAnswer,getLoreFragments,recordLoreFragment,storyView,chooseStory,finishStory});
 });
 

@@ -1768,6 +1768,37 @@ function finishBlockade(){
   if(!boss||!boss.alive||boss.hp<=0||trainingSession||!bossReactionEnabled(c)||!c?.run?.stage?.expedition||c.run.stage.secretFloorNodeId)return null;
   return window.TowerboundLivingAdventures?.bossSeal?.(bossArchetypeForStage(battle.stage,boss).id);
  }
+ function guardHint(cls){
+  const r=window.TowerboundLivingAdventures?.guardView?.(cls);
+  return r?r.name+" · "+r.hint+". Только платные карты за первые два хода. Награда — "+r.prize+". При неудаче страж получает щит до 5% максимума ОЗ.":"";
+ }
+ function guardGuideMarkup(){
+  const g=battle?.lyraGuard,r=g&&window.TowerboundLivingAdventures?.guardView?.(g.cls);
+  if(!r)return "";
+  const msg=g.done?r.name+" · "+(g.done==="shield"?"приём завершён":"сорван, "+r.prize):guardHint(g.cls)+" Прогресс "+g.count+"/"+r.pattern.length;
+  return '<p style="color:#ffd797"><b>Тайный страж</b> · '+esc(msg)+'</p>';
+ }
+ function resolveGuard(action,hits){
+  const g=battle?.lyraGuard;
+  if(!g||g.done)return false;
+  const enemy=battle.enemies.find(x=>x.index===g.index&&x.alive&&x.hp>0);
+  if(!enemy)return false;
+  const A=window.TowerboundLivingAdventures;
+  const effect=A?.guardStep?.(g,action?{...action,hit:hits.has(enemy)}:null,battle.round);
+  if(!effect)return false;
+  const rule=A.guardView(g.cls);
+  if(effect==="shield"){
+   const gain=campaignBarrierGain(enemy,Math.max(1,Math.round(enemy.maxHp*.05)),battle);
+   enemy.shield=(Number(enemy.shield)||0)+gain;
+   if(enemy.index===battle.targetIndex)battle.shield=enemy.shield;
+   logCombatEvent(rule.name+" · щит стража +"+gain,"#ffc789");
+  }else{
+   if(effect==="block")battle.cardBlock+=6;
+   else trackStatusValue(enemy,"weak",(Number(enemy.weak)||0)+1,rule.name);
+   logCombatEvent("Приём сорван · "+rule.prize,"#a2e4b3");
+  }
+  return true;
+ }
  function applyBossSeal(c,action,hits){
   const boss=battle.enemies.find(e=>e.type==="boss"&&e.alive&&e.hp>0);
   if(!boss||boss.sealBroken)return false;
@@ -1978,7 +2009,14 @@ function applyLivingTrialOpening(c,prepared){
   const {block,boss}=prepared.memory;
   map.living.memoryDuel=c.classId+"-"+(boss?"challenge":"mercy");
   battle.cardBlock+=block;
-  if(boss){const guardian=battle.enemies.find(x=>x.type==="boss")||battle.enemy;if(guardian)guardian.name=boss;}
+  if(boss){const guardian=battle.enemies.find(x=>x.type==="boss")||battle.enemy;if(guardian){
+   guardian.name=boss;
+   const rule=window.TowerboundLivingAdventures?.guardView?.(c.classId);
+   if(rule){
+    battle.lyraGuard={cls:c.classId,index:guardian.index,count:0};
+    logCombatEvent(rule.name+" · "+rule.hint+" за первые 2 хода платными картами, иначе страж получит щит","#ffcd85");
+   }
+  }}
   logCombatEvent(boss?"Тайный страж · "+boss:"Лира прикрывает тебя · +6 блока","#eec989");
  }
  if(adventure?.extraDraw&&c.hand.length<10)drawCards(1);
@@ -3372,7 +3410,7 @@ function beginStage(){
     const plan=tacticalPlan(rows,c,battle,defend,loss);
     body.innerHTML='<div class="tc-options"><button data-mode="attack" aria-pressed="'+!defend+'">Урон</button><button data-mode="guard" aria-pressed="'+defend+'">Защита</button></div>'+
      (fatalBoss?'<p class="tc-alert">Срок ярости босса истекает: защита и оглушение не спасут. Нужно победить босса до её срабатывания.</p>':loss>=hp?'<p class="tc-alert">Удары могут стать смертельными. Проверь защиту и зелья.</p>':'')+
-     command+(petHint&&!pet.commandUsed?'<p>'+esc(petHint)+' Автоматически или вручную: один общий заряд за бой.</p>':"")+(locHint?'<p><b>'+esc(locHint.label)+'</b> · '+esc(locHint.description)+'</p>':"")+potionInfo+guardGuide+pressureGuide+bossGuide+deepBuildBattleMarkup(c,battle)+'<p>Цель · '+name(target)+' · '+Math.ceil(target.hp)+' ОЗ'+(enemyAffinityText(target)?' · '+esc(enemyAffinityText(target)):'')+'</p>'+
+     command+(petHint&&!pet.commandUsed?'<p>'+esc(petHint)+' Автоматически или вручную: один общий заряд за бой.</p>':"")+(locHint?'<p><b>'+esc(locHint.label)+'</b> · '+esc(locHint.description)+'</p>':"")+potionInfo+guardGuide+pressureGuide+guardGuideMarkup()+bossGuide+deepBuildBattleMarkup(c,battle)+'<p>Цель · '+name(target)+' · '+Math.ceil(target.hp)+' ОЗ'+(enemyAffinityText(target)?' · '+esc(enemyAffinityText(target)):'')+'</p>'+
      (plan.length?'<ol>'+plan.map(r=>'<li>'+esc(r.card.name)+'</li>').join("")+'</ol>':'<p>Нет подходящей серии. Проверь эффекты карт.</p>')+
      (c.run.dailyChallengeActive&&c.run.dailyChallengeModifier==="blood"?"<p>Цена крови · −2 ОЗ за каждую карту</p>":"")+
      '<small>До трёх карт по текущим значениям. Без карт X и будущих усилений. После розыгрыша открой совет ещё раз.</small>'+
@@ -5918,7 +5956,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
  });
  function memoryJournal(c){
   const v=window.TowerboundLivingAdventures?.memoryView?.(c);if(!v)return "";
-  const hint=v.pending?"С этажа "+v.pending.floor+" · заверши финальный бой вручную на обычном маршруте. "+(v.pending.path==="mercy"?"Лира даст 6 блока.":"Тайный страж — "+v.boss+"."):v.scenes.length<2?"Ищи Лиру на привалах и в событиях. Каждый выбор открывает свою сцену после следующего этажа.":"Обе тайны раскрыты.";
+  const hint=v.pending?"С этажа "+v.pending.floor+" · заверши финальный бой вручную на обычном маршруте. "+(v.pending.path==="mercy"?"Лира даст 6 блока.":"Тайный страж — "+v.boss+". "+guardHint(c.classId)):v.scenes.length<2?"Ищи Лиру на привалах и в событиях. Каждый выбор открывает свою сцену после следующего этажа.":"Обе тайны раскрыты.";
   return '<details class="tb-system-card"><summary>Лира · '+esc(v.title)+' · '+v.scenes.length+'/2</summary><p>'+esc(hint)+'</p>'+v.scenes.map(x=>'<h4>Достижение «'+esc(x.achievement)+'»</h4><p>'+esc(x.title)+' · «'+esc(x.text)+'»</p>').join("")+'</details>';
  }
  function dayChainMarkup(c){
@@ -7368,7 +7406,7 @@ function enemyTurnActual(enemy){
   // Never react to previews, free cards, charged spells, or enemy actions.
   if(battle&&!prepaid){
    if(cost>0&&!trainingSession&&bossReactionEnabled(c)&&card.branchId&&card.classId===c.classId)engine.recordBranchUse?.(c.id,card.branchId);
-   const action={kind:playedKind,cost,connected:cardHitConnected,previousKind:battle.turnCards?.at(-2)};const locationUsed=applyLocationCardAction(c,action,target),petUsed=applyFamiliarCardAction(c,action);const sealUsed=applyBossSeal(c,action,pressureHits);if(locationUsed||petUsed||sealUsed)planEnemyIntents();}
+   const action={kind:playedKind,cost,connected:cardHitConnected,previousKind:battle.turnCards?.at(-2)};const locationUsed=applyLocationCardAction(c,action,target),petUsed=applyFamiliarCardAction(c,action);const sealUsed=applyBossSeal(c,action,pressureHits);const guardUsed=resolveGuard(action,pressureHits);if(locationUsed||petUsed||sealUsed||guardUsed)planEnemyIntents();}
   if(battle)battle.actionDamageLedger={}; // Next preview starts a fresh action.
   finishCardHistory(cardHistoryFrame);
   if(killed&&battle){if(battle.guildRaid){finishGuildRaid();return;}finishCurrentEnemy();if(!battle)return;}
@@ -7448,6 +7486,7 @@ function enemyTurnActual(enemy){
   playSfx("endturn");
   try{
   const c=live();ensureCardDeck(c);recordHistoryTurn(c,battle);finalizeCardTheftPlan(c);let turnVisualReceipt=null;try{turnVisualReceipt=window.TowerboundVisual210Cards?.captureTurn();}catch(_){}const visualHand=turnVisualReceipt?c.hand.slice():[];const doubtWeak=c.hand.reduce((sum,card)=>sum+Math.max(0,Number(cardEffects(card).endTurnPlayerWeak)||0),0);if(doubtWeak){trackStatusValue(battle,"playerWeakTurns",Math.max(Number(battle.playerWeakTurns)||0,doubtWeak),"Карты в руке: "+c.hand.filter(card=>Number(cardEffects(card).endTurnPlayerWeak)>0).map(card=>card.name||card.id).join(", "));notify("Сомнение ослабляет героя: "+doubtWeak+" слабость");}const retained=[],discarded=[];for(const card of c.hand){if(window.TowerboundRunDeck?.expireAtTurnEnd(card))c.exhaustPile.push(card);else if(card.retain||(canSaveCard(card)&&card.instanceId===battle.savedHandId))retained.push(card);else if(card.ethereal)c.exhaustPile.push(card);else discarded.push(card);}c.discard.push(...discarded);c.hand=retained;battle.savedHandId=null;
+  resolveGuard(null);
   battle.savedEnergy=planningAllowed()&&c.currentEnergy>=1?1:0;c.currentEnergy=0;window.TowerboundRunDeck?.cleanupExhaust(c);
   battle.pendingPlayerTactics=window.TowerboundTactics?.observePlayerTactics?.(battle.turnCards,battle.cardBlock)||null;
   battle.isPlayerTurn=false;clearPendingTurnTimer();battle.busy=false;battle.actionDamageLedger={};battle.actionIsPrimaryHit=false;battle.actionIsSkill=false;
