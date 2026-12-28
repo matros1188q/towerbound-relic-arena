@@ -3094,7 +3094,7 @@
   },
   "branch_stat_bonuses": {
     "assassin.bleed": {
-      "max_hp_multiplier": 1.12,
+      "max_hp_multiplier": 1.176,
       "damage_multiplier": 1.24
     },
     "bishop.healing": {
@@ -3138,7 +3138,7 @@
     "duelist.rapier": {
       "counterattack_chance": 0.6,
       "counterattack_damage_multiplier": 1.5,
-      "damage_multiplier": 1.08,
+      "damage_multiplier": 1.1232,
       "max_hp_multiplier": 1.05
     },
     "assassin.execution": {
@@ -3152,10 +3152,10 @@
     },
     "bishop.buffs": {
       "damage_multiplier": 1.24,
-      "max_hp_multiplier": 1.14
+      "max_hp_multiplier": 1.1742
     },
     "dragonkin.fire_dragon": {
-      "damage_multiplier": 1.27,
+      "damage_multiplier": 1.3335,
       "max_hp_multiplier": 1.14
     },
     "dragonkin.black_dragon": {
@@ -3172,7 +3172,7 @@
       "defense_multiplier": 1.08
     },
     "duelist.dual_swords": {
-      "damage_multiplier": 1.16,
+      "damage_multiplier": 1.218,
       "max_hp_multiplier": 1.1
     },
     "shaman.spirits": {

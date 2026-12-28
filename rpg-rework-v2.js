@@ -4004,7 +4004,7 @@ if(typeof window!=="undefined"){
   const names=["combat","xp_curve","map","elite_mechanics","death","healing","auto_battle","drop_tables","equipment","economy","heroic","pvp","classes","skill_effects","mobs","bosses","character_curves","item_level","bp","difficulty","materials","account","stash","tutorial","achievements","lore","settings","seasons","paragon","pvp_store","resources","skills","combos","procs","run_modifiers","heroic_mobs","chapters","weekly_quests","cosmetics","skill_combos"];
   let balance;
   try{
-   const response=await fetch("./configs/balance/bundle.json?v=1666");
+   const response=await fetch("./configs/balance/bundle.json?v=1888");
    if(!response.ok)throw new Error("Не удалось загрузить общий пакет конфигураций");
    const payload=await response.json();
    if(!payload||!payload.configs||names.some(name=>!Object.prototype.hasOwnProperty.call(payload.configs,name)))throw new Error("Общий пакет конфигураций неполный");
@@ -4012,7 +4012,7 @@ if(typeof window!=="undefined"){
   }catch(bundleError){
    console.warn("[Towerbound] bundled balance unavailable; using individual files",bundleError);
    const loaded=await Promise.all(names.map(async name=>{
-    const response=await fetch("./configs/balance/"+name+".json?v=14");
+    const response=await fetch("./configs/balance/"+name+".json?v="+(name==="classes"?"1888":"14"));
     if(!response.ok)throw new Error("Не удалось загрузить конфигурацию баланса: "+name);
     return[name,await response.json()];
    }));

@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1887';
+const CACHE = 'towerbound-v1888';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -422,7 +422,7 @@ const SHELL = [
   './aaa-menu-standard.js?v=1707',
   './aaa-menu-standard.css?v=1707',
 
-  './refuge-ngplus.js?v=1887', './rpg-rework-v2.js?v=1887',
+  './refuge-ngplus.js?v=1887', './rpg-rework-v2.js?v=1888',
   './towerbound-diagnostics.js?v=1',
   './utils.js?v=1704',
   './styles.css?v=1171',
@@ -890,7 +890,7 @@ const SHELL = [
   './towerbound-chat.js?v=1882',
   './configs/talents_tree.json',
   './configs/balance/paragon.json',
-  './configs/balance/bundle.json?v=1666',
+  './configs/balance/bundle.json?v=1888',
   './manifest.json',
   './tower-dialog.css?v=1882',
   './tower-dialog.js?v=1882',

@@ -22,7 +22,9 @@ const baseDecks={
  duelist:['strike','strike','strike','strike','defend','defend','dash','duelist_parry','duelist_riposte','backstab'],
  shaman:['strike','strike','defend','defend','defend','dash','dash','shaman_totem','shaman_spirit','shaman_nature']
 };
-const windows=[{label:'start',start:1,end:9},{label:'mid',start:91,end:99},{label:'end',start:231,end:239}];
+// --paired uses the same nine seeds for each build in the mid and late windows.
+const paired=process.argv.includes('--paired'),seeds=paired?9:3;
+const windows=[{label:'start',start:1,end:9},{label:'mid',start:91,end:99},{label:'end',start:231,end:239}].slice(paired?1:0);
 const classes=Object.entries(balance.classes.classes).flatMap(([classId,definition])=>(definition.branches||[]).map(branch=>({classId,className:definition.name,branchId:branch.id,branchName:branch.name})));
 assert.equal(classes.length,21);
 function legalDeckForBuild(classId,branchId){
@@ -59,8 +61,8 @@ let totalCleared=0,totalStages=0,totalCards=0,totalPotions=0,totalStatusDamage=0
 for(const [buildIndex,build] of classes.entries()){
  for(const window of windows){
   const trials=[];
-  for(let seed=0;seed<3;seed++){
-   const setup=setupBuild(build.classId,build.branchId,window.start,window.start*1009+buildIndex*997+seed*7919);
+  for(let seed=0;seed<seeds;seed++){
+   const setup=setupBuild(build.classId,build.branchId,window.start,window.start*1009+(paired?0:buildIndex*997)+seed*7919);
    const {engine,character}=setup;
    // The legacy setup helper only assigns level, leaving XP at zero. An
    // actual auto victory awards XP and recalculates level, so the former
@@ -81,16 +83,17 @@ for(const [buildIndex,build] of classes.entries()){
    assert.ok(character.level>=startingLevel,`${build.classId}/${build.branchId} floor ${window.start}: valid progression cannot regress after auto battle`);
    trials.push({seed,cleared:result.cleared,failedStage:result.failedStage,hpPct:Math.round((Number(character.run.playerHp)||0)/Math.max(1,engine.maxHp(character))*100),cardsPlayed:result.cardsPlayed,potionsUsed:result.potionsUsed,statusDamage:result.statusDamage,cardDamage:result.cardDamage,blockGenerated:result.blockGenerated,turns:result.turns});
   }
-  const cleared=trials.map(item=>item.cleared).sort((a,b)=>a-b),median=cleared[1],averageCards=trials.reduce((sum,item)=>sum+item.cardsPlayed,0)/trials.length,averageStatus=trials.reduce((sum,item)=>sum+item.statusDamage,0)/trials.length,averageBlock=trials.reduce((sum,item)=>sum+item.blockGenerated,0)/trials.length;
+  const cleared=trials.map(item=>item.cleared).sort((a,b)=>a-b),median=cleared[Math.floor(seeds/2)],averageCards=trials.reduce((sum,item)=>sum+item.cardsPlayed,0)/trials.length,averageStatus=trials.reduce((sum,item)=>sum+item.statusDamage,0)/trials.length,averageBlock=trials.reduce((sum,item)=>sum+item.blockGenerated,0)/trials.length;
   totalCleared+=trials.reduce((sum,item)=>sum+item.cleared,0);totalStages+=trials.length*9;totalCards+=trials.reduce((sum,item)=>sum+item.cardsPlayed,0);totalPotions+=trials.reduce((sum,item)=>sum+item.potionsUsed,0);totalStatusDamage+=trials.reduce((sum,item)=>sum+item.statusDamage,0);totalBlock+=trials.reduce((sum,item)=>sum+item.blockGenerated,0);
   rows.push({classId:build.classId,branchId:build.branchId,deckSize:15,build:build.className+' · '+build.branchName,window:window.label,medianCleared:median,best:Math.max(...cleared),worst:Math.min(...cleared),averageCards:Number(averageCards.toFixed(1)),averagePotions:Number((trials.reduce((sum,item)=>sum+item.potionsUsed,0)/trials.length).toFixed(1)),averageStatusDamage:Number(averageStatus.toFixed(1)),averageBlock:Number(averageBlock.toFixed(1)),trials});
  }
 }
+if(paired)console.log(JSON.stringify(rows.map(r=>[r.branchId,r.window,r.trials.reduce((a,t)=>a+t.cleared,0)])));
 console.log('CARD-DRIVEN AUTO-BATTLE MATRIX');
 console.log('BUILD\tWINDOW\tMEDIAN CLEARED / 9\tWORST\tBEST\tAVG CARDS\tAVG POTIONS\tAVG STATUS DAMAGE\tAVG BLOCK');
 for(const row of rows)console.log([row.build,row.window,row.medianCleared,row.worst,row.best,row.averageCards,row.averagePotions,row.averageStatusDamage,row.averageBlock].join('\t'));
-console.log(JSON.stringify({audit:'card-driven-auto-battle-balance',builds:21,windows:windows.length,seedsPerWindow:3,totalTrials:rows.length*3,totalStages,clearedStages:totalCleared,clearRatePct:Number((totalCleared/Math.max(1,totalStages)*100).toFixed(2)),cardsPlayed:totalCards,potionsUsed:totalPotions,statusDamage:totalStatusDamage,blockGenerated:totalBlock}));
+console.log(JSON.stringify({audit:'card-driven-auto-battle-balance',builds:21,windows:windows.length,seedsPerWindow:seeds,totalTrials:rows.length*seeds,totalStages,clearedStages:totalCleared,clearRatePct:Number((totalCleared/Math.max(1,totalStages)*100).toFixed(2)),cardsPlayed:totalCards,potionsUsed:totalPotions,statusDamage:totalStatusDamage,blockGenerated:totalBlock}));
 assert.ok(totalCards>0,'real deck cards must be played across the build matrix');
 assert.ok(totalPotions>0,'available healing potions must be used by card-driven auto battle when needed');
 assert.ok(totalStages>0&&totalCleared>=0,'card simulation returns bounded progression results');
-assert.ok(rows.every(row=>row.trials.length===3),'each specialization/window has three deterministic seeds');
+assert.ok(rows.every(row=>row.trials.length===seeds),'each specialization/window has the requested number of deterministic seeds');
