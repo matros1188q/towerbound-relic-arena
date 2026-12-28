@@ -29,7 +29,9 @@ runNative({domain:'equipment-modal-viewport',fixture:async({page,phase,hero,dock
   throw failure||Error('native tap unavailable '+selector);
  };
  await dock('profile');await native('.tb-sheet-tabs [data-tab="gear"]');
- await native('.tb-paper-slot[data-item-select="'+boot+'"]');
+ await native('.tb-paper-slot[data-action="forge-slot-open"][data-item-select="'+boot+'"]');
+ await page.locator('.tb-forge-picker[open]').waitFor();
+ await native('.tb-forge-picker [data-item-select="'+boot+'"]');
  const dialog=page.locator(sheet);await dialog.waitFor();
  await page.locator(scroll).waitFor();
  assert.equal(await dialog.locator('[data-equipment-preview="unequip"]').count(),0);

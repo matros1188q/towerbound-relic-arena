@@ -20,6 +20,16 @@ const floorSeed=(stage,i)=>'roadmap5-floor-'+stage+'-seed-'+i;
 
 function section(a,b){const start=source.indexOf('function '+a+'('),end=source.indexOf('function '+b+'(',start+9);assert.ok(start>=0&&end>start,a);return source.slice(start,end);}
 const uiCode=[
+ section('isBattleTemporaryCard','resetCardBattle'),
+ section('livingCombatContext','adventureContext'),
+ section('blockadeForNode','finishBlockade'),
+ section('cardFlatDamageKey','applyTreeCardBonuses'),
+ section('disposeCommittedCard','triggerReservedReaction'),
+ section('theftOwner','reconcileCardTheft'),
+ source.slice(source.indexOf('const CHAPTER_ENVIRONMENTS='),source.indexOf('function chapterOpeningDraw(')),
+ source.slice(source.indexOf('function completeLivingCurrentNode('),source.indexOf('// Preview selection is presentation-only.',source.indexOf('function completeLivingCurrentNode('))),
+ section('portalChallengePlan','renderTrainingReturn'),
+ section('pumpRewardFlow','showLevelUpModal'),
  source.slice(source.indexOf('const STATUS_ART={'),source.indexOf('function enemyIntentText(',source.indexOf('const STATUS_ART={'))), // real status provenance helpers used by finishCurrentEnemy
  source.slice(source.indexOf('const BLOCKADE_LABEL='),source.indexOf('function finishBlockade(')), // actual map eligibility helper
  section('completeMapEventStage','mapEventArtworkMarkup'),
@@ -29,7 +39,7 @@ const uiCode=[
  section('eventTypeForStage','restoreLoginFormDraft'),
  section('applyEventEncounter','captureTemporaryCombat'),
  section('resolveBonusBattle','applyTeamTactics'),
- section('applyDefeatedEnemyReactions','reconcileBattleCompletion'),
+ section('appendEncounterReceipt','reconcileBattleCompletion'),
  source.slice(source.indexOf('function handleOverlayClick('),source.indexOf(' document.addEventListener("click",handleOverlayClick)'))
 ];
 // Last block ends at overlay click registration rather than an arbitrary following function.
@@ -37,7 +47,7 @@ function fakeDOM(){
  const nodes=[];
  const hasClass=(n,sel)=>sel.split(',').some(s=>s.trim().startsWith('.')&&n.className.split(/\s+/).includes(s.trim().slice(1)));
  const document={
-  createElement:()=>({className:'',dataset:{},innerHTML:'',remove(){const i=nodes.indexOf(this);if(i>=0)nodes.splice(i,1);}}),
+  createElement:()=>({className:'',dataset:{},innerHTML:'',isConnected:true,addEventListener(){},appendChild(){},querySelector(){return null},remove(){this.isConnected=false;const i=nodes.indexOf(this);if(i>=0)nodes.splice(i,1);}}),
   querySelector:(selector)=>nodes.find(x=>hasClass(x,selector))||null,
   getElementById:()=>({style:{setProperty(){}}}),
   body:{appendChild(n){nodes.push(n);},classList:{add(){},remove(){}}}
@@ -62,7 +72,7 @@ function setup(stage,seed,cls='assassin'){
  const errors=[],combat=[],completedEvents=[];
  const ctx=vm.createContext({
   window:{TowerboundExpeditionMap:API},document,engine,balance,
-  selectedStage:stage,live:()=>c,screen:'map',battle:null,trainingSession:null,guildRaid:null,dailyBossSession:null,towerFloorSession:null,root:{contains:()=>false},
+  selectedStage:stage,live:()=>c,screen:'map',battle:null,trainingSession:null,guildRaid:null,dailyBossSession:null,towerFloorSession:null,expeditionBattleStarting:false,pendingRewardReturn:new Map(),characterVoiceVictory(){},flushLevelUpNotice(){},playSfx(){},rewardVisual(){},captureRewardVisual(){},liraLoot(){},root:{contains:()=>false},
   notify:s=>errors.push(String(s)),save(){},render(){},logExpeditionEvent(){},
   esc:x=>String(x??''),gameRandom:random,mapEventArtworkMarkup(){return '<figure></figure>';},
   prepareBattleDeckForNewRun:()=>true,restoreSavedBattle:()=>false,beginStage(){combat.push({legacy:true,plan:engine.beginStage(c.id,stage)});},
@@ -144,4 +154,16 @@ test('portal guardian victory does not consume unrelated floor special event',()
  assert.equal(c.run.pendingChampion,null);assert.equal(c.run.bonusReward.champion,true);
  assert.equal((c.run.completedMapEvents||[]).includes(37),false);
  assert.equal(ctx.eventTypeForStage(c,37),'altar');
+});
+
+test('post-commit presentation failure preserves real completed encounter and original error',()=>{
+ const env=setupCombatEvent('champion'),{ctx,c,node}=env;
+ const presentationError=new Error('QA injected victory voice failure');let reported;
+ ctx.characterVoiceVictory=()=>{throw presentationError};
+ ctx.recoverBattleControl=(error)=>{reported=error};
+ assert.doesNotThrow(()=>defeatAll(env));
+ assert.equal(reported,presentationError,'report original action error, never a null battle TypeError');
+ assert.equal(ctx.battle,null);assert.equal(node.status,'cleared');assert.equal(c.run.pendingChampion,null);
+ const before=copy(c.run.bonusReward),silver=c.silver;ctx.finishCurrentEnemy();
+ assert.deepEqual(copy(c.run.bonusReward),before);assert.equal(c.silver,silver);
 });

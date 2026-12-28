@@ -17,7 +17,7 @@ async function dismiss(page){for(let i=0;i<8;i++){const pop=page.locator('.tb-li
    const {page,errors}=await open(browser);
    await page.locator('[data-action=new]').first().tap();await page.locator('[data-class=duelist]').first().tap();await page.locator('#name').fill('DeckAudit');await page.locator('[data-action=confirm-create]').tap();
    const welcome=page.getByText('НАЧАТЬ ПУТЬ',{exact:true});if(await welcome.isVisible())await welcome.tap();await page.locator('.tb-enter-tower').tap();await page.waitForTimeout(1300);await dismiss(page);
-   await page.locator('.tb-home-start-button').tap();await page.locator('[data-quick-deck-play]').waitFor({timeout:8000});
+   await page.locator('.tb-gates-start[data-action=start]').tap();await page.locator('[data-quick-deck-play]').waitFor({timeout:8000});
    assert.match(await page.locator('.tb-quick-deck-modal').innerText(),/15\/15/);
    await page.locator('[data-quick-deck-play]').tap();await page.waitForSelector('.tb-lt-enter',{timeout:10000});
    const state=await page.evaluate(()=>{const e=window.TowerboundRework,c=e.state.characters[0],d=e.equippedSavedDeck(c.id);return{saved:d.cards,run:c.run.deckCardIds,length:c.deck.length+c.hand.length+c.discard.length};});
@@ -28,12 +28,15 @@ async function dismiss(page){for(let i=0;i<8;i++){const pop=page.locator('.tb-li
    await page.evaluate(()=>{const qa=window.TowerboundBalanceQA;const c=qa.engine().state.characters[0];document.querySelector('.tb-expedition-overlay')?.remove();c.run.stage=null;c.run.active=true;qa.engine().beginStage(c.id,1);qa.startStage(1);const db=qa.cardDatabase();c.hand=[{...JSON.parse(JSON.stringify(db.x_barrage)),instanceId:'audit-x'}];c.currentEnergy=3;qa.setTarget(0);});
    const card=page.locator('[data-card-play="0"]'),before=await page.evaluate(()=>window.TowerboundBalanceQA.snapshot());
    assert.match(await card.locator('.card-desc').innerText(),/Цена: 3 энергии, X=3/);
-   await card.locator('[data-card-inspect]').tap();await page.locator('.tb-card-inspect-modal').waitFor({timeout:8000});
+   const rect=await card.boundingBox(),x=rect.x+rect.width/2,y=rect.y+rect.height/2;
+   assert.ok(await card.evaluate((e,{x,y})=>e.contains(document.elementFromPoint(x,y)),{x,y}),'card center must be a genuine touch target');
+   const touch=await page.context().newCDPSession(page);await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+   await page.locator('.tb-card-inspect-modal').waitFor({timeout:8000});
    assert.match(await page.locator('.tb-card-inspect-modal').innerText(),/ЭПИЧЕСКАЯ/);
    assert.deepEqual(await page.evaluate(()=>window.TowerboundBalanceQA.snapshot()),before,'inspection must not spend or play');
-   await page.locator('[data-card-inspect-close]').tap();await card.tap();
+   await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await touch.detach();const close=page.locator('[data-card-inspect-close]');if(await close.isVisible())await close.tap();await page.locator('.tb-card-inspect-modal').waitFor({state:'detached',timeout:8000});await card.tap();
    await page.waitForFunction(n=>window.TowerboundBalanceQA.snapshot().battle?.cardsPlayedThisTurn===n+1,before.battle.cardsPlayedThisTurn||0,{timeout:10000});
-   assert.equal(await page.evaluate(()=>window.TowerboundBalanceQA.snapshot().character.currentEnergy),0);assert.deepEqual(errors,[]);await page.close();console.log('Native X card: large current outcome, explicit inspect, no spent energy until actual play');
+   assert.equal(await page.evaluate(()=>window.TowerboundBalanceQA.snapshot().character.currentEnergy),0);assert.deepEqual(errors,[]);await page.close();console.log('Native X card: large current outcome, held touch inspection, no spent energy until actual play');
   }
  }finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

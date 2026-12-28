@@ -2643,7 +2643,7 @@ function beginStage(){
    battle.nextDamageShield=carryShield;
    if(c.classId==="destroyer"){battle.playerDamageBuff=balance.procs.destroyer.value;battle.playerDamageBuffTurns=Math.max(1,Number(balance.procs.destroyer.duration_turns)||1);}
    save();render();if(relicIds.length)showPendingBossRelicOffer(c);
-  }catch(error){battle.finishingEnemy=false;recoverBattleControl(error,"Не удалось завершить противника");}
+  }catch(error){if(battle)battle.finishingEnemy=false;recoverBattleControl(error,"Не удалось завершить противника");}
  }
  function reconcileBattleCompletion(){
   if(!battle)return true;

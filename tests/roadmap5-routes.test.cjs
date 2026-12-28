@@ -20,6 +20,16 @@ const floorSeed=(stage,i)=>'roadmap5-floor-'+stage+'-seed-'+i;
 
 function section(a,b){const start=source.indexOf('function '+a+'('),end=source.indexOf('function '+b+'(',start+9);assert.ok(start>=0&&end>start,a);return source.slice(start,end);}
 const uiCode=[
+ section('artPolishLabel','esc'),
+ source.match(/const CHARACTER_ART_ROOT=[^;]+;/)[0],
+ section('wardenArt','enemyPortrait'),
+ source.match(/const DECK_MIN=\d+,DECK_MAX=\d+,DECK_SLOTS=\d+;/)[0],
+ section('isBattleTemporaryCard','resetCardBattle'),
+ section('canRemoveRunCard','campCardUpgrade'),
+ source.slice(source.indexOf('const CHAPTER_ENVIRONMENTS='),source.indexOf('function chapterOpeningDraw(')),
+ source.slice(source.indexOf('function completeLivingCurrentNode('),source.indexOf('// Preview selection is presentation-only.',source.indexOf('function completeLivingCurrentNode('))),
+ section('portalChallengePlan','renderTrainingReturn'),
+ section('pumpRewardFlow','showLevelUpModal'),
  source.slice(source.indexOf('const BLOCKADE_LABEL='),source.indexOf('function finishBlockade(')), // actual map eligibility helper
  section('completeMapEventStage','mapEventArtworkMarkup'),
  section('showMapEventOverlay','resolveMapEventChoice'),
@@ -33,7 +43,7 @@ function fakeDOM(){
  const nodes=[];
  const hasClass=(n,sel)=>sel.split(',').some(s=>s.trim().startsWith('.')&&n.className.split(/\s+/).includes(s.trim().slice(1)));
  const document={
-  createElement:()=>({className:'',dataset:{},innerHTML:'',remove(){const i=nodes.indexOf(this);if(i>=0)nodes.splice(i,1);}}),
+  createElement:()=>({className:'',dataset:{},innerHTML:'',isConnected:true,addEventListener(){},appendChild(){},querySelector(){return null},remove(){this.isConnected=false;const i=nodes.indexOf(this);if(i>=0)nodes.splice(i,1);}}),
   querySelector:(selector)=>nodes.find(x=>hasClass(x,selector))||null,
   getElementById:()=>({style:{setProperty(){}}}),
   body:{appendChild(n){nodes.push(n);},classList:{add(){},remove(){}}}
@@ -58,7 +68,7 @@ function setup(stage,seed,cls='assassin'){
  const errors=[],combat=[],completedEvents=[];
  const ctx=vm.createContext({
   window:{TowerboundExpeditionMap:API},document,engine,balance,
-  selectedStage:stage,live:()=>c,screen:'map',battle:null,trainingSession:null,guildRaid:null,dailyBossSession:null,towerFloorSession:null,root:{contains:()=>false},
+  selectedStage:stage,live:()=>c,screen:'map',battle:null,trainingSession:null,guildRaid:null,dailyBossSession:null,towerFloorSession:null,expeditionBattleStarting:false,pendingRewardReturn:new Map(),characterVoiceNpc(){},liraCraft(){},cardArtPath(){return ''},flushLevelUpNotice(){},playSfx(){},rewardVisual(){},captureRewardVisual(){},liraLoot(){},root:{contains:()=>false},
   notify:s=>errors.push(String(s)),save(){},render(){},logExpeditionEvent(){},
   esc:x=>String(x??''),gameRandom:random,mapEventArtworkMarkup(){return '<figure></figure>';},
   prepareBattleDeckForNewRun:()=>true,restoreSavedBattle:()=>false,beginStage(){combat.push({legacy:true,plan:engine.beginStage(c.id,stage)});},
@@ -124,7 +134,7 @@ test('250 floors x 12 seed variants: every node reachable, every route and cross
  console.log('GRAPH AUDIT',JSON.stringify({coverage,kinds}));
 });
 test('250 floors x 3 lanes: real engine + actual UI node selection/interaction handlers, including all event kinds and both final battle types',()=>{
- const counts={runs:0,nodes:0,combat:0,boss:0,finalElite:0,merchantSmall:0,merchantLarge:0,merchantLeave:0,merchantReject:0,claim:0,leave:0,restHeal:0,restForge:0,investigate:0,seal:0,destroy:0};
+ const counts={runs:0,nodes:0,combat:0,boss:0,warden:0,finalElite:0,merchantSmall:0,merchantLarge:0,merchantLeave:0,merchantReject:0,claim:0,leave:0,restHeal:0,restForge:0,investigate:0,seal:0,destroy:0};
  for(let stage=1;stage<=250;stage++)for(const [laneIndex,lane] of ['swift','standard','danger'].entries()){
   const {engine,c,map,ctx,document,combat,errors}=setup(stage,floorSeed(stage,laneIndex),['assassin','bishop','dragonkin','destroyer','elemental','duelist','shaman'][stage%7]);
   // Use same lane until finish; graph test separately traverses every crossover.
@@ -137,9 +147,9 @@ test('250 floors x 3 lanes: real engine + actual UI node selection/interaction h
    assert.equal(map.currentNodeId,node.id);
    assert.ok(steps<=9);
    if(['battle','elite','boss'].includes(node.type)){
-    assert.equal(combat.length,beforeCombat+1);
+    assert.equal(combat.length,beforeCombat+1,stage+' '+lane+' '+errors.join(';'));
    }else if(node.type==='rest'){
-    assert.ok(document.querySelector('.tb-rest-node-overlay'));
+    assert.ok(document.querySelector('.tb-rest-node-overlay'),errors.join(';'));
     if((stage+steps)%2){fire(ctx,{nodeRestForge:''});assert.ok(document.querySelector('.tb-rest-node-overlay').innerHTML.includes('data-node-rest-back'));if(c.deck[0].isUpgraded){fire(ctx,{nodeRestBack:''});fire(ctx,{nodeRestHeal:''});counts.restHeal++;}else{fire(ctx,{nodeUpgrade:'audit-card'});assert.equal(c.deck[0].isUpgraded,true);counts.restForge++;}}
     else{fire(ctx,{nodeRestHeal:''});counts.restHeal++;}
     assert.equal(node.status,'cleared');
@@ -167,7 +177,7 @@ test('250 floors x 3 lanes: real engine + actual UI node selection/interaction h
      assert.equal(document.querySelector('.tb-map-event-overlay').dataset.expeditionNodeState,'result');
      ctx.resolveExpeditionNodeAction('continue');
      assert.equal(document.querySelector('.tb-map-event-overlay'),null);
-    }else assert.equal(combat.length,beforeCombat+1);
+    }else assert.equal(combat.length,beforeCombat+1,stage+' '+lane+' '+errors.join(';'));
    }
    if(combat.length>beforeCombat){
     const plan=combat.at(-1).plan,final=node.id==='boss';counts.combat++;
@@ -176,7 +186,7 @@ test('250 floors x 3 lanes: real engine + actual UI node selection/interaction h
     const result=engine.finishEnemy(c.id,{targetIndex:0});
     assert.equal(result.encounterComplete,true);assert.equal(result.stageComplete,final);
     if(!final){assert.equal(c.progress.currentStage,stage);assert.ok(c.run.stage);API.completeCurrentNode(map);c.run.stage.uiBattleSnapshot=null;c.run.pendingChampion=null;ctx.renderExpeditionMap();}
-    else{assert.equal(c.run.stage,null);assert.equal(c.progress.highestEver,stage);if(stage<250)assert.equal(c.progress.currentStage,stage+1);else assert.ok(c.progress.currentStage===250||c.progress.currentStage===1);if(stage%10===0){assert.equal(plan.boss,true);counts.boss++;}else{assert.equal(plan.boss,false);counts.finalElite++;}}
+    else{assert.equal(c.run.stage,null);assert.equal(c.progress.highestEver,stage);if(stage<250)assert.equal(c.progress.currentStage,stage+1);else assert.ok(c.progress.currentStage===250||c.progress.currentStage===1);if(stage%10===0){assert.equal(plan.boss,true);counts.boss++;}else if([5,15,25,35].includes(stage%50)){const wardenIndex=Math.floor((stage-1)/50)*4+Math.floor((stage%50-5)/10);assert.equal(plan.boss,true);assert.equal(plan.mobs[0].mobId,"warden-"+(20+wardenIndex));assert.equal(plan.mobs[0].type,"boss");counts.warden++;}else{assert.equal(plan.boss,false);counts.finalElite++;}}
    }
    if(node.id!=='boss'){assert.equal(node.status,'cleared');assert.ok(API.availableNodes(map).length);}
   }
