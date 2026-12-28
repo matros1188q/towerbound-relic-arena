@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const root=process.env.TB_ROOT||path.resolve(__dirname,'..'),read=name=>fs.readFileSync(path.join(root,name),'utf8');
 test('inventory presents actual bag items before the existing equipped doll; gear stays accessible',()=>{
  assert.ok(/class="tb-inv-layout">'\+itemsPanel\+heroPanel\+'/.test(read('rpg-rework-ui.js')));
- assert.ok(/const heroPanel='<section class="tb-inv-hero"/.test(read('rpg-rework-ui.js')));
+ assert.match(read('rpg-rework-ui.js'),/const heroPanel='<button type="button" class="tb-inv-gear-link" data-tab="gear"/);
 });
 test('existing scene images become compact painted heading backdrops, not separate letterboxed slabs',()=>{
  const js=read('visual210-scenes.js'),css=read('visual210-final.css');
@@ -20,19 +20,19 @@ test('foundation uses a continuous native rim rather than stretched broken vecto
  assert.match(rules,/border:1px solid var\(--v210-rim\)/);
 });
 test('mobile deck accessory is retained beside active selection, and actual XP value is readable',()=>{
- const css=read('visual210-final.css');
- assert.match(css,/\.tb-dk-loadout\.is-equipped:has\(>\.tb210-deck-fan\)/);
+ const css=read('visual210-final.css'),deckCss=read('visual210-progression.css');
+ assert.match(deckCss,/\.tb-dkx-head>\.tb210-deck-fan[^{}]*\{[^}]*position:absolute[^}]*pointer-events:none/);
  assert.match(css,/\.tb-home-xp-num[^{}]*\{[^}]*font-size:clamp\(8px/);
 });
 test('gear slot shows item name once, with separate real rarity and slot labels',()=>{
- const ui=read('rpg-rework-ui.js'),start=ui.indexOf('const slotPositions=[[1,1]'),end=ui.indexOf('const heroMarkup=',start),slots=ui.slice(start,end);
- assert.match(slots,/equipmentSlotLabel\(item\)/);
- assert.match(slots,/aria-label="Управление: '\+esc\(itemBagTitle\(item\)\)/);
+ const ui=read('rpg-rework-ui.js'),start=ui.indexOf('const slotKeys=["weapon","chest"'),end=ui.indexOf('const heroMarkup=',start),slots=ui.slice(start,end);
+ assert.match(slots,/data-rarity="\x27\+\(item\?esc\(item\.rarity/);assert.match(slots,/data-slot-index="\x27\+index/);assert.match(slots,/tb-forge-rarity-gem/);
+ assert.match(slots,/aria-label="'\+esc\(name\+': '\+\(item\?itemBagTitle\(item\)/);
  assert.doesNotMatch(slots,/<b>'\+\(item\?esc\(itemBagTitle\(item\)\)/);
 });
 test('deck utility actions remain genuine and share one compact mobile toolbar',()=>{
- const ui=read('rpg-rework-ui.js'),css=read('visual210-final.css');
- assert.ok(ui.includes('class="tb-dk-shortcuts"'),'actual compact tool group');
- assert.match(ui,/tb-training-entry"><button[^>]+data-action="training-open"/);
- assert.match(css,/\.tb-dk-shortcuts\s*\{/);
+ const ui=read('rpg-rework-ui.js'),css=read('character-deck-reference.css');
+ assert.ok(ui.includes('class="tb-dkx-footer"'),'actual compact tool group');
+ assert.match(ui,/tb-dkx-train" data-action="training-open"/);
+ assert.match(css,/\.tb-dkx-footer\{[^}]*display:grid/);
 });

@@ -59,7 +59,7 @@ for(const [name,source,re] of [
 ['weak reduces enemy outgoing damage by twenty-five percent',ui,/Number\(enemy\.weak\)>0\?\.75:1/],
 ['enemy intents are planned before player action',ui,/function planEnemyIntents\([\s\S]*enemy\.intent=intent[\s\S]*planEnemyIntents\(\)/],
 ['card definitions apply poison bleed weak and vulnerable stacks',ui,/for\(const key of \["poison","bleed","burn","weak","vulnerable"\]\)if\(Number\(effects\[key\]\)>0\)/],
-['card damage preview accounts for vulnerable targets',ui,/function planTargetDamage[\s\S]*?Number\(target\.vulnerable\)>0\)multiplier\*=1\.5[\s\S]*?function previewCardOutcome[\s\S]*?planTargetDamage\(enemy,raw,type,state\)/],
+['card damage preview accounts for vulnerable targets',ui,/function planTargetDamage[\s\S]*?Number\(target\.vulnerable\)>0\)multiplier\*=1\.5[\s\S]*?function previewCardOutcome[\s\S]*?planTargetDamage\(enemy,raw,type,state,\{ignoreArmor:!!effects\.ignoreArmor,anatomyPart:/],
 ['card preview appears on hover and keyboard focus',ui,/showCardDamagePreview\(Number\(card\.dataset\.cardPlay\)\)/],
 ['enemy cards show visible status stacks above HP',ui,/class="new-enemy-statuses"/],
 ['card hand remains horizontally scrollable without shrinking',battleCss,/\.new-hand-row\{[\s\S]*?overflow-x:auto[\s\S]*?\.new-hand-row \.v2-card\{flex:0 0 76px!important/],
@@ -68,7 +68,7 @@ for(const [name,source,re] of [
 ['elemental control effect displays the current steam stun label',ui,/ПАР · ОГЛУШЕНИЕ/],
 ['boss rage',ui,/bossTurns>15/],
 ['phase-four boss deadline preserves the configured window after enemy-turn transitions',ui,/if\(nextPhase===4\)\{const phaseConfig=.*?player_turn_deadline.*?battle\.bossDeadlineTurns=\(Number\(battle\.playerTurnCount\)\|\|0\)\+deadline\+turnOffset;/],
-['phase-four boss deadline uses strict timeout and configured enrage damage',ui,/playerTurnCount>=Number\(battle\.bossDeadlineTurns\)[\s\S]{0,320}playerHp=Math\.max\(0,c\.run\.playerHp-enrageDamage\)/],['speedrun',ui,/speedrun/],
+['phase-four boss deadline uses strict timeout and configured enrage damage',ui,/playerTurnCount>=Number\(battle\.bossDeadlineTurns\)[\s\S]{0,800}const c=live\(\),configuredDamage=[\s\S]{0,500}damagePlayerHp\(c,enrageDamage\)/],['speedrun',ui,/speedrun/],
 ['antidote trap',ui,/type==="antidote"/],['tower floor nodes',ui,/data-stage=/]
 ])assert.match(source,re,name);
 assert.ok(!ui.includes('getSkillEvolution')&&!ui.includes('evolvedSkill'),'skill evolution is absent from combat UI');
@@ -85,18 +85,18 @@ assert.ok(css.includes('.tb-map-top img{max-height:80px!important'),'map header 
 assert.ok(ui.includes('function header(){')&&!ui.slice(ui.indexOf('function header(){'),ui.indexOf('function characterList()')).includes('ПРОГРЕССИЯ'),'global header has no redundant Progression button or avatar panel');
 
 
-assert.match(ui,/function enemyIntentDamage\(target\)[\s\S]*playerStats=engine\.getCombatStats\(c\)[\s\S]*engine\.mitigationMultiplier\(playerStats\.defense,battle\.stage\)[\s\S]*playerStats\.damageReduction/,'enemy intent preview includes armor and percentage damage reduction');
-assert.match(ui,/if\(applied&&!battle\.guildRaid\)planEnemyIntents\(\)/,'enemy intent refreshes immediately when a card applies a status outside guild raids');
-assert.match(ui,/root\.addEventListener\("pointerdown",event=>\{const card=event\.target\?\.closest\?\.\("\[data-card-play\]"\);if\(card&&root\.contains\(card\)\)\{startCardDrag\(event,event\.pointerType==="touch"\);showCardDamagePreview\(Number\(card\.dataset\.cardPlay\)\)/,'damage preview and drag start both work on touch press');
+assert.match(ui,/function mitigatedStrike\(c,attacker,raw,counterDamageMultiplier,playerStats\)[\s\S]*Number\(playerStats\.damageReduction\)[\s\S]*engine\.mitigationMultiplier\(playerStats\.defense,battle\.stage\)[\s\S]*function enemyIntentHits\(target,action\)[\s\S]*?mitigatedStrike\(c,foe,hit,1,engine\.getCombatStats\(c\)\)[\s\S]*?function enemyIntentDamage\(target,action\)/,'enemy intent preview includes armor and percentage damage reduction');
+assert.match(ui,/if\(battle&&!battle\.guildRaid\)planEnemyIntents\(\)/,'enemy intent refreshes immediately when a card applies a status outside guild raids');
+assert.match(ui,/document\.addEventListener\("pointerdown",event=>\{const card=event\.target\?\.closest\?\.\("#cardHand \[data-card-play\]"\);if\(card&&root\.contains\(card\)&&startCardDrag\(event,event\.pointerType==="touch"\)&&event\.pointerType!=="touch"\)showCardDamagePreview/,'mouse preview and touch drag remain distinct');assert.match(ui,/g\.timer=setTimeout\([\s\S]*?g\.peek=true;showCardInspect\(at\)[\s\S]*?\},1000\)/,'touch inspect uses a real one-second hold');
 assert.match(ui,/root\.addEventListener\("focusout",event=>\{if\(event\.target\?\.closest\?\.\("\[data-card-play\]"\)\)clearCardDamagePreview\(\)/,'keyboard focus leaving a card clears the old damage preview');
 
 
 // Mobile card drag, combat impact feedback, synthesized combat audio and boss lore reward.
 assert.match(ui,/function startCardDrag\(event,touch\)/,'cards support touch and mouse drag start');
 assert.match(ui,/function moveCardDrag\(event,touch\)/,'dragged cards follow finger or cursor');
-assert.match(ui,/dropY<window\.innerHeight\*\.5/,'dropping in the upper screen half plays the card');
-assert.match(ui,/translate3d\(0,0,0\) scale\(1\)/,'cards dropped in the lower half return to hand');
-assert.match(ui,/navigator\.vibrate\(10\)/,'card pickup and successful play use short haptic feedback');
+assert.match(ui,/const cast=!cancelled&&!g\.peek&&!g\.horizontal&&!g\.cancelled&&\(g\.vertical\?dy<=-42&&Math\.abs\(dy\)>=Math\.abs\(dx\)\*\.65:/,'upward gesture casts without confusing horizontal scroll or held inspect');
+assert.match(ui,/cardDragState=null;resetGestureVisual\(g\);[\s\S]*?if\(\(!cast&&!drop\?\.fusion\)\|\|battle!==g\.battle\|\|battle\.round!==g\.round\)return true;/,'cancelled, horizontal or downward gestures clear visual state without playing');
+assert.match(ui,/if\(window\.TowerboundHaptics&&\(Number\(scheduledBattle\.cardsPlayedThisTurn\)\|\|0\)>hapticBefore\)tactileFeedback\("card",hapticTicket\)/,"haptic feedback only for a confirmed real card play");assert.match(ui,/TowerboundHaptics\?\.emit\(kind,\{ticket,automatic:!!\(autoReplaySession/,"haptics respect genuine ticket and automatic play");
 assert.ok(ui.includes("node.className='tb-floating-damage'+(kind?' is-'+String(kind).replace(/[^a-z0-9_-]/gi,''):'')"),'floating combat text maps its effect kind to the current CSS class');
 assert.ok(ui.includes('showFloatingText(enemy,"-"+poison,"#65e58b","poison")'),'poison damage is emitted with the poison effect kind');
 assert.ok(ui.includes('showFloatingText(enemy,"-"+bleed,"#ff5c61","bleed")'),'bleed damage is emitted with the bleed effect kind');
@@ -104,19 +104,19 @@ assert.ok(css.includes('.tb-floating-damage.is-poison{')&&css.includes('.tb-floa
 assert.match(ui,/function shakeBattleArena\(\)/,'critical hits and kills shake the battle arena');
 assert.match(ui,/function showPlayerDamageFlash\(\)[\s\S]*root\.classList\.add\("tb-player-damage-flash"\)/,'player damage triggers and resets the red screen-edge flash');
 assert.match(ui,/if\(incoming>0\)\{showPlayerDamageFlash\(\);pulseCombatActor\("player","hit"\)/,'incoming enemy attacks activate the player damage flash');
-assert.match(ui,/noiseBurst\(\.13,\.19,850,"highpass"\)/,'critical hits add a synthesized glass/explosion burst');
+assert.match(ui,/if\(battle\.animCrit\)playSfx\("crit"\)/,"confirmed critical hit emits its dedicated cue");const gameplaySfx=fs.readFileSync(path.join(__dirname,"../aaa-gameplay-sfx.js"),"utf8");assert.match(gameplaySfx,/crit/,"dedicated gameplay sound bank handles critical cues");
 assert.match(ui,/playSfx\("endturn"\)/,'ending the player turn plays a synthesized swing sound');
 assert.match(ui,/function showEchoOfPastScreen\(character,stage\)/,'the Echo of the Past story screen exists');
 assert.match(ui,/completedBossStage%10===0&&echoEntry/,'the story screen is queued after every tenth-floor boss');
 assert.match(ui,/c\.run\.pendingEchoStage=completedBossStage/,'the queued story stage is saved with the character run');
-assert.match(ui,/if\(completedBossStage%10===0&&echoEntry\)showEchoOfPastScreen\(c,completedBossStage\)/,'the story opens immediately after the boss reward is presented');
+assert.match(ui,/function pumpRewardFlow\(c=live\(\)\)[\s\S]*?if\(c\.pendingCardReward\?\.length\)[\s\S]*?if\(c\.run\?\.pendingRelicChoices\?\.length&&showPendingBossRelicOffer\(c\)\)return true;[\s\S]*?if\(Number\(c\.run\?\.pendingEchoStage\)>0&&showEchoOfPastScreen\(c,c\.run\.pendingEchoStage\)\)return true;/,"the saved story opens after earlier earned rewards are resolved");
 assert.match(ui,/c\.silver=\(Number\(c\.silver\)\|\|0\)\+100/,'reading the story grants 100 silver');
 assert.match(css,/tbBattleImpactShake/,'battle shake animation is styled');
 assert.match(css,/inset 0 0 50px rgba\(255,0,0/,'player damage uses a red inset edge flash');
 assert.match(css,/tb-echo-past-card/,'Echo of the Past has a dedicated dark story card');
 console.log('Card drag, impact feedback and boss lore regression checks passed.');
 
-assert.match(ui,/if\(Math\.abs\(dx\)\+Math\.abs\(dy\)>7&&!drag\.moved\)/,"drag lift starts only after intentional movement so taps still click");
+assert.match(ui,/if\(!g\.vertical&&!g\.horizontal&&!g\.cancelled&&Math\.abs\(dx\)\+Math\.abs\(dy\)>11\)[\s\S]*?if\(Math\.abs\(dx\)>Math\.abs\(dy\)\*1\.25\)\{g\.horizontal=true;return;\}/,"intentional movement distinguishes scroll from card cast");
 assert.doesNotMatch(css,/tb-card-dragging\{[^}]*pointer-events:none/,"dragged cards remain the click target during mouse gestures");
 
 const combatFx=fs.readFileSync(path.join(__dirname,'../combat-animations.js'),'utf8');

@@ -119,11 +119,11 @@ for(const [classId,fileName] of Object.entries({assassin:'hero-assassin-cutout.p
 assert.ok(uiSource.includes('"crimson-regent":"bosses/image_11.png"'),'Crimson Regent uses a dedicated boss JPG portrait');
 assert.ok(uiSource.includes('function ensureBottomNav()'),'fixed bottom navigation is installed by the RPG UI');
 assert.ok(uiSource.includes('if(!live()||host.dataset.screen==="battle"||["characters","death","battle"].includes(screen)){nav?.remove();return;}')&&!uiSource.includes("tb-turn-tutorial"),'bottom navigation is hidden during combat; obsolete turn tutorial overlay is removed');
-assert.ok(uiSource.includes('data-action="bottom-map"')&&uiSource.includes('<small>КАРТА</small>'),'map navigation uses the requested compact label');
+assert.ok(uiSource.includes('data-action="bottom-map"')&&uiSource.includes('<small>Карта</small>'),'map navigation uses the requested compact label');
 for(const action of ['bottom-map','bottom-profile','bottom-progress','bottom-shop','bottom-account'])assert.ok(uiSource.includes('data-action="'+action+'"'),action+' navigation tab exists');
 assert.ok(uiSource.includes('data-action="bottom-progress"'),'progression remains available in the bottom navigation, outside the brand header');
 assert.ok(uiSource.includes('data-nav-tab="progress"'),'progression remains accessible from the main navigation');
-for(const label of ['КАРТА','ПЕРСОНАЖ','ПРОГРЕСС','СООБЩЕСТВО','МАГАЗИН','НАСТРОЙКИ'])assert.ok(uiSource.includes(label),'bottom navigation label exists: '+label);
+for(const label of ['Карта','Персонаж','Прогресс','Сообщество','Магазин','Настройки'])assert.ok(uiSource.includes('aria-label="'+label+'"'),'bottom navigation label exists: '+label);
 assert.ok(uiSource.includes('title="НАСТРОЙКИ · АККАУНТ"'),'settings tab retains account context for accessibility');
 const cloudSource=fs.readFileSync(path.join(root,'towerbound-cloud.js'),'utf8');
 assert.ok(cloudSource.includes('emailRedirectTo:window.location.origin+window.location.pathname'),'email confirmation redirect follows the current deployment URL');
@@ -150,7 +150,7 @@ assert.ok(uiCssSource.includes('.tb-starter-deck-overlay')&&uiCssSource.includes
 assert.ok(uiSource.includes('CARD_DATABASE')&&uiSource.includes('function drawCards(amount)')&&uiSource.includes('function playCard(cardIndex)'),'card deckbuilder combat runtime is present');
 assert.ok(uiSource.includes('id="cardHand"')&&uiSource.includes('id="energyDisplay"'),'card hand and energy UI are present');
 assert.ok(uiSource.includes('function syncMusic()')&&uiSource.includes('function unlockAudioAndMusic()'),'Web Audio ambient music and iOS gesture unlock are implemented');
-assert.ok(uiSource.includes('prefs.music_enabled!==false')&&uiSource.includes('screen==="battle"?[73.42,110]:[55,82.41]'),'music switches between map ambience and battle ambience');
+assert.ok(uiSource.includes('prefs.music_enabled!==false')&&uiSource.includes('mode=scoreSceneMode()')&&uiSource.includes('adapt.chooseScene({screen,nav:activeNavSection,overlay,types,variant:')&&uiSource.includes('musicNodes.sync({floor,mode,prefs:'),'music switches between map ambience and battle ambience');
 assert.ok(uiSource.includes('toggle("music_enabled"')&&uiSource.includes('toggle("sound_enabled"')&&uiSource.includes("data-setting=\"'+key+'\""),'music and sound effects have independent settings');
 assert.ok(uiSource.includes('root.addEventListener("change",event=>{const input=event.target?.closest?.("[data-setting]")'),'account setting toggles persist through the delegated change handler');
 assert.ok(uiSource.includes('case "bottom-profile":activeNavSection="profile";pendingBranchId=null;profileTab="stats";statsOverlayOpen=true;screen="profile";render();break;'),'profile navigation clears stale branch preview and opens the full-screen stats page');
@@ -178,7 +178,7 @@ console.log('FULL GAME AUDIT PASS: 41 balance configs; 7 classes; 21 specializat
 
 // UI/UX navigation release checks.
 assert.ok(uiSource.includes('["ГЕРОЙ"')&&uiSource.includes('["КОЛОДА"')&&uiSource.includes('["КОЛЛЕКЦИЯ"')&&uiSource.includes('["РАЗВИТИЕ"'),'profile navigation is grouped into four logical categories');
-assert.ok(uiSource.includes('["stash","Общий стеш"]')&&uiSource.includes('["merchant","Торговец картами"]')&&uiSource.includes('["relics","Реликвии"]'),'stash, card merchant and relics are grouped under Collection');
+assert.ok(uiSource.includes('["stash","Склад"]')&&uiSource.includes('["merchant","Торговец картами"]')&&uiSource.includes('["relics","Реликвии"]'),'stash, card merchant and relics are grouped under Collection');
 assert.ok(uiSource.includes('data-action="open-rewards"')&&uiSource.includes('data-action="claim-reward"')&&uiSource.includes('tb-map-quick-panel'),'daily chest is claimable from the map quick-action Rewards screen');
 assert.ok(uiSource.includes('ИСПЫТАНИЕ СКОРОСТИ'),'speedrun is displayed on the Progress screen');
 assert.ok(!uiSource.includes('<div class="tb-map-actions">'),'map no longer renders duplicate global navigation buttons');
@@ -199,11 +199,11 @@ assert.ok(uiSource.includes('const names=["Оружие","Броня","Шлем"
 assert.ok(uiSource.includes('engine.getSetBonuses(c.id)')&&uiSource.includes('tb-equipment-set-panel')&&uiSource.includes('[3,6,9]'), 'equipment screen restores specialization set progress and all three milestones');
 assert.ok(uiSource.includes('Занятые слоты снаряжения из девяти доступных'),'character stats report the actual nine equipment slots');
 assert.ok(uiSource.includes('case "confirm-branch":')&&uiSource.includes('engine.chooseBranch(c.id,branchId);')&&!uiSource.includes('engine.chooseBranch(live().id,t.dataset.branch,0)'),'specialization changes require explicit confirmation and use the engine respec price');
-assert.ok(uiSource.includes('case "cancel-branch":pendingBranchId=null;render();break;'),'specialization preview can be cancelled without changing the saved branch');
+assert.ok(uiSource.includes('case "cancel-branch":{pendingBranchId=null;render();'),'specialization preview can be cancelled without changing the saved branch');
 assert.ok(uiSource.includes('function profileSectionsMarkup()')&&uiSource.includes('data-tab="stats"')&&uiSource.includes('data-tab="gear"')&&uiSource.includes('data-shop-open'),'Character dashboard retains the six current destinations');
-assert.ok(uiSource.includes('sheetTabsMarkup(profileTab)+\'<section class="tb-profile tb-sheet-tab-shell">')&&uiSource.includes('profileSectionsMarkup().replace('),'character tabs share one sheet shell and the detailed sheet reuses the section menu without duplicate tab cards');
+assert.ok(uiSource.includes('sheetTabsMarkup(profileTab)+\'<section class="tb-profile tb-sheet-tab-shell">')&&uiSource.includes('tb-profile-content')&&uiSource.includes('function profileSectionsMarkup()'),'character tabs share one sheet shell and the detailed sheet reuses the section menu without duplicate tab cards');
 assert.ok(uiSource.includes('if(profileTab==="account")return heroProfileTopBar(c)+accountAuthPanel()+accountSettingsMarkup();'),'Account remains limited to authentication and settings');
-assert.ok(uiSource.includes('const names=["Оружие","Броня","Шлем","Ботинки","Перчатки","Ожерелье","Вторая рука","Кольцо","Пояс"]')&&uiSource.includes("class=\"tb-paper-slot '+(item?'is-filled':'is-empty')")&&uiSource.includes('data-item-select=')&&uiSource.includes('data-equip=')&&uiSource.includes('data-unequip-slot=')&&uiSource.includes('tb-equipment-set-locked-copy'),'nine-slot paper-doll equipment screen supports filled/empty slots, item details, equip/unequip and locked set progression');
+assert.ok(uiSource.includes('const names=["Оружие","Броня","Шлем","Ботинки","Перчатки","Ожерелье","Вторая рука","Кольцо","Пояс"]')&&uiSource.includes("class=\"tb-paper-slot tb-forge-slot '+(item?'is-filled rarity-'+rarityClass(item.rarity):'is-empty')")&&uiSource.includes('data-item-select=')&&uiSource.includes('data-equip=')&&uiSource.includes('data-unequip-slot=')&&uiSource.includes('tb-equipment-set-locked-copy'),'nine-slot paper-doll equipment screen supports filled/empty slots, item details, equip/unequip and locked set progression');
 
 assert.ok(nativeCss.includes('padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))'),'modal panels reserve space for the iPhone home indicator');
 assert.ok(uiCssSource.includes('.tb-collection-item.rarity-epic.is-owned')&&uiCssSource.includes('border-color:#a66be0'),'epic collection entries use purple rarity styling');

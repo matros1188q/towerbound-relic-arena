@@ -12,14 +12,14 @@ const intercept=({file})=>{
 };
 const init=async page=>page.addInitScript(()=>{let n=2102026,low=false,k=0;Math.random=()=>{if(low)return .0001+(++k%500)/100000;n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296};window.__rewardEntropy=value=>{low=!!value;k=0;};});
 async function observe(page){
- await page.evaluate(()=>{window.__rewardFxSeen=[];new MutationObserver(records=>{for(const r of records)for(const n of r.addedNodes)if(n.nodeType===1&&n.classList?.contains('tb210-rewards-fx')){const b=n.getBoundingClientRect();if(b.width>0&&b.height>0&&getComputedStyle(n).pointerEvents==='none')window.__rewardFxSeen.push(n.className);}}).observe(document.body,{childList:true});});
+ await page.evaluate(()=>{window.__rewardFxSeen=[];new MutationObserver(records=>{for(const r of records)for(const n of r.addedNodes){if(n.nodeType!==1)continue;if(n.classList?.contains('tb210-rewards-fx')){const b=n.getBoundingClientRect();if(b.width>0&&b.height>0&&getComputedStyle(n).pointerEvents==='none')window.__rewardFxSeen.push(n.className);}else if(n.matches?.('.tb-dev-success-fx[data-operation="merge"]')){const gems=n.querySelectorAll('.tb-dev-fusion-stone'),b=n.getBoundingClientRect();if(gems.length!==5||!n.querySelector('.tb-dev-fusion-result img')||b.width<=0||b.height<=0||getComputedStyle(n).pointerEvents!=='none')continue;let previous='';const start=Date.now(),timer=setInterval(()=>{if(!n.isConnected||Date.now()-start>5000){clearInterval(timer);return;}const g=gems[0],style=getComputedStyle(g);if(!n.classList.contains('is-playing')||Number(style.opacity)<=0||style.transform==='none')return;if(previous&&previous!==style.transform){window.__rewardFxSeen.push('tb210-rewards-merge workshop-motion');clearInterval(timer);}previous=style.transform;},50);}}}).observe(document.body,{childList:true,subtree:true});});
 }
 async function receipt(page,kind,motion,before=0){
  if(motion==='reduce'){assert.equal(await page.evaluate(()=>window.__rewardFxSeen.length),before);return;}
  await page.waitForFunction(({kind,before})=>window.__rewardFxSeen.slice(before).some(x=>x.includes('tb210-rewards-'+kind)),{kind,before});
 }
 const seen=page=>page.evaluate(()=>window.__rewardFxSeen.length);
-async function clearFx(page){await page.waitForFunction(()=>!document.querySelector('.tb210-rewards-fx'),null,{timeout:3500,polling:50});}
+async function clearFx(page){await page.waitForFunction(()=>!document.querySelector('.tb210-rewards-fx,.tb-dev-success-fx'),null,{timeout:5500,polling:50});}
 function aliasClip(source,target){
  if(!process.env.TB_CAPTURE)return;
  const a=path.join(process.env.TB_CAPTURE,'clips',source),b=path.join(process.env.TB_CAPTURE,'clips',target);
