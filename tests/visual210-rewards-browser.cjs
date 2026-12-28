@@ -127,8 +127,8 @@ async function shopForge(api){
  const panel=page.locator('.tb-shop-panel');await panel.waitFor();
  await screenshot('73-shop-shelves',{selector:'.tb-shop-group-heading'});
  for(const cat of ['all','heal','xp','drop','trip']){
-  await tap('[data-shop-tab="'+cat+'"]');
-  assert.match(await panel.evaluate(e=>getComputedStyle(e).backgroundImage),new RegExp('category-'+cat+'\\.webp'));
+  await quietLira(page,dismiss);await tap('[data-shop-tab="'+cat+'"]');await page.locator('[data-shop-tab="'+cat+'"][aria-selected="true"]').waitFor();
+  assert.match(await panel.evaluate(e=>getComputedStyle(e).backgroundImage),/asset-polish\/events\/merchant\.webp/);assert.equal(await page.locator('[data-shop-tab="'+cat+'"]').getAttribute('aria-selected'),'true','actual category selected');
   await screenshot('74-category-'+cat,{selector:'.tb-shop-panel'});
   if(['heal','xp','drop'].includes(cat)){
    const icons=await page.locator('.tb-shop-item .tb210-potion-art').evaluateAll(es=>es.map(e=>e.getAttribute('src')));
@@ -144,8 +144,8 @@ async function shopForge(api){
  assert.equal(after.quantity,before.quantity+1);await receipt(page,'purchase',motion,old);await clearFx(page);
  await tap('[data-shop-currency="diamond"]');
  for(const cat of ['heal','xp','drop','forge']){
-  await tap('[data-shop-tab="'+cat+'"]');
-  assert.match(await panel.evaluate(e=>getComputedStyle(e).backgroundImage),new RegExp('category-'+cat+'\\.webp'));
+  await quietLira(page,dismiss);await tap('[data-shop-tab="'+cat+'"]');await page.locator('[data-shop-tab="'+cat+'"][aria-selected="true"]').waitFor();
+  assert.match(await panel.evaluate(e=>getComputedStyle(e).backgroundImage),/asset-polish\/events\/merchant\.webp/);assert.equal(await page.locator('[data-shop-tab="'+cat+'"]').getAttribute('aria-selected'),'true','actual category selected');
   if(cat==='forge')await screenshot('74-category-forge',{selector:'.tb-shop-panel'});
   else{const icons=await page.locator('.tb-shop-item .tb210-potion-art').evaluateAll(es=>es.map(e=>e.getAttribute('src')));assert.equal(icons.length,2);assert.ok(icons.every(x=>x.includes('potion-'+cat+'-')));await screenshot('75-potions-'+cat+'-diamond',{selector:'.tb-shop-item'});}
  }
@@ -153,15 +153,12 @@ async function shopForge(api){
  phase('living forge and real gem merge/insert');
  await page.evaluate(()=>{const e=window.TowerboundRework,c=e.state.characters[0],type={id:'assassin.bleed.weapon',class_id:'assassin',branch_id:'bleed',slot:'weapon',name:'Кровавый клинок · камень оружия',attack_per_level:1.6,defense_per_level:.15,crit_per_level:.002};c.gear[0]={id:'qa-reward-weapon',type:'equipment',classId:'assassin',slot:'weapon',rarity:'Редкая',itemLevel:25,stats:{attack:20,health:40,defense:10},refine:0,socketsAvailable:1,installedGems:[]};c.bag.push({id:'qa-reward-merge',type:'enhancement_stone',level:1,quantity:5,stoneType:structuredClone(type)},{id:'qa-reward-gem',type:'enhancement_stone',level:2,quantity:1,stoneType:structuredClone(type)});window.TowerboundReworkUI.showMap();});
  await dismiss();await dock('profile');await tap('.tb-sheet-tabs button[data-tab="craft"]');
- const forge=page.locator('.tb-craft-main-card');await forge.waitFor();
- assert.match(await forge.evaluate(e=>getComputedStyle(e,'::before').backgroundImage),/forge-coals\.webp/);
- assert.equal(await forge.evaluate(e=>getComputedStyle(e,'::before').animationName),motion==='reduce'?'none':'tb210-coals');
- await screenshot('77-forge',{selector:'.tb-craft-main-card'});const stopForge=await clip('77-forge',{tail:3800});await stopForge();
+ const forge=page.locator('.tb-dev-workshop');await forge.waitFor();assert.match(await forge.evaluate(e=>getComputedStyle(e).backgroundImage),/forge-workshop-wide\.jpg/);await tap('[data-action="development-mode"][data-mode="merge"]');await page.locator('.tb-dev-scene [data-merge="qa-reward-merge"]:not([disabled])').waitFor();await screenshot('77-forge',{selector:'.tb-dev-scene'});
  const beforeMerge=await seen(page),mergeClip=await clip('78-gem-merge',{tail:1100});await tap('[data-merge="qa-reward-merge"]');
  await page.waitForFunction(()=>!window.TowerboundRework.state.characters[0].bag.some(x=>x.id==='qa-reward-merge'));
  assert.ok(await page.evaluate(()=>window.TowerboundRework.state.characters[0].bag.some(x=>x.type==='enhancement_stone'&&x.level===2&&x.id!=='qa-reward-gem')));
  await receipt(page,'merge',motion,beforeMerge);await mergeClip();await clearFx(page);
- await tap('.tb-sheet-tabs button[data-tab="gear"]');await tap('.tb-paper-slot[data-slot-index="0"]');
+ await tap('.tb-sheet-tabs button[data-tab="gear"]');await tap('.tb-paper-slot[data-slot-index="0"]');await page.locator('.tb-forge-picker[open]').waitFor();await tap('.tb-forge-picker [data-item-select="qa-reward-weapon"]');
  const preInsert=await seen(page);
  await tap('.tb-item-detail-sheet [data-stone-picker="qa-reward-weapon"]');await previewGem(page,tap);
  await page.waitForTimeout(150);assert.equal(await seen(page),preInsert,'preview never emits an accepted effect');
@@ -177,7 +174,7 @@ async function battle(api,rarity){
  // Fresh actual hero has a class greeting queued by Lira's delayed map scan.
  // Wait for it on the map rather than letting it cover the first real reward.
  const greeting=page.locator('.tb-lira-pop:not([aria-hidden="true"]):not(.is-hidden)');
- await greeting.waitFor({state:'visible',timeout:12000});
+ // Class greetings are conditional, not a prerequisite for loot. Observe and dismiss actual ordinary UI if present.
  await quietLira(page,dismiss);
  await page.waitForFunction(()=>!document.querySelector('.tb-lira-pop:not([aria-hidden="true"]):not(.is-hidden)'));
  phase('real '+rarity+' battle reward');

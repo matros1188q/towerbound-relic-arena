@@ -6,20 +6,20 @@ const intercept=({url,file})=>{
  const s=fs.readFileSync(file,'utf8'),marker='\n boot();\n';assert.equal(s.split(marker).length,2);
  return s.replace(marker,`\n window.__questVisualQA={map(){const c=live();c.progress.currentStage=1;c.progress.highestEver=0;c.run.active=true;c.run.stage=null;c.run.expeditionMap=null;c.run.mapEvents={};selectedStage=1;screen="map";render();},engine:()=>engine,practice:()=>trainingSession?.short,abandon:()=>finishTraining("abort"),snapshot:()=>JSON.stringify(window.TowerboundRework.state)};\n boot();\n`);
 };
-runNative({domain:'story-expedition-curses',intercept,fixture:async({page,tap,dismiss,hero,phase,viewport})=>{
+runNative({domain:'story-expedition-curses',intercept,fixture:async({page,tap,dismiss,hero,dock,phase,viewport})=>{
  const imageReady=async selector=>{const loc=page.locator(selector).first();await loc.waitFor();await loc.scrollIntoViewIfNeeded();await loc.evaluate(img=>{img.loading='eager'});await page.waitForFunction(sel=>{const im=document.querySelector(sel);return im?.complete&&im.naturalWidth>0},selector);const box=await loc.boundingBox();assert(box&&box.width>80&&box.height>60&&box.x>=0&&box.x+box.width<=viewport.width+1);};
  const capture=async (name,selector)=>{if(process.env.TB_CAPTURE){const dir=process.env.TB_CAPTURE;fs.mkdirSync(dir,{recursive:true});await page.locator(selector).first().screenshot({path:path.join(dir,name+'-'+viewport.width+'x'+viewport.height+'.png')});}};
  await hero({classId:'assassin',branch:'poison',level:55});
  await page.evaluate(()=>__questVisualQA.map());
  await dismiss();phase('story real screen and choice');
- await tap('#tbRpg .tb-v2[data-screen="map"] .tb-home-start-button');
- await page.locator('.tb-lt-story').waitFor();
+ await tap('#tbRpg .tb-v2[data-screen="map"] .tb-gates-start[data-action="start"]');
+ await tap('[data-living-panel="events"]');await page.locator('.tb-lt-story').waitFor();
  await imageReady('.tb-lt-story-art img');await capture('story','.tb-lt-story');
  assert.match(await page.locator('.tb-lt-story').innerText(),/0 \/ 7 печатей/);
  await tap('[data-living-story="memory"]');
  assert.equal(await page.evaluate(()=>TowerboundRework.state.characters[0].progression.towerStories['echo-1'].path),'memory');
  assert.equal(await page.locator('[data-living-story="memory"]').count(),0);
- await tap('.tb-lt-back');await page.evaluate(()=>TowerboundReworkUI.openProfileTab('skills'));await dismiss();
+ if(await page.locator('.tb-lt-page-back[data-living-panel="route"]').isVisible())await tap('.tb-lt-page-back[data-living-panel="route"]');await tap('.tb-lt-back');await page.locator('.tb-expedition-overlay').waitFor({state:'detached'});await dismiss();await dock('profile');await tap('.tb-sheet-tabs [data-tab="skills"]');await dismiss();
  phase('short expedition from deck entry');
  await tap('[data-action="training-open"]');
  await imageReady('.tb-short-expedition-art img');await capture('short-expedition','.tb-short-expedition-card');
@@ -36,11 +36,11 @@ runNative({domain:'story-expedition-curses',intercept,fixture:async({page,tap,di
  await page.evaluate(()=>{const c=TowerboundRework.state.characters[0];c.progress.highestEver=249;c.level=55;TowerboundEndgame.open('tower')});
  await page.locator('[data-endless-challenge]').waitFor();
  for(const mode of ['hollow','blood'])assert.equal(await page.locator('[data-eg="challenge-start"][data-mode="'+mode+'"]').isDisabled(),true);
- await imageReady('.tb-curse-card.is-advanced .tb-curse-art img');
- await capture('curse-locked','.tb-curse-card.is-advanced');
+ const scene=page.locator('.egc-trial-card[data-eg-trial="hollow"] .egc-trial-scene');await scene.waitFor();const art=await scene.evaluate(e=>({image:getComputedStyle(e).backgroundImage,position:getComputedStyle(e).backgroundPosition}));assert.match(art.image,/challenges\.webp/);assert.match(art.position,/^0(?:px|%) 100%$/);await page.evaluate(async()=>{const img=new Image();img.src='./assets/ui/citadel-endgame/challenges.webp';await img.decode();if(!img.naturalWidth)throw Error('Missing current challenge art')});
+ await capture('curse-locked','.egc-trial-card[data-eg-trial="hollow"]');
  await page.evaluate(()=>{TowerboundRework.state.characters[0].progress.highestEver=250;TowerboundEndgame.open('tower')});
  await page.locator('[data-eg="challenge-start"][data-mode="hollow"]:not(:disabled)').waitFor();
- await capture('curse-unlocked','.tb-curse-card.is-advanced');
+ await capture('curse-unlocked','.egc-trial-card[data-eg-trial="hollow"]');
  await tap('[data-eg="challenge-start"][data-mode="hollow"]');
  await page.locator('[data-endless-challenge-hud]').waitFor();
  assert.match(await page.locator('[data-endless-challenge-hud]').innerText(),/ПРОКЛЯТИЕ ПУСТОТЫ/);

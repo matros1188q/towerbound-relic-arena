@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const src=fs.readFileSync(require.resolve('../rpg-rework-ui.js'),'utf8'),css=fs.readFileSync(require.resolve('../mobile-audit-polish.css'),'utf8');
+const src=fs.readFileSync(require('node:path').join(__dirname,'..','rpg-rework-ui.js'),'utf8'),css=fs.readFileSync(require('node:path').join(__dirname,'..','mobile-audit-polish.css'),'utf8');
 const start=src.indexOf(' function gameToastDockOffset('),end=src.indexOf(' function renderView(){',start);
 assert.ok(start>=0&&end>start,'game toast positioning must exist');
 const style=new Map();let isModal=false;let rect={top:822,bottom:972,height:150,width:440},visible=true,layout=956;
@@ -17,11 +17,11 @@ ctx.position(toast);assert.equal(style.get('--tb-toast-dock-bottom'),'146px');
 visible=false;ctx.position(toast);assert.equal(style.get('--tb-toast-dock-bottom'),'0px');
 isModal=true;style.clear();ctx.position(toast);assert.equal(style.size,0,'native item dialog toast remains independent');
 assert.match(css,/\.tb-v2>\.tb-toast\s*\{[^}]*--tb-toast-dock-bottom/);
-assert.match(src,/ensureBottomNav\(\);\s*syncGameToast\(\);/);
+assert.match(src,/ensureBottomNav\(\);[\s\S]{0,800}?syncGameToast\(\);/);
 console.log('Real dock geometry: 440/375 widths, hidden dock, item dialog exclusion and post-render positioning PASS');
 const actual=new Map(),listenerNames=[];let active=null,host=null,timerCallback=null,created=0;
-function makeToast(){created++;return{className:"tb-toast",textContent:"",parentElement:null,style:{setProperty:(name,value)=>actual.set(name,value)},classList:{add(x){this[x]=true;},remove(x){this[x]=false;}},closest(){return null;},setAttribute(){}};}
-function makeHost(){return{appendChild(el){el.parentElement=this;active=el;}};}
+function makeToast(){created++;return{className:"tb-toast",dataset:{},textContent:"",parentElement:null,style:{setProperty:(name,value)=>actual.set(name,value)},classList:{add(x){this[x]=true;},remove(x){this[x]=false;}},closest(){return null;},setAttribute(){}};}
+function makeHost(){return{classList:{contains:()=>false},appendChild(el){el.parentElement=this;active=el;}};}
 host=makeHost();
 const second={toastMessage:"",toastTimer:null,window:{innerHeight:956,getComputedStyle:()=>({display:"grid",visibility:"visible",opacity:"1"}),addEventListener:n=>listenerNames.push(n)},root:{querySelector:s=>s===".tb-toast"?active:s===".tb-v2"?host:null},document:{getElementById:()=>({getBoundingClientRect:()=>({top:822,height:150,width:440})}),createElement:()=>makeToast()},clearTimeout(){},setTimeout(fn){timerCallback=fn;return 1;}};
 vm.createContext(second);

@@ -8,6 +8,17 @@ const rank=node=>{const x=String(q(".tb-tn-rank",node)?.textContent||"").match(/
 const alive=x=>x&&Date.now()-x.at<2500;
 const getNode=id=>qa(".tb-tn[data-tree-select]",app).find(n=>n.dataset.treeSelect===id);
 function fan(){
+ // The current deck reference has its applied state in the compact header.
+ // Only an accepted, owner-scoped apply may show a short noninteractive fan.
+ const button=q('.tb-dkx-equipped.is-equipped[data-deck-equip]',app);
+ if(button){
+  const id=button.dataset.deckEquip,owner=button.dataset.deckOwner,rootState=window.TowerboundRework?.state,hero=rootState?.characters?.find(c=>c.id===owner),host=button.closest('.tb-dkx-head');
+  if(!host||!alive(deckClick)||deckClick.id!==id||deckClick.owner!==owner||rootState?.activeCharacterId!==owner||hero?.cardDecks?.equippedSnapshot?.id!==id)return;
+  if(q('.tb210-deck-fan',host))return;
+  const el=document.createElement('div');el.className='tb210-deck-fan';el.setAttribute('aria-hidden','true');el.dataset.tb210DeckId=id;el.dataset.tb210DeckReceipt='';
+  for(let i=0;i<4;i++)el.append(document.createElement('i'));host.classList.add('tb210-has-deck-receipt');host.append(el);deckClick=null;
+  setTimeout(()=>{el.remove();if(!q('.tb210-deck-fan',host))host.classList.remove('tb210-has-deck-receipt');},900);return;
+ }
  const loadout=q(".tb-dk-loadout.is-equipped",app);if(!loadout)return;
  const current=q(".tb-dk-deck.is-active.is-equipped[data-deck-pick]",app);if(!current)return;
  if(q(".tb210-deck-fan",loadout))return;
@@ -47,7 +58,7 @@ function relevant(records,selector){
 }
 function attach(){
  const currentApp=q("#tbRpg"),currentModal=q("#tbProgressionOverlay");
- if(currentApp!==app){appObserver?.disconnect();app=currentApp;if(app){appObserver=new MutationObserver(rs=>{if(app.querySelector('.tb-v2[data-screen="profile"]')&&relevant(rs,appRelevant))schedule();});appObserver.observe(app,{childList:true,subtree:true});}}
+ if(currentApp!==app){appObserver?.disconnect();app=currentApp;if(app){appObserver=new MutationObserver(rs=>{if(app.querySelector('.tb-v2[data-screen="profile"]')&&relevant(rs,appRelevant)){if(deckClick)fan();schedule();}});appObserver.observe(app,{childList:true,subtree:true});}}
  if(currentModal!==modal){modalObserver?.disconnect();modal=currentModal;if(modal){modalObserver=new MutationObserver(rs=>{if(relevant(rs,modalRelevant))schedule();});modalObserver.observe(modal,{childList:true,subtree:true});}}
  schedule();
 }
@@ -55,7 +66,7 @@ function before(e){
  const target=e.target?.closest?.("button[data-tree-node],button[data-deck-equip],button[data-tbp^='read-lira-diary:']");
  if(!target||target.disabled)return;
  if(target.dataset.treeNode){const n=getNode(target.dataset.treeNode),before=rank(n);if(before!==null)talentClick={id:target.dataset.treeNode,before,at:Date.now()};}
- if(target.dataset.deckEquip)deckClick={id:target.dataset.deckEquip,at:Date.now()};
+ if(target.dataset.deckEquip)deckClick={id:target.dataset.deckEquip,owner:target.dataset.deckOwner||window.TowerboundRework?.state?.activeCharacterId,at:Date.now()};
  if(target.dataset.tbp?.startsWith("read-lira-diary:")){const title=q(".tbp-lira-diary-title>b",target.closest(".tbp-lira-diary-entry"))?.textContent;if(title)archiveClick={title,at:Date.now()};}
  schedule();
 }

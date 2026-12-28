@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1844';
+const CACHE = 'towerbound-v1845';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -136,8 +136,8 @@ const SHELL = [
   // visual210 phase 2 start
   './visual210-gear.js?v=1',
   './visual210-gear.css?v=1647',
-  './visual210-progression.js?v=1',
-  './visual210-progression.css?v=1647',
+  './visual210-progression.js?v=1845',
+  './visual210-progression.css?v=1845',
   './visual210-rewards.js?v=1668',
   './visual210-rewards.css?v=1653',
   './visual210-community.js?v=1',

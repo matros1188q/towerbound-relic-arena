@@ -36,14 +36,16 @@ assert.equal(plan.mobs[0].type,'boss','stage 10 is a boss for the deterministic 
 const result=engine.finishEnemy(character.id,{targetIndex:0});
 assert.ok(!result.loot.some(item=>['Редкая','Эпическая'].includes(item.rarity)),'replayed floor 10 cannot drop rare or epic equipment before their floor gates');
 
-const ui=fs.readFileSync(path.join(__dirname,'../rpg-rework-ui.js'),'utf8');
-const css=fs.readFileSync(path.join(__dirname,'../styles.css'),'utf8');
-const nativeCss=fs.readFileSync(path.join(__dirname,'../native-pwa.css'),'utf8');
-assert.match(ui,/function applyTargetDamage\([\s\S]*?number\.className="tb-floating-damage"[\s\S]*?number\.textContent="-"\+dealt/,'damage feedback floats above the targeted enemy card');
+const ui=fs.readFileSync(require('node:path').join(__dirname,'..','rpg-rework-ui.js'),'utf8');
+const css=fs.readFileSync(require('node:path').join(__dirname,'..','styles.css'),'utf8');
+const nativeCss=fs.readFileSync(require('node:path').join(__dirname,'..','native-pwa.css'),'utf8');
+const cinema=fs.readFileSync(require('node:path').join(__dirname,'..','pve-cinema.js'),'utf8'),reference=fs.readFileSync(require('node:path').join(__dirname,'..','combat-reference-layout.css'),'utf8');
+assert.match(ui,/function applyTargetDamage\([\s\S]*?fx\.hit\(el,dealt,options\.visualType\|\|damageType/,'actual applied damage drives current target feedback');
+assert.match(cinema,/add\('number',\{x:b\.x,y:b\.top\+b\.height\*\.27\},\{text:[\s\S]*?Math\.ceil\(amount\)/,'current numeric feedback follows the actual target art bounds');
 assert.match(ui,/AudioContext\|\|window\.webkitAudioContext/);
 assert.match(ui,/function accountSettingsMarkup\(\)[\s\S]*?toggle\("sound_enabled"/,"account settings render the sound toggle through the shared data-setting control");
-assert.match(nativeCss,/\.tb-battle-enemy-grid \.tb-target-card\.selected/,'selected enemy targets use the active battle-card highlight');
-assert.match(nativeCss,/\.tb-battle-enemy-grid \.tb-target-hp/,'enemy target cards expose a visible HP bar');
+assert.match(reference,/\.new-enemy-item\.selected::after\{border-color:#ffdd6b/,'current selected enemy uses visible gold ground ring');
+assert.match(reference,/\.tb-perspective-enemy-plate\{/,'current enemy target plate holds real HP bar');assert.match(ui,/class="new-enemy-hp-bar"/);
 assert.doesNotMatch(ui,/tb-telegraph tb-target-warning/,"enemy telegraph must not inherit the absolutely positioned target badge class");
 assert.match(ui,/base_skills/);
 assert.match(css,/tb-player-turn-glow/);

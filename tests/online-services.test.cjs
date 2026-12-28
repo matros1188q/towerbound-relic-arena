@@ -23,7 +23,10 @@ for(const asset of ['./towerbound-engine.js','./combat-visuals.js','./progressio
 assert.ok(serviceWorker.includes('self.skipWaiting()'),'new service worker must skip the waiting phase');
 assert.ok(serviceWorker.includes('self.clients.claim()'),'new service worker must claim open pages');
 assert.ok(serviceWorker.includes('const isHtml = request.mode === "navigate" || path.endsWith("/") || path.endsWith("/index.html")')&&serviceWorker.includes('const mustRevalidate = isHtml || isCode || url.search.length > 0'),'HTML documents must use the app-shell revalidation branch');
-assert.ok(serviceWorker.includes('const cached = await caches.match(request);')&&serviceWorker.includes("if (isHtml) return await caches.match('./index.html') || Response.error();"),'HTML network failure must fall back to cached content');
+const fallback=serviceWorker.slice(serviceWorker.indexOf('const fallback = async () =>'),serviceWorker.indexOf('const freshRequest = new Request(request'));
+assert.match(fallback,/const cache = await caches.open\(CACHE\);[\s\S]*?cache.match\(request\)/,'fallback uses only the exact active release and request');
+assert.match(fallback,/if \(isHtml\) \{[\s\S]*?cache.match\('.\/index.html'\)/,'only navigation may substitute cached index, never JavaScript/CSS/data');
+assert.match(serviceWorker,/return await fallback\(\) \|\| Response.error\(\)/,'network failure returns validated active cache or a genuine error');
 assert.ok(pwa.includes("{updateViaCache:'none'}"),'service worker registration must bypass HTTP cache for its script');
 assert.ok(pwa.includes('UPDATE_CHECK_MS=60*60*1000')&&pwa.includes('setInterval(checkForUpdate,UPDATE_CHECK_MS)'),'PWA must check for updates hourly');
 assert.ok(pwa.includes("addEventListener('updatefound'")&&pwa.includes('registrationRef?.waiting'),'PWA must detect newly installed (waiting) workers');
@@ -38,7 +41,7 @@ assert.ok(online.includes(".neq('user_id',ctx.user.id)"),'ghost matchmaking must
 assert.ok(online.includes(".limit(100)"),'leaderboard must cap at 100');
 assert.ok(online.includes(".from('leaderboard').upsert"),'player leaderboard publication missing');
 assert.ok(online.includes(".from('pvp_ghosts').upsert"),'player ghost publication missing');
-assert.ok(online.includes('async function getLeaderboard()')&&online.includes('window.TowerboundOnline={publishCurrent,queuePublish,getLeaderboard,findGhost'),'online leaderboard API remains available');
+assert.ok(online.includes('async function getLeaderboard()')&&/window\.TowerboundOnline=\{[^\n]*?publishCurrent,queuePublish,getLeaderboard,findGhost/.test(online),'online leaderboard API remains available');
 assert.ok(ui.includes('data-action="bottom-progress"')&&ui.includes('window.TowerboundProgression?.open'),'progression module remains accessible from the bottom navigation');
 assert.ok(!ui.slice(ui.indexOf('function header(){'),ui.indexOf('function characterList()')).includes('ПРОГРЕССИЯ'),'progression is removed from the compact brand header');
 assert.ok(!online.includes(".from('pvp_ratings').upsert"),'browser must not write trusted global rating');
@@ -57,7 +60,7 @@ assert.ok(nativeCss.includes('.tb-battle-rebuild')&&nativeCss.includes('.tb-batt
 assert.ok(nativeCss.includes('flex:0 0 35%!important')&&nativeCss.includes('grid-template-columns:repeat(2,minmax(0,1fr))!important'),'hero and enemy field use the current responsive split');
 assert.ok(nativeCss.includes('tb-battle-footer')&&nativeCss.includes('.tb-end-turn'),'battle footer and end-turn control are styled in the native PWA layout');
 assert.ok(nativeCss.includes('.tb-battle-bottom{flex:0 0 250px!')&&nativeCss.includes('grid-template-rows:minmax(0,1fr) 50px 48px'),'battle action area reserves fixed space for card hand and turn controls');
-assert.ok(ui.includes('⚡ ×2')&&ui.includes('box.scrollLeft=box.scrollWidth'),'compact speed controls and one-line scrolling combat log remain wired');
+assert.ok(ui.includes('data-action="toggle-fast-battle"')&&ui.includes('battle.fastBattle?"×2":"×1"')&&ui.includes('box.scrollTop=box.scrollHeight'),'compact speed controls and one-line scrolling combat log remain wired');
 assert.ok(cloud.includes("'tb-endgame-v1'")&&cloud.includes("'tb-social-v1'"),'cloud allowlist persists endgame and social local data');
 assert.ok(cloud.includes('async function loadGame()'),'cloud module exposes a remote loadGame path');
 assert.ok(cloud.includes('async function saveGame('),'cloud module exposes a versioned saveGame path');
@@ -65,7 +68,7 @@ assert.ok(cloud.includes('async function syncNow()'),'manual cloud sync is await
 assert.ok(cloud.includes("$('#tbCloudSyncNow').addEventListener('click',async()=>{try{await syncNow();"),'cloud overlay waits for confirmed remote save');
 assert.ok(!cloud.includes("$('#tbCloudSyncNow').addEventListener('click',()=>{conflict=false;queueSave();"),'manual sync must not clear an unresolved conflict or claim background success');
 assert.ok(cloud.includes("window.addEventListener('online',()=>{if(session&&!conflict)queueSave();});"),'offline saves are retried after connectivity returns');
-assert.ok(cloud.includes('loadGame,refreshFromServer,reloadAuthoritative,saveGame,queueSave,flushSave,syncNow'),'cloud save/load/sync APIs are public to the game UI');
+assert.ok(['loadGame','refreshFromServer','reloadAuthoritative','saveGame','queueSave','flushSave','syncNow'].every(n=>new RegExp('\\b'+n+'\\b').test(cloud.slice(cloud.lastIndexOf('window.TowerboundCloud=')))),'cloud save/load/sync APIs are public to the game UI');
 assert.ok(!cloud.includes('Storage.prototype.setItem')&&!cloud.includes('const originalSet=Storage.prototype.setItem'),'cloud module does not patch the global Storage prototype');
 assert.ok(ui.includes('window.TowerboundCloud?.queueSave?.()'),'game save explicitly queues cloud synchronization');
 assert.ok(!ui.includes('data-action="auto"'),'legacy simplified auto-battle control is not exposed in card-driven combat');
@@ -81,7 +84,7 @@ assert.ok(cloud.includes('id="tbCloudRememberMe"')&&!cloud.includes('id="remembe
 assert.ok(cloud.includes("if(active&&!remembered())"),'unremembered sessions are cleared at startup');
 assert.ok(ui.includes('Зелье исцеления')&&ui.toLowerCase().includes('материал для крафта')&&ui.includes('itemDisplayName'),'inventory item IDs are localized even when an item has its raw ID as name');
 assert.ok(ui.includes('function stoneDescription(stone)')&&ui.includes('data-inspect-stone')&&ui.includes('data-extract-gem'),'gem description helper, inspect action and extraction action are available');
-assert.ok(engine.includes('function socketStone')&&engine.includes('item.installedGems.push(gem)')&&engine.includes('character.bag=character.bag.filter(entry=>entry.id!==stoneId)'),'socket insertion must install and consume the stone');
+assert.ok(engine.includes('function socketStone')&&engine.includes('item.installedGems.push(gem)')&&engine.includes('consumeBagQuantity(character,stone,1)'),'socket insertion must install and consume the stone');
 assert.ok(engine.includes('function extractGem')&&engine.includes('character.bag.push(returned)'),'socket extraction must return the stone to inventory');
 assert.ok(gems.stone_types.length>0&&gems.stone_types.every(stone=>typeof stone.name==='string'&&typeof stone.description==='string'&&stone.description.length>0),'stone catalog must provide names and clear stat descriptions');
 assert.ok(ui.includes('evasion')&&ui.includes('toFixed(1)'),'equipment comparison formats crit and evasion as percentages');
@@ -93,7 +96,7 @@ assert.ok(cloud.includes("$('#tbCloudSignIn').addEventListener('click',async()=>
 assert.ok(cloud.includes("const rememberKey='tb-remember-me'")&&cloud.includes("if(active&&!remembered())"),'remember-me session gate is enforced at startup');
 assert.ok(engine.includes('function insertGem')&&engine.includes('openSockets<=installedSource.length'),'gem insertion checks available sockets');
 assert.ok(engine.includes('const stone=character.bag.find(entry=>entry&&entry.id===stoneId&&entry.type==="enhancement_stone")'),'gem insertion requires a stone in inventory');
-assert.ok(engine.includes('item.installedGems.push(gem)')&&engine.includes('character.bag=character.bag.filter(entry=>entry.id!==stoneId)'),'gem insertion installs the gem and consumes its inventory item');
+assert.ok(engine.includes('item.installedGems.push(gem)')&&engine.includes('consumeBagQuantity(character,stone,1)'),'gem insertion installs the gem and consumes its inventory item');
 assert.ok(engine.includes('function socketStone(characterId,itemId,stoneId){return insertGem(characterId,itemId,stoneId);}'),'legacy socket API remains compatible');
 assert.ok(ui.includes('engine.insertGem(c.id,t.dataset.stoneItem,t.dataset.stoneChoice)')&&ui.includes('data-stone-choice=')&&ui.includes('data-stone-item='),'equipment UI passes the selected stone and target item through the hardened gem insertion API');
 assert.ok(ui.includes('t.description.trim()')&&ui.includes('tb-stone-description'),'stone descriptions are displayed from the catalog in the inventory');
@@ -154,7 +157,7 @@ assert.ok(css.includes('safe-area-inset-top')&&css.includes('padding-top:max(20p
 assert.ok(ui.includes('id="tbAccountLogin"')&&ui.includes('id="tbAccountPassword"')&&ui.includes('Запомнить меня'),'account login form missing');
 assert.ok(ui.includes('data-action="account-login"')&&ui.includes('data-action="account-register"')&&ui.includes('data-action="account-logout"')&&ui.includes('data-action="account-sync"'),'account actions missing');
 assert.ok(cloud.includes('async function signIn(login,password')&&cloud.includes('async function signUp(login,password')&&cloud.includes('async function signOut()'),'Supabase auth API missing');
-assert.ok(cloud.includes('signIn,signUp,signOut'),'Supabase auth API not exported');
+assert.ok(['signIn','signUp','signOut'].every(n=>new RegExp('\\b'+n+'\\b').test(cloud.slice(cloud.lastIndexOf('window.TowerboundCloud=')))),'Supabase auth API not exported');
 const characterHeader=ui.slice(ui.indexOf('function header'),ui.indexOf('function characterList'));
 const characterGate=ui.slice(ui.indexOf('function characterList'),ui.indexOf('function createDialog'));
 assert.ok(!characterHeader.includes('data-action="cloud-account"')&&!characterHeader.includes('tb-account-button'),'character selection header has no redundant account button');
@@ -166,10 +169,10 @@ assert.ok(ui.includes('towerbound-auth-change')&&ui.includes('window.TowerboundC
 assert.ok(cloud.includes('void onSession(data.session)')&&cloud.includes('async function onSession(next,force=false)')&&cloud.includes("window.dispatchEvent(new Event('towerbound-auth-change'))"),'Supabase sign-in starts cloud restore without blocking login and emits auth state changes after hydration');
 
 assert.ok(cloud.includes('let sessionTask=Promise.resolve()')&&cloud.includes('if(sessionKey===handledSessionKey&&(sessionBusy||!force))return sessionTask;')&&cloud.includes('return sessionTask;'),'duplicate Supabase auth events await the in-flight cloud-restore promise; forced retry remains available after a failed restore');
-assert.ok(!progression.includes("tb-progression-button")&&progression.includes("window.TowerboundProgression={open:"),'progression is exposed through the account instead of a global header button');
+assert.ok(!progression.includes("tb-progression-button")&&progression.includes("window.TowerboundProgression={")&&progression.includes('open:()=>{if(!overlay?.isConnected)inject()'),'progression uses the current navigation rather than an obsolete global header button');
 assert.ok(css.includes('white-space:nowrap')&&!css.includes('tb-progression-button')&&css.includes('height:39px!important')&&css.includes('height:34px!important'),'iPhone header preserves the original logo size and removes the progression button');
 assert.ok(/progression-24\.js\?v=\d+/.test(html)&&/towerbound-cloud\.js\?v=\d+/.test(html)&&/styles\.css\?v=\d+/.test(html),'updated progression, cloud and UI styles bypass stale browser cache');
-assert.ok(cloud.includes("overlay.style.visibility='visible'")&&cloud.includes('conflict=true;savesReady=false;setStatus')&&cloud.includes("overlay.classList.add('open')"),'cloud save conflicts remain visible for source selection');
+assert.ok(cloud.includes("overlay.style.visibility='visible'")&&cloud.includes('conflict=true;savesReady=false;dirty=false;')&&cloud.includes("overlay.classList.add('open','save-conflict')"),'cloud save conflicts remain visible for source selection');
 assert.ok(cloud.includes('signInWithPassword({email:authEmail(clean)'),'sign-in uses the current virtual login email');
 assert.ok(cloud.includes('После создания персонажа прогресс будет сохранён.'),'empty cloud account gives first-character guidance without creating an empty cloud save');
 assert.ok(css.includes('tb-login-gate')&&css.includes('white-space:nowrap')&&css.includes('@media(max-width:400px)'),'centered login and narrow mobile header styles are present');

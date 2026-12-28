@@ -145,3 +145,9 @@ html body #tbProgressionOverlay#tbProgressionOverlay .tbp-lira-diary-entry[data-
 #tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_31"],#tbRpg#tbRpg [data-achievement-id="achievement_31"]{--tb210-medal-x:0.00000%;--tb210-medal-y:100.00000%;}
 #tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_32"],#tbRpg#tbRpg [data-achievement-id="achievement_32"]{--tb210-medal-x:20.00000%;--tb210-medal-y:100.00000%;}
 #tbProgressionOverlay#tbProgressionOverlay [data-trophy-achievement="achievement_33"],#tbRpg#tbRpg [data-achievement-id="achievement_33"]{--tb210-medal-x:40.00000%;--tb210-medal-y:100.00000%;}
+/* Current compact deck header: restore the accepted fan without a new grid row
+   or touch surface. The four approved card backs are removed after the cue. */
+html body #tbRpg#tbRpg .tb-dkx-head.tb210-has-deck-receipt{position:relative}
+html body #tbRpg#tbRpg .tb-dkx-head>.tb210-deck-fan{position:absolute;right:4px;top:calc(100% - 5px);width:104px;height:52px;z-index:8;pointer-events:none!important;isolation:isolate}
+html body #tbRpg#tbRpg .tb-dkx-head>.tb210-deck-fan>i{position:absolute;left:33px;top:1px;width:36px;height:50px;pointer-events:none;transform-origin:center bottom;background:url('./assets/ui/visual210/card-gallery/back-classic.webp') center/contain no-repeat;transform:translateX(var(--tx)) rotate(var(--a));animation:tb210-deck-fan-open .72s cubic-bezier(.18,.7,.32,1) both}
+@media(prefers-reduced-motion:reduce){html body #tbRpg#tbRpg .tb-dkx-head>.tb210-deck-fan>i{animation:none!important;opacity:1!important}}

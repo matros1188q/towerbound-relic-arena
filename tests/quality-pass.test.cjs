@@ -13,9 +13,10 @@ const html = read('index.html');
 // --- Combat ---
 assert.match(ui, /critical=attackCard&&\(guaranteedCrit\|\|gameRandom\(\)<cardCritChance\(stats,treeCache\)/, 'crit rolls use the seeded game RNG instead of Math.random');
 assert.doesNotMatch(ui, /guaranteedCrit\|\|Math\.random\(\)<Math\.min\(\.8/, 'crit rolls never bypass the daily-challenge seed');
-assert.ok(ui.includes('pendingTimer=null,pendingCardTimer=null,statusTimer=null'), 'scheduled card-play timer is tracked');
-assert.ok(ui.includes('function clearPendingTurnTimer(){if(pendingTimer!==null){clearTimeout(pendingTimer);pendingTimer=null;}if(pendingCardTimer!==null){clearTimeout(pendingCardTimer);pendingCardTimer=null;}}'), 'clearPendingTurnTimer cancels a queued card play');
-assert.match(ui, /clearTimeout\(pendingCardTimer\);\s*pendingCardTimer=setTimeout\(\(\)=>\{/, 'playCard stores its delayed resolve timer');
+assert.match(ui,/pendingTimer=null,pendingCardTimer=null,pendingCardAction=null/,'scheduled card-play timer and accepted action are tracked together');
+const clear=ui.slice(ui.indexOf('function clearPendingTurnTimer('),ui.indexOf('function ',ui.indexOf('function clearPendingTurnTimer(')+10));
+const vm=require('node:vm'),cancelled=[],ctx=vm.createContext({pendingTimer:1,pendingCardTimer:2,pendingCardAction:{},enemyTurnTicket:{},clearTimeout:id=>cancelled.push(id),clearEnemyQueueWatchdog:()=>cancelled.push('watchdog')});vm.runInContext(clear+';clearPendingTurnTimer()',ctx);assert.deepEqual(cancelled,['watchdog',1,2]);for(const k of ['pendingTimer','pendingCardTimer','pendingCardAction','enemyTurnTicket'])assert.equal(ctx[k],null,k+' revoked');
+assert.match(ui, /pendingCardTimer=setTimeout\(\(\)=>\{if\(pendingCardAction===action\)flushPendingCardAction\(\);\},delay\)/, 'playCard stores its delayed resolve timer');
 assert.ok(ui.includes('applyEnemyHit(enemy,Math.max(1,Math.round(strike*.6)));if(!battle||c.run.playerHp<=0)return;'), 'boss double attack stops when the hit ends the battle');
 assert.ok(ui.includes('if(el.scrollHeight<=el.clientHeight+4)return;\n   if(!/(auto|scroll)/.test(window.getComputedStyle(el).overflowY))return;'), 'scroll restore skips computed styles for non-overflowing nodes');
 
