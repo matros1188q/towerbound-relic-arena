@@ -232,7 +232,7 @@ async function journey(type,name,viewport,url,lite=false){
      signUp:async({email,password})=>{window.__tbLastAuth={email,password};const session={user:{id:'qa-user',email}};localStorage.setItem('__tb_qa_auth_session',JSON.stringify(session));if(listener)listener('SIGNED_IN',session);return{data:{session},error:null};},
      signOut:async()=>{localStorage.removeItem('__tb_qa_auth_session');if(listener)listener('SIGNED_OUT',null);return{error:null};}},
      from:()=>{const query={select(){return this;},eq(){return this;},neq(){return this;},gte(){return this;},lte(){return this;},gt(){return this;},order(){return this;},limit:async()=>({data:[],error:null}),maybeSingle:async()=>({data:null,error:null}),upsert:async()=>({data:null,error:null})};return query;},
-     rpc:async name=>({data:window.__socialNotices?.[name]||{revision:1},error:null})};
+     rpc:async (name,args)=>name.startsWith("tb_hero_guild_")&&(!args?.p_character_id||args.p_character_id!==window.TowerboundRework?.state?.activeCharacterId)?{error:{message:"GUILD_HERO_SYNC"}}:({data:window.__socialNotices?.[name]||{revision:1},error:null})};
    }};
    Object.freeze(qaAdapter);
    Object.defineProperty(window,'supabase',{configurable:false,enumerable:true,writable:false,value:qaAdapter});
@@ -474,7 +474,7 @@ async function journey(type,name,viewport,url,lite=false){
     await tip.locator('[data-way=pause]').first().click({timeout:4000});
     await tip.waitFor({state:'hidden',timeout:3000});
     await page.evaluate(()=>{
-     window.__socialNotices={tb_friend_requests_list:{incoming:[{id:'sample'}]},tb_guild_snapshot:{member:{},guild:{id:'qa'},boss:{hp:30}},tb_guild_class_task_status:{mine:{active_match:true,target:1,progress:1}}};
+     window.__socialNotices={tb_friend_requests_list:{incoming:[{id:'sample'}]},tb_hero_guild_snapshot:{member:true,guild:{id:'qa'},boss:{hp:30}},tb_hero_guild_class_task_status:{mine:{active_match:true,target:1,progress:1}}};
      window.__oldUnread=window.TowerboundChat.unread;window.TowerboundChat.unread=()=>1;
      document.dispatchEvent(new Event('visibilitychange'));
     });

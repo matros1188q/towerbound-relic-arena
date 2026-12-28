@@ -91,7 +91,7 @@ async function load(checkRevision=true,force=false){
  if(loadTask)return loadTask;
  if(!force&&Date.now()<nextLoadAt){if(snapshot)return snapshot;throw lastLoadError||new Error('Повторная загрузка гильдии временно отложена');}
  loadTask=(async()=>{try{
-  const next=await rpc('tb_guild_snapshot');if(epoch!==generation)return null;snapshot=next;
+  const next=await rpc('tb_guild_snapshot');if(epoch!==generation)return null;const prev=snapshot?.guild?.id;snapshot=next;if(prev!==next?.guild?.id&&typeof window.dispatchEvent==='function')window.dispatchEvent(new Event('towerbound-guild-membership'));
   syncShortcut();
   if(snapshot?.member&&checkRevision)await syncServerRevision();if(epoch!==generation)return null;
   setRuntimeBuffs();loadFailureCount=0;nextLoadAt=0;lastLoadError=null;lastError='';lastPresence=Date.now();

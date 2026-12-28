@@ -178,7 +178,7 @@ function remoteUpdate(){
 }
 function actions(ctx){
  const items=[],add=(id,title,selector)=>items.push({id,title,selector});
- const g=W.TowerboundCloud?.signedIn?(W.TowerboundGuild?.snapshot??remote.guild):null;
+ const g=W.TowerboundCloud?.signedIn?(remote.guild??W.TowerboundGuild?.snapshot):null;
  if(ctx.chest)add('rewards','Открыть сундук','[data-action="claim-reward"]');
  if(ctx.talents)add('talents','Распределить очки талантов');
  if(ctx.branchReady)add('stats','Выбрать специализацию');
@@ -321,6 +321,7 @@ function tick(){
 }
 let timer;
 function dirty(){clearTimeout(timer);timer=setTimeout(tick,120)}
+W.addEventListener('towerbound-guild-membership',()=>{epoch++;remote.guild=null;remote.mine=null;pending=false;nextFetch=0;dirty()});
 W.addEventListener('towerbound-auth-change',()=>{epoch++;remote={};pending=false;nextFetch=0;hide();dirty()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){nextFetch=0;dirty()}});
 document.addEventListener('click',e=>{
