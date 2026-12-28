@@ -17,6 +17,15 @@ let resolveCloudBootstrap;
 const cloudBootstrap=new Promise(resolve=>{resolveCloudBootstrap=resolve;});
 const CLOUD_TIMEOUT_MS=15000;
 function withTimeout(promise,label,ms=CLOUD_TIMEOUT_MS){let timerId;return Promise.race([Promise.resolve(promise),new Promise((_,reject)=>{timerId=setTimeout(()=>reject(new Error(label+' · превышено время ожидания')),ms);})]).finally(()=>clearTimeout(timerId));}
+// A Promise.race alone leaves the HTTP request queued in PostgREST after the
+// caller reports a timeout. Abort real REST builders as well, so a retry
+// cannot stack an abandoned full-save download behind it.
+function withCloudRequest(builder,label,ms=CLOUD_TIMEOUT_MS){
+ const controller=typeof AbortController==='function'&&typeof builder?.abortSignal==='function'?new AbortController():null;
+ const request=controller?builder.abortSignal(controller.signal):builder;
+ let timerId;return Promise.race([Promise.resolve(request),new Promise((_,reject)=>{timerId=setTimeout(()=>{const error=Object.assign(new Error(label+' · превышено время ожидания'),{code:'CLOUD_REQUEST_TIMEOUT'});reject(error);controller?.abort();},ms);})]).finally(()=>clearTimeout(timerId));
+}
+
 const status={text:'Локальное сохранение',kind:'local'};
 // Categorical diagnostic only: never expose save contents, auth data, raw URLs or server messages.
 function cloudLoadFailureCode(error,phase){
@@ -420,7 +429,7 @@ async function resolveSaveConflict(source){
  if(!pending.presented)throw new Error('Подожди, пока обновятся обе версии.');
  const generation=sessionGeneration;
  const current=()=>session?.user?.id===userId&&sessionGeneration===generation&&pendingConflict===pending;
- const latestRemote=await readRemote();
+ const latestRemote=await readRemote({timeoutMs:30000});
  if(!current())throw new Error('Выбор устарел. Проверь аккаунт и обе версии заново.');
  if(!latestRemote?.save_data)throw new Error('Облачное сохранение не найдено');
  if(localStorage.getItem('tb-cloud-user-id')!==userId)throw new Error('Локальные данные принадлежат другой сессии');
@@ -438,7 +447,7 @@ async function resolveSaveConflict(source){
   try{await writeRemote(selected,Number(pending.remote.revision)||0);}
   catch(error){
    if(!current()||!(error?.code==='40001'||String(error?.message).includes('SAVE_CONFLICT')))throw error;
-   const updated=await readRemote();
+   const updated=await readRemote({timeoutMs:30000});
    if(!current()||!updated?.save_data)throw error;
    await openSaveConflict(localSnapshot(),updated);
    throw new Error('Облако обновилось во время выбора. Сравни версии ещё раз.');
@@ -512,17 +521,17 @@ async function withAccountDbLock(task){
   throw error;
  }finally{clearTimeout(lockTimer);}
 }
-async function readRemote(){
+async function readRemote({timeoutMs=CLOUD_TIMEOUT_MS}={}){
  const userId=session?.user?.id;
  if(!userId)throw new Error('Сначала войди в облачный аккаунт');
  return await withAccountDbLock(async()=>{
   if(session?.user?.id!==userId)throw new Error('Сессия аккаунта изменилась; загрузка отменена');
-  const {data,error}=await withTimeout(client.from('player_saves').select('save_data,revision,updated_at').eq('user_id',userId).maybeSingle(),'Загрузка облачного сохранения');
+  const {data,error}=await withCloudRequest(client.from('player_saves').select('save_data,revision,updated_at').eq('user_id',userId).maybeSingle(),'Загрузка облачного сохранения',timeoutMs);
   if(error)throw error;
   let best=data?.save_data||null,history=[];
   if(!best){
    try{
-    const result=await withTimeout(client.from('player_save_history').select('save_data,revision,updated_at').eq('user_id',userId).order('revision',{ascending:false}).limit(25),'Проверка резервных сохранений',8000);
+    const result=await withCloudRequest(client.from('player_save_history').select('save_data,revision,updated_at').eq('user_id',userId).order('revision',{ascending:false}).limit(25),'Проверка резервных сохранений',8000);
     if(!result.error&&Array.isArray(result.data))history=result.data;
    }catch(historyError){console.warn('[Towerbound cloud] save history unavailable; using current save',historyError);}
   }
@@ -542,8 +551,18 @@ async function writeRemote(snapshot,expected){
   if(session?.user?.id!==userId)throw new Error('Сессия аккаунта изменилась; запись отменена');
   const owner=localStorage.getItem('tb-cloud-user-id');if(owner&&owner!==userId)throw new Error('Локальные данные принадлежат другому аккаунту; запись отменена');
   const expectedRevision=Number(expected)||0;
-  const {data,error}=await withTimeout(client.rpc('save_player_game',{p_save_data:snapshot,p_expected_revision:expectedRevision}),'Запись облачного сохранения',30000);
-  if(error)throw error;
+  let response;
+  try{response=await withCloudRequest(client.rpc('save_player_game',{p_save_data:snapshot,p_expected_revision:expectedRevision}),'Запись облачного сохранения',30000);}
+  catch(error){if(session?.user?.id===userId)reconcilePending=true;throw error;}
+  const {data,error}=response;
+  if(error){
+   // A transport failure can happen after the transaction committed. Known
+   // SQL/API errors are explicit rejections, but never resend an ambiguous
+   // mutation until a fresh authoritative read has resolved its revision.
+   const code=String(error.code||''),message=String(error.message||'');
+   if(session?.user?.id===userId&&(!code||code==='CLOUD_REQUEST_TIMEOUT'||code==='504'||/network|fetch|aborterror|gateway timeout/i.test(message))&&!['PGRST002','PGRST003'].includes(code))reconcilePending=true;
+   throw error;
+  }
   if(session?.user?.id!==userId||localStorage.getItem('tb-cloud-user-id')&&localStorage.getItem('tb-cloud-user-id')!==userId)throw new Error('Сессия аккаунта изменилась во время записи; локальная версия сохранена');
   const row=Array.isArray(data)?data[0]:data;
   if(!row||!Number.isFinite(Number(row.revision)))throw new Error('Сервер не вернул новую версию сохранения');
@@ -718,7 +737,7 @@ async function saveLoop(){
  }catch(error){
   saved=false;dirty=true;
   const errorCode=String(error?.code||''),errorMessage=String(error?.message||error);
-  if(errorCode==='PGRST002'||errorCode==='PGRST003'||/schema cache|connection pool|HTTP 503|HTTP 504/i.test(errorMessage)){
+  if(errorCode==='PGRST002'||errorCode==='PGRST003'||errorCode==='CLOUD_REQUEST_TIMEOUT'||/schema cache|connection pool|HTTP 503|HTTP 504|превышено время ожидания/i.test(errorMessage)){
    cloudRetryCount=Math.min(cloudRetryCount+1,5);
    retryAfter=Date.now()+Math.min(120000,15000*Math.pow(2,cloudRetryCount-1))+Math.floor(Math.random()*5000);
   }else retryAfter=Date.now()+15000;
@@ -786,7 +805,7 @@ for(const [id,source] of [['#tbCloudUseRemote','remote'],['#tbCloudUseLocal','lo
   const remoteButton=$('#tbCloudUseRemote'),localButton=$('#tbCloudUseLocal');
   if(remoteButton.disabled||localButton.disabled)return;
   remoteButton.disabled=localButton.disabled=true;
-  try{await resolveSaveConflict(source);}catch(error){say(error.message||'Не удалось применить сохранение','error');}
+  try{say('Проверяем актуальность выбранного сохранения…');await resolveSaveConflict(source);}catch(error){say(error.message||'Не удалось применить сохранение','error');}
   finally{remoteButton.disabled=localButton.disabled=false;}
  });
 }

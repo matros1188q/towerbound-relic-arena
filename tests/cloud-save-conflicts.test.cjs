@@ -50,7 +50,7 @@ function env({local,remote,rev=4,owner='alice',knownRev=rev,baseline,quota=false
  const server={row:remote?{revision:rev,save_data:copy(remote)}:null,requests:[],reject:false,readFail:false,reads:0,rpcError:null};
  const client={
   from(){return{select(){return this},eq(){return this},maybeSingle(){server.reads++;return Promise.resolve(server.readFail?{data:null,error:{code:'PGRST003',message:'Timed out acquiring connection from connection pool'}}:{data:copy(server.row),error:null})},order(){return this},limit(){return Promise.resolve({data:[],error:null})}}},
-  rpc(_name,body){server.requests.push(copy(body));if(server.rpcError)return Promise.resolve({error:copy(server.rpcError)});const expected=server.row?.revision||0;if(server.reject||body.p_expected_revision!==expected)return Promise.resolve({error:{code:'40001',message:'SAVE_CONFLICT'}});server.row={revision:expected+1,save_data:copy(body.p_save_data)};return Promise.resolve({data:[{revision:server.row.revision}],error:null});}
+  rpc(_name,body){server.requests.push(copy(body));if(server.rpcUncertain){server.row={revision:(server.row?.revision||0)+1,save_data:copy(body.p_save_data)};return Promise.reject(new Error('network fetch failed after send'));}if(server.rpcError)return Promise.resolve({error:copy(server.rpcError)});const expected=server.row?.revision||0;if(server.reject||body.p_expected_revision!==expected)return Promise.resolve({error:{code:'PT409',message:'SAVE_CONFLICT'}});server.row={revision:expected+1,save_data:copy(body.p_save_data)};return Promise.resolve({data:[{revision:server.row.revision}],error:null});}
  };
  const sandbox={document:doc,localStorage:storage,Storage,navigator:{},indexedDB:archiveRecords?fakeIndexedDB(archiveRecords,archiveFail):undefined,console:{warn(){},error(){}},setTimeout:(fn,delay)=>{const id=++timerId;timers.set(id,{fn,delay});return id;},clearTimeout:id=>timers.delete(id),setInterval:()=>1,Date,Math,Promise,AbortController,Event:function(type){this.type=type},CustomEvent:function(type,opts){this.type=type;this.detail=opts?.detail},addEventListener(){},dispatchEvent(e){events.push(e.type);if(e.type==='towerbound-cloud-restore')restoreHook?.(storage);}};
  sandbox.window=sandbox;vm.createContext(sandbox);vm.runInContext(testSource,sandbox);
@@ -224,6 +224,18 @@ function env({local,remote,rev=4,owner='alice',knownRev=rev,baseline,quota=false
   e.api.expireBackoff();e.server.rpcError=null;assert.equal(await e.api.saveLoop(),true);assert.equal(e.server.requests.length,2);assert.equal(e.server.row.revision,5);
   assert.deepEqual(e.server.row.save_data.keys,upgraded.keys);
  }
+ // Unknown transport outcome must not duplicate a mutation that actually committed.
+ e=env({local:upgraded,remote:base,knownRev:4,rev:4});e.api.bind(e.client,'alice',4,true);
+ await e.api.rememberSynced(base,4);e.api.setDirty();e.server.rpcUncertain=true;
+ assert.equal(await e.api.saveLoop(),false);assert.equal(e.server.requests.length,1);assert.equal(e.server.row.revision,5);assert.equal(e.api.state().reconcilePending,true);
+ e.server.rpcUncertain=false;e.api.expireBackoff();e.server.readFail=true;assert.equal(await e.api.saveLoop(),false);assert.equal(e.server.requests.length,1);
+ e.api.expireBackoff();e.server.readFail=false;assert.equal(await e.api.saveLoop(),true);assert.equal(e.server.requests.length,1,'confirmed original commit, no duplicate write');assert.equal(e.api.state().revision,5);assert.equal(e.api.state().reconcilePending,false);
+ // The real helper must abort the pending HTTP builder, not just abandon its promise.
+ const helper=source.match(/function withCloudRequest\(builder,label,ms=CLOUD_TIMEOUT_MS\)\{[\s\S]*?\n\}/)?.[0];assert(helper);
+ const timed=vm.runInNewContext(helper+';withCloudRequest',{AbortController,setTimeout,clearTimeout,CLOUD_TIMEOUT_MS:20});let captured=null,aborts=0;
+ const stalled={abortSignal(signal){captured=signal;return this;},then(_resolve,reject){captured.addEventListener('abort',()=>{aborts++;reject(new Error('aborted'))},{once:true});}};
+ await assert.rejects(timed(stalled,'Загрузка',10),x=>x.code==='CLOUD_REQUEST_TIMEOUT');assert.ok(captured.aborted);assert.equal(aborts,1);
+ console.log('PASS cancelled timed-out HTTP builder and ambiguous committed write reconciled without duplicate RPC');
  console.log('PASS busy and saturated RPC backoff survives flush/manual sync; dirty progress drains once after recovery');
  console.log('PASS stale RPC circuit: failed remote read blocks further writes, manual retry respects cooldown, explicit conflict and clean remote restore preserved');
  console.log('Cloud conflict behavior: semantic equality, exact baseline, item/gear/wallet protection, stale revisions, both source choices, full-account IndexedDB quota and account isolation passed.');
