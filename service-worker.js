@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1885';
+const CACHE = 'towerbound-v1886';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -422,7 +422,7 @@ const SHELL = [
   './aaa-menu-standard.js?v=1707',
   './aaa-menu-standard.css?v=1707',
 
-  './refuge-ngplus.js?v=1872', './rpg-rework-v2.js?v=1881',
+  './refuge-ngplus.js?v=1872', './rpg-rework-v2.js?v=1886',
   './towerbound-diagnostics.js?v=1',
   './utils.js?v=1704',
   './styles.css?v=1171',
@@ -843,7 +843,7 @@ const SHELL = [
   './assets/audio/gameplay/enemy-sfx-resolver.js?v=1754',
   './aaa-tower-ambience.js?v=1754',
   './aaa-gameplay-sfx.js?v=1879',
-  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1872', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1882', './rpg-rework-ui.js?v=1885',
+  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1872', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1882', './rpg-rework-ui.js?v=1886',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',
@@ -869,7 +869,7 @@ const SHELL = [
   './citadel-endgame-tower.css?v=1770',
   './arena-page-redesign.css?v=1827',
   './map-gates-redesign.css?v=1830',
-  './equipment-forge-exact.css?v=1826',
+  './equipment-forge-exact.css?v=1886',
   './development-workshop-ref.css?v=1795',
   './hero-hall.css?v=1882',
   './lore-exact.css?v=1790',
