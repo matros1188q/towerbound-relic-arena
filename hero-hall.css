@@ -89,3 +89,12 @@
 #tbRpg#tbRpg .tb-hall-summon-scene[data-creature="golem"]::before{background:linear-gradient(0deg,#18140c 0%,transparent 23%)}
 #tbRpg#tbRpg .tb-hero-hall .tb-hall-back{border:1px solid #c9a26a!important;background:linear-gradient(#50331d,#1c1414)!important;color:#ffe4ae!important;box-shadow:inset 0 0 0 2px #241718,inset 0 0 0 3px #a47b454d,0 2px 5px #0008!important}
 #tbRpg#tbRpg .tb-hero-hall .tb-hall-back:focus-visible{outline:2px solid #ffe4a8!important;outline-offset:2px!important}
+
+#tbRpg .tb-bond{display:grid;gap:8px;padding:13px;border:1px solid #92673d;border-radius:10px;background:linear-gradient(125deg,#2c1a21,#110e15);color:#ffdc95}
+#tbRpg .tb-bond progress{width:100%;height:8px;accent-color:#e5b467}
+#tbRpg .tb-bond small{color:#e2d5bf;font:14px/1.4 system-ui}
+#tbRpg .tb-bond button{padding:9px;min-height:44px;background:#1a141c;border:1px solid #80613d;color:#eddfca;font:14px/1.35 system-ui;white-space:normal;border-radius:6px}
+#tbRpg .tb-bond button[aria-pressed=true]{background:linear-gradient(#78272c,#410f16);color:#ffe8b1;border-color:#ffc876;opacity:1}
+#tbRpg .tb-bond button[aria-pressed=true]:before{content:"✓ "}
+#tbRpg#tbRpg .tb-hall-summon-scene[data-age="2"]:after,#tbRpg#tbRpg .tb-hall-summon-scene[data-age="3"]:after{content:"✦ ✦";position:absolute;inset:0;pointer-events:none;z-index:4;padding:12px;color:#d9bdff;box-shadow:inset 0 0 34px #9769fc88;text-shadow:0 2px 6px black}
+#tbRpg#tbRpg .tb-hall-summon-scene[data-age="3"]:after{content:"✦ ✦ ✦";color:#ffda8b;box-shadow:inset 0 0 46px #f4a32e99}
