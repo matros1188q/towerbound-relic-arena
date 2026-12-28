@@ -15,16 +15,19 @@ runNative({domain:'tower-factions',intercept,fixture:async({page,tap,dismiss,her
  const cap=async(name,selector)=>{if(process.env.TB_CAPTURE){const dir=process.env.TB_CAPTURE;fs.mkdirSync(dir,{recursive:true});await page.locator(selector).first().screenshot({path:path.join(dir,name+'-'+viewport.width+'x'+viewport.height+'.png')});}};
  await hero({classId:'assassin',branch:'poison',level:55});await page.evaluate(()=>__factionQA.floor());await dismiss();
  phase('faction choice with real mobile art and permanent membership');
- await tap('#tbRpg .tb-v2[data-screen="map"] .tb-home-start-button');await page.locator('.tb-lt-factions').waitFor();
- await tap('.tb-lt-factions>summary');
- assert.equal(await page.locator('button[data-faction-join]').count(),3);
- for(let i=0;i<3;i++){const card=page.locator('.tb-faction-card').nth(i),img=card.locator('.tb-faction-art img');await img.scrollIntoViewIfNeeded();assert(await img.evaluate(im=>im.complete&&im.naturalWidth>0||im.decode().then(()=>im.naturalWidth>0)));const box=await card.boundingBox();assert(box.width<=viewport.width&&box.x>=0);await cap('faction-'+i,'.tb-faction-card:nth-of-type('+(i+1)+')');}
+ await tap('#tbRpg .tb-v2[data-screen="map"] .tb-gates-start[data-action="start"]');await page.locator('.tb-living-tower .tb-lt-screen').waitFor();
+ await tap('[data-living-panel="factions"]');await page.locator('.tb-lt-faction-page').waitFor();
+ assert.equal(await page.locator('.tb-lt-faction-link').count(),3);
+ for(const id of ['wardens','archivists','hunters']){
+  await tap('[data-living-panel="faction:'+id+'"]');const card=page.locator('.tb-faction-card[data-faction="'+id+'"]'),img=card.locator('.tb-faction-art img');await card.waitFor();await img.scrollIntoViewIfNeeded();assert(await img.evaluate(im=>im.complete&&im.naturalWidth>0||im.decode().then(()=>im.naturalWidth>0)));const box=await card.boundingBox();assert(box.width<=viewport.width&&box.x>=0);assert.equal(await card.locator('[data-faction-join]').count(),1);await cap('faction-'+id,'.tb-faction-card');await tap('.tb-lt-page-back[data-living-panel="factions"]');
+ }
+ await tap('[data-living-panel="faction:wardens"]');
  await tap('button[data-faction-join="wardens"]');
  await page.waitForFunction(()=>TowerboundRework.state.characters[0].progression?.towerFaction?.id==='wardens');
  assert.equal(await page.locator('button[data-faction-join]').count(),0);
  assert.match(await page.locator('.tb-lt-factions').innerText(),/Репутация 0 \/ 100/);
  await cap('faction-joined','.tb-faction-card');
- phase('real final combat receipt increments faction quests');
+ await tap('.tb-lt-page-back[data-living-panel="route"]');phase('real final combat receipt increments faction quests');
  await page.evaluate(()=>__factionQA.route());
  await tap('.tb-lt-card[data-living-choice="boss"]');await tap('.tb-lt-enter');
  await page.locator('#tbRpg .tb-v2[data-screen="battle"]').waitFor();await page.evaluate(()=>__factionQA.weaken());

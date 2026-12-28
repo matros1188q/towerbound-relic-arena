@@ -57,8 +57,9 @@ try{for(const kind of [chromium]){
    if(tab==="map"){await page.locator('#tbProgressionOverlay:not([hidden])').waitFor({state:'hidden',timeout:6000});await dismissLira();}
   }catch(error){console.error("DOCK FAILED",kind.name(),viewport,tab,JSON.stringify(await geometry(tab)),errors);throw error;}
  };
+ const openHall=async()=>{await nav('progress');const tile=page.locator('#tbProgressionOverlay:not([hidden]) [data-progress-view="trophies"]');if(await tile.isVisible()){await tile.scrollIntoViewIfNeeded();assert(await touchReachable('#tbProgressionOverlay:not([hidden]) [data-progress-view="trophies"]'),'trophy tile must be touch-reachable');}await panel.waitFor();};
  const panel=page.locator('#tbProgressionOverlay:not([hidden]) [data-trophy-hall]'),state=()=>page.evaluate(()=>window.TowerboundProgression.getTrophyHall());
- await nav('progress');await panel.waitFor();const before=await state();assert.equal(before.victories,0);assert.equal(before.medals,0);assert.equal(before.achievements.length,0);
+ await openHall();const before=await state();assert.equal(before.victories,0);assert.equal(before.medals,0);assert.equal(before.achievements.length,0);
  await nav('map');
  await page.evaluate(()=>{const qa=window.TowerboundBalanceQA,E=qa.engine(),c=E.state.characters[0];
   // Legitimate fixture of pre-update owned relics, excluded from confirmed discovery history.
@@ -68,7 +69,7 @@ try{for(const kind of [chromium]){
   window.TowerboundReworkUI.showMap();window.TowerboundSaveManager.save(E.state);
  });
  const earned=await state();assert.equal(earned.victories,1);assert.equal(earned.medals,1);assert.ok(earned.finds.some(x=>x.kind==='equipment'));assert.deepEqual(earned.achievements.map(x=>x.id),['achievement_32','achievement_01']);assert.ok(earned.finds.every(x=>x.metadata.source!=='restored_owned'));
- await nav('progress');await panel.waitFor();const summary=panel.locator(':scope > summary');await summary.scrollIntoViewIfNeeded();const box=await summary.boundingBox();assert(box&&box.x>=0&&box.y>=0&&box.x+box.width<=viewport.width+1&&box.y+box.height<=viewport.height+1);assert(await touchReachable('#tbProgressionOverlay:not([hidden]) [data-trophy-hall]>summary'),'trophy hall summary must be touch-reachable');
+ await openHall();const summary=panel.locator(':scope > summary');await summary.scrollIntoViewIfNeeded();const box=await summary.boundingBox();assert(box&&box.x>=0&&box.y>=0&&box.x+box.width<=viewport.width+1&&box.y+box.height<=viewport.height+1);assert(await panel.evaluate(e=>e.open),'dedicated trophy hall starts open');assert(await touchReachable('#tbProgressionOverlay:not([hidden]) [data-trophy-hall]>summary'),'trophy hall closes by touch');assert.equal(await panel.evaluate(e=>e.open),false);assert(await touchReachable('#tbProgressionOverlay:not([hidden]) [data-trophy-hall]>summary'),'trophy hall opens by touch');assert.equal(await panel.evaluate(e=>e.open),true);
  assert.equal(await panel.locator('[data-trophy-victories]').innerText(),'1');assert.equal(await panel.locator('[data-trophy-medals]').innerText(),'1');assert.equal(Number(await panel.locator('[data-trophy-find-count]').innerText()),earned.finds.length);
  const shelves=panel.locator('.tbp-trophy-shelf');assert.equal(await shelves.count(),3);
  for(let i=0;i<3;i++){const header=shelves.nth(i).locator(':scope > summary');await header.scrollIntoViewIfNeeded();const b=await header.boundingBox();assert.ok(b&&b.height>=44&&b.x>=0&&b.x+b.width<=viewport.width+1);assert(await touchReachable('#tbProgressionOverlay:not([hidden]) [data-trophy-hall]>.tbp-trophy-shelf:nth-of-type('+(i+1)+')>summary'),'trophy shelf '+i+' must be touch-reachable');}
@@ -76,8 +77,8 @@ try{for(const kind of [chromium]){
  const gear=panel.locator('[data-trophy-find^="equipment:"]').first();await gear.scrollIntoViewIfNeeded();assert.ok(await gear.isVisible());assert.match(await gear.innerText(),/Добыча в Башне/);
  const medal=panel.locator('[data-trophy-achievement="achievement_32"]');await medal.scrollIntoViewIfNeeded();assert.match(await medal.innerText(),/Пепел древности/);assert.match(await medal.innerText(),/Медаль получена/);
  assert.equal(await panel.locator('[data-achievement-claim],[data-buy],[data-reward-claim]').count(),0);
- assert.deepEqual(await state(),earned);await panel.locator('[data-progress-tab="discoveries"]').scrollIntoViewIfNeeded();assert(await touchReachable('#tbProgressionOverlay:not([hidden]) [data-trophy-hall] [data-progress-tab="discoveries"]'),'Discovery Book link must be touch-reachable');await page.locator('.tbp-discovery-heading').waitFor();
- await page.reload({waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.TowerboundProgression?.getTrophyHall&&window.TowerboundRework?.getBossVictoryArchive);assert.deepEqual(await state(),earned);await page.evaluate(()=>window.TowerboundReworkUI.showMap());await nav('progress');await panel.waitFor();assert.deepEqual(await state(),earned);assert.deepEqual(errors,[]);
+ assert.deepEqual(await state(),earned);await panel.locator('[data-progress-tab="discoveries"]').scrollIntoViewIfNeeded();assert(await touchReachable('#tbProgressionOverlay:not([hidden]) [data-trophy-hall] [data-progress-tab="discoveries"]'),'Discovery Book link must be touch-reachable');await page.locator('#tbProgressionOverlay .tbp-discovery-list').waitFor();assert.equal(await page.locator('#tbProgressionOverlay [data-progress-tab="discoveries"][role="tab"]').getAttribute('aria-selected'),'true');
+ await page.reload({waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.TowerboundProgression?.getTrophyHall&&window.TowerboundRework?.getBossVictoryArchive);assert.deepEqual(await state(),earned);await page.evaluate(()=>window.TowerboundReworkUI.showMap());await openHall();assert.deepEqual(await state(),earned);assert.deepEqual(errors,[]);
  console.log(kind.name(),viewport,'real boss + confirmed gear + claimed medal, phone trophy hall, full-book link and reload OK');await page.close();
  }}finally{await browser.close()}
 }}finally{server.close()}})().catch(e=>{console.error(e);process.exitCode=1});
