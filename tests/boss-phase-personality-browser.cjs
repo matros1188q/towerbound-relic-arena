@@ -32,6 +32,11 @@ const fixture=original.replace(' boot();',' window.bossPhaseVisualQA={state:()=>
     assert.equal(await page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches),true);
     console.log('CURRENT_BOSS_PHASE_PASS',JSON.stringify({stage,phase,height,identity:await boss.getAttribute('data-boss-archetype'),compact:await compact.innerText(),detail:await badge.innerText()}));
     await summary.tap();assert.equal(await page.locator('.tb-reference-target-detail').getAttribute('open'),null);
+    // Other live enemy information control must not omit phase/deadline/break rules.
+    const expectedRules=await boss.evaluate(a=>['.new-enemy-threat','.new-enemy-tactic','.new-enemy-countdown','.tb-boss-phase','.tb-boss-break-meter'].map(s=>a.querySelector(s)).filter(Boolean).map(e=>(e.getAttribute('aria-label')||e.getAttribute('title')||e.textContent).trim()).filter(Boolean));
+    await boss.locator('.tb-cine-target-info').tap();const modal=page.locator('.tb-cine-target-dialog');await modal.waitFor();const contents=await modal.locator('.tb-cine-target-rule').allInnerTexts();assert.deepEqual(contents,expectedRules,'direct target modal mirrors live canonical phase and break descriptions');assert.ok(contents.some(x=>x.includes('16-й ход босса убивает'))&&contents.some(x=>x.includes('20% макс. ОЗ')));
+    assert(await modal.locator('section').evaluate(d=>d.scrollHeight<=d.clientHeight+1||['auto','scroll'].includes(getComputedStyle(d).overflowY)),'long boss target modal is scrollable');await modal.getByRole('button',{name:'ЗАКРЫТЬ'}).tap();await modal.waitFor({state:'detached'});
+
     if(process.env.TB_LAYOUT_CAPTURE)await page.screenshot({path:process.env.TB_LAYOUT_CAPTURE+'-'+stage+'-'+height+'-phase-'+phase+'.png'});
    }
    assert.equal(errors.length,0,errors.join('; '));await page.close();
