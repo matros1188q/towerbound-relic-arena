@@ -26,6 +26,37 @@ function withCloudRequest(builder,label,ms=CLOUD_TIMEOUT_MS){
  let timerId;return Promise.race([Promise.resolve(request),new Promise((_,reject)=>{timerId=setTimeout(()=>{const error=Object.assign(new Error(label+' · превышено время ожидания'),{code:'CLOUD_REQUEST_TIMEOUT'});reject(error);controller?.abort();},ms);})]).finally(()=>clearTimeout(timerId));
 }
 
+// Save I/O uses the already authenticated in-memory token directly. In some
+// desktop browsers the SDK's internal getSession lock can stall after login,
+// before even an OPTIONS request reaches PostgREST. Keep Auth in the SDK;
+// do not ask it to reacquire the auth lock for every REST request.
+async function cloudRest(path,params,options,label,ms,fallback){
+ const token=session?.access_token;
+ if(!token||!cfg.url||!cfg.publishableKey||typeof fetch!=='function')return await withCloudRequest(fallback(),label,ms);
+ const userId=session?.user?.id,generation=sessionGeneration;
+ const uri=new URL(String(cfg.url).replace(/\/+$/,'')+'/rest/v1/'+path);
+ for(const [key,value] of Object.entries(params||{}))uri.searchParams.set(key,String(value));
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),ms);
+ try{
+  const response=await fetch(uri.href,{method:options?.method||'GET',headers:{apikey:cfg.publishableKey,Authorization:'Bearer '+token,Accept:'application/json',...(options?.body?{'Content-Type':'application/json'}:{})},...(options?.body?{body:JSON.stringify(options.body)}:{}),signal:controller.signal,cache:'no-store',credentials:'omit'});
+  let data;try{data=await response.json();}catch(error){if(!response.ok&&response.status!==401&&response.status!==403)return {error:{code:String(response.status),message:'Ошибка облачного сервера'}};throw error;}
+  if(session?.user?.id!==userId||sessionGeneration!==generation)throw new Error('Сессия аккаунта изменилась');
+  if(!response.ok)return {error:{code:String(data?.code||response.status),message:String(data?.message||('Ошибка облачного сервера '+response.status))}};
+  if(options?.single){if(!Array.isArray(data)||data.length>1)throw new Error('Некорректный ответ облачного сервера');data=data[0]||null;}
+  return {data,error:null};
+ }catch(error){
+  if(controller.signal.aborted)throw Object.assign(new Error(label+' · превышено время ожидания'),{code:'CLOUD_REQUEST_TIMEOUT'});
+  throw error;
+ }finally{clearTimeout(timeout);}
+}
+function cloudSaveRow(fields,userId,label,ms){
+ return cloudRest('player_saves',{select:fields,user_id:'eq.'+userId},{single:true},label,ms,()=>client.from('player_saves').select(fields).eq('user_id',userId).maybeSingle());
+}
+function updateSameSessionToken(next){
+ if(next?.user?.id&&next.user.id===session?.user?.id&&next.access_token&&(!session.access_token||Number(next.expires_at||0)>=Number(session.expires_at||0)))session=next;
+}
+
 const status={text:'Локальное сохранение',kind:'local'};
 // Categorical diagnostic only: never expose save contents, auth data, raw URLs or server messages.
 function cloudLoadFailureCode(error,phase){
@@ -531,7 +562,7 @@ async function readRemoteChoice(pending,source){
  if(source!=='remote'||!known?.save_data||known.recoveredFromHistory||!known.updated_at||!Number.isSafeInteger(Number(known.revision)))return await readRemote({timeoutMs:30000});
  const current=await withAccountDbLock(async()=>{
   if(session?.user?.id!==userId)throw new Error('Сессия аккаунта изменилась; загрузка отменена');
-  const {data,error}=await withCloudRequest(client.from('player_saves').select('revision,updated_at').eq('user_id',userId).maybeSingle(),'Проверка версии облачного сохранения',30000);
+  const {data,error}=await cloudSaveRow('revision,updated_at',userId,'Проверка версии облачного сохранения',30000);
   if(error)throw error;
   if(session?.user?.id!==userId)throw new Error('Сессия аккаунта изменилась; загрузка отменена');
   return data;
@@ -544,12 +575,12 @@ async function readRemote({timeoutMs=CLOUD_TIMEOUT_MS}={}){
  if(!userId)throw new Error('Сначала войди в облачный аккаунт');
  return await withAccountDbLock(async()=>{
   if(session?.user?.id!==userId)throw new Error('Сессия аккаунта изменилась; загрузка отменена');
-  const {data,error}=await withCloudRequest(client.from('player_saves').select('save_data,revision,updated_at').eq('user_id',userId).maybeSingle(),'Загрузка облачного сохранения',timeoutMs);
+  const {data,error}=await cloudSaveRow('save_data,revision,updated_at',userId,'Загрузка облачного сохранения',timeoutMs);
   if(error)throw error;
   let best=data?.save_data||null,history=[];
   if(!best){
    try{
-    const result=await withCloudRequest(client.from('player_save_history').select('save_data,revision,updated_at').eq('user_id',userId).order('revision',{ascending:false}).limit(25),'Проверка резервных сохранений',8000);
+    const result=await cloudRest('player_save_history',{select:'save_data,revision,updated_at',user_id:'eq.'+userId,order:'revision.desc',limit:25},{},'Проверка резервных сохранений',8000,()=>client.from('player_save_history').select('save_data,revision,updated_at').eq('user_id',userId).order('revision',{ascending:false}).limit(25));
     if(!result.error&&Array.isArray(result.data))history=result.data;
    }catch(historyError){console.warn('[Towerbound cloud] save history unavailable; using current save',historyError);}
   }
@@ -570,7 +601,7 @@ async function writeRemote(snapshot,expected){
   const owner=localStorage.getItem('tb-cloud-user-id');if(owner&&owner!==userId)throw new Error('Локальные данные принадлежат другому аккаунту; запись отменена');
   const expectedRevision=Number(expected)||0;
   let response;
-  try{response=await withCloudRequest(client.rpc('save_player_game',{p_save_data:snapshot,p_expected_revision:expectedRevision}),'Запись облачного сохранения',30000);}
+  try{response=await cloudRest('rpc/save_player_game',{}, {method:'POST',body:{p_save_data:snapshot,p_expected_revision:expectedRevision}},'Запись облачного сохранения',30000,()=>client.rpc('save_player_game',{p_save_data:snapshot,p_expected_revision:expectedRevision}));}
   catch(error){if(session?.user?.id===userId)reconcilePending=true;throw error;}
   const {data,error}=response;
   if(error){
@@ -578,7 +609,7 @@ async function writeRemote(snapshot,expected){
    // SQL/API errors are explicit rejections, but never resend an ambiguous
    // mutation until a fresh authoritative read has resolved its revision.
    const code=String(error.code||''),message=String(error.message||'');
-   if(session?.user?.id===userId&&(!code||code==='CLOUD_REQUEST_TIMEOUT'||code==='504'||/network|fetch|aborterror|gateway timeout/i.test(message))&&!['PGRST002','PGRST003'].includes(code))reconcilePending=true;
+   if(session?.user?.id===userId&&(!code||code==='CLOUD_REQUEST_TIMEOUT'||/^5\d\d$/.test(code)||/network|fetch|aborterror|gateway timeout/i.test(message))&&!['PGRST002','PGRST003'].includes(code))reconcilePending=true;
    throw error;
   }
   if(session?.user?.id!==userId||localStorage.getItem('tb-cloud-user-id')&&localStorage.getItem('tb-cloud-user-id')!==userId)throw new Error('Сессия аккаунта изменилась во время записи; локальная версия сохранена');
@@ -649,6 +680,7 @@ async function chooseSource(remote){
  await openSaveConflict(local,remote);
 }
 async function onSession(next,force=false){
+ updateSameSessionToken(next);
  // A retry for the same user must not tear down the dialog while its read is pending.
  if(pendingConflict && next?.user?.id===pendingConflict.userId && session?.user?.id===pendingConflict.userId)return sessionTask;
  const sessionKey=next?.user?.id||'signed-out';
@@ -860,7 +892,7 @@ function init(){
   say('Для входа нужен URL проекта и publishable key Supabase.');$('#tbCloudSignIn').disabled=$('#tbCloudSignUp').disabled=true;resolveCloudBootstrap({ready:false,reason:'missing-config'});window.dispatchEvent(new Event('towerbound-cloud-ready'));return;
  }
  client=window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
- client.auth.onAuthStateChange((event,next)=>{if(!authInitialized)return;const sequence=++authEventSequence;if(event==='SIGNED_OUT'&&ignoreSignedOutEvents>0){ignoreSignedOutEvents--;return;}diagnosticAuthTasks++;setTimeout(async()=>{try{if(sequence!==authEventSequence)return;let current=null;try{const result=await client.auth.getSession();if(result?.error)throw result.error;current=result?.data?.session||null;}catch(error){console.warn('[Towerbound cloud] auth event session verification failed',error);return;}if(sequence!==authEventSequence)return;const eventUser=next?.user?.id||null,currentUser=current?.user?.id||null;if(eventUser!==currentUser)return;void onSession(current);}finally{diagnosticAuthTasks--; }},0);});
+ client.auth.onAuthStateChange((event,next)=>{if(!authInitialized)return;if(event==='TOKEN_REFRESHED')updateSameSessionToken(next);const sequence=++authEventSequence;if(event==='SIGNED_OUT'&&ignoreSignedOutEvents>0){ignoreSignedOutEvents--;return;}diagnosticAuthTasks++;setTimeout(async()=>{try{if(sequence!==authEventSequence)return;let current=null;try{const result=await client.auth.getSession();if(result?.error)throw result.error;current=result?.data?.session||null;}catch(error){console.warn('[Towerbound cloud] auth event session verification failed',error);return;}if(sequence!==authEventSequence)return;const eventUser=next?.user?.id||null,currentUser=current?.user?.id||null;if(eventUser!==currentUser)return;void onSession(current);}finally{diagnosticAuthTasks--; }},0);});
  return withTimeout(client.auth.getSession(),'Проверка сессии').then(async({data,error})=>{if(error)throw error;let active=data.session;if(active&&!remembered()){await client.auth.signOut();active=null;}authInitialized=true;handledSessionKey='';if(active){session=active;setStatus('ОБЛАКО · ЗАГРУЗКА В ФОНЕ','pending');/* Release the game engine as soon as the locally persisted auth session is known. Cloud save hydration runs independently. */resolveCloudBootstrap({ready:true,signedIn:true,cloudLoading:true});window.dispatchEvent(new Event('towerbound-cloud-ready'));setTimeout(()=>{void onSession(active);},0);}else{session=null;hideLoginGate();setStatus('АККАУНТ · НУЖЕН ВХОД','local');resolveCloudBootstrap({ready:true,signedIn:false,cloudLoading:false});window.dispatchEvent(new Event('towerbound-cloud-ready'));}}).catch(e=>{window.TowerboundErrorJournal?.record('CLOUD_LOAD_FAILED',{error:e});console.error('[Towerbound cloud] CLOUD_LOAD_FAILED');authInitialized=true;hideLoginGate();setStatus('ОБЛАКО · ОШИБКА','error');say((e.message||'Не удалось проверить сессию')+' · локальные данные не затронуты','error');resolveCloudBootstrap({ready:false,error:e.message||String(e)});window.dispatchEvent(new Event('towerbound-cloud-ready'));});
 }
 $('#tbCloudSignUp').disabled=$('#tbCloudSignIn').disabled=$('#tbCloudGoogle').disabled=!cfg.url||!cfg.publishableKey;
