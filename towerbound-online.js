@@ -36,13 +36,17 @@ async function getLeaderboard(){
  if(error)throw error;return data||[];
 }
 // Season ranking is a server-owned receipt of a cloud snapshot, not an anti-cheat result.
-let seasonPublishBusy=false,seasonClaimBusy=false;
-function seasonContext(){const ctx=context();if(!ctx?.user?.id)throw new Error('Войди в облачный аккаунт для сезонного рейтинга');return ctx}
+const seasonPublishRequests=new Set(),seasonClaimRequests=new Set();
+let seasonScopeClient=null,seasonScopeOwner=null,seasonScopeGeneration=0;
+function refreshSeasonScope(){const ctx=context(),client=ctx?.client||null,owner=ctx?.user?.id||null;if(client!==seasonScopeClient||owner!==seasonScopeOwner){seasonScopeClient=client;seasonScopeOwner=owner;seasonScopeGeneration++;}return ctx;}
+window.addEventListener?.('towerbound-auth-change',refreshSeasonScope);
+function seasonContext(){const ctx=refreshSeasonScope();if(!ctx?.user?.id)throw new Error('Войди в облачный аккаунт для сезонного рейтинга');return {...ctx,seasonGeneration:seasonScopeGeneration}}
 function seasonStillCurrent(ctx){const current=context();return !!current&&current.client===ctx.client&&current.user.id===ctx.user.id}
+function seasonOperationCurrent(ctx){refreshSeasonScope();return ctx.seasonGeneration===seasonScopeGeneration&&seasonStillCurrent(ctx);}
 async function seasonRpc(ctx,name,args){
- if(!seasonStillCurrent(ctx))throw new Error('Аккаунт изменился. Открой рейтинг заново.');
+ if(!seasonOperationCurrent(ctx))throw new Error('Аккаунт изменился. Открой рейтинг заново.');
  const {data,error}=args===undefined?await ctx.client.rpc(name):await ctx.client.rpc(name,args);
- if(!seasonStillCurrent(ctx))throw new Error('Аккаунт изменился. Открой рейтинг заново.');
+ if(!seasonOperationCurrent(ctx))throw new Error('Аккаунт изменился. Открой рейтинг заново.');
  if(error){
   if(['PGRST202','42883'].includes(error.code))throw new Error('Сезонный рейтинг пока не подключён на сервере. Общий рейтинг доступен.');
   throw new Error(({AUTH_REQUIRED:'Войди в аккаунт',SAVE_NOT_FOUND:'Облачное сохранение пока отсутствует',INVALID_SAVE_PAYLOAD:'Не удалось проверить сохранение',NO_ELIGIBLE_HERO:'Нужен герой с пройденным этажом',SEASON_NOT_CLOSED:'Сезон ещё не завершён',NO_ELIGIBLE_AWARD:'Награда недоступна'})[error.message]||'Не удалось выполнить запрос сезонного рейтинга. Попробуй позже.');
@@ -73,27 +77,29 @@ async function getSeasonRank(){
  return data;
 }
 async function publishSeasonRank(){
- if(seasonPublishBusy)throw new Error('Публикация уже выполняется');
- const ctx=seasonContext();seasonPublishBusy=true;
+ const ctx=seasonContext();
+ if([...seasonPublishRequests].some(seasonOperationCurrent))throw new Error('Публикация уже выполняется');
+ seasonPublishRequests.add(ctx);
  try{
   if(typeof api()?.syncNow!=='function')throw new Error('Облачная синхронизация пока недоступна');
   window.saveTowerboundRework?.();
   await api().syncNow();
-  if(!seasonStillCurrent(ctx))throw new Error('Аккаунт изменился. Открой рейтинг заново.');
+  if(!seasonOperationCurrent(ctx))throw new Error('Аккаунт изменился. Открой рейтинг заново.');
   const result=await seasonRpc(ctx,'tb_season_rank_publish');
   if(result?.verification!=='cloud_snapshot_not_anticheat'||!result.record)throw new Error('Сервер не подтвердил рекорд');
   return result;
- }finally{seasonPublishBusy=false;}
+ }finally{seasonPublishRequests.delete(ctx);}
 }
 async function claimSeasonRank(seasonId){
- if(seasonClaimBusy)throw new Error('Запрос уже выполняется');
  if(!Number.isSafeInteger(seasonId)||seasonId<0)throw new Error('Неизвестный сезон');
- const ctx=seasonContext();seasonClaimBusy=true;
+ const ctx=seasonContext();
+ if([...seasonClaimRequests].some(seasonOperationCurrent))throw new Error('Запрос уже выполняется');
+ seasonClaimRequests.add(ctx);
  try{
   const result=await seasonRpc(ctx,'tb_season_rank_claim',{p_season_id:seasonId});
   if(!result||result.seasonId!==seasonId||!['season_champion','season_podium','season_top10'].includes(result.awardKey))throw new Error('Сервер не подтвердил награду');
   return result;
- }finally{seasonClaimBusy=false;}
+ }finally{seasonClaimRequests.delete(ctx);}
 }
 let ghostWriteBusy=false;
 function ghostContext(){const ctx=context();if(!ctx?.user?.id)throw new Error('Войди в аккаунт для асинхронных дуэлей');return ctx}
@@ -154,6 +160,6 @@ async function findGhost(myCharacter,engine){
  };
 }
 if(api()?.client)api().client.auth.onAuthStateChange(()=>{lastPublished='';schedulePublish(1200);});
-window.TowerboundOnline={recoveryStatus:()=>Object.freeze({known:true,pending:!!(publishTimer||publishing||scheduledPublishes||seasonPublishBusy||seasonClaimBusy||ghostWriteBusy)}),publishCurrent,queuePublish,getLeaderboard,findGhost,publishGhost,withdrawGhost,getGuildRank,getSeasonRank,publishSeasonRank,claimSeasonRank,get signedIn(){return !!context();}};
+window.TowerboundOnline={recoveryStatus:()=>Object.freeze({known:true,pending:!!(publishTimer||publishing||scheduledPublishes||seasonPublishRequests.size||seasonClaimRequests.size||ghostWriteBusy)}),publishCurrent,queuePublish,getLeaderboard,findGhost,publishGhost,withdrawGhost,getGuildRank,getSeasonRank,publishSeasonRank,claimSeasonRank,get signedIn(){return !!context();}};
 schedulePublish(1800);
 })();

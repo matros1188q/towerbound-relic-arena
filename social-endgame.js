@@ -7,26 +7,27 @@ const skins=[{id:'ash',name:'Пепельная корона',icon:'♛',price:4
 function top(){const owner=window.TowerboundCloud?.session?.user?.id||null;return onlineTop.slice(0,100).map((x,i)=>({name:x.nickname||'Игрок',classId:x.class||'—',level:null,power:Math.max(0,Number(x.battle_power)||0),stage:Math.max(0,Number(x.max_stage)||0),bot:false,rank:i+1,isMe:!!owner&&x.user_id===owner}))}
 function friendlyRatingError(m){const t=String(m||'');return /supabase|не настроен|network|fetch|failed/i.test(t)?'Нет связи с сервером рейтинга. Проверь интернет и попробуй ещё раз.':t||'Не удалось загрузить рейтинг.'}
 async function loadTop(){if(onlineTopLoading)return;onlineTopLoading=true;onlineTopError='';if($('#socPanel'))render();try{if(!window.TowerboundOnline?.getLeaderboard)throw Error('Онлайн-рейтинг ещё загружается. Попробуй ещё раз.');onlineTop=await window.TowerboundOnline.getLeaderboard();}catch(e){onlineTopError=e?.message||'Не удалось загрузить глобальный рейтинг.';onlineTop=[];}finally{onlineTopLoading=false;if(tab==='leaderboard'&&$('#socPanel'))render();}}
-let seasonRankData=null,seasonRankOwner=null,seasonRankBusy=false,seasonRankError='',seasonRankNotice='';
+let seasonRankData=null,seasonRankOwner=null,seasonRankBusy=false,seasonRankError='',seasonRankNotice='',seasonRankGeneration=0;
 function currentSeasonOwner(){return window.TowerboundCloud?.session?.user?.id||null}
 function seasonRankVisible(){return tab==='leaderboard'&&ratingTab==='season'&&$('#socPanel')}
-function resetSeasonRanking(){seasonRankData=null;seasonRankOwner=null;seasonRankError='';seasonRankNotice=''}
+function resetSeasonRanking(){seasonRankGeneration++;seasonRankBusy=false;seasonRankData=null;seasonRankOwner=null;seasonRankError='';seasonRankNotice=''}
 async function loadSeasonRank(operation='read',seasonId=null){
- if(seasonRankBusy)return;
  const owner=currentSeasonOwner();
  if(owner!==seasonRankOwner)resetSeasonRanking();
+ if(seasonRankBusy)return;
  if(!owner){seasonRankError='Войди в облачный аккаунт для сезонного рейтинга.';if(seasonRankVisible())render();return;}
- seasonRankOwner=owner;seasonRankBusy=true;seasonRankError='';seasonRankNotice='';
+ seasonRankOwner=owner;const generation=seasonRankGeneration,current=()=>generation===seasonRankGeneration&&currentSeasonOwner()===owner;seasonRankBusy=true;seasonRankError='';seasonRankNotice='';
  if(seasonRankVisible())render();
  try{
   const service=window.TowerboundOnline;
   if(!service?.getSeasonRank)throw new Error('Сезонный рейтинг пока недоступен. Общий рейтинг работает.');
-  if(operation==='publish'){await service.publishSeasonRank();if(currentSeasonOwner()===owner)seasonRankNotice='Рекорд подтверждён сервером по облачному сохранению.';}
-  if(operation==='claim'){await service.claimSeasonRank(seasonId);if(currentSeasonOwner()===owner)seasonRankNotice='Сезонный титул сохранён в Зале славы.';}
+  if(operation==='publish'){await service.publishSeasonRank();if(current())seasonRankNotice='Рекорд подтверждён сервером по облачному сохранению.';}
+  if(operation==='claim'){await service.claimSeasonRank(seasonId);if(current())seasonRankNotice='Сезонный титул сохранён в Зале славы.';}
+  if(!current())return;
   const result=await service.getSeasonRank();
-  if(currentSeasonOwner()===owner)seasonRankData=result;
- }catch(error){if(currentSeasonOwner()===owner){seasonRankError=error?.message||'Рейтинг пока недоступен.';if(operation==='read')seasonRankData=null;}}
- finally{seasonRankBusy=false;if(currentSeasonOwner()!==owner){resetSeasonRanking();if(!currentSeasonOwner())seasonRankError='Войди в облачный аккаунт для сезонного рейтинга.';else if(seasonRankVisible()){loadSeasonRank();return;}}if(seasonRankVisible())render();}
+  if(current())seasonRankData=result;
+ }catch(error){if(current()){seasonRankError=error?.message||'Рейтинг пока недоступен.';if(operation==='read')seasonRankData=null;}}
+ finally{if(generation===seasonRankGeneration){seasonRankBusy=false;if(currentSeasonOwner()!==owner){resetSeasonRanking();if(!currentSeasonOwner())seasonRankError='Войди в облачный аккаунт для сезонного рейтинга.';else if(seasonRankVisible()){loadSeasonRank();return;}}if(seasonRankVisible())render();}}
 }
 // Guild rankings are read from the database, never from local guild state.
 let guildRankData=null,guildRankOwner=null,guildRankError='',guildRankBusy=false,guildRankRequest=0;
