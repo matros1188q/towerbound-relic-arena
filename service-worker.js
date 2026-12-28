@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1862';
+const CACHE = 'towerbound-v1863';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -421,7 +421,7 @@ const SHELL = [
   './aaa-menu-standard.js?v=1707',
   './aaa-menu-standard.css?v=1707',
 
-  './rpg-rework-v2.js?v=1861',
+  './rpg-rework-v2.js?v=1863',
   './towerbound-diagnostics.js?v=1',
   './utils.js?v=1704',
   './styles.css?v=1171',
@@ -700,7 +700,7 @@ const SHELL = [
   './combat-card-history.js?v=1674',
   './battle-card-history.css?v=1670',
   './run-systems-polish.css?v=1678',
-  './deep-build-combos.js?v=1677',
+  './deep-build-combos.js?v=1863',
   './tower-factions.js?v=1676',
   './arena-tournament.js?v=1768',
   './arena-tournament-profile.js?v=1704',
@@ -841,7 +841,7 @@ const SHELL = [
   './assets/audio/gameplay/enemy-sfx-resolver.js?v=1754',
   './aaa-tower-ambience.js?v=1754',
   './aaa-gameplay-sfx.js?v=1754',
-  './rpg-rework-ui.js?v=1861',
+  './rpg-rework-ui.js?v=1863',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',

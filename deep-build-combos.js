@@ -56,6 +56,14 @@
   const checks={branch:recipe.classId===c?.classId&&recipe.branch===branchOf(c),relic:Array.isArray(c?.relics)&&c.relics.includes(recipe.relic),familiar:selected===recipe.familiar,gear:gearMatches(c,recipe),first:ids.includes(recipe.first),second:ids.includes(recipe.second)};
   return {...checks,ready:Object.values(checks).every(Boolean)};
  }
+ function legend(c,r,state=null,deckIds=null){
+  const cards=new Set((Array.isArray(deckIds)?deckIds:cardsIn(c,state)).filter(id=>typeof id==="string"&&id.startsWith(r.branch+"_x_"))).size;
+  const gear=new Set((c.gear||[]).filter(i=>i&&i.type==="equipment"&&!i.legacyEquipment&&(i.classId||i.class_id)===r.classId).map(i=>gearSlot(i.slot)).filter(s=>slots.includes(s))).size;
+  const ready=cards>=5&&gear>=3&&requirements(c,r,state,deckIds).ready;
+  const extra=r.branch==="bleed"?{damage:5,bleed:2}:r.condition==="block"||r.slot==="chest"?{block:7,heal:2}:r.effect.damage||r.effect.bleed||r.effect.burn||r.effect.poison?{damage:6,block:2}:{block:5,draw:1};
+  const text=Object.entries(extra).map(([k,n])=>"+"+n+" "+effectNames[k]).join(", ");
+  return {ready,cards,gear,extra,text};
+ }
  function validBattle(c,state){
   const stage=c?.run?.stage;return !!(c&&state&&stage&&state.characterId===c.id&&Number(state.stage)===Number(stage.stage)&&state.actor?.type==="player"&&!state.guildRaid&&!state.dailyBoss&&!state.towerFloor&&!state.training&&!state.endlessChallenge&&!c.run.dailyChallengeActive&&!stage.temporaryEncounterType&&!stage.autoReplay&&!stage.secretFloorNodeId&&lockedFamiliar(c)&&Number.isInteger(Number(state.round))&&Number(state.round)>0);
  }
@@ -70,7 +78,9 @@
   if(!r||!requirements(c,r,state).ready||record?.used||card.classId!==r.classId||card.branchId!==r.branch)return null;
   if(card.id===r.first)return{kind:"prime",id:r.branch,name:r.name,round:Number(state.round),targetIndex:target?.index??null};
   if(card.id!==r.second||record?.id!==r.branch||Number(record?.armedRound)!==Number(state.round)||!matchingTarget(r,state,record,target))return null;
-  return{kind:"trigger",id:r.branch,name:r.name,text:r.text,effect:r.effect,round:Number(state.round),targetIndex:target?.index??null};
+  const tier=legend(c,r,state),effect={...r.effect};
+  if(tier.ready)for(const [k,n] of Object.entries(tier.extra))effect[k]=(effect[k]||0)+n;
+  return{kind:"trigger",id:r.branch,name:tier.ready?"★ "+r.name:r.name,text:r.text+(tier.ready?", "+tier.text:""),effect,round:Number(state.round),targetIndex:target?.index??null};
  }
  function apply(c,card,target,state,effects){const p=plan(c,card,target,state);if(p?.kind==="trigger")for(const [key,value] of Object.entries(p.effect))effects[key]=(Number(effects[key])||0)+value;return p;}
  function commit(c,card,target,state){
@@ -78,5 +88,5 @@
   state.deepBuildV1=p.kind==="prime"?{id:p.id,armedRound:p.round,targetIndex:p.targetIndex,used:false}:{id:p.id,armedRound:p.round,targetIndex:p.targetIndex,used:true};
   return p;
  }
- return Object.freeze({BUILDS,slots:slotNames,familiars,conditions,gearLabel,requirements,plan,apply,commit});
+ return Object.freeze({BUILDS,slots:slotNames,familiars,conditions,gearLabel,requirements,legend,plan,apply,commit});
 });

@@ -1134,7 +1134,9 @@
    const ledger=trailLedger(c),key=trailEncounterKey(c,data),floor=Number(data.stage),n=ledger.nemesis;
    if(n&&!n.defeated&&floor>=n.returnFloor&&(!n.key||n.key===key||floor>Number(n.lastFloor||0))){
     n.key=key;n.lastFloor=floor;
-    Object.assign(mob,{mobId:n.mobId||mob.mobId,role:n.role||mob.role,name:n.name,roleIcon:balance.mobs.roles?.[n.role]?.icon||"",speed:balance.mobs.roles?.[n.role]?.speed||1,trailNemesisId:n.id});return;
+    const rank=Math.min(3,Math.max(1,Number(n.wins)||1));
+    mob.grudge=rank;
+    Object.assign(mob,{mobId:n.mobId||mob.mobId,role:n.role||mob.role,name:["","Мститель","Неумолимый","Бич Башни"][rank]+" · "+String(n.name).replace(/^Мститель · /,""),roleIcon:balance.mobs.roles?.[n.role]?.icon||"",speed:balance.mobs.roles?.[n.role]?.speed||1,trailNemesisId:n.id});return;
    }
    const index=huntFloors.findIndex((start,i)=>floor>=start&&floor<start+4&&!ledger.trophies.some(t=>t.id==="hunt-"+i));
    if(index>=0&&trailHash(c.id+":"+floor+":hunt")<.45){mob.name=huntNames[index];mob.trailHuntId="hunt-"+index;}
@@ -1148,7 +1150,10 @@
    ledger.lastDeathKey=key;
    let n=ledger.nemesis;
    if(n&&!n.defeated){
-    if(killer.trailNemesisId===n.id)n.wins=Math.min(999,(Number(n.wins)||1)+1);
+    if(killer.trailNemesisId===n.id){
+     n.wins=Math.min(999,(Number(n.wins)||1)+1);
+     n.duels=[...(n.duels||[n.deathFloor]),Number(stage.stage)].slice(-5);
+    }
     n.returnFloor=Math.min(249,Math.max(2,Number(stage.stage)+1));n.key=null;
     return;
    }
@@ -1698,7 +1703,8 @@
    damage=Math.max(1,Math.round(damage*Math.max(.1,Number(enemy?.trialDamageMultiplier)||1)));
    if(enemy?.fusedEnemy===true)damage=Math.max(1,Math.round(damage*1.5));
    else if(Number.isInteger(enemy?.revivedFromIndex))damage=Math.max(1,Math.round(damage*.75));
-   if(enemy?.trailNemesisId||enemy?.trailHuntId){hp=Math.max(1,Math.round(hp*1.15));damage=Math.max(1,Math.round(damage*1.08));}
+   if(enemy?.trailNemesisId||enemy?.trailHuntId){const wrath=clamp((Number(enemy.grudge)||1)-1,0,2);
+    hp=Math.max(1,Math.round(hp*(1.15+.04*wrath)));damage=Math.max(1,Math.round(damage*(1.08+.02*wrath)));}
    const safeSpeedMultiplier=Number.isFinite(speedMultiplier)&&speedMultiplier>0?speedMultiplier:1;
    const attackInterval=baseInterval/safeSpeedMultiplier;
    const attackIntervalMs=Math.round(attackInterval*1000);
