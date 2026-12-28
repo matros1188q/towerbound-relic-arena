@@ -3203,8 +3203,8 @@ function beginStage(){
   return "Добор одной карты";
  }
  function petCommandText(rec,c){
-  const [name,,n,label]=bondAttacks[rec.id];
-  return (rec.alternate?name+" · цель +"+n+" "+label:familiarCommands[rec.id])+(rec.age===3?" · "+bondBonus(c):"")+(rec.life?.form&&window.TBPetLife?" · "+window.TBPetLife.book[rec.id].paths[rec.life.form-4][0]:"");
+  const [name,,n,label]=bondAttacks[rec.id],skill=window.TBPetLife?.skillHint?.(rec,c);
+  return (rec.alternate?name+" · цель +"+n+" "+label:familiarCommands[rec.id])+(rec.age===3?" · "+bondBonus(c):"")+(rec.life?.form&&window.TBPetLife?" · "+window.TBPetLife.book[rec.id].paths[rec.life.form-4][0]:"")+(skill?" · "+skill:"");
  }
  function petGrowth(c,f){
   if(!f.unlocked||!f.bond)return "";
@@ -3240,6 +3240,7 @@ function beginStage(){
    else if(c.hand.length<10)drawCards(1);
   }
   const evolution=window.TBPetLife?.power(rec,c,battle,focus,max,trackStatusValue,drawCards);
+  window.TBPetLife?.useSkills?.(rec,c,battle,focus,max,trackStatusValue,drawCards);
   window.TBPetLife?.signal(rec.id);
   if(rec.id==="wolf")playSfx("growl");
   if(evolution)logCombatEvent(evolution,"#ffca65");
@@ -8322,7 +8323,7 @@ function accountSettingsMarkup(){
   const f=view.options.find(x=>x.id===hallFamiliarPreview)||view.options.find(x=>x.id===view.selected)||view.options[0],selected=f.id===view.selected;
   const sceneArt=({wolf:"vault-01.webp",owl:"vault-09.webp",raven:"vault-21.webp",bat:"vault-47.webp",golem:"vault-04.webp"})[f.id];
   const portraits=[...view.options].sort((a,b)=>["wolf","owl","raven","bat","golem"].indexOf(a.id)-["wolf","owl","raven","bat","golem"].indexOf(b.id)).map(x=>'<button type="button" class="tb-hall-portrait'+(x.id===f.id?' is-preview':'')+(x.id===view.selected?' is-chosen':'')+(!x.unlocked?' is-hall-locked':'')+'" data-action="hall-familiar-preview" data-hall-familiar="'+esc(x.id)+'" aria-label="'+esc(x.name+(x.unlocked?'':' — закрыт'))+'" aria-pressed="'+(x.id===f.id)+'"><img src="'+esc(familiarAgeArt(x))+'" alt="">'+(!x.unlocked?'<span class="tb-hall-lock" aria-hidden="true"></span>':x.id===view.selected?'<span class="tb-hall-selected-mark" aria-hidden="true">✓</span>':'')+'</button>').join("");
-  return '<section class="tb-hero-hall tb-hall-detail">'+hallHeading('Фамильяры '+count+'/'+view.options.length)+'<div class="tb-hall-summon-scene" data-age="'+(f.bond?.age||1)+'" data-creature="'+esc(f.id)+'">'+(sceneArt?'<img class="tb-hall-scene-backdrop" src="./assets/arenas/'+sceneArt+'" alt="" aria-hidden="true" fetchpriority="high" decoding="async">':"")+'<div class="tb-hall-runes" aria-hidden="true"></div><img class="tb-hall-creature" fetchpriority="high" decoding="async" src="'+esc(familiarAgeArt(f))+'" alt="'+esc(f.name)+'"><span class="tb-hall-sparks" aria-hidden="true"></span></div><div class="tb-hall-familiar-copy"><div class="tb-hall-familiar-name"><h3>'+esc(f.bond?.life?.name||f.name)+'</h3><button type="button" class="tb-hall-choose'+(selected?' is-chosen':'')+'" data-action="trail-familiar" data-familiar-id="'+esc(f.id)+'" '+(selected||!f.unlocked||f.bond?.life?.until?'disabled':'')+'>'+(selected?'✓ Выбран':f.bond?.life?.until?'В пути':f.unlocked?'Выбрать':'Закрыт')+'</button></div><p>'+esc(f.bond?.alternate?f.description:familiarDescription(f))+'</p></div><div class="tb-hall-portraits">'+portraits+'</div>'+petGrowth(c,f)+(f.unlocked&&window.TBPetLife?window.TBPetLife.panel(f,selected,esc):'')+'<button type="button" class="tb-hall-chest-link" data-tab="hall-chest"><span><b>Сундук спутников</b><small>Награды и шансы ›</small></span><img src="'+esc(hallArt+"chest.webp")+'" alt=""></button>'+(view.selected?'<button class="tb-hall-none" type="button" data-action="trail-familiar" data-familiar-id="">Без спутника</button>':'')+'</section>';
+  return '<section class="tb-hero-hall tb-hall-detail">'+hallHeading('Фамильяры '+count+'/'+view.options.length)+'<div class="tb-hall-summon-scene" data-age="'+(f.bond?.age||1)+'" data-creature="'+esc(f.id)+'">'+(sceneArt?'<img class="tb-hall-scene-backdrop" src="./assets/arenas/'+sceneArt+'" alt="" aria-hidden="true" fetchpriority="high" decoding="async">':"")+'<div class="tb-hall-runes" aria-hidden="true"></div><img class="tb-hall-creature" fetchpriority="high" decoding="async" src="'+esc(familiarAgeArt(f))+'" alt="'+esc(f.name)+'"><span class="tb-hall-sparks" aria-hidden="true"></span></div><div class="tb-hall-familiar-copy"><div class="tb-hall-familiar-name"><h3>'+esc(f.bond?.life?.name||f.name)+'</h3><button type="button" class="tb-hall-choose'+(selected?' is-chosen':'')+'" data-action="trail-familiar" data-familiar-id="'+esc(f.id)+'" '+(selected||!f.unlocked||f.bond?.life?.until?'disabled':'')+'>'+(selected?'✓ Выбран':f.bond?.life?.until?'В пути':f.unlocked?'Выбрать':'Закрыт')+'</button></div><p>'+esc(f.bond?.alternate?f.description:familiarDescription(f))+'</p></div><div class="tb-hall-portraits">'+portraits+'</div>'+petGrowth(c,f)+(f.unlocked&&window.TBPetLife?window.TBPetLife.panel(f,selected,esc,c.classId):'')+'<button type="button" class="tb-hall-chest-link" data-tab="hall-chest"><span><b>Сундук спутников</b><small>Награды и шансы ›</small></span><img src="'+esc(hallArt+"chest.webp")+'" alt=""></button>'+(view.selected?'<button class="tb-hall-none" type="button" data-action="trail-familiar" data-familiar-id="">Без спутника</button>':'')+'</section>';
  }
  function towerTrailMarkup(c,section=null){
   if(!engine.familiarOffer)return "";

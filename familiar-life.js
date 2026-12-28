@@ -12,11 +12,77 @@ function stats(f){
  const b=f.bond,r=b.life||{},q=r.chapter||0;
  return {r,q,trust:Math.min(100,Math.floor(b.kills/2)+5*(r.trips||0)+10*q+(r.talk||0)*5),ready:[b.kills>=15,(r.trips||0)>0,b.kills>=75,false][q]};
 }
+// Each talent augments one successful command. Battle records carry a copy of life.
+const schools={
+ wolf:[['Рваная рана','bleed',2],['Прикрыть спину','block',3]],
+ bat:[['Ночной яд','poison',2],['Капля жизни','heal',2]],
+ golem:[['Каменный заслон','block',4],['Трещина в броне','vulnerable',1]],
+ owl:[['Дурной знак','weak',1],['Предвидение','draw',1]],
+ raven:[['Тлеющее перо','burn',2],['Чёрная вуаль','block',2,true]]
+};
+const links={
+ assassin:['Скрытое жало','poison',3],bishop:['Свет обета','heal',3],
+ dragonkin:['Зов дракона','burn',3],destroyer:['Сокрушение','vulnerable',1],
+ elemental:['Поток маны','draw',1],duelist:['Ответный выпад','bleed',3],
+ shaman:['Покров духов','block',4]
+};
+function skillText([name,key,n,veil]){
+ const effect={block:'Блок '+n+'% макс. ОЗ',heal:'Лечение до '+n+'% макс. ОЗ',draw:'Добор 1 карты при свободном месте',
+  poison:'Яд +'+n,bleed:'Кровотечение +'+n,burn:'Горение +'+n,weak:'Слабость +'+n,vulnerable:'Уязвимость +'+n};
+ return name+' · '+effect[key]+(veil?' и слабость цели +1':'');
+}
+function skillPlan(id,bond,classId){
+ const {life={},kills}=bond;
+ const primary=Object.hasOwn(schools,id)&&kills>=15&&[0,1].includes(life.school)&&!life.until?schools[id][life.school]:null;
+ if(!primary)return [];
+ const plan=[primary];
+ if(kills>=75){
+  if(life.mastery==='focus')plan.push([primary[0],primary[1],primary[2]]);
+  else if(life.mastery==='link'&&Object.hasOwn(links,classId)&&stats({bond}).trust>=50)plan.push(links[classId]);
+ }
+ return plan;
+}
+function skillHint(rec,c){
+ const skills=skillPlan(rec.id,rec,c.classId);
+ return skills.map((s,i)=>i&&rec.life.mastery==='focus'?'Ещё '+skillText(s).split(' · ')[1].toLowerCase():skillText(s)).join(' · ');
+}
+function useSkills(rec,c,battle,target,max,track,draw){
+ if(!rec?.commandUsed||rec.skillSpent||!target?.alive||target.hp<=0)return;
+ const plan=skillPlan(rec.id,rec,c.classId);
+ if(!plan.length)return;
+ rec.skillSpent=true;
+ for(const [name,key,n,veil] of plan){
+  const add=(k,v)=>track(target,k,(Number(target[k])||0)+v,name);
+  if(key==='block')battle.cardBlock=(Number(battle.cardBlock)||0)+Math.max(1,Math.floor(max*n/100));
+  else if(key==='heal')c.run.playerHp=Math.min(max,c.run.playerHp+Math.max(1,Math.floor(max*n/100)));
+  else if(key==='draw'){if(c.hand.length<10)draw(1);}
+  else add(key,n);
+  if(veil)add('weak',1);
+ }
+}
+function skillTree(f,classId,btn,fold){
+ const {r,trust}=stats(f),kills=f.bond.kills,known=[0,1].includes(r.school),locked=!!r.until;
+ const option=(op,id,chosen,label,disabled)=>btn(op,label,id,disabled||chosen||locked);
+ const choices=schools[f.id].map((skill,i)=>option('school',i,r.school===i,skillText(skill),kills<15)).join('');
+ const link=Object.hasOwn(links,classId)?links[classId]:null;
+ const upgrade=known?'Повторить эффект · '+skillText(schools[f.id][r.school]).split(' · ')[1].split(' и слабость')[0]:'Усилить выбранный навык';
+ const mastery=option('mastery','focus',r.mastery==='focus',upgrade,!known||kills<75)+
+  (link?option('mastery','link',r.mastery==='link',skillText(link)+(trust<50?' · доверие '+trust+'/50':' · доверие '+trust+'/100'),!known||kills<75||trust<50):'');
+ const body='<small>Срабатывает вместе с командой раз за бой. Выбор можно бесплатно менять между боями. Для приёма героя нужно 50 доверия.</small>'+
+  '<strong>15 побед · навык</strong>'+choices+'<strong>75 побед · усиление или приём героя</strong>'+mastery+
+  (locked?'<small>Сначала заверши экспедицию.</small>':'');
+ return fold('Навыки',known?schools[f.id][r.school][0]:kills>=15?'Выбрать':kills+' / 15',body,kills>=15&&!known&&!locked);
+}
 function act(c,f,op,arg,now=Date.now()){
  if(!f?.unlocked||!Object.hasOwn(book,f.id)||c.run?.stage?.uiBattleSnapshot)throw Error('Доступно между боями');
  const {r,q,ready,trust}=stats(f),next={...r};
  let silver=0,msg='Готово';
- if(op==='name'){next.name=Array.from(String(arg).replace(/[<>\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g,'').trim()).slice(0,16).join('');msg='Имя сохранено';}
+ if(op==='school'&&!r.until&&f.bond.kills>=15&&['0','1'].includes(String(arg))){
+  next.school=Number(arg);msg=schools[f.id][next.school][0];
+ }else if(op==='mastery'&&!r.until&&f.bond.kills>=75&&[0,1].includes(r.school)&&
+  (arg==='focus'||arg==='link'&&trust>=50&&Object.hasOwn(links,c.classId))){
+  next.mastery=arg;msg=arg==='focus'?'Навык усилен':links[c.classId][0];
+ }else if(op==='name'){next.name=Array.from(String(arg).replace(/[<>\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g,'').trim()).slice(0,16).join('');msg='Имя сохранено';}
  else if(op==='trip'&&c.towerTrail.familiar!==f.id&&!r.until&&[1,4,8].includes(+arg)){
   next.hours=+arg;next.until=now+next.hours*3600000;msg='Спутник отправился в путь';
  }else if(op==='return'&&r.until&&now>=r.until&&[1,4,8].includes(r.hours)){
@@ -35,9 +101,9 @@ function duration(until){
  const minutes=Math.ceil((until-Date.now())/60000);
  return minutes<=0?'Награда готова':minutes>=60?'Осталось '+Math.floor(minutes/60)+' ч '+minutes%60+' мин':'Осталось '+minutes+' мин';
 }
-function panel(f,selected,esc){
+function panel(f,selected,esc,classId){
  const {r,q,trust,ready}=stats(f),d=book[f.id],s=d.story,b=f.bond;
- const btn=(op,label,arg='',disabled=false)=>'<button type="button" data-action="pet-life" data-pet-id="'+f.id+'" data-op="'+op+'" '+(op==='evolve'?'aria-pressed="'+(r.form===arg)+'"':'')+' data-arg="'+arg+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
+ const btn=(op,label,arg='',disabled=false)=>'<button type="button" data-action="pet-life" data-pet-id="'+f.id+'" data-op="'+op+'" '+(['evolve','school','mastery'].includes(op)?'aria-pressed="'+(op==='evolve'?r.form===arg:r[op]===arg)+'"':'')+' data-arg="'+arg+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
  const path=d.paths.map(([name,desc],i)=>btn('evolve','<img loading="lazy" alt="" src="./assets/familiars/ages/'+f.id+'-'+(4+i)+'.webp"><strong>'+name+'</strong><small>'+desc+'</small>'+(r.form===4+i?'✓ Выбрано':''),4+i,b.kills<150||!!r.until||r.form===4+i)).join('');
  const trip=r.until?'<small>Возвращение · '+new Date(r.until).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'</small>'+btn('return','Забрать серебро · '+reward[r.hours],'',Date.now()<r.until):selected?'<small>Выбери другого спутника или сними этого, чтобы отправить его за серебром.</small>':'<div class="pet-routes">'+[1,4,8].map(h=>btn('trip',h+' ч<small>'+reward[h]+' сер.</small>',h)).join('')+'</div>';
  const talk=r.talk||0;
@@ -49,6 +115,7 @@ function panel(f,selected,esc){
   fold('Доверие',trust+' / 100',bond,!r.until&&!ready&&b.kills<150)+
   fold(s[0],ready?'Награда · '+q+'/3':q+' / 3',quest,ready)+
   fold('Экспедиции',r.until?'<time>'+duration(r.until)+'</time>':'Завершено · '+(r.trips||0),trip,!!r.until)+
+  skillTree(f,classId,btn,fold)+
   fold('Эволюция',r.form?d.paths[r.form-4][0]:b.kills+' / 150',evolution,b.kills>=150&&!r.form)+'</section>';
 }
 function power(rec,c,battle,focus,max,track,draw){
@@ -153,5 +220,5 @@ if(typeof document!=='undefined'){
  document.addEventListener('toggle',e=>{if(e.target.matches?.('.pet-section'))clock()},true);
  document.addEventListener('load',e=>{if(e.target.matches?.('img.tb-hall-creature'))clock()},true);
 }
-w.TBPetLife={book,act,panel,power,signal,stats};
+w.TBPetLife={book,act,panel,power,signal,stats,skillHint,useSkills};
 })(typeof window==='undefined'?globalThis:window);
