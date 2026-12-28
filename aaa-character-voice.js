@@ -42,9 +42,9 @@ function createPlayer({win=w,now=()=>Date.now(),manifest=()=>win.TowerboundChara
   syncScore();
  }
  function cancel(){if(active)cleanup(active);}
- function eventVoiceEnabled(){try{return win.localStorage?.getItem("tb_lira_voice_enabled")!=="0";}catch(_){return true;}}
+ function liraVoiceEnabled(){try{return win.localStorage?.getItem("tb_lira_voice_enabled")!=="0";}catch(_){return true;}}
  function allowed(a){
-  try{return !win.document?.hidden&&volume(prefs())>0&&(!a.id.startsWith("lira:event:")||eventVoiceEnabled())&&!speechBusy()&&a.scope()===true&&(!a.selection||authState())&&language()===a.lang&&now()-a.started<20000;}catch(_){return false;}
+  try{return !win.document?.hidden&&volume(prefs())>0&&(!a.id.startsWith("lira:")||liraVoiceEnabled())&&!speechBusy()&&a.scope()===true&&(!a.selection||authState())&&language()===a.lang&&now()-a.started<20000;}catch(_){return false;}
  }
  function sync(){
   if(selectionScope){try{if(!authState()||selectionScope()!==true){selectionKey=null;selectionScope=null;}}catch(_){selectionKey=null;selectionScope=null;}}
@@ -74,7 +74,7 @@ function createPlayer({win=w,now=()=>Date.now(),manifest=()=>win.TowerboundChara
   sync();let lang,path,v,ctx;
   try {
    lang=language();path=clipFor(manifest(),id,lang,actorName);v=volume(prefs());ctx=context();
-   if(!path||!activation||v<=0||win.document?.hidden||speechBusy()||(!selection&&seen.has(key))||scope()!==true)return false;
+   if(!path||!activation||v<=0||(id.startsWith("lira:")&&!liraVoiceEnabled())||win.document?.hidden||speechBusy()||(!selection&&seen.has(key))||scope()!==true)return false;
    if(active?.key===key)return false;
    const important=selection||id.startsWith("lira:event:")||/:(?:victory|defeat|danger|purchase|craft)$/.test(id)||id.includes(':phase-')||id.startsWith('tower:');
    if(active&&!important)return false;
@@ -152,7 +152,7 @@ function createPlayer({win=w,now=()=>Date.now(),manifest=()=>win.TowerboundChara
   const id=heroEventId(c,outcome);if(!id)return false;settledBattles.add(b);
   return play(id,'hero-result|'+c.id+'|'+b.stage+'|'+battleKey(b)+'|'+outcome,scope);
  }
- function playEvent(id,key,scope){if(typeof id!=="string"||!id.startsWith("lira:event:")||!eventVoiceEnabled()||typeof scope!=="function")return false;return play(id,key,scope,{actorName:"Лира"});}
+ function playEvent(id,key,scope){if(typeof id!=="string"||!id.startsWith("lira:event:")||!liraVoiceEnabled()||typeof scope!=="function")return false;return play(id,key,scope,{actorName:"Лира"});}
  function npcAction(c,kind,event,floor,scope){
   if(activeHero()!==c||!c?.id||!((kind==='merchant'&&event==='purchase')||(kind==='smith'&&event==='craft'))||typeof scope!=='function'||!Number.isInteger(Number(floor))||Number(floor)<1||Number(floor)>250)return false;
   return play('npc:'+kind+':'+event,'npc-result|'+c.id+'|'+floor+'|'+kind+'|'+event,scope,{needsGesture:true});
