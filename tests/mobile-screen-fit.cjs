@@ -1,0 +1,31 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const read=name=>fs.readFileSync(require.resolve('../'+name),'utf8');
+const ui=read('rpg-rework-ui.js'),css=read('mobile-screen-fit.css');
+const fit=ui.slice(ui.indexOf(' function loginOverlap('),ui.indexOf(' if(window.visualViewport){',ui.indexOf(' function loginOverlap(')));
+const createFit=new Function('root','window','document',fit+';return syncLoginViewport');
+for(const [width,height,top,end] of [[440,956,62,34],[440,775,0,0],[390,844,47,34],[375,667,0,0],[320,568,0,0]]){
+ const view={height:height-300,scale:1,offsetTop:0},win={innerHeight:height,visualViewport:view};
+ const host={scrollTop:0},rect={top:height-160,bottom:height-114};
+ const doc={activeElement:{matches:()=>true,closest:s=>s==='.tb-v2'?host:true,getBoundingClientRect:()=>rect}};
+ const values={},root={style:{setProperty:(k,v)=>values[k]=v,removeProperty:k=>delete values[k]}};
+ const sync=createFit(root,win,doc);
+ sync();
+ assert.equal(values['--tb-keyboard-space'],'300px');
+ assert.equal(rect.bottom-host.scrollTop,view.height-12);
+ view.offsetTop=50;sync();assert.equal(values['--tb-keyboard-space'],'250px');
+ view.scale=2;sync();assert.deepEqual(values,{});
+ view.scale=1;doc.activeElement=null;sync();assert.deepEqual(values,{});
+ const available=height-Math.max(10,top)-Math.max(12,end);
+ assert(available>44 && width-20>=300);
+}
+assert(css.includes('max-height:calc(100dvh - var(--tb-phone-top) - var(--tb-phone-end))'));
+assert(css.includes('overflow-y:auto!important'));
+assert(css.includes('visibility:hidden!important;pointer-events:none!important'));
+assert(css.includes('header.top,#tbFlowWorkspace'));
+assert(ui.includes('classIcon(selected.classId)'));
+const icon=new Function(ui.slice(ui.indexOf('  const classIconFiles='),ui.indexOf(' function characterList()'))+';return classIcon')();
+const names=['assassin','bishop','dragonkin','destroyer','elemental','duelist','shaman'].map(icon);
+assert.equal(new Set(names).size,7);
+assert(names.every(n=>!n.includes('undefined')));
+console.log('OK: login geometry, modal CSS guards and selected hero icons');

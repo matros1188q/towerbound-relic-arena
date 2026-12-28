@@ -1,0 +1,46 @@
+/* Only the active RPG shell should be reachable with VoiceOver or Tab. */
+body.rpg-open:has(#tbRpg .tb-v2) > main.app > :is(header.top,#tbFlowWorkspace){display:none!important}
+
+@media (max-width:760px){
+ body.rpg-open{
+  --tb-phone-top:max(10px,env(safe-area-inset-top,0px));
+  --tb-phone-end:max(12px,env(safe-area-inset-bottom,0px));
+  --tb-phone-dock:calc(clamp(110px,33.333vw,253px) + env(safe-area-inset-bottom,0px));
+ }
+ /* No dock on login or hero selection. The keyboard must not hide the last field. */
+ html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="characters"]:has(.tb-login-gate){
+  padding-top:var(--tb-phone-top)!important;
+  padding-bottom:calc(var(--tb-phone-end) + var(--tb-keyboard-space,0px))!important;
+  scroll-padding-block:12px calc(12px + var(--tb-keyboard-space,0px))!important;
+  overflow-y:auto!important;justify-content:safe center!important;
+ }
+ #tbRpg .tb-v2[data-screen="characters"] .tb-login-gate{flex-shrink:0!important}
+ #tbRpg .tb-v2[data-screen="characters"] .tb-login-remember{min-height:44px!important}
+ html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="characters"] :is(input[type="text"],input[type="password"],input:not([type])),
+ html body.rpg-open #tbRpg#tbRpg .tb-v2 :is(.tb-account-settings,.tb-forge-equipment,.tb-shop-overlay) input:not([type="range"]):not([type="checkbox"]){font-size:16px!important}
+ #tbRpg .tb-character-select-shell .tb-hero-roster{scroll-padding-inline:6px;overscroll-behavior-x:contain}
+ #tbRpg .tb-character-select-shell .tb-hero-slot{scroll-margin-inline:6px}
+ html body.rpg-open #tbRpg .tb-v2:is([data-screen="profile"],[data-screen="shop"],[data-screen="community"]){
+  scroll-padding-bottom:var(--tb-phone-dock);
+ }
+ /* Let long expedition receipts scroll inside the usable screen, including in Safari. */
+ html body.rpg-open > :is(.tb-victory-overlay,.tb-map-event-overlay,.card-reward-overlay){
+  box-sizing:border-box!important;
+  padding:var(--tb-phone-top) max(10px,env(safe-area-inset-right,0px)) var(--tb-phone-end) max(10px,env(safe-area-inset-left,0px))!important;
+  height:100dvh!important;max-height:100dvh!important;overscroll-behavior:contain;
+ }
+ html body.rpg-open :is(.tb-victory-overlay,.tb-map-event-overlay,.card-reward-overlay) > :is(.tb-victory-modal,.tb-map-event-modal,.card-reward-modal){
+  box-sizing:border-box!important;min-height:0!important;min-width:0!important;max-width:100%!important;
+  max-height:calc(100dvh - var(--tb-phone-top) - var(--tb-phone-end))!important;
+  overflow-y:auto!important;overscroll-behavior-y:contain;overflow-wrap:anywhere;scroll-padding-block:8px;
+ }
+ html body.rpg-open .tb-victory-modal .tb-victory-continue,
+ html body.rpg-open .tb-map-event-modal .tb-event-choice,
+ html body.rpg-open .card-reward-modal .card-reward-actions button{
+  min-height:44px!important;height:auto!important;white-space:normal!important;overflow-wrap:anywhere;
+ }
+ html body.rpg-open .tb-victory-modal .tb-victory-loot{overscroll-behavior-y:auto}
+ html body.rpg-open:has(> :is(.tb-victory-overlay,.card-reward-overlay,.tb-map-event-overlay)) > #tbGlobalBottomNav#tbGlobalBottomNav{
+  visibility:hidden!important;pointer-events:none!important;
+ }
+}

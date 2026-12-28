@@ -9,7 +9,34 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
  shopDiag?.mark("1756-init");
  root.dataset.renderer="rework";root.setAttribute("role","main");root.setAttribute("aria-label","Towerbound — игровой интерфейс");
  const retiredExpansion=document.getElementById("tbExpansion");if(retiredExpansion)retiredExpansion.remove();
- root.style.cssText+=";position:fixed;inset:0;z-index:999999;width:100vw;height:100dvh;min-height:100vh;overflow:hidden;background:#080d15;color:#eee;font-family:system-ui,sans-serif";
+ root.style.cssText+=";position:fixed;inset:0;z-index:999999;width:100vw;height:100vh;height:100dvh;min-height:0;overflow:hidden;background:#080d15;color:#eee;font-family:system-ui,sans-serif";
+ // The software keyboard can shrink the visual viewport without resizing the layout viewport.
+ function loginOverlap(layoutHeight,visibleHeight,offsetTop){
+  return Math.max(0,Math.ceil(layoutHeight-visibleHeight-Math.max(0,offsetTop||0)));
+ }
+ function syncLoginViewport(){
+  const vp=window.visualViewport,field=document.activeElement;
+  if(!vp||vp.scale!==1||!field?.closest?.("#tbRpg .tb-character-login")||!field.matches("input:not([type=checkbox])")){
+   root.style.removeProperty("--tb-keyboard-space");return;
+  }
+  const host=field.closest(".tb-v2");
+  if(!host)return;
+  const gap=loginOverlap(window.innerHeight,vp.height,vp.offsetTop);
+  root.style.setProperty("--tb-keyboard-space",gap+"px");
+  const box=field.getBoundingClientRect(),top=vp.offsetTop+12,bottom=vp.offsetTop+vp.height-12;
+  if(box.bottom>bottom)host.scrollTop+=box.bottom-bottom;
+  else if(box.top<top)host.scrollTop-=top-box.top;
+ }
+ if(window.visualViewport){
+  let loginFrame=0;
+  const scheduleLoginFit=()=>{
+   if(loginFrame)return;
+   loginFrame=requestAnimationFrame(()=>{loginFrame=0;syncLoginViewport();});
+  };
+  root.addEventListener("focusin",scheduleLoginFit);
+  root.addEventListener("focusout",scheduleLoginFit);
+  window.visualViewport.addEventListener("resize",scheduleLoginFit,{passive:true});
+ }
  let towerMapOpen=false;
  let towerMapScrollTop=0;
  let towerMapPageLock=null;
@@ -5680,6 +5707,8 @@ function esc(value){return String(value===undefined||value===null?"":value).repl
  }
  window.TowerboundTopBar=function(c,gearAttrs){try{return heroProfileTopBar(c,gearAttrs);}catch(_){return '';}};
 
+  const classIconFiles={assassin:"assassin",bishop:"bishop",dragonkin:"dragoon",destroyer:"destroyer",elemental:"elementalist",duelist:"duelist",shaman:"shaman"};
+  const classIcon=id=>'./assets/ui/hero-select/icon_class_'+classIconFiles[id]+'.png';
  function characterList(){
   const chars=engine.state.characters;
   const selected=chars.find(c=>c.id===selectedId)||chars[0];
@@ -5713,7 +5742,7 @@ function esc(value){return String(value===undefined||value===null?"":value).repl
      '<div class="tb-selected-hero-panel">'+
       '<h2 data-locale-raw>'+esc(selected.name)+'</h2><div class="tb-selected-hero-class"><i></i><span>'+esc(selectedData?.name||selected.classId)+' • Уровень '+Number(selected.level||1)+'</span><i></i></div>'+
       (selected?.branch?(branchBadgePath(selected.classId,selected.branch)?'<div class="tb-selected-hero-branch is-badge"><img class="tb-hs-branch-badge" src="'+esc(branchBadgePath(selected.classId,selected.branch))+'" alt="'+esc(branch)+'" loading="eager"></div>':'<div class="tb-selected-hero-branch"><img src="./assets/ui/hero-select/icon_effect_bleed.png" alt="" width="18" height="17"><span>'+esc(branch)+'</span></div>'):'')+
-      '<div class="tb-selected-hero-stats"><div><img src="./assets/ui/hero-select/icon_class_duelist.png" alt="" width="40" height="44"><span><small>БОЕВАЯ МОЩЬ:</small><b>'+engine.combatPower(selected)+'</b></span></div><div><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true"><path d="M3 3h3v2h2V3h3v2h2V3h3v2h2V3h3v7l-2 2v8h3v2H2v-2h3v-8L3 10V3zm7 11v6h4v-6a2 2 0 0 0-4 0z" fill="currentColor"/></svg><span><small>ЭТАЖ БАШНИ:</small><b>'+stage+'</b></span></div></div>'+
+      '<div class="tb-selected-hero-stats"><div><img src="'+esc(classIcon(selected.classId))+'" alt="" width="40" height="44"><span><small>БОЕВАЯ МОЩЬ:</small><b>'+engine.combatPower(selected)+'</b></span></div><div><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true"><path d="M3 3h3v2h2V3h3v2h2V3h3v2h2V3h3v7l-2 2v8h3v2H2v-2h3v-8L3 10V3zm7 11v6h4v-6a2 2 0 0 0-4 0z" fill="currentColor"/></svg><span><small>ЭТАЖ БАШНИ:</small><b>'+stage+'</b></span></div></div>'+
       '<button type="button" data-action="play" class="tb-enter-tower">ВОЙТИ В БАШНЮ <span>›</span></button>'+
      '</div>'+
     '</section>'+
@@ -5737,8 +5766,6 @@ function createDialog(){
     const art=branchBadgePath(selectedClass,item.id);
     return '<article class="tb-forge-path tb-create-path-card-readonly" title="'+esc(specializationDescription(selectedClass,item.id))+'">'+(art?'<img class="tb-forge-path-art" src="'+esc(art)+'" alt="" loading="eager">':'<span>0'+(index+1)+'</span>')+'<b>'+esc(item.name||item.id)+'</b></article>';
   }).join("");
-  const classIconFiles={assassin:"assassin",bishop:"bishop",dragonkin:"dragoon",destroyer:"destroyer",elemental:"elementalist",duelist:"duelist",shaman:"shaman"};
-  const classIcon=id=>'./assets/ui/hero-select/icon_class_'+classIconFiles[id]+'.png';
   const classCards=classes.map(([id,data])=>'<button type="button" data-class="'+esc(id)+'" class="tb-forge-class '+(id===selectedClass?"is-active":"")+'" aria-pressed="'+(id===selectedClass?"true":"false")+'"><span class="tb-forge-class-portrait"><img src="'+esc(characterPortrait({classId:id,gender:creationGender}))+'" alt="" loading="eager"></span><img class="tb-forge-class-icon" src="'+classIcon(id)+'" alt=""><b>'+esc(data.name)+'</b></button>').join("");
   return '<div class="tb-modal tb-create-modal tb-forge-modal"><section class="tb-dialog tb-create-dialog tb-forge-dialog" role="dialog" aria-modal="true" aria-labelledby="tbCreateTitle">'+
    '<header class="tb-forge-header"><img src="./assets/ui/hero-select/title_logo.png" alt="TowerBound Relic Arena"><h2 id="tbCreateTitle">Создание героя</h2></header>'+
