@@ -1076,6 +1076,7 @@ async function nativeMobMotionJourney(browser,name,url){
 async function nativeArenaStatsJourney(browser,name,url){
  const page=await browser.newPage({viewport:{width:440,height:956},isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
+ const tap=async n=>{await n.waitFor({state:'visible',timeout:12000});await n.evaluate(e=>e.scrollIntoView({block:'center',inline:'nearest'}));await page.waitForTimeout(100);const v=await n.evaluate(e=>{const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return{x,y,hit:e.contains(document.elementFromPoint(x,y)),enabled:!e.disabled};});assert.ok(v.hit&&v.enabled,name+' native arena touch hit '+JSON.stringify(v));await page.touchscreen.tap(v.x,v.y);};
  try{
   await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
   await page.route('**/towerbound-cloud.js*',r=>r.fulfill({contentType:'application/javascript',body:'window.__TB_AUDIT_LOCAL_CLOUD=true;window.TowerboundCloud={signedIn:true,savesReady:true,configured:false,session:{user:{id:"arena-role-test"}},queueSave:()=>{},flushSave:async()=>true,status:()=>({})};window.TowerboundCloudReady=Promise.resolve(window.TowerboundCloud);'}));
@@ -1083,20 +1084,26 @@ async function nativeArenaStatsJourney(browser,name,url){
   await page.goto(url,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.TowerboundBalanceQA&&window.TowerboundReworkUI&&window.TowerboundCloud?.savesReady);
   await page.evaluate(()=>window.dispatchEvent(new Event('towerbound-auth-change')));await page.locator('#tbxSplash').waitFor({state:'detached',timeout:10000});
   const expected=await page.evaluate(()=>{const qa=window.TowerboundBalanceQA;qa.createCharacter('Артур','assassin');qa.prepareSpecialization('bleed',10);const e=qa.engine(),c=e.state.characters[0],stats=e.getCombatStats(c);window.TowerboundReworkUI.showMap();window.TowerboundReworkUI.openCommunityArena();return {hp:stats.maxHp,attack:stats.attack,bp:Math.round(e.combatPower(c))};});
-  assert.ok(expected.hp>100);await page.locator('.tb-at-home [data-at-action="practice"]').tap({timeout:8000});
-  await page.locator('.tb-at-home [data-at-action="builder"]:not([disabled])').first().tap({timeout:10000});
-  const details=page.locator('.tb-at-catalog-name[data-card="defend"]');await details.waitFor({state:'visible',timeout:8000});
+  assert.ok(expected.hp>100);await tap(page.locator('.tb-at-home [data-at-action="practice"]'));
+  await tap(page.locator('.tb-at-home [data-at-action="builder"]:not([disabled])').first());
+  const details=page.locator('.tb-at-draft-offers .tb-at-catalog-name').first();await details.waitFor({state:'visible',timeout:8000});assert.equal(await page.locator('.tb-at-draft-offers [data-at-action="draft_pick"]').count(),3);
   for(const viewport of [{width:440,height:956},{width:375,height:812}]){
    await page.setViewportSize(viewport);await details.scrollIntoViewIfNeeded();
    const check=await details.evaluate(el=>{const desc=el.querySelector('.tb-at-card-description'),label=el.querySelector('.tb-at-card-info-label'),r=el.getBoundingClientRect(),d=desc.getBoundingClientRect();return {text:desc.textContent,label:label.textContent,visible:d.height>8&&getComputedStyle(desc).display!=='none',hit:el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),width:r.width};});
-   assert.ok(check.visible&&check.hit&&check.width>50&&check.text.length>3&&check.label.includes('Описание'),name+' visible description '+JSON.stringify(check));await details.tap();
-   const dialog=page.locator('dialog.tb-at-deck-inspect-dialog');await dialog.waitFor({state:'visible',timeout:5000});assert.match(await dialog.innerText(),/Даёт 5 брони/);await dialog.locator('header button').tap();await dialog.waitFor({state:'detached',timeout:5000});
+   assert.ok(check.visible&&check.hit&&check.width>50&&check.text.length>3&&check.label.includes('Описание'),name+' visible description '+JSON.stringify(check));await tap(details);
+   const dialog=page.locator('dialog.tb-at-deck-inspect-dialog');await dialog.waitFor({state:'visible',timeout:5000});assert.ok((await dialog.innerText()).includes(check.text),name+' popup shows the offered card’s exact description');await tap(dialog.locator('header button'));await dialog.waitFor({state:'detached',timeout:5000});
   }
-  await page.setViewportSize({width:440,height:956});await page.locator('[data-at-action="auto"]').tap();await page.locator('[data-at-action="start"]:not([disabled])').tap();
+  await page.setViewportSize({width:440,height:956});
+  for(let i=0;i<20;i++){
+   const choices=page.locator('.tb-at-draft-offers [data-at-action="draft_pick"][data-step="'+i+'"]:not([disabled])');
+   await choices.first().waitFor({state:'visible',timeout:10000});assert.equal(await choices.count(),3);
+   await tap(choices.first());await page.waitForFunction(step=>document.querySelector('[data-at-draft-count] strong')?.textContent===(step+1)+'/20',i,{timeout:10000});
+  }
+  await tap(page.locator('[data-at-action="draft_finish"]:not([disabled])'));
   await page.locator('.tb-at-stat-compare .tb-at-stat-cell').first().waitFor({state:'visible',timeout:10000});
   const stats=await page.evaluate(()=>{const r=window.TowerboundBalanceQA.engine().state.account.arenaTournamentPractice,b=r.match.battle;return {own:b.sides[0].profile,foe:b.sides[1].profile,deck:r.deck.length,text:document.querySelector('.tb-at-stat-compare')?.innerText};});
   assert.equal(stats.own.maxHp,expected.hp);assert.equal(stats.own.attack,expected.attack);assert.equal(stats.own.bp,expected.bp);assert.equal(stats.deck,20);assert.ok(stats.foe.maxHp>100&&stats.foe.bp>=stats.own.bp*.85&&stats.foe.bp<=stats.own.bp*1.15);assert.ok(stats.text.includes('Атака')&&stats.text.includes('Защита'));
-  await page.locator('[data-at-action="ready"]').tap();await page.locator('.tb-at-hand').waitFor({state:'visible',timeout:8000});
+  await tap(page.locator('[data-at-action="ready"]'));await page.locator('.tb-at-hand').waitFor({state:'visible',timeout:8000});
   const health=await page.locator('.tb-at-hps').innerText();assert.ok(health.includes('Атака')&&health.includes('Защита')&&health.includes('Мощь'));
   assert.equal(await page.locator('.tb-at-hand-card').count(),5);assert.deepEqual(errors,[]);console.log(name+' real-stat arena description and both hero profiles native PASS',JSON.stringify({hp:stats.own.maxHp,opponentHp:stats.foe.maxHp,ownPower:stats.own.bp,opponentPower:stats.foe.bp}));
  }finally{await page.close();}
