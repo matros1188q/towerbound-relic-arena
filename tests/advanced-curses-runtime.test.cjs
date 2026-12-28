@@ -35,11 +35,18 @@ test('Advanced curses gate post-250 and affect real encounters, only one title r
 });
 test('Challenge visual cards show real art, locks and precise restriction',()=>{
  const f=fixture();f.c.progress.highestEver=249;let markup=f.ctx.challengePanel();
- assert.match(markup,/tb-curse-card is-locked is-advanced/);
- assert.match(markup,/src="assets\/ui\/asset-polish\/events\/portal.webp"/);
- assert.match(markup,/src="assets\/ui\/asset-polish\/community-blood-moon.webp"/);
+ // The current Citadel screen uses a four-frame WebP atlas instead of
+ // separate legacy img tags; verify the real art and distinct locked frames.
+ assert.match(markup,/egc-trial-card is-locked is-advanced" data-eg-trial="hollow"/);
+ assert.match(markup,/egc-trial-card is-locked is-advanced" data-eg-trial="blood"/);
+ const css=fs.readFileSync(path.join(root,'citadel-endgame-tower.css'),'utf8');
+ const atlas=fs.readFileSync(path.join(root,'assets/ui/citadel-endgame/challenges.webp'));
+ assert.equal(atlas.toString('ascii',0,4),'RIFF');assert.equal(atlas.toString('ascii',8,12),'WEBP');assert.ok(atlas.length>10000);
+ assert.match(css,/\.egc-trial-scene\{[^}]*background-image:url\(['"]?\.\/assets\/ui\/citadel-endgame\/challenges\.webp/);
+ assert.match(css,/data-eg-trial=hollow\] \.egc-trial-scene\{background-position:0 100%\}/);
+ assert.match(css,/data-eg-trial=blood\] \.egc-trial-scene\{background-position:100% 100%\}/);
  assert.match(markup,/data-mode="hollow" disabled/);
- assert.match(markup,/ОТКРОЕТСЯ ПОСЛЕ 250/);
+ assert.match(markup,/Откроется после 250-го этажа/);
  f.c.progress.highestEver=250;markup=f.ctx.challengePanel();
  assert.doesNotMatch(markup,/data-mode="hollow" disabled/);
  assert.match(markup,/ОЗ врагов \+10–30%, урон \+15–45%/);

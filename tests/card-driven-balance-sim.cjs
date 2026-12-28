@@ -62,6 +62,13 @@ for(const [buildIndex,build] of classes.entries()){
   for(let seed=0;seed<3;seed++){
    const setup=setupBuild(build.classId,build.branchId,window.start,window.start*1009+buildIndex*997+seed*7919);
    const {engine,character}=setup;
+   // The legacy setup helper only assigns level, leaving XP at zero. An
+   // actual auto victory awards XP and recalculates level, so the former
+   // fixture incorrectly collapsed late heroes to level 1–3 after one win.
+   const startingLevel=character.level;
+   character.xp=Array.from({length:startingLevel-1},(_,i)=>engine.requiredXp(i+1)).reduce((sum,value)=>sum+value,0);
+   engine.recalcLevel(character);
+   assert.equal(character.level,startingLevel,'reference level agrees with earned XP before replay');
    character.run.stage=null;character.run.active=false;character.run.playerHp=engine.maxHp(character);
    character.progress.currentStage=window.start;
    character.progress.highestEver=window.end+10;
@@ -71,6 +78,7 @@ for(const [buildIndex,build] of classes.entries()){
    character.hand=[];character.discard=[];character.exhaustPile=[];character.energy=3;character.currentEnergy=3;
    character.bag.push({id:'qa-potion-a',type:'healing_potion',quantity:2},{id:'qa-potion-b',type:'healing_potion',quantity:2});
    const result=engine.autoBattle(character.id,{maxStages:9});
+   assert.ok(character.level>=startingLevel,`${build.classId}/${build.branchId} floor ${window.start}: valid progression cannot regress after auto battle`);
    trials.push({seed,cleared:result.cleared,failedStage:result.failedStage,hpPct:Math.round((Number(character.run.playerHp)||0)/Math.max(1,engine.maxHp(character))*100),cardsPlayed:result.cardsPlayed,potionsUsed:result.potionsUsed,statusDamage:result.statusDamage,cardDamage:result.cardDamage,blockGenerated:result.blockGenerated,turns:result.turns});
   }
   const cleared=trials.map(item=>item.cleared).sort((a,b)=>a-b),median=cleared[1],averageCards=trials.reduce((sum,item)=>sum+item.cardsPlayed,0)/trials.length,averageStatus=trials.reduce((sum,item)=>sum+item.statusDamage,0)/trials.length,averageBlock=trials.reduce((sum,item)=>sum+item.blockGenerated,0)/trials.length;

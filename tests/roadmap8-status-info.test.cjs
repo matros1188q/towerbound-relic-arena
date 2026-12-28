@@ -14,15 +14,15 @@ assert.ok(helperStart>=0,'status info implementation required');
 const helperEnd=src.indexOf('function enemyIntentText(',helperStart);
 assert.ok(helperEnd>helperStart);
 vm.runInContext(src.slice(helperStart,helperEnd),context,{filename:'status-info-helpers.js'});
-vm.runInContext(section('function decayEnemyDebuffs(enemy)','function clearEnemyQueueWatchdog()'),context,{filename:'real-enemy-turn.js'});
+vm.runInContext([section('function theftOwner(plan,enemy)','function theftEligible('),section('function cancelCardTheft(enemy)','function resolveCardTheft('),section('function decayEnemyDebuffs(enemy)','function clearEnemyQueueWatchdog()')].join('\n'),context,{filename:'real-enemy-turn.js'});
 const info=(side,key,owner)=>context.statusDescription(side,key,owner,hero,rules);
 test('precise enemy ticks and durations match actual enemyTurn, including poison linger and assassin branch',()=>{
  const e={alive:true,hp:100,maxHp:100,type:'normal',role:'normal',index:0,poison:4,bleed:3,weak:2,vulnerable:2,stunned:true,shield:20};
- context.battle.enemies=[e];
+ e.id='qa-thief';context.battle.enemies=[e];context.battle.cardTheftPlan={ownerIndex:0,ownerId:'qa-thief',state:'ready'};
  assert.match(info('enemy','poison',e).mechanic,/50%/);assert.match(info('enemy','poison',e).duration,/4 ходов/);
  assert.match(info('enemy','bleed',e).mechanic,/минуя барьер/);
  context.enemyTurn(e);
- assert.equal(e.hp,89);assert.equal(e.shield,20);assert.equal(e.poison,3);assert.equal(e.bleed,2);assert.equal(e.weak,1);assert.equal(e.vulnerable,1);assert.equal(e.stunned,false);
+ assert.equal(e.hp,89);assert.equal(e.shield,20);assert.equal(e.poison,3);assert.equal(e.bleed,2);assert.equal(e.weak,1);assert.equal(e.vulnerable,1);assert.equal(e.stunned,false);assert.equal(context.battle.cardTheftPlan.state,'canceled','a stunned thief cannot keep a ready theft receipt');
  linger=true;e.stunned=true;assert.match(info('enemy','poison',e).duration,/Не спадает/);
  context.enemyTurn(e);assert.equal(e.hp,81);assert.equal(e.poison,3);assert.equal(e.bleed,1);
  linger=false;
