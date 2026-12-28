@@ -42,7 +42,7 @@ function createPlayer({win=w,now=()=>Date.now(),manifest=()=>win.TowerboundChara
   syncScore();
  }
  function cancel(){if(active)cleanup(active);}
- function liraVoiceEnabled(){try{return win.localStorage?.getItem("tb_lira_voice_enabled")!=="0";}catch(_){return true;}}
+ function liraVoiceEnabled(){try{const shared=win.TowerboundSpeech?.isLiraVoiceEnabled?.();return typeof shared==="boolean"?shared:win.localStorage?.getItem("tb_lira_voice_enabled")!=="0";}catch(_){return true;}}
  function allowed(a){
   try{return !win.document?.hidden&&volume(prefs())>0&&(!a.id.startsWith("lira:")||liraVoiceEnabled())&&!speechBusy()&&a.scope()===true&&(!a.selection||authState())&&language()===a.lang&&now()-a.started<20000;}catch(_){return false;}
  }

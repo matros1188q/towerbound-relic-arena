@@ -31,7 +31,7 @@ function equipmentKind(item,hero){
 }
 function create({win=w,random=Math.random,now=()=>Date.now(),manifest=()=>win.TowerboundCharacterVoiceManifest,language=()=>win.TowerboundLocale?.getLanguage?.()||"ru",play=(...a)=>win.TowerboundCharacterVoice?.playEvent?.(...a),busy=()=>win.TowerboundCharacterVoice?.isPlaying?.()===true,dialogue=()=>win.TowerboundSpeech?.isPlaying?.()===true,cancel=()=>win.TowerboundCharacterVoice?.cancel?.(),timer=(f,t)=>win.setTimeout(f,t),clear=t=>win.clearTimeout(t)}={}){
  let queue=[],tick=null,serial=0;const bags=new Map(),last=new Map(),seen=new WeakMap();
- const enabled=()=>{try{return !win.document?.hidden&&win.localStorage?.getItem("tb_lira_voice_enabled")!=="0";}catch(_){return !win.document?.hidden;}};
+ const enabled=()=>{try{const shared=win.TowerboundSpeech?.isLiraVoiceEnabled?.();return !win.document?.hidden&&(typeof shared==="boolean"?shared:win.localStorage?.getItem("tb_lira_voice_enabled")!=="0");}catch(_){return !win.document?.hidden;}};
  function choices(group,type){const prefix="lira:event:"+group+":";return Object.keys(manifest()?.lines||{}).filter(id=>(id.startsWith(prefix)||type==null&&id===prefix.slice(0,-1))&&(type==null||id===prefix+type)&&manifest().lines[id]?.language===language());}
  function pick(group,type){
   const ids=choices(group,type);if(!ids.length)return null;

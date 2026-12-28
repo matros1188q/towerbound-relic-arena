@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1847';
+const CACHE = 'towerbound-v1848';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -810,15 +810,15 @@ const SHELL = [
   './aaa-card-art.js?v=1704',
   './lira-voice-manifest.js?v=1738',
   './lira-chat-voice-manifest.js?v=1752',
-  './aaa-speech.js?v=1772',
+  './aaa-speech.js?v=1848',
   './aaa-beta.js?v=1704',
   './aaa-quality.js?v=1704',
   './aaa-quality.css?v=1704',
   './aaa-score.js?v=1704',
   './aaa-score-v2.js?v=1736',
   './character-voice-manifest.js?v=1751',
-  './aaa-character-voice.js?v=1847',
-  './aaa-lira-gameplay-voice.js?v=1751',
+  './aaa-character-voice.js?v=1848',
+  './aaa-lira-gameplay-voice.js?v=1848',
   './assets/audio/gameplay/pcm-1.js?v=1749',
   './assets/audio/gameplay/pcm-2.js?v=1749',
   './assets/audio/gameplay/pcm-3.js?v=1749',
@@ -892,7 +892,7 @@ const SHELL = [
   './tower-dialog.css?v=1821',
   './tower-dialog.js?v=1825',
   './tome-shop.css?v=1818',
-  './tome-shop.js?v=1825',
+  './tome-shop.js?v=1848',
   './rebirth.css?v=1',
   './tower-planning.css?v=4',
   './juice-pwa.css',

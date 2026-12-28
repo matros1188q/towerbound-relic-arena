@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict'),test=require('node:test'),{webcrypto}=require('node:crypto'),{chromium,webkit}=require('playwright');
-const root=path.resolve(__dirname,'..'),source=fs.readFileSync(path.join(root,'tome-shop.js'),'utf8');
+const root=path.resolve(__dirname,'..'),source=fs.readFileSync(process.env.TB_TEST_TOME||path.join(root,'tome-shop.js'),'utf8');
 function model(language='ru'){
  const window={document:{documentElement:{lang:language}},TowerboundLocale:{getLanguage:()=>language},crypto:webcrypto};vm.runInNewContext(source,{window,Uint32Array});return window.TowerTomes;
 }
@@ -39,5 +39,10 @@ test('native tome overlay respects background voice preference, real clicks, and
   await page.evaluate(()=>{window.__open();document.querySelector('.tm-dialog').remove();window.__open(true);});
   await modal.waitFor({timeout:4000});assert.match(await modal.innerText(),/Collection/);assert.equal(await modal.locator('.tm-row').count(),2);
   assert.equal(await page.evaluate(()=>window.__played.length),1,'history and re-open do not replay speech');
+  await tap(modal.locator('header [data-tm=close]'));await page.locator('dialog.tm-dialog').waitFor({state:'detached'});
+  await page.evaluate(()=>{localStorage.setItem('tb_lira_voice_enabled','1');window.__sharedLira=false;window.TowerboundSpeech={isLiraVoiceEnabled:()=>window.__sharedLira};window.__open();});
+  await modal.waitFor();await tap(modal.locator('[data-tm=open]'));await modal.locator('[data-tm=next]').waitFor();await tap(modal.locator('[data-tm=next]'));assert.equal(await page.evaluate(()=>window.__played.length),1,'actual tome reveal respects shared muted preference even when saved storage is enabled');
+  await page.evaluate(()=>window.__sharedLira=true);await tap(modal.locator('[data-tm=next]'));assert.equal(await page.evaluate(()=>window.__played.length),2,'actual tome reveal resumes when shared voice re-enabled');
+
  }finally{await browser.close();}
 });

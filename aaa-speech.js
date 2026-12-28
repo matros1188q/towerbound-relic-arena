@@ -39,11 +39,12 @@ function recordedPlan(id,text,language,canon=w.TowerboundVoiceManifest,chat=w.To
  }
  return resolve(0)||[];
 }
-let active=null,observer=null,liraSession=null,liraEnabled=true,preferences=()=>({}),audioContext=()=>null;
+let active=null,observer=null,liraSession=null,liraEnabled=true,liraPreferenceVolatile=false,preferences=()=>({}),audioContext=()=>null;
 function liraVolume(){try{const p=preferences()||{};return p.sound_enabled===false?0:Math.max(0,Math.min(1,(p.volume_master??1)*(p.volume_effects??.8)))*.82;}catch(_){return .0;}}
 function sync(){if(active?.lira){const v=liraVolume();if(v<=0){cancel();return;}try{if(active.gain)active.gain.gain.value=v;else if(active.audio)active.audio.volume=v;}catch(_){}}}
 const LIRA_PREF='tb_lira_voice_enabled';
 try{liraEnabled=w.localStorage?.getItem(LIRA_PREF)!=='0';}catch(_){}
+function isLiraVoiceEnabled(){if(liraPreferenceVolatile)return liraEnabled;try{const stored=w.localStorage?.getItem(LIRA_PREF);if(stored==='0'||stored==='1')return stored==='1';}catch(_){}return liraEnabled;}
 function clearLiraRetry(a=liraSession){if(a?.retry){a.panel.ownerDocument.removeEventListener?.('click',a.retry);a.panel.ownerDocument.removeEventListener?.('touchend',a.retry);a.retry=null;}}
 function validLira(a){const p=a?.panel;return liraSession===a&&p?.isConnected&&!p.hidden&&p.getAttribute('aria-hidden')!=='true'&&!p.classList?.contains('tb-aaa-campaign-open')&&!p.classList?.contains('is-hidden')&&a.button.isConnected&&!w.document?.hidden;}
 function liraLabel(a){a.button.textContent=a.language==='en'?(liraEnabled?'MUTE VOICE':'ENABLE VOICE'):(liraEnabled?'ОТКЛЮЧИТЬ ГОЛОС':'ВКЛЮЧИТЬ ГОЛОС');a.button.setAttribute('aria-pressed',String(!liraEnabled));}
@@ -88,6 +89,7 @@ function mount(panel,text,style,language='ru',id=null){
  return true;
 }
 function mountLira(panel,text,mood,id,language='ru'){
+ liraEnabled=isLiraVoiceEnabled();
  if(!panel?.ownerDocument||!clean(text))return false;
  if(w.TowerboundLiraName?.conceal&&w.TowerboundLiraName.conceal(text)!==text){cancel();clearLiraRetry();panel.querySelector('[data-aaa-speech-controls]')?.remove();return false;}
  cancel();clearLiraRetry();panel.querySelector('[data-aaa-speech-controls]')?.remove();
@@ -122,9 +124,9 @@ function mountLira(panel,text,mood,id,language='ru'){
   }
   media();
  }
- button.addEventListener('click',ev=>{ev.stopPropagation();liraEnabled=!liraEnabled;try{w.localStorage?.setItem(LIRA_PREF,liraEnabled?'1':'0');}catch(_){}liraLabel(a);status.textContent=liraIdle(a);if(!liraEnabled)cancel();else start();});
+ button.addEventListener('click',ev=>{ev.stopPropagation();liraEnabled=!isLiraVoiceEnabled();try{w.localStorage?.setItem(LIRA_PREF,liraEnabled?'1':'0');liraPreferenceVolatile=false;}catch(_){liraPreferenceVolatile=true;}liraLabel(a);status.textContent=liraIdle(a);if(!liraEnabled){cancel();try{w.TowerboundCharacterVoice?.sync?.();}catch(_){}}else start();});
  if(liraEnabled)start();return true;
 }
 if(w.document){w.document.addEventListener('visibilitychange',()=>{if(w.document.hidden)cancel();});w.addEventListener?.('pagehide',cancel);}
-return Object.freeze({clean,selectVoice,speechLabels,bossLine,recordedEntry,recordedPlan,mountLira,configure:({prefs,context}={})=>{if(typeof prefs==='function')preferences=prefs;if(typeof context==='function')audioContext=context;},sync,mountBoss:(panel,name,phase)=>mount(panel,bossLine(name,phase),'boss',w.TowerboundLocale?.getLanguage?.()||'ru'),cancel,isPlaying:()=>!!active});
+return Object.freeze({clean,selectVoice,speechLabels,bossLine,recordedEntry,recordedPlan,mountLira,isLiraVoiceEnabled,configure:({prefs,context}={})=>{if(typeof prefs==='function')preferences=prefs;if(typeof context==='function')audioContext=context;},sync,mountBoss:(panel,name,phase)=>mount(panel,bossLine(name,phase),'boss',w.TowerboundLocale?.getLanguage?.()||'ru'),cancel,isPlaying:()=>!!active});
 });
