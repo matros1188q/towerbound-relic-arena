@@ -25,6 +25,7 @@ const intercept=({url,file})=>{
  return null;
 };
 runNative({domain:'enemy-card-history',intercept,init:async page=>page.addInitScript(()=>{window.__TB_BALANCE_SYNC_TURNS=true;}),fixture:async({page,hero,tap,dismiss,phase,viewport})=>{
+ const openHistory=async()=>{const details=page.locator('.tb-reference-history');await details.waitFor();if(!await details.evaluate(e=>e.open))await tap('.tb-reference-history>summary',{scroll:false});await page.locator('.tb-reference-history[open] .tb-card-history-rail').waitFor({state:'visible'});};
  phase('new test hero and actual first-stage battle');
  await hero({classId:'assassin',branch:'bleed',level:10,name:'QA History'});
  await page.evaluate(()=>TowerboundBalanceQA.startStage(1));await dismiss();
@@ -33,15 +34,15 @@ runNative({domain:'enemy-card-history',intercept,init:async page=>page.addInitSc
  const normalIntent=await page.evaluate(()=>enemyHistoryQA.state().enemies[0].intent);
  assert.match(normalIntent.enemyCardId,/^enemy_ch[1-5]_[0-9]{2}$/);
  await tap('[data-action="end-turn"]',{scroll:false});
- await page.waitForFunction(()=>enemyHistoryQA.receipt()?.side==='enemy');
+ await page.waitForFunction(()=>enemyHistoryQA.receipt()?.side==='enemy',null,{polling:100});
  const normalRow=await page.evaluate(()=>enemyHistoryQA.receipt());
  assert.equal(normalRow.cardId,normalIntent.enemyCardId);
  const newPath='./assets/cards/enemy/'+normalRow.cardId+'.webp';
- const normalMini=page.locator('.tb-card-history-mini.is-enemy img').first();
- await normalMini.evaluate(el=>el.decode());assert.equal(await normalMini.getAttribute('src'),newPath);
+ await openHistory();const normalMini=page.locator('.tb-card-history-mini.is-enemy img').first();
+ await page.waitForFunction(src=>{const e=document.querySelector('.tb-card-history-mini.is-enemy img');return e?.getAttribute('src')===src&&e.complete&&e.naturalWidth>0;},newPath,{polling:100});assert.equal(await normalMini.getAttribute('src'),newPath);
  await tap('.tb-card-history-mini.is-enemy',{scroll:false});
  const normalDialog=page.locator('.tb-card-history-dialog');await normalDialog.waitFor({state:'visible'});
- const normalArt=normalDialog.locator('.tb-card-history-art');await normalArt.evaluate(el=>el.decode());assert.equal(await normalArt.getAttribute('src'),newPath);
+ const normalArt=normalDialog.locator('.tb-card-history-art');await page.waitForFunction(src=>{const e=document.querySelector('.tb-card-history-dialog .tb-card-history-art');return e?.getAttribute('src')===src&&e.complete&&e.naturalWidth>0;},newPath,{polling:100});assert.equal(await normalArt.getAttribute('src'),newPath);
  assert.match(await normalDialog.innerText(),new RegExp('Урон\\s*'+normalRow.damage));
  if(process.env.TB_CAPTURE){fs.mkdirSync(process.env.TB_CAPTURE,{recursive:true});await page.screenshot({path:process.env.TB_CAPTURE+'/approved-enemy-art-'+viewport.width+'x'+viewport.height+'.png'});}
  await tap('.tb-card-history-close');await normalDialog.waitFor({state:'detached'});
@@ -51,19 +52,19 @@ runNative({domain:'enemy-card-history',intercept,init:async page=>page.addInitSc
  // The real battle button resolves the announced card and writes the actual receipt.
  phase('native enemy receipt');
  await tap('[data-action="end-turn"]',{scroll:false});
- await page.waitForFunction(()=>enemyHistoryQA.receipt()?.side==='enemy');
+ await page.waitForFunction(()=>enemyHistoryQA.receipt()?.side==='enemy',null,{polling:100});
  const row=await page.evaluate(()=>enemyHistoryQA.receipt());
  assert.equal(row.cardId,before.enemyCardId);
- const rail=page.locator('.tb-card-history-rail'),enemy=rail.locator('.tb-card-history-mini.is-enemy').first();
+ await openHistory();const rail=page.locator('.tb-card-history-rail'),enemy=rail.locator('.tb-card-history-mini.is-enemy').first();
  await enemy.waitFor({state:'visible'});
- await page.waitForFunction(()=>{const e=document.querySelector('.tb-card-history-mini.is-enemy img');return e?.complete&&e.naturalWidth>0;});
+ await page.waitForFunction(()=>{const e=document.querySelector('.tb-card-history-mini.is-enemy img');return e?.complete&&e.naturalWidth>0;},null,{polling:100});
  const layout=await rail.evaluate(el=>{const r=el.getBoundingClientRect();return [r.left,r.right,r.top,r.bottom,innerWidth,innerHeight]});
- assert.ok(layout[0]>=layout[4]*.70&&layout[1]<=layout[4]+2&&layout[2]>=0&&layout[3]<=layout[5]+2,JSON.stringify(layout));
+ assert.ok(layout[0]>=0&&layout[1]>=layout[4]*.85&&layout[1]<=layout[4]+2&&layout[1]-layout[0]<=layout[4]*.70+2&&layout[2]>=0&&layout[3]<=layout[5]+2,JSON.stringify(layout));
  await tap('.tb-card-history-mini.is-enemy',{scroll:false});
  const dialog=page.locator('.tb-card-history-dialog');await dialog.waitFor({state:'visible'});
  assert.match(await dialog.innerText(),/Зеркальный Страж/);
  assert.match(await dialog.innerText(),new RegExp('Урон\\s*'+row.damage));
- await page.waitForFunction(()=>{const e=document.querySelector('.tb-card-history-art');return e?.complete&&e.naturalWidth>0;});
+ await page.waitForFunction(()=>{const e=document.querySelector('.tb-card-history-art');return e?.complete&&e.naturalWidth>0;},null,{polling:100});
  if(process.env.TB_CAPTURE){fs.mkdirSync(process.env.TB_CAPTURE,{recursive:true});await page.screenshot({path:process.env.TB_CAPTURE+'/enemy-receipt-'+viewport.width+'x'+viewport.height+'.png'});}
  await tap('.tb-card-history-close');await dialog.waitFor({state:'detached'});
  phase('long battle: consecutive real enemy turns and restore');
@@ -71,14 +72,14 @@ runNative({domain:'enemy-card-history',intercept,init:async page=>page.addInitSc
   await page.evaluate(()=>enemyHistoryQA.heal());
   const round=await page.evaluate(()=>enemyHistoryQA.state().round);
   await tap('[data-action="end-turn"]',{scroll:false});
-  await page.waitForFunction(round=>enemyHistoryQA.state().round>round,round);
+  await page.waitForFunction(round=>enemyHistoryQA.state().round>round,round,{polling:100});
  }
  const evidence=await page.evaluate(()=>{const b=enemyHistoryQA.state(),e=b.enemies[0];return {round:b.round,played:b.cardHistory.filter(r=>r.side==='enemy'),enemyCardDeck:e.enemyCardDeck,announced:e.intent.enemyCardId}});
  assert.ok(evidence.played.length>=9);assert.ok(new Set(evidence.played.map(r=>r.cardId)).size>=2,'mirror draw really changes cards');
  const damaging=[...evidence.played].reverse().find(r=>r.damage>0);assert.ok(damaging,'long battle must contain damaging receipt');
- await tap('.tb-card-history-mini.is-enemy[data-history-id="'+damaging.id+'"]',{scroll:true});
+ await openHistory();await tap('.tb-card-history-mini.is-enemy[data-history-id="'+damaging.id+'"]',{scroll:true});
  await dialog.waitFor({state:'visible'});assert.match(await dialog.innerText(),new RegExp('Урон\\s*'+damaging.damage));
- await page.waitForFunction(()=>{const e=document.querySelector('.tb-card-history-art');return e?.complete&&e.naturalWidth>0;});
+ await page.waitForFunction(()=>{const e=document.querySelector('.tb-card-history-art');return e?.complete&&e.naturalWidth>0;},null,{polling:100});
  if(process.env.TB_CAPTURE)await page.screenshot({path:process.env.TB_CAPTURE+'/enemy-damage-'+viewport.width+'x'+viewport.height+'.png'});
  await tap('.tb-card-history-close');await dialog.waitFor({state:'detached'});
  const snapshot=await page.evaluate(()=>enemyHistoryQA.checkpoint());assert.equal(await page.evaluate(()=>enemyHistoryQA.restore()),true);
