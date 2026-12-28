@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1861';
+const CACHE = 'towerbound-v1862';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -882,7 +882,8 @@ const SHELL = [
   './towerbound-cloud.js?v=1860',
   './towerbound-online.js?v=1854',
   './towerbound-guild.css?v=8',
-  './towerbound-guild.js?v=1857',
+  './fortress.css?v=1',
+  './towerbound-guild.js?v=1862',
   './towerbound-chat.css?v=4',
   './towerbound-chat.js?v=1797',
   './configs/talents_tree.json',

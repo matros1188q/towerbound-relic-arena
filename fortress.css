@@ -1,0 +1,8 @@
+#socPanel .tb-front{display:grid;gap:10px;padding:14px;border:1px solid #af8252;border-radius:10px;color:#eddfca;background:linear-gradient(160deg,#28191c,#100e13);font:14px/1.45 system-ui;min-width:0;margin:12px auto}
+#socPanel .tb-front :is(h3,h4,b){color:#ffe1a3;font:700 19px/1.2 Georgia,serif;margin:0}
+#socPanel .tb-front p{margin:0;color:#eddcc7;white-space:normal}
+#socPanel .tb-front>div{display:grid;gap:12px;padding:12px 6px;background:linear-gradient(#130f16aa,#120e14cc),url('./assets/arenas/vault-09.webp') center/cover}
+#socPanel .tb-front article{display:grid;width:84%;padding:10px;gap:4px;box-sizing:border-box;border:1px solid #c29960;border-radius:9px;background:#120d14e8;overflow-wrap:anywhere}
+#socPanel .tb-front article:nth-child(2){justify-self:end}
+#socPanel .tb-front button{padding:9px;min-height:44px;background:linear-gradient(#862524,#451115);border:1px solid #c4995b;color:#ffe8b7;border-radius:6px;white-space:normal;font:600 14px system-ui}
+#socPanel .tb-front button:disabled{background:#241c20;color:#d4be9e}

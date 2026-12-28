@@ -19,7 +19,7 @@ let owner='',generation=0;
 function selectOwner(){
  const key=identity();
  if(key===owner)return false;
- owner=key;generation++;clearTasks();snapshot=null;inside=false;view='directory';searchText='';
+ campaign=null;frontVersion++;owner=key;generation++;clearTasks();snapshot=null;inside=false;view='directory';searchText='';
  lastError='';nextLoadAt=0;loadFailureCount=0;loadTask=null;lastPresence=0;setRuntimeBuffs();
  return true;
 }
@@ -94,6 +94,7 @@ async function load(checkRevision=true,force=false){
   const next=await rpc('tb_guild_snapshot');if(epoch!==generation)return null;const prev=snapshot?.guild?.id;snapshot=next;if(prev!==next?.guild?.id&&typeof window.dispatchEvent==='function')window.dispatchEvent(new Event('towerbound-guild-membership'));
   syncShortcut();
   if(snapshot?.member&&checkRevision)await syncServerRevision();if(epoch!==generation)return null;
+  if(next?.member&&!busy){try{await refreshFront();}catch{}if(epoch!==generation)return null;}
   setRuntimeBuffs();loadFailureCount=0;nextLoadAt=0;lastLoadError=null;lastError='';lastPresence=Date.now();
   return snapshot;
  }catch(error){if(epoch!==generation)return null;loadFailureCount++;const delay=Math.min(120000,5000*Math.pow(2,Math.min(loadFailureCount-1,4)));nextLoadAt=Date.now()+delay;lastLoadError=error;lastPresence=Date.now();throw error;
@@ -113,10 +114,36 @@ function tbgPlate(){const cells=[[0,0,22,114,'646 1000 22 114'],[166,0,24,114,'8
 function guildShield(){return tbgSprite('791 145 68 69','tbct-guild-shield')}
 function guildHall(){return '<figure class="tbct-guild-hall"><img class="tbct-scene-art" src="./assets/ui/citadel-redesign/guild-hall.webp" alt="" decoding="async"><figcaption>Зал гильдий</figcaption></figure>'}
 function header(g){return '<div class="tbg-head tbct-guild-name'+(view==='boss'?' tbct-boss-banner':'')+'">'+guildShield()+'<div><h3 title="'+esc(g.name)+'"><span data-locale-raw>'+esc(g.name)+'</span> <small data-locale-raw>['+esc(g.tag)+']</small></h3><p>Глава · <span data-locale-raw>'+esc(snapshot.members?.find(m=>m.role==='leader')?.nickname||'—')+'</span></p></div></div>'}
+let campaign=null,frontVersion=0;
+const strongholds=[['Кузня Багровой Луны','attack','к атаке'],['Архив Затмения','experience','к опыту'],['Врата искателей','drop','к добыче']];
+function currentFront(){
+ return campaign&&campaign.owner===identity()&&campaign.guild===snapshot?.guild?.id&&campaign.until>Date.now()?campaign:null;
+}
+async function refreshFront(args={}){
+ const owner=identity(),v=++frontVersion,result=await rpc('tb_guild_front',args);
+ if(v!==frontVersion||owner!==identity()||!snapshot?.member||snapshot.guild.id!==result?.guild)return;
+ campaign={...result,owner};
+ setRuntimeBuffs();
+}
+function warBuffs(base){
+ const front=currentFront(),buffs={...base};
+ if(front)for(const [i,[,key]] of strongholds.entries()){
+  const extra=Number(front.forts[i].held)+Number(front.boon===key);
+  if(extra)buffs[key]=(Number(buffs[key])||0)+extra;
+ }
+ return buffs;
+}
+function campaignPanel(){
+ const f=currentFront(),refresh='<button data-guild="front">Обновить</button>';
+ if(!f)return '<section class="tb-front"><b>Война крепостей</b><button data-guild="front">Открыть карту</button></section>';
+ const tiles=f.forts.map((fort,i)=>'<article><b>'+strongholds[i][0]+'</b><small>'+esc(fort.owner||'Свободна')+' · '+fort.leading+' ⚑</small><span>Наши знамёна · '+fort.mine+'</span><span>'+(fort.held?'Удерживаем · ':'')+'+2% '+strongholds[i][2]+'</span><button data-guild="front" data-order="'+fort.id+'" '+(f.free?'':'disabled')+'>Поднять знамя</button></article>').join('');
+ return '<section class="tb-front"><h3>Война крепостей</h3><p>Знамёна · '+f.free+' в запасе, '+f.spent+' выставлено</p><p>Рейд с уроном даёт одно знамя. Размести его до понедельника. Переносить нельзя. При равенстве побеждает гильдия, первой занявшая позицию.</p><div>'+tiles+'</div><h4>Недельная лавка</h4><p>За два выставленных знамени выбери один личный бонус до понедельника. Бонусы крепостей действуют на всю гильдию, пока она лидирует.</p>'+
+ strongholds.map(([,key,label])=>'<button data-guild="front" data-boon="'+key+'" '+(f.spent<2||f.boon?'disabled':'')+'>'+(f.boon===key?'✓ ':'')+'+2% '+label+'</button>').join('')+refresh+'</section>';
+}
 function setRuntimeBuffs(){
  const e=game||window.TowerboundRework,characters=Array.isArray(e?.state?.characters)?e.state.characters:[activeCharacter()].filter(Boolean);
  const memberId=snapshot?.member&&owner===identity()?activeCharacter()?.id:null;
- for(const c of characters){if(!c)continue;const buffs=c.id===memberId?snapshot.buffs||{}:{},daily=c.id===memberId?snapshot.daily_bonus||{}:{};try{Object.defineProperty(c,'guildBuffs',{value:{...buffs},writable:true,configurable:true,enumerable:false});Object.defineProperty(c,'guildDailyBonus',{value:{exp_bonus_percent:Number(daily.exp_bonus_percent)||0,drop_bonus_percent:Number(daily.drop_bonus_percent)||0},writable:true,configurable:true,enumerable:false});}catch(_){c.guildBuffs={...buffs};c.guildDailyBonus={...daily};}}
+ for(const c of characters){if(!c)continue;const buffs=c.id===memberId?warBuffs(snapshot.buffs||{}):{},daily=c.id===memberId?snapshot.daily_bonus||{}:{};try{Object.defineProperty(c,'guildBuffs',{value:{...buffs},writable:true,configurable:true,enumerable:false});Object.defineProperty(c,'guildDailyBonus',{value:{exp_bonus_percent:Number(daily.exp_bonus_percent)||0,drop_bonus_percent:Number(daily.drop_bonus_percent)||0},writable:true,configurable:true,enumerable:false});}catch(_){c.guildBuffs={...buffs};c.guildDailyBonus={...daily};}}
 }
 function nav(){const items=[['members','Состав','members'],['chat','Чат','chat'],['treasury','Казна','treasury'],['overview','Обзор','overview'],['boss','Рейд','boss'],['buffs','Баффы','buffs'],['tasks','Задания','tasks']];const paths={members:'<circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><path d="M1 21v-4c0-4 12-4 12 0v4m-1-8c4-3 11-1 11 4v4"/>',chat:'<path d="M3 3h18v14h-9l-5 5v-5H3zM7 8h10M7 12h7"/>',treasury:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v5c0 4 16 4 16 0V5M4 10v5c0 4 16 4 16 0v-5M4 15v4c0 4 16 4 16 0v-4"/>',overview:'<path d="M3 22h18M5 22V10l7-7 7 7v12M9 22v-6h6v6"/>',boss:'<path d="m3 2 2 5 14 14 2-2L7 5zM21 2l-5 3L2 19l2 2L19 7zM14 16l6-6"/>',buffs:'<path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/>',tasks:'<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h6"/>'};return '<nav class="tbg-nav tbct-guild-nav" aria-label="Разделы гильдии">'+items.map(([id,label,icon])=>'<button type="button" data-guild="tab" data-tab="'+id+'" class="'+(view===id?'is-active':'')+(['members','chat','treasury'].includes(id)&&lang()==='ru-RU'?' tbct-art-ru':'')+'" aria-pressed="'+(view===id)+'">'+(id==='members'?tbgSprite('646 1000 190 114','tbct-guild-nav-art'):id==='chat'?tbgSprite('845 1000 190 114','tbct-guild-nav-art'):id==='treasury'?tbgSprite('1045 1000 195 114','tbct-guild-nav-art'):tbgPlate()+tbgSprite(({overview:'249 541 132 132',boss:'902 220 132 132',buffs:'260 174 130 130',tasks:'367 742 130 130'})[id],'tbct-guild-small-icon'))+'<span>'+label+'</span></button>').join('')+'</nav>'}
 function overview(){
@@ -146,7 +173,7 @@ function boss(){
 }
 function myGuild(){
  const g=snapshot.guild;
- const content=view==='treasury'?treasury():view==='members'?members():view==='chat'?chat():view==='buffs'?buffs():view==='boss'?boss():view==='tasks'?tasks():overview();
+ const content=view==='treasury'?treasury():view==='members'?members():view==='chat'?chat():view==='buffs'?buffs():view==='boss'?boss()+campaignPanel():view==='tasks'?tasks():overview()+campaignPanel();
  return '<section class="tbg-shell tbct-social-pane" data-guild-view="'+esc(view)+'">'+header(g)+(view==='boss'?'':nav())+'<div class="tbg-content">'+content+'</div></section>';
 }
 function directory(){
@@ -230,6 +257,14 @@ async function action(name,b){
  if(name==='deposit'){await deposit(b.dataset.currency);return;}
  if(name==='buy-buff'){await buyBuff(b.dataset.buff);return;}
  if(name==='send'){await sendMessage();return;}
+ if(name==='front'){
+  const f=currentFront(),order=Number(b.dataset.order)||0,boon=b.dataset.boon||null;
+  if(order||boon){
+   if(!f)throw Error('Обнови карту крепостей');
+   if(!await window.TowerboundDialog.ask('Война крепостей',order?'Поднять знамя':'Получить',order?'Отдать одно знамя за крепость «'+strongholds[order-1][0]+'»?':'Выбрать +2% '+strongholds.find(row=>row[1]===boon)[2]+' до конца недели? Изменить выбор нельзя.'))return;
+  }
+  stillCurrent();await refreshFront({p_order:order,p_boon:boon,p_week:f?.week||null});stillCurrent();renderSocial();return;
+ }
  if(name==='start-raid'){await startRaid();return;}
  if(name==='leave'){if(!await window.TowerboundDialog.ask("Выход из гильдии","Покинуть",window.TowerboundLocaleSocial?.text('Покинуть гильдию?')??'Покинуть гильдию?'))return;stillCurrent();await rpc('tb_guild_leave');clearTasks();inside=false;view='directory';await load();notify('Ты покинул гильдию');renderSocial();return;}
  if(name==='disband'){if(!await window.TowerboundDialog.ask("Роспуск гильдии","Распустить",window.TowerboundLocaleSocial?.text('Распустить гильдию? Все данные, казна и рейтинг этой гильдии будут удалены.')??'Распустить гильдию? Все данные, казна и рейтинг этой гильдии будут удалены.'))return;stillCurrent();await rpc('tb_guild_disband');clearTasks();inside=false;view='directory';await load();notify('Гильдия распущена');renderSocial();return;}
