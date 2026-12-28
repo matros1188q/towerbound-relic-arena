@@ -9,6 +9,45 @@ function allowed(c){return !!c&&!['curse','status'].includes(c.type)&&!c.effects
 function available(owned,C){return [...new Set(['strike','defend','dash',...(Array.isArray(owned)?owned:[])])].filter(id=>allowed(C[id]));}
 function limit(id,C){return ['strike','defend','dash'].includes(id)?7:C[id]?.rarity==='legendary'||C[id]?.eliteTrophy?1:2;}
 function validateDeck(deck,owned,C){if(!Array.isArray(deck)||deck.length!==DECK_SIZE)throw Error('Нужно ровно 20 карт');const valid=new Set(available(owned,C)),counts={};for(const id of deck){if(typeof id!=='string'||!valid.has(id))throw Error('Карта не открыта: '+id);if((counts[id]=(counts[id]||0)+1)>limit(id,C))throw Error('Слишком много копий: '+C[id].name);}return [...deck];}
+// A draft is a temporary run-owned deck, never an unlock or a saved hero deck.
+const DRAFT_VERSION=1,LOSS_LIMIT=3;
+function createDraft(profile,C,seed){
+ const pool=available(Object.keys(C),C).sort();
+ if(pool.length<DECK_SIZE+2||pool.reduce((a,id)=>a+limit(id,C),0)<DECK_SIZE)throw Error('Недостаточно карт для драфта');
+ if(typeof seed!=='string'||!seed)throw Error('Недопустимый драфт');
+ return {version:DRAFT_VERSION,seed,classId:String(profile.classId||''),pool,picks:[]};
+}
+function draftOffer(d,C){
+ if(!d||d.version!==DRAFT_VERSION||!Array.isArray(d.pool)||!Array.isArray(d.picks)||d.picks.length>DECK_SIZE)throw Error('Драфт недоступен');
+ if(d.picks.length===DECK_SIZE)return [];
+ const counts={};for(const id of d.picks)counts[id]=(counts[id]||0)+1;
+ const legal=shuffle([...new Set(d.pool)].filter(id=>allowed(C[id])&&(counts[id]||0)<limit(id,C)).sort(),d.seed+':offer:'+d.picks.length);
+ if(legal.length<3)throw Error('Недостаточно вариантов драфта');
+ // One random native card (when available) and two other random legal cards:
+ // the draft regularly presents a meaningful class choice without forced picks.
+ const native=legal.find(id=>C[id].classId===d.classId),offer=native?[native,...legal.filter(id=>id!==native).slice(0,2)]:legal.slice(0,3);
+ return shuffle(offer,d.seed+':order:'+d.picks.length);
+}
+function pickDraft(d,step,id,C){
+ if(!Number.isInteger(step)||step!==d?.picks?.length||step>=DECK_SIZE)throw Error('Этот выбор уже обновился');
+ if(typeof id!=='string'||!draftOffer(d,C).includes(id))throw Error('Выбери одну из предложенных карт');
+ return {...d,picks:[...d.picks,id]};
+}
+function draftBotDeck(profile,C,seed){
+ let d=createDraft(profile,C,String(seed)+':bot');
+ const r=rand(String(seed)+':bot-choice');
+ while(d.picks.length<DECK_SIZE){
+  const best=draftOffer(d,C).map(id=>{const c=C[id],e=c.effects||{};return{id,score:r()*4+(isNative(c,profile)?2:0)+(n(e.damage)+n(e.damageAll)+n(e.damagePerEnergy)*2+n(e.block)*.65+n(e.heal)*.9+n(e.draw)*2+n(e.energy)*2+n(e.poison)+n(e.bleed))/(1+Math.max(0,n(c.cost)))};}).sort((a,b)=>b.score-a.score)[0];
+  d=pickDraft(d,d.picks.length,best.id,C);
+ }
+ return validateDeck(d.picks,d.pool,C);
+}
+function runComplete(results,drafted=false){return results.length>=MATCHES||drafted&&results.filter(r=>r.won===false).length>=LOSS_LIMIT;}
+function resultPoints(winPoints,lossPoints,completed,won,drafted=false,reason=''){
+ const base=won===true?winPoints:won===false?lossPoints:0;
+ if(drafted&&reason==='forfeit'&&won===false)return 0;
+ return Math.max(0,n(base))*(drafted?Math.max(1,Math.min(MATCHES,Math.floor(n(completed))+1)):1);
+}
 function isNative(card,p){return card.classId===p.classId&&card.classId!=='common';}
 function cardEffects(card,p,instance={}){const e=copy(instance.upgraded&&card.upgradedEffects?card.upgradedEffects:card.effects||{});if(isNative(card,p)){for(const [k,v] of Object.entries(p.nativeBonuses?.[card.id]||{}))if(Number.isFinite(v))e[k]=n(e[k])+v;const percent=clamp(p.nativePercent?.[card.id],0,4);if(percent)for(const k of ['damage','damageAll','damagePerEnergy','damagePerPoison','damagePerBleed','damageMissingHp'])if(n(e[k])>0)e[k]*=1+percent;}
 if(n(e.damage)>0)e.damage+=n(instance.damageBonus);if(n(e.block)>0)e.block+=n(instance.blockBonus);if(n(instance.magic)>0){if(n(e.damage)>0)e.damage+=n(instance.magic);if(n(e.block)>0)e.block+=n(instance.magic);}return e;}
@@ -50,4 +89,4 @@ const exhausted=s.every(x=>x.draw.length===0&&x.hand.length===0);if(s.some(x=>x.
 for(let i=0;i<2;i++){const side=s[i];side.plan=null;side.block=0;side.energy=3;draw(side,Math.max(0,5-side.hand.length));draw(side,p[i].draw);}b.round++;b.deadline=n(now)+ROUND_MS;return b;}
 function publicProfile(p){const{owned,nativeBonuses,nativePercent,costReduction,...pub}=p;return pub;}
 function view(b,index){const own=b.sides[index],enemy=b.sides[1-index],pub=s=>({profile:publicProfile(s.profile),hp:s.hp,maxHp:s.maxHp,block:s.block,poison:s.poison,bleed:s.bleed,burn:s.burn,weak:s.weak,vulnerable:s.vulnerable,remaining:s.draw.length+s.hand.length,familiarEvent:s.familiarEvent||null,handCount:s.hand.length,locked:s.plan!==null});return{round:b.round,deadline:b.deadline,finished:b.finished,winner:b.winner===null?null:b.winner===index?'win':'loss',reason:b.reason||null,own:{...pub(own),hand:own.hand.map(card=>({...copy(card),...(own.profile.familiar==='raven'?{ravenFree:!own.ravenUsed&&rand(b.seed+':'+own.profile.id+':'+b.round+':'+card.uid)()<.05}:{})})),energy:own.energy,ravenUsed:own.ravenUsed,plan:own.plan?copy(own.plan):null,profile:copy(own.profile)},opponent:pub(enemy),history:b.history.slice(-6).map(x=>({...x,cards:[x.cards[index],x.cards[1-index]],damage:[x.damage[index],x.damage[1-index]],heals:[x.heals[index],x.heals[1-index]],hp:[x.hp[index],x.hp[1-index]]}))};}
-return Object.freeze({VERSION,DECK_SIZE,ROUND_MS,MATCHES,allowed,available,limit,validateDeck,cardEffects,damageScale,botDeck:deckFor,begin,lock,canPlay,botPlan,advance,view,rand,shuffle});});
+return Object.freeze({VERSION,DECK_SIZE,ROUND_MS,MATCHES,DRAFT_VERSION,LOSS_LIMIT,createDraft,draftOffer,pickDraft,draftBotDeck,runComplete,resultPoints,allowed,available,limit,validateDeck,cardEffects,damageScale,botDeck:deckFor,begin,lock,canPlay,botPlan,advance,view,rand,shuffle});});

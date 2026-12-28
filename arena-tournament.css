@@ -92,3 +92,25 @@ html body #tbRpg .tb-at-screen.is-combat{box-sizing:border-box;display:flex;flex
 #tbRpg .tb-at-screen .tb-at-page button{font-size:20px!important}
 #tbRpg .tb-at-screen.is-ranked .tb-at-builder-intro{min-height:44px!important;padding:9px 10px!important;align-content:center!important;background:linear-gradient(180deg,#0d0f1588,#170e17e8),url('./assets/ui/arena-tournament/deck-altar.webp') center 62%/cover}
 #tbRpg .tb-at-screen.is-ranked .tb-at-league-title>b>small{font:700 9px/1.2 system-ui!important;letter-spacing:.1em;margin-top:3px}
+
+/* Ordinary arena: three persistent draft choices, using the existing card art
+   and rarity frames. This does not alter the ranked builder or battle layout. */
+html body #tbRpg .tb-at-screen .tb-at-draft-offers{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch;gap:6px;margin:9px 0}
+#tbRpg .tb-at-draft-offers .tb-at-deck-card{display:flex;flex-direction:column;min-width:0;gap:4px;padding:4px}
+#tbRpg .tb-at-draft-offers .tb-at-catalog-add{position:relative;display:grid;grid-template-rows:auto minmax(32px,auto);align-content:start;width:100%;text-align:center;gap:5px;height:auto;min-height:44px}
+#tbRpg .tb-at-draft-offers .tb-at-card-art{height:clamp(72px,13dvh,132px);width:100%}
+#tbRpg .tb-at-draft-offers .tb-at-catalog-add>strong{font:700 clamp(10px,2.9vw,13px)/1.2 system-ui,sans-serif;overflow-wrap:anywhere;white-space:normal;color:#f5d6a0}
+#tbRpg .tb-at-draft-offers .tb-at-catalog-name{display:flex;flex:1;flex-direction:column;justify-content:space-between;width:100%;min-height:44px;height:auto!important;gap:4px;overflow:visible}
+#tbRpg .tb-at-draft-offers .tb-at-card-description{display:block!important;white-space:normal;overflow-wrap:anywhere;max-height:none!important;font:10px/1.35 system-ui;color:#e8d5b9;overflow:visible;text-overflow:clip}
+#tbRpg .tb-at-draft-offers .tb-at-card-info-label{display:block;color:#f1cb84;margin-top:auto}
+#tbRpg .tb-at-draft-intro h2{text-align:center}
+#tbRpg .tb-at-draft-progress{display:block;width:100%;height:8px;accent-color:#c99c57;margin:6px 0}
+#tbRpg .tb-at-draft-summary{border:1px solid #977144;border-radius:8px;padding:9px;background:#1a141c;margin:8px 0}
+#tbRpg .tb-at-draft-summary summary{display:flex;align-items:center;min-height:44px;font:700 12px Georgia,serif;color:#f2d5a4;cursor:pointer}
+#tbRpg .tb-at-screen [data-at-losses]{color:#ffb6a2;white-space:nowrap}
+html body #tbRpg#tbRpg .tb-at-screen.tb-at-draftpage .tb-at-draft-offers .tb-at-catalog-name{min-height:44px!important;position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;box-sizing:border-box;padding:6px;border:1px solid #947347;background:linear-gradient(#2c2425,#13171b)!important;border-radius:4px}
+#tbRpg .tb-at-draftpage .tb-at-catalog-add{padding:3px;background:#1a141c;border:1px solid #947347;border-radius:5px}
+#tbRpg .tb-at-draftpage .tb-at-catalog-add .tb-at-card-cost{position:absolute;top:3px;left:3px;display:grid;place-items:center;min-width:24px;min-height:24px;border:1px solid #d5bd85;border-radius:50%;background:#213962;color:#fff4d5;font:700 14px/1 Georgia,serif}
+#tbRpg .tb-at-draftpage .tb-at-draft-offers .tb-at-deck-card[data-rarity="rare"]{border-color:#6fadd6}
+#tbRpg .tb-at-draftpage .tb-at-draft-offers .tb-at-deck-card[data-rarity="epic"]{border-color:#ac79d9}
+#tbRpg .tb-at-draftpage .tb-at-draft-offers .tb-at-deck-card[data-rarity="legendary"],#tbRpg .tb-at-draftpage .tb-at-draft-offers .tb-at-deck-card[data-rarity="godlike"]{border-color:#e4b65d}

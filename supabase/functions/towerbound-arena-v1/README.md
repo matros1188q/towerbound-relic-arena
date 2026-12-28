@@ -16,3 +16,15 @@ Verify locally:
 - `node tests/arena-tournament.test.cjs`
 - `node tests/arena-tournament-server.test.mjs`
 - in a disposable Postgres-compatible database, execute `tests/arena-ranked-postgres.sql`, the original migration and the new migration, then `tests/arena-ranked-postgres-assertions.sql`. A PGlite runner `tests/arena-ranked-pglite.test.mjs` accepts the module path through `TB_PGLITE_MODULE` for offline regression.
+
+## Ordinary arena draft protocol 1
+Deploy migration `20261228120001_arena_draft_runs.sql` before the matching edge bundle and browser assets. The migration widens the existing status constraint only; it does not delete or rewrite any runs. The new browser sends `draftProtocol:1` on all RPCs. Existing pre-draft ordinary runs (including an in-progress match) and ranked runs retain their original rules, including requests from older browsers. Older browsers cannot create or modify a draft run and receive an explicit update-required error instead.
+
+A new ordinary run draws 20 temporary cards from the legal catalog by choosing one of three server-generated offers each time. The seed and full draft state remain server-side; the client sees only the current options and selected cards. Duplicate or forged/stale picks cannot reroll the offer; closing the page or cancelling the opponent search retains the completed/partial draft. The bot uses the same legal draft rules. Card collection and Tower saves do not acquire any temporary cards; class-specific bonuses apply only to native cards. Ranked remains unchanged.
+
+Up to ten fights per run, with an earlier finish at the third defeat; a draw counts toward ten fights but not toward the loss cap. Ordinary draft points scale by the fight number, draws and the surrendering player's forfeit award zero. The non-forfeiting winner receives normal points.
+
+Offline practice has the same draft and loss cap, but no server points. Run:
+- `node tests/arena-draft.test.cjs`
+- `node tests/arena-tournament-server.test.mjs`
+- `TB_PGLITE_MODULE=/path/to/pglite/dist/index.js node tests/arena-draft-pglite.test.mjs`
