@@ -112,3 +112,10 @@ html body.rpg-open #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-dkx-refe
 html body.rpg-open #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-dkx-reference .tb-dkx-filterbar{grid-template-columns:1fr 44px!important}
 
 .tb-dkx-reference .tb-dkx-disabled-reason{display:block;color:#e5c4a0;font:12px/1.35 system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere;padding:2px 6px 5px}
+
+#tbRpg .tb-evo{margin:10px 0;padding:10px;border:1px solid #947043;border-radius:8px;background:linear-gradient(140deg,#301a21,#120e14);color:#e8d6bd;font:14px/1.45 system-ui;overflow-wrap:anywhere}
+#tbRpg .tb-evo strong{color:#ffdc87;font:700 16px Georgia,serif}
+#tbRpg .tb-evo progress{width:90%;height:8px;accent-color:#e4af53}
+#tbRpg .tb-evo small{display:block;color:#dbbf9d;font-size:13px}
+#tbRpg .tb-evo button{width:100%;margin-top:7px;min-height:44px;background:#22171b;border:1px solid #976d41;border-radius:7px;color:#ffe4ae;font:600 14px system-ui;white-space:normal}
+#tbRpg .tb-evo button[aria-pressed=true]{background:linear-gradient(#912629,#530d13);border-color:#ffda8d}

@@ -73,6 +73,40 @@
   Object.assign(mob,{mobId:"sentry-"+i,name,role,roleIcon:roles[role]?.icon||"",speed:roles[role]?.speed||1,
    heroicTrait:heroic?(role==="tank"?"reflector":role==="poison"?"volatile":null):null});
  }
+ const copyRanks=[1,3,7,15,30];
+ const lootSources=new Set(["reward","risk_reward","altar","trial","elite_trophy"]);
+ const scaledFields=["damage","damageAll","damagePerEnergy","damagePerPoison","damagePerBleed","damagePerCardPlayed","block","heal","nextAttackDamage"];
+ function cardEvolution(account,id){
+  const count=n=>Number.isSafeInteger(n)&&n>0?n:0;
+  const earned=account.cardFinds?.[id]??(lootSources.has(account.discoveryBook?.cards?.[id]?.obtained?.source)?1:0);
+  const copies=count(account.tomeCopies?.[id])+count(earned);
+  const stars=copyRanks.filter(n=>copies>=n).length;
+  const choice=account.cardEvolutionPaths?.[id];
+  return {copies,stars,next:copyRanks[stars],bonus:[0,0,5,10,15,15][stars],choice:stars===5&&["blood","guard"].includes(choice)?choice:null};
+ }
+ function countCardFind(account,id,source,instanceId){
+  if(!lootSources.has(source)||!instanceId)return;
+  const recent=account.cardFindReceipts||[];
+  const receipt=JSON.stringify([id,instanceId]);
+  if(recent.includes(receipt))return;
+  const previous=account.cardFinds?.[id]??(lootSources.has(account.discoveryBook?.cards?.[id]?.obtained?.source)?1:0);
+  (account.cardFinds??={})[id]=(Number.isSafeInteger(previous)&&previous>0?previous:0)+1;
+  account.cardFindReceipts=[...recent.slice(-63),receipt];
+ }
+ function evolvedEffects(account,card,source){
+  if(!account||!card?.id||["curse","status"].includes(card.type))return source;
+  const {bonus,choice}=cardEvolution(account,card.id);
+  if(!bonus)return source;
+  const result={...source};
+  let scaled=false;
+  for(const key of scaledFields)if(Number(source[key])>0){
+   result[key]=Number(source[key])*(100+bonus)/100;scaled=true;
+  }
+  if(!scaled)result.block=bonus/5;
+  if(choice==="blood")result.bleed=(Number(result.bleed)||0)+2;
+  if(choice==="guard")result.block=(Number(result.block)||0)+4;
+  return result;
+ }
  function createEngine(balance,options){
   options=options||{};
   if(!balance||!balance.combat||!balance.xp_curve||!balance.map||!balance.classes)throw new Error("Конфигурация баланса заполнена не полностью");
@@ -1806,7 +1840,7 @@
     // Inventory, deck, unlocks, relic powers and cloud serialization stay authoritative.
     const DISCOVERY_RARITIES=["Обычная","Редкая","Эпическая","Легендарная","Богоподобная"];
     const DISCOVERY_EQUIPMENT_SOURCES=new Set(["loot","expedition_treasure","expedition_cache","endless","pvp_shop","craft","mythic","restored_owned"]);
-    const DISCOVERY_CARD_SOURCES=new Set(["reward","risk_reward","altar","trial","specialization_starter","starter_deck","merchant_access","boss_access","event_shop_access","altar_access","restored_owned"]);
+    const DISCOVERY_CARD_SOURCES=new Set(["reward","risk_reward","altar","trial","elite_trophy","specialization_starter","starter_deck","merchant_access","boss_access","event_shop_access","altar_access","restored_owned"]);
     const DISCOVERY_RELIC_SOURCES=new Set(["boss_reward","merchant","trial","event","tower","pvp_shop","restored_owned"]);
     let discoveryCatalog=null,generatedDiscoveryCards=new Set();
     function discoveryMetadata(source,floor,storedTime){
@@ -1843,6 +1877,7 @@
      if(kind==="obtained"&&!discoveryPiles(c).some(card=>durableDiscoveryCard(card,source==="restored_owned")&&card.id===id&&(!options.instanceId||card.instanceId===options.instanceId)))return false;
      if(kind==="accessed"&&!(Array.isArray(state.account.unlockedCards)&&state.account.unlockedCards.includes(id))&&!(Array.isArray(c.unlockedCards)&&c.unlockedCards.includes(id)))return false;
      const book=discoveryBookState(),entry=Object.prototype.hasOwnProperty.call(book.cards,id)?book.cards[id]:null;
+     if(kind==="obtained")countCardFind(state.account,id,source,options.instanceId);
      if(cleanCardDiscovery(entry?.[kind],kind))return false;
      book.cards[id]={...(entry?.obtained?{obtained:cleanCardDiscovery(entry.obtained,"obtained")}:{}),...(entry?.accessed?{accessed:cleanCardDiscovery(entry.accessed,"accessed")}:{}),[kind]:discoveryMetadata(source,options.floor,source==="restored_owned"?null:undefined)};
      return true;
@@ -2520,7 +2555,7 @@
     const damageKey=Number(e.damageAll)>0&&!["damage","damagePerEnergy","damagePerPoison","damagePerBleed","damageMissingHp","damagePerCardPlayed"].some(key=>Number(e[key])>0)?"damageAll":"damage";
     if(Number(e[damageKey])>0)e[damageKey]=Number(e[damageKey])+Math.max(0,Number(mod?.damage)||0)+(Number(card?.magicNumber)||0);
     if(Number(e.block)>0)e.block=Number(e.block)+Math.max(0,Number(mod?.block)||0)+(Number(card?.magicNumber)||0);
-    return e;
+    return evolvedEffects(state.account,card,e);
    };
    const generationSpecs=card=>{
     const upgraded=(card.isUpgraded||battleMods.get(card)?.upgraded)&&!card.mutation?(card.upgradedGenerateCards||generatedDefinition(card.id)?.upgradedGenerateCards):null;
@@ -3829,7 +3864,7 @@
    syncCheckpointSnapshot:(characterId,options)=>syncCheckpointSnapshot(getChar(characterId),options),
    setRunModifier,runModifierOptions,getRunModifierPlan,reviveFromDeath,weeklySnapshot,recordWeeklyProgress:(characterId,metric,amount)=>recordWeeklyProgress(getChar(characterId),metric,amount),claimWeeklyQuest,getArtisanContracts,claimArtisanContract,buyCosmeticChest,equipCosmetic,cardAppearanceOptions,activeCardAppearance,unlockCardAppearance,equipCardAppearance,chapterForStage};
  }
- return{createEngine,bossFirstClearReward,durableCombatCard};
+ return{cardEvolution,evolvedEffects,countCardFind,createEngine,bossFirstClearReward,durableCombatCard};
 });
 if(typeof window!=="undefined"){
  window.TowerboundReworkReady=(async()=>{

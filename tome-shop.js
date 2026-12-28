@@ -68,7 +68,7 @@ function show({account,buy,describe,last,volume,refresh}){
   const title=titleAt(receipt.tier);
   const panel=(body,buttons)=>{d.innerHTML='<header><b>'+title+'</b><button type="button" aria-label="'+tr('Закрыть','Close')+'" data-tm="close">×</button></header><div class="tm-body">'+body+'</div><footer>'+buttons+'</footer>'};
   const btn=(id,label)=>'<button type="button" data-tm="'+id+'">'+label+'</button>';
-  const badge=r=>'<small>'+r.hero+' · '+rankName(r.rank)+'</small><small>'+(r.repeat?tr('Повтор','Duplicate'):tr('Новая','New'))+tr(' · из томов ×',' · from tomes ×')+r.count+'</small>';
+  const badge=r=>'<small>'+r.hero+' · '+rankName(r.rank)+'</small><small>'+(r.repeat?tr('Повтор','Duplicate'):tr('Новая','New'))+tr(' · из томов ×',' · from tomes ×')+r.count+(r.stars?' · ★'+r.stars:'')+'</small>';
   function play(line){
    try{const gain=volume();if(d.isConnected&&d.open&&!document.hidden&&gain>0&&(w.TowerboundSpeech?.isLiraVoiceEnabled?.()??localStorage.getItem('tb_lira_voice_enabled')!=='0')){
     sound=new Audio('./assets/tomes/'+line+'.mp3?v=1822');sound.volume=gain*.82;sound.play().catch(()=>{});

@@ -3403,6 +3403,8 @@ function beginStage(){
   }catch(_){return unavailable;}
  }
  async function handleModernClick(event){
+  const evolution=event.target?.closest?.("[data-evo-path]");
+  if(evolution&&root.contains(evolution)){event.preventDefault();event.stopPropagation();chooseEvolution(evolution);return;}
   const diag=shopDiag&&event.target?.closest?.(".tb-shop-overlay");if(diag)shopDiag.trace("modern entry "+event.type+" root="+root.contains(event.target));
   if(document.querySelector(".tb-card-inspect-overlay")&&event.target?.closest?.("[data-card-play]")){event.preventDefault();event.stopPropagation();return;}
   const inspect=event.target?.closest?.("[data-card-inspect]");if(inspect?.dataset?.cardInspect!==undefined&&root.contains(inspect)){event.preventDefault();event.stopPropagation();showCardInspect(Number(inspect.dataset.cardInspect));return;}
@@ -4158,7 +4160,7 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
   function hasBattleMod(card){return !!card&&(!!card.battleUpgraded||Number(card.battleBonus?.damage)>0||Number(card.battleBonus?.block)>0);}
   function clearBattleCardMods(list){for(const card of list||[]){if(!card||typeof card!=="object")continue;delete card.battleBonus;delete card.battleUpgraded;if(Number(card.magicNumberIncrement)>0)card.magicNumber=0;}}
  function cardFlatDamageKey(effects){return Number(effects?.damageAll)>0&&!["damage","damagePerEnergy","damagePerPoison","damagePerBleed","damageMissingHp","damagePerCardPlayed"].some(key=>Number(effects[key])>0)?"damageAll":"damage";}
-  function cardEffects(card){const source=(card?.isUpgraded||card?.battleUpgraded)?(card.upgradedEffects||card.effects||{}):(card.effects||{}),effects={...source},damageKey=cardFlatDamageKey(effects);if(card?.battleBonus){if(Number(effects[damageKey])>0&&Number(card.battleBonus.damage)>0)effects[damageKey]=Number(effects[damageKey])+Number(card.battleBonus.damage);if(Number(effects.block)>0&&Number(card.battleBonus.block)>0)effects.block=Number(effects.block)+Number(card.battleBonus.block);}if(Number.isFinite(Number(card?.magicNumber))&&Number(card?.magicNumber)!==0){if(Number(effects[damageKey])>0)effects[damageKey]=Number(effects[damageKey])+Number(card.magicNumber);if(Number(effects.block)>0)effects.block=Number(effects.block)+Number(card.magicNumber);}return effects;}
+  function cardEffects(card){const source=(card?.isUpgraded||card?.battleUpgraded)?(card.upgradedEffects||card.effects||{}):(card.effects||{}),effects={...source},damageKey=cardFlatDamageKey(effects);if(card?.battleBonus){if(Number(effects[damageKey])>0&&Number(card.battleBonus.damage)>0)effects[damageKey]=Number(effects[damageKey])+Number(card.battleBonus.damage);if(Number(effects.block)>0&&Number(card.battleBonus.block)>0)effects.block=Number(effects.block)+Number(card.battleBonus.block);}if(Number.isFinite(Number(card?.magicNumber))&&Number(card?.magicNumber)!==0){if(Number(effects[damageKey])>0)effects[damageKey]=Number(effects[damageKey])+Number(card.magicNumber);if(Number(effects.block)>0)effects.block=Number(effects.block)+Number(card.magicNumber);}return typeof engine!=="undefined"&&typeof window!=="undefined"&&window.TowerboundReworkCore?.evolvedEffects?window.TowerboundReworkCore.evolvedEffects(engine?.state?.account,card,effects):effects;}
  function applyTreeCardBonuses(card,effects,cache){
   if(!card||!effects||!cache)return effects;
   const id=String(card.id||"");
@@ -7573,7 +7575,7 @@ function cardMerchantMarkup(c){
      const card=CARD_DATABASE[id];
      if(!card)return {name:en?"Archived card":"Архивная карта",desc:"",hero:en?"Archive":"Архив",rank:0,img:"./assets/cards/strike.png"};
      const image=cardArtPath(card),localized=locale?.card(card)||card,role=balance.classes.classes[card.classId]?.name||"Все классы";
-     return {name:esc(localized.name),hero:esc(en?(role==="Все классы"?"All classes":locale.text(role)):role),rank:Math.max(0,["common","rare","epic","legendary"].indexOf(card.rarity)),img:esc(image),desc:esc(battleCardDescription(card))};
+     return {stars:window.TowerboundReworkCore?.cardEvolution?.(account,id)?.stars,name:esc(localized.name),hero:esc(en?(role==="Все классы"?"All classes":locale.text(role)):role),rank:Math.max(0,["common","rare","epic","legendary"].indexOf(card.rarity)),img:esc(image),desc:esc(battleCardDescription(card))};
     },
     buy(){
      if(battle||trainingSession||guildRaid||dailyBossSession||towerFloorSession||temporaryDisplayRender||c.run?.stage?.uiBattleSnapshot)throw Error(en?"Tomes are available between battles":"Тома доступны между боями");
@@ -8044,6 +8046,32 @@ function deckSearchModel(c,deck){
  const pick=(deckModalOpen&&allCards.find(card=>card.id===deckSelectedCard))||shown.find(card=>card.id===deckSelectedCard)||shown[0]||null;deckSelectedCard=pick?.id||null;
  return{c,deck,owned,allCards,inDeck,shown,pick,poolCount:deckView==="all"?allCards.length:allCards.filter(card=>inDeck[card.id]).length};
 }
+function evolutionPanel(c,card){
+ const api=window.TowerboundReworkCore;
+ if(!api?.cardEvolution)return "";
+ const {stars,copies,next,bonus,choice}=api.cardEvolution(engine.state.account,card.id);
+ const en=window.TowerboundLocale?.getLanguage()==="en",t=(ru,eng)=>en?eng:ru;
+ const effects=card.effects||{},after=api.evolvedEffects(engine.state.account,card,effects);
+ const labels={damage:t("Урон","Damage"),damageAll:t("Урон всем","Area damage"),damagePerEnergy:t("За энергию","Per energy"),damagePerPoison:t("За яд","Per poison"),damagePerBleed:t("За кровотечение","Per bleed"),damagePerCardPlayed:t("За карту","Per card"),block:t("Броня","Block"),heal:t("Лечение","Heal"),nextAttackDamage:t("Следующая атака","Next hit"),bleed:t("Кровотечение","Bleed")};
+ const changes=Object.keys(labels).filter(k=>after[k]!==effects[k]).map(k=>labels[k]+" "+(Number(effects[k])||0)+" → "+Number(after[k].toFixed(2)));
+ const button=(key,label)=>'<button type="button" data-evo-path="'+key+'" data-evo-id="'+esc(card.id)+'" data-evo-owner="'+esc(c.id)+'" aria-pressed="'+(choice===key)+'">'+(choice===key?'✓ ':'')+label+'</button>';
+ return '<section class="tb-evo"><strong>'+t("Эволюция","Evolution")+' · '+"★".repeat(stars)+"☆".repeat(5)+'</strong><div>'+t("На аккаунте","Account copies")+' · '+copies+(next?' / '+next:'')+'</div>'+
+ (next?'<progress max="'+next+'" value="'+copies+'"></progress>':'')+
+ '<div>'+(changes.join(" · ")||t("Копии из томов и наград усиливают карту.","Collect copies from tomes and rewards."))+'</div>'+
+ (next?'<small>'+t("Следующая звезда","Next star")+' · '+(stars===4?t("выбор свойства","choose a trait"):stars===0?t("базовая карта","base card"):((effects.block||Object.keys(labels).some(k=>k!=="bleed"&&effects[k]>0))?"+"+(bonus+5)+"%":"+"+(bonus/5+1)+t(" брони"," block")))+'</small>':
+ '<small>'+t("Одно свойство на аккаунт. Можно менять вне боя.","One account trait. Switch outside combat.")+'</small>'+button("blood",t("Рана · +2 кровотечения","Wound · +2 bleed"))+button("guard",t("Оплот · +4 брони","Bulwark · +4 block")))+'</section>';
+}
+function chooseEvolution(btn){
+ const c=live(),a=engine.state.account,{evoId:id,evoPath:key,evoOwner:owner}=btn.dataset,card=CARD_DATABASE[id];
+ if(!c||owner!==String(c.id)||!card||!deckOwnedIds(c).has(id)||!["blood","guard"].includes(key)||window.TowerboundReworkCore.cardEvolution(a,id).stars!==5)return;
+ if(battle||trainingSession||towerFloorSession||guildRaid||dailyBossSession||c.run?.stage?.uiBattleSnapshot)return notify("Сменить свойство можно после боя");
+ const old=a.cardEvolutionPaths;
+ a.cardEvolutionPaths={...old,[id]:key};
+ try{if(!window.__TB_BALANCE_TEST_MODE&&window.TowerboundSaveManager.save(engine.state)===false)throw Error();}
+ catch{a.cardEvolutionPaths=old;return notify("Не удалось сохранить свойство");}
+ btn.closest(".tb-evo").outerHTML=evolutionPanel(c,card);
+ if(!window.__TB_BALANCE_TEST_MODE)window.TowerboundCloud?.queueSave?.();
+}
 function deckSearchTileMarkup(model,card){
  const known=model.owned.has(card.id),image=cardArtPath(card),n=model.inDeck[card.id]||0;
  return '<button type="button" class="tb-dk-card rarity-'+esc(card.rarity||"common")+(known?'':' is-locked')+(model.pick?.id===card.id?' is-selected':'')+'" data-deck-card="'+esc(card.id)+'" aria-label="'+esc(known?card.name:"Не открыта")+'"><img src="'+esc(image)+'" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'./assets/cards/strike.png\'"><b class="tb-dk-cost">'+deckCardCost(card)+'</b>'+(n?'<em class="tb-dk-copies">×'+n+'</em>':'')+'<span class="tb-dk-name">'+deckTitleMarkup(known?card.name:"Не открыта")+'</span>'+(known?'':'<i class="tb-dk-lock"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7Zm2 0h4V5a2 2 0 0 0-4 0Z" fill="currentColor"/></svg></i>')+'</button>';
@@ -8089,7 +8117,7 @@ function deckCardDetailMarkup(c,pick,model){
   if(Number(effects.damage)>0)chips.push(["Урон",Number(effects.damage)]);if(Number(effects.damageAll)>0)chips.push(["Урон всем",Number(effects.damageAll)]);if(Number(effects.block)>0)chips.push(["Броня",Number(effects.block)]);if(Number(effects.shield)>0)chips.push(["Щит",Number(effects.shield)]);if(Number(effects.heal)>0)chips.push(["Лечение",Number(effects.heal)]);if(Number(effects.draw)>0)chips.push(["Добор",Number(effects.draw)]);if(Number(effects.energy)>0)chips.push(["Энергия",Number(effects.energy)]);
   [["bleed","Кровотечение"],["poison","Яд"],["burn","Горение"],["weak","Слабость"],["vulnerable","Уязвимость"]].forEach(([key,label])=>{if(Number(effects[key])>0)chips.push([label,Number(effects[key])]);});
   const canAdd=known&&deckCardAllowed(c,pick)&&!!deck&&deck.cards.length<DECK_MAX&&copies<deckCardLimit(pick),canRemove=copies>0&&!!deck&&deck.cards.length>DECK_MIN;
-  return '<dialog class="tb-dkx-modal" aria-modal="true" aria-label="'+esc(known?pick.name:"Не открыта")+'"><button class="tb-dkx-shade" data-dkx-close aria-label="Закрыть"></button><section class="tb-dk-detail rarity-'+esc(pick.rarity||"common")+'"><button type="button" class="tb-dkx-close" data-dkx-close aria-label="Закрыть">×</button><div class="tb-dk-detail-card rarity-'+esc(pick.rarity||"common")+(known?'':' is-locked')+'"><img src="'+esc(cardArtPath(pick))+'" alt=""><b class="tb-dk-cost">'+cost+'</b>'+(copies?'<em class="tb-dk-copies">×'+copies+'</em>':'')+'<span class="tb-dk-name">'+deckTitleMarkup(known?pick.name:"Не открыта")+'</span></div><div class="tb-dk-detail-info"><p class="tb-dk-rar">'+esc(rarityRu[pick.rarity]||"Обычная")+' · '+esc(kind[displayCardType(pick)]||"КАРТА")+'</p><p class="tb-dk-desc">'+esc(known?(cardDescriptionWithTraits(pick)||"Без описания."):"Открой эту карту в награде после боя.")+'</p>'+(known&&pick.upgradedDescription?'<details class="tb-dkx-upgraded"><summary>Улучшенная карта</summary><p>'+esc(pick.upgradedDescription)+'</p></details>':'')+(window.TowerboundCardGallery210?.gallery(known,cardArtPath(pick),pick.name)||'')+'</div><div class="tb-dkx-copy-count">'+copies+' '+(copies===1?'копия':copies>=2&&copies<=4?'копии':'копий')+' в колоде</div><div class="tb-dk-actions"><button type="button" class="tb-dk-primary" data-deck-owner="'+esc(c.id)+'" data-deck-target="'+esc(deck?.id||"")+'" data-deck-add="'+esc(pick.id)+'" '+(canAdd?'':'disabled')+'>Добавить в колоду</button><button type="button" data-deck-owner="'+esc(c.id)+'" data-deck-target="'+esc(deck?.id||"")+'" data-deck-remove="'+esc(pick.id)+'" '+(canRemove?'':'disabled')+'>Убрать из колоды</button></div></section></dialog>';
+  return '<dialog class="tb-dkx-modal" aria-modal="true" aria-label="'+esc(known?pick.name:"Не открыта")+'"><button class="tb-dkx-shade" data-dkx-close aria-label="Закрыть"></button><section class="tb-dk-detail rarity-'+esc(pick.rarity||"common")+'"><button type="button" class="tb-dkx-close" data-dkx-close aria-label="Закрыть">×</button><div class="tb-dk-detail-card rarity-'+esc(pick.rarity||"common")+(known?'':' is-locked')+'"><img src="'+esc(cardArtPath(pick))+'" alt=""><b class="tb-dk-cost">'+cost+'</b>'+(copies?'<em class="tb-dk-copies">×'+copies+'</em>':'')+'<span class="tb-dk-name">'+deckTitleMarkup(known?pick.name:"Не открыта")+'</span></div><div class="tb-dk-detail-info"><p class="tb-dk-rar">'+esc(rarityRu[pick.rarity]||"Обычная")+' · '+esc(kind[displayCardType(pick)]||"КАРТА")+'</p><p class="tb-dk-desc">'+esc(known?(cardDescriptionWithTraits(pick)||"Без описания."):"Открой эту карту в награде после боя.")+'</p>'+(known?evolutionPanel(c,pick):'')+(known&&pick.upgradedDescription?'<details class="tb-dkx-upgraded"><summary>Улучшенная карта</summary><p>'+esc(pick.upgradedDescription)+'</p></details>':'')+(window.TowerboundCardGallery210?.gallery(known,cardArtPath(pick),pick.name)||'')+'</div><div class="tb-dkx-copy-count">'+copies+' '+(copies===1?'копия':copies>=2&&copies<=4?'копии':'копий')+' в колоде</div><div class="tb-dk-actions"><button type="button" class="tb-dk-primary" data-deck-owner="'+esc(c.id)+'" data-deck-target="'+esc(deck?.id||"")+'" data-deck-add="'+esc(pick.id)+'" '+(canAdd?'':'disabled')+'>Добавить в колоду</button><button type="button" data-deck-owner="'+esc(c.id)+'" data-deck-target="'+esc(deck?.id||"")+'" data-deck-remove="'+esc(pick.id)+'" '+(canRemove?'':'disabled')+'>Убрать из колоды</button></div></section></dialog>';
 
  }
  function profileScreen(){

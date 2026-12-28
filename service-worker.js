@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1858';
+const CACHE = 'towerbound-v1859';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -421,7 +421,7 @@ const SHELL = [
   './aaa-menu-standard.js?v=1707',
   './aaa-menu-standard.css?v=1707',
 
-  './rpg-rework-v2.js?v=1840',
+  './rpg-rework-v2.js?v=1859',
   './towerbound-diagnostics.js?v=1',
   './utils.js?v=1704',
   './styles.css?v=1171',
@@ -841,7 +841,7 @@ const SHELL = [
   './assets/audio/gameplay/enemy-sfx-resolver.js?v=1754',
   './aaa-tower-ambience.js?v=1754',
   './aaa-gameplay-sfx.js?v=1754',
-  './rpg-rework-ui.js?v=1857',
+  './rpg-rework-ui.js?v=1859',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',
@@ -873,7 +873,7 @@ const SHELL = [
   './lore-exact.css?v=1790',
   './progress-exact.css?v=1773',
   './discovery-book-ref.css?v=1790',
-  './character-deck-reference.css?v=1853',
+  './character-deck-reference.css?v=1859',
   './assets/ui/citadel.webp',
   './towerbound-friends.js?v=1821',
   './endgame-systems.js?v=1790',
@@ -892,7 +892,7 @@ const SHELL = [
   './tower-dialog.css?v=1821',
   './tower-dialog.js?v=1825',
   './tome-shop.css?v=1818',
-  './tome-shop.js?v=1848',
+  './tome-shop.js?v=1859',
   './rebirth.css?v=1',
   './tower-planning.css?v=4',
   './juice-pwa.css',
