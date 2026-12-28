@@ -69,6 +69,15 @@ jobs:
         run: |
           mkdir -p assets/ui/equipment-sheet
           unzip -q -o art-inbox/08-equipment/towerbound-ui-assets-first-sheet.zip -d assets/ui/equipment-sheet
+      - name: Ship the pinned Supabase browser bundle from the game origin
+        run: |
+          set -euo pipefail
+          pkg=$(npm pack --silent --ignore-scripts @supabase/supabase-js@2.120.0)
+          tar -xOf "$pkg" package/dist/umd/supabase.js > supabase-2.120.0.js
+          node --check supabase-2.120.0.js
+          grep -q 'createClient' supabase-2.120.0.js
+          sed -i 's|https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0|./supabase-2.120.0.js|g' index.html
+          grep -Fq 'src="./supabase-2.120.0.js"' index.html
       - name: Build and validate clean Pages dist
         run: node scripts/build-pages.mjs
       - name: Configure Pages
@@ -119,6 +128,7 @@ jobs:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
           set -euo pipefail
+          git restore -- index.html
           npm install --no-save --package-lock=false playwright@1.54.2
           npx playwright install --with-deps chromium
           TB_SMOKE_BROWSERS=chromium TB_SMOKE_MOBILE_ONLY=1 node tests/browser-smoke.cjs
@@ -129,10 +139,29 @@ jobs:
             try {
               const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
               const errors = [];
+              await page.route('https://cdn.jsdelivr.net/**',route=>route.abort());
               page.on('pageerror', error => errors.push(error.message));
               const response = await page.goto(process.env.PAGE_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
               if (!response || !response.ok()) throw new Error('Published page did not return HTTP success');
               await page.waitForSelector('#tbRpg', { timeout: 30000 });
+              await page.waitForFunction(()=>window.TowerboundCloud?.configured,null,{timeout:15000});
+              console.log('Same-origin auth client ready with jsDelivr blocked');
+              const retry=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:'block'});
+              let loads=0;
+              await retry.route('**/supabase-2.120.0.js',route=>++loads<=2?route.abort():route.continue());
+              await retry.goto(process.env.PAGE_URL,{waitUntil:'domcontentloaded',timeout:60000});
+              await retry.waitForFunction(()=>window.TowerboundCloudReady);
+              const recovered=await retry.evaluate(async()=>{
+                const result=await window.TowerboundCloudReady;
+                if(result.ready)return false;
+                try{await window.TowerboundCloud.signIn('','')}catch(error){
+                  return window.TowerboundCloud.configured&&error.message.includes('3–32');
+                }
+                return false;
+              });
+              if(!recovered||loads!==3)throw Error('Login failed to recover from missing SDK: '+loads);
+              console.log('Login retry recovered after two failed SDK loads');
+              await retry.close();
               const title = await page.title();
               if (!/Towerbound/i.test(title)) throw new Error('Unexpected page title: ' + title);
               if (errors.length) throw new Error('Startup JavaScript errors: ' + errors.join(' | '));

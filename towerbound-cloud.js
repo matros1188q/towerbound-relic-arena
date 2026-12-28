@@ -100,8 +100,8 @@ const hideLoginGate=()=>{overlay.classList.remove('login-required','save-conflic
 button.addEventListener('click',open);$('#tbCloudClose').addEventListener('click',close);
 overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
 overlay.addEventListener('keydown',e=>{if(conflict)e.stopPropagation();});
-async function signIn(login,password,remember=true){if(!client)throw new Error('Supabase ещё подключается');const clean=String(login||'').trim().toLowerCase();if(!/^[a-z0-9][a-z0-9._-]{2,31}$/.test(clean))throw new Error('Логин: 3–32 символа, латиница, цифры, точка, дефис или подчёркивание');if(String(password||'').length<6)throw new Error('Пароль должен содержать минимум 6 символов');setRemember(remember);let result=await withTimeout(client.auth.signInWithPassword({email:authEmail(clean),password:String(password)}),'Вход в аккаунт');if(result.error&&/Invalid login credentials/i.test(result.error.message||'')){const legacy=await withTimeout(client.auth.signInWithPassword({email:clean+'@towerbound.game',password:String(password)}),'Проверка старого логина');if(!legacy.error)result=legacy;}const {data,error}=result;if(error)throw new Error(localizedAuthError(error,'Не удалось войти'));if(!data.session)throw new Error('Supabase не вернул активную сессию');/* Login must not wait for cloud-save I/O. Start cloud hydration in the background. */void onSession(data.session);return true;}
-async function signUp(login,password,remember=true){if(!client)throw new Error('Supabase ещё подключается');const clean=String(login||'').trim().toLowerCase();if(!/^[a-z0-9][a-z0-9._-]{2,31}$/.test(clean))throw new Error('Логин: 3–32 символа, латиница, цифры, точка, дефис или подчёркивание');if(String(password||'').length<6)throw new Error('Пароль должен содержать минимум 6 символов');setRemember(remember);const {data,error}=await client.auth.signUp({email:authEmail(clean),password:String(password),options:{emailRedirectTo:window.location.origin+window.location.pathname}});if(error)throw new Error(localizedAuthError(error,'Не удалось зарегистрироваться'));if(data.session)void onSession(data.session);else say('Регистрация создана. Для входа с игровым логином отключи Confirm email в настройках Supabase Auth.');return true;}
+async function signIn(login,password,remember=true){await ensureAuthClient();const clean=String(login||'').trim().toLowerCase();if(!/^[a-z0-9][a-z0-9._-]{2,31}$/.test(clean))throw new Error('Логин: 3–32 символа, латиница, цифры, точка, дефис или подчёркивание');if(String(password||'').length<6)throw new Error('Пароль должен содержать минимум 6 символов');setRemember(remember);let result=await withTimeout(client.auth.signInWithPassword({email:authEmail(clean),password:String(password)}),'Вход в аккаунт');if(result.error&&/Invalid login credentials/i.test(result.error.message||'')){const legacy=await withTimeout(client.auth.signInWithPassword({email:clean+'@towerbound.game',password:String(password)}),'Проверка старого логина');if(!legacy.error)result=legacy;}const {data,error}=result;if(error)throw new Error(localizedAuthError(error,'Не удалось войти'));if(!data.session)throw new Error('Supabase не вернул активную сессию');/* Login must not wait for cloud-save I/O. Start cloud hydration in the background. */void onSession(data.session);return true;}
+async function signUp(login,password,remember=true){await ensureAuthClient();const clean=String(login||'').trim().toLowerCase();if(!/^[a-z0-9][a-z0-9._-]{2,31}$/.test(clean))throw new Error('Логин: 3–32 символа, латиница, цифры, точка, дефис или подчёркивание');if(String(password||'').length<6)throw new Error('Пароль должен содержать минимум 6 символов');setRemember(remember);const {data,error}=await client.auth.signUp({email:authEmail(clean),password:String(password),options:{emailRedirectTo:window.location.origin+window.location.pathname}});if(error)throw new Error(localizedAuthError(error,'Не удалось зарегистрироваться'));if(data.session)void onSession(data.session);else say('Регистрация создана. Для входа с игровым логином отключи Confirm email в настройках Supabase Auth.');return true;}
 async function signOut(){if(!client)throw new Error('Supabase недоступен');setRemember(false);authEventSequence++;sessionGeneration++;ignoreSignedOutEvents++;const {error}=await client.auth.signOut();if(error){ignoreSignedOutEvents=Math.max(0,ignoreSignedOutEvents-1);throw error;}conflict=false;await onSession(null);return true;}
 function localSnapshot(){
  const keys={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(isSaveKey(k)){const v=localStorage.getItem(k);if(v!==null)keys[k]=v;}}}catch(e){console.warn('[Towerbound cloud] local snapshot failed',e);}
@@ -780,7 +780,7 @@ window.addEventListener('online',()=>{if(session&&!conflict){retryAfter=0;clearT
 setInterval(()=>{if(session&&!conflict&&dirty&&Date.now()>=retryAfter)saveLoop();},5000);
 $('#tbCloudSignIn').addEventListener('click',async()=>{const button=$('#tbCloudSignIn');if(button.disabled)return;button.disabled=true;try{say('Входим в игру и загружаем сохранение…');await signIn($('#loginInput').value,$('#passInput').value,$('#tbCloudRememberMe').checked);}catch(e){say(localizedAuthError(e,'Не удалось войти'),'error');}finally{button.disabled=false;}});
 $('#tbCloudSignUp').addEventListener('click',async()=>{try{say('Создаём игровой аккаунт…');await signUp($('#loginInput').value,$('#passInput').value,$('#tbCloudRememberMe').checked);}catch(e){say(localizedAuthError(e,'Не удалось зарегистрироваться'),'error');}});
-$('#tbCloudGoogle').addEventListener('click',async()=>{try{say('Открываем Google…');const {error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+window.location.pathname}});if(error)throw error;}catch(e){say(e.message||'Вход через Google не настроен');}});
+$('#tbCloudGoogle').addEventListener('click',async()=>{try{await ensureAuthClient();say('Открываем Google…');const {error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+window.location.pathname}});if(error)throw error;}catch(e){say(e.message||'Вход через Google не настроен');}});
 for(const [id,source] of [['#tbCloudUseRemote','remote'],['#tbCloudUseLocal','local']]){
  $(id).addEventListener('click',async()=>{
   const remoteButton=$('#tbCloudUseRemote'),localButton=$('#tbCloudUseLocal');
@@ -793,6 +793,28 @@ for(const [id,source] of [['#tbCloudUseRemote','remote'],['#tbCloudUseLocal','lo
 $('#tbCloudConflictSignOut').addEventListener('click',async()=>{try{await signOut();}catch(error){say(error.message||'Не удалось выйти','error');}});
 $('#tbCloudSyncNow').addEventListener('click',async()=>{try{await syncNow();say('Синхронизация завершена · версия '+revision+'.');}catch(error){say(error.message||'Не удалось синхронизировать');}});
 $('#tbCloudSignOut').addEventListener('click',async()=>{try{setRemember(false);await client.auth.signOut();conflict=false;showLoginGate();say('Вы вышли. Для продолжения войди снова.');}catch(e){say(e.message);}});
+let connecting=null;
+function ensureAuthClient(){
+ if(connecting)return connecting;
+ if(client&&authInitialized)return Promise.resolve();
+ if(!cfg.url||!cfg.publishableKey)return Promise.reject(new Error('Вход временно недоступен. Не загружены настройки облака.'));
+ connecting=(async()=>{
+  if(!window.supabase?.createClient){
+   const script=document.createElement('script');
+   script.src='./supabase-2.120.0.js';
+   try{
+    await withTimeout(new Promise((resolve,reject)=>{
+     script.onload=resolve;script.onerror=reject;document.head.appendChild(script);
+    }),'Подключение аккаунта',10000);
+   }catch(_){throw new Error('Не удалось загрузить модуль входа. Проверь сеть и нажми «Войти» ещё раз.')}
+   finally{script.onload=script.onerror=null;script.remove()}
+  }
+  if(!window.supabase?.createClient)throw new Error('Модуль входа недоступен. Повтори вход.');
+  if(!client)await init();
+  if(!client||!authInitialized)throw new Error('Подключение не завершено. Повтори вход.');
+ })().finally(()=>{connecting=null});
+ return connecting;
+}
 function init(){
  if(!cfg.url||!cfg.publishableKey){
   setStatus('АККАУНТ · НУЖНА НАСТРОЙКА','local');
@@ -800,16 +822,17 @@ function init(){
   $('#tbCloudIntro').textContent='Облачный модуль установлен, но ещё не подключён к Supabase. Локальное сохранение продолжает работать.';
   say('Для входа нужен URL проекта и publishable key Supabase.');$('#tbCloudSignIn').disabled=$('#tbCloudSignUp').disabled=true;resolveCloudBootstrap({ready:false,reason:'missing-config'});window.dispatchEvent(new Event('towerbound-cloud-ready'));return;
  }
- if(!window.supabase?.createClient){
-  setStatus('ОБЛАКО · SDK НЕДОСТУПЕН','error');
-  $('#tbCloudIntro').textContent='Не удалось загрузить клиент Supabase с CDN. Локальное сохранение продолжает работать.';
-  say('Проверь подключение к интернету и доступность cdn.jsdelivr.net.');$('#tbCloudSignIn').disabled=$('#tbCloudSignUp').disabled=true;resolveCloudBootstrap({ready:false,reason:'sdk-unavailable'});window.dispatchEvent(new Event('towerbound-cloud-ready'));return;
- }
  client=window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  client.auth.onAuthStateChange((event,next)=>{if(!authInitialized)return;const sequence=++authEventSequence;if(event==='SIGNED_OUT'&&ignoreSignedOutEvents>0){ignoreSignedOutEvents--;return;}diagnosticAuthTasks++;setTimeout(async()=>{try{if(sequence!==authEventSequence)return;let current=null;try{const result=await client.auth.getSession();if(result?.error)throw result.error;current=result?.data?.session||null;}catch(error){console.warn('[Towerbound cloud] auth event session verification failed',error);return;}if(sequence!==authEventSequence)return;const eventUser=next?.user?.id||null,currentUser=current?.user?.id||null;if(eventUser!==currentUser)return;void onSession(current);}finally{diagnosticAuthTasks--; }},0);});
- withTimeout(client.auth.getSession(),'Проверка сессии').then(async({data,error})=>{if(error)throw error;let active=data.session;if(active&&!remembered()){await client.auth.signOut();active=null;}authInitialized=true;handledSessionKey='';if(active){session=active;setStatus('ОБЛАКО · ЗАГРУЗКА В ФОНЕ','pending');/* Release the game engine as soon as the locally persisted auth session is known. Cloud save hydration runs independently. */resolveCloudBootstrap({ready:true,signedIn:true,cloudLoading:true});window.dispatchEvent(new Event('towerbound-cloud-ready'));setTimeout(()=>{void onSession(active);},0);}else{session=null;hideLoginGate();setStatus('АККАУНТ · НУЖЕН ВХОД','local');resolveCloudBootstrap({ready:true,signedIn:false,cloudLoading:false});window.dispatchEvent(new Event('towerbound-cloud-ready'));}}).catch(e=>{window.TowerboundErrorJournal?.record('CLOUD_LOAD_FAILED',{error:e});console.error('[Towerbound cloud] CLOUD_LOAD_FAILED');authInitialized=true;hideLoginGate();setStatus('ОБЛАКО · ОШИБКА','error');say((e.message||'Не удалось проверить сессию')+' · локальные данные не затронуты','error');resolveCloudBootstrap({ready:false,error:e.message||String(e)});window.dispatchEvent(new Event('towerbound-cloud-ready'));});
+ return withTimeout(client.auth.getSession(),'Проверка сессии').then(async({data,error})=>{if(error)throw error;let active=data.session;if(active&&!remembered()){await client.auth.signOut();active=null;}authInitialized=true;handledSessionKey='';if(active){session=active;setStatus('ОБЛАКО · ЗАГРУЗКА В ФОНЕ','pending');/* Release the game engine as soon as the locally persisted auth session is known. Cloud save hydration runs independently. */resolveCloudBootstrap({ready:true,signedIn:true,cloudLoading:true});window.dispatchEvent(new Event('towerbound-cloud-ready'));setTimeout(()=>{void onSession(active);},0);}else{session=null;hideLoginGate();setStatus('АККАУНТ · НУЖЕН ВХОД','local');resolveCloudBootstrap({ready:true,signedIn:false,cloudLoading:false});window.dispatchEvent(new Event('towerbound-cloud-ready'));}}).catch(e=>{window.TowerboundErrorJournal?.record('CLOUD_LOAD_FAILED',{error:e});console.error('[Towerbound cloud] CLOUD_LOAD_FAILED');authInitialized=true;hideLoginGate();setStatus('ОБЛАКО · ОШИБКА','error');say((e.message||'Не удалось проверить сессию')+' · локальные данные не затронуты','error');resolveCloudBootstrap({ready:false,error:e.message||String(e)});window.dispatchEvent(new Event('towerbound-cloud-ready'));});
 }
 $('#tbCloudSignUp').disabled=$('#tbCloudSignIn').disabled=$('#tbCloudGoogle').disabled=!cfg.url||!cfg.publishableKey;
-init();
+if(!cfg.url||!cfg.publishableKey)init();
+else ensureAuthClient().catch(error=>{
+ setStatus('ОБЛАКО · ПОВТОРИ ВХОД','error');
+ say(error.message,'error');
+ resolveCloudBootstrap({ready:false,reason:'sdk-unavailable'});
+ window.dispatchEvent(new Event('towerbound-cloud-ready'));
+});
 window.TowerboundCloudReady=cloudBootstrap;window.TowerboundCloud={get configured(){return !!client;},get signedIn(){return !!session;},get savesReady(){return savesReady;},get revision(){return revision;},get client(){return client;},get session(){return session;},open,recoveryStatus:cloudRecoveryStatus,loadGame:trackedCloud(loadGame),refreshFromServer:trackedCloud(refreshFromServer),reloadAuthoritative:trackedCloud(reloadAuthoritative),saveGame:trackedCloud(saveGame),queueSave,flushSave:trackedCloud(flushSave),syncNow:trackedCloud(syncNow),retryLoad:async()=>{if(pendingConflict)throw new Error('SAVE_CONFLICT · Выбери источник прогресса');if(reconcilePending&&Date.now()<retryAfter)throw new Error('Облако ожидает подтверждения версии. Повтори позже. Локальный прогресс сохранён.');if(!session)throw new Error('Сначала войди в аккаунт');await onSession(session,true);if(!savesReady)throw new Error(lastCloudError||'Облачное сохранение не подтверждено');return true;},signIn:trackedCloud(signIn),signUp:trackedCloud(signUp),signOut:trackedCloud(signOut),status:()=>({...status,remoteHasCharacters,localBackup:localBackupSummary()}),inspectLocalBackup:localBackupSummary,restoreLocalBackup:trackedCloud(restoreLocalBackup),requireLogin:()=>showLoginGate(true)};
 })();
