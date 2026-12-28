@@ -429,7 +429,7 @@ async function resolveSaveConflict(source){
  if(!pending.presented)throw new Error('Подожди, пока обновятся обе версии.');
  const generation=sessionGeneration;
  const current=()=>session?.user?.id===userId&&sessionGeneration===generation&&pendingConflict===pending;
- const latestRemote=await readRemote({timeoutMs:30000});
+ const latestRemote=await readRemoteChoice(pending,source);
  if(!current())throw new Error('Выбор устарел. Проверь аккаунт и обе версии заново.');
  if(!latestRemote?.save_data)throw new Error('Облачное сохранение не найдено');
  if(localStorage.getItem('tb-cloud-user-id')!==userId)throw new Error('Локальные данные принадлежат другой сессии');
@@ -520,6 +520,24 @@ async function withAccountDbLock(task){
   if(!acquired&&(timedOut||error?.name==='AbortError'))throw timeoutError();
   throw error;
  }finally{clearTimeout(lockTimer);}
+}
+// The server owns revision + updated_at: authenticated users cannot write
+// player_saves directly and every save/wallet mutation advances both fields.
+// A displayed/archived remote snapshot can therefore be reused after a tiny
+// fresh version check; if either field changed (or recovery used history),
+// fall back to the full exact read before allowing a source choice.
+async function readRemoteChoice(pending,source){
+ const known=pending?.remote,userId=session?.user?.id;
+ if(source!=='remote'||!known?.save_data||known.recoveredFromHistory||!known.updated_at||!Number.isSafeInteger(Number(known.revision)))return await readRemote({timeoutMs:30000});
+ const current=await withAccountDbLock(async()=>{
+  if(session?.user?.id!==userId)throw new Error('Сессия аккаунта изменилась; загрузка отменена');
+  const {data,error}=await withCloudRequest(client.from('player_saves').select('revision,updated_at').eq('user_id',userId).maybeSingle(),'Проверка версии облачного сохранения',30000);
+  if(error)throw error;
+  if(session?.user?.id!==userId)throw new Error('Сессия аккаунта изменилась; загрузка отменена');
+  return data;
+ });
+ if(current&&Number(current.revision)===Number(known.revision)&&String(current.updated_at)===String(known.updated_at))return known;
+ return await readRemote({timeoutMs:30000});
 }
 async function readRemote({timeoutMs=CLOUD_TIMEOUT_MS}={}){
  const userId=session?.user?.id;

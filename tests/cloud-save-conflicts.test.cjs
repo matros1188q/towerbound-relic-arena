@@ -49,7 +49,7 @@ function env({local,remote,rev=4,owner='alice',knownRev=rev,baseline,quota=false
  for(const [key,value] of legacyArchives)storage.setItem(key,value);storage.limit=storageLimit;
  const server={row:remote?{revision:rev,save_data:copy(remote)}:null,requests:[],reject:false,readFail:false,reads:0,rpcError:null};
  const client={
-  from(){return{select(){return this},eq(){return this},maybeSingle(){server.reads++;return Promise.resolve(server.readFail?{data:null,error:{code:'PGRST003',message:'Timed out acquiring connection from connection pool'}}:{data:copy(server.row),error:null})},order(){return this},limit(){return Promise.resolve({data:[],error:null})}}},
+  from(){return{fields:'',select(fields){this.fields=fields;return this},eq(){return this},maybeSingle(){server.reads++;(server.readFields||(server.readFields=[])).push(this.fields);const row=this.fields==='revision,updated_at'&&server.row?{revision:server.row.revision,updated_at:server.row.updated_at}:server.row;return Promise.resolve(server.readFail?{data:null,error:{code:'PGRST003',message:'Timed out acquiring connection from connection pool'}}:{data:copy(row),error:null})},order(){return this},limit(){return Promise.resolve({data:[],error:null})}}},
   rpc(_name,body){server.requests.push(copy(body));if(server.rpcUncertain){server.row={revision:(server.row?.revision||0)+1,save_data:copy(body.p_save_data)};return Promise.reject(new Error('network fetch failed after send'));}if(server.rpcError)return Promise.resolve({error:copy(server.rpcError)});const expected=server.row?.revision||0;if(server.reject||body.p_expected_revision!==expected)return Promise.resolve({error:{code:'PT409',message:'SAVE_CONFLICT'}});server.row={revision:expected+1,save_data:copy(body.p_save_data)};return Promise.resolve({data:[{revision:server.row.revision}],error:null});}
  };
  const sandbox={document:doc,localStorage:storage,Storage,navigator:{},indexedDB:archiveRecords?fakeIndexedDB(archiveRecords,archiveFail):undefined,console:{warn(){},error(){}},setTimeout:(fn,delay)=>{const id=++timerId;timers.set(id,{fn,delay});return id;},clearTimeout:id=>timers.delete(id),setInterval:()=>1,Date,Math,Promise,AbortController,Event:function(type){this.type=type},CustomEvent:function(type,opts){this.type=type;this.detail=opts?.detail},addEventListener(){},dispatchEvent(e){events.push(e.type);if(e.type==='towerbound-cloud-restore')restoreHook?.(storage);}};
@@ -235,6 +235,17 @@ function env({local,remote,rev=4,owner='alice',knownRev=rev,baseline,quota=false
  const timed=vm.runInNewContext(helper+';withCloudRequest',{AbortController,setTimeout,clearTimeout,CLOUD_TIMEOUT_MS:20});let captured=null,aborts=0;
  const stalled={abortSignal(signal){captured=signal;return this;},then(_resolve,reject){captured.addEventListener('abort',()=>{aborts++;reject(new Error('aborted'))},{once:true});}};
  await assert.rejects(timed(stalled,'Загрузка',10),x=>x.code==='CLOUD_REQUEST_TIMEOUT');assert.ok(captured.aborted);assert.equal(aborts,1);
+ // The desktop conflict confirmation transfers only owner revision/time if
+ // the archived remote snapshot is still exact. Failed small reads leave
+ // both copies intact; a changed revision/time forces a full fresh read.
+ e=env({local:upgraded,remote:other,rev:5,knownRev:4});e.server.row.updated_at='2026-12-28T01:45:55Z';
+ await e.api.chooseSource(e.server.row);e.server.readFail=true;
+ await assert.rejects(e.api.resolveSaveConflict('remote'),err=>err.code==='PGRST003');assert.equal(e.current.characters[0].gear[0].refine,7);assert.equal(e.api.state().conflict,true);
+ e.server.readFail=false;await e.api.resolveSaveConflict('remote');assert.equal(e.current.characters[0].silver,75);assert.equal(e.api.state().savesReady,true);assert.equal(e.server.requests.length,0);assert.deepEqual(e.server.readFields,['revision,updated_at','revision,updated_at']);
+ e=env({local:upgraded,remote:other,rev:5,knownRev:4});e.server.row.updated_at='2026-12-28T01:45:55Z';await e.api.chooseSource(e.server.row);
+ e.server.row={revision:6,updated_at:'2026-12-28T02:05:55Z',save_data:save({silver:73})};await assert.rejects(e.api.resolveSaveConflict('remote'),/изменилась/);
+ assert.equal(e.current.characters[0].gear[0].refine,7);assert.equal(e.api.state().conflict,true);assert.deepEqual(e.server.readFields.slice(0,2),['revision,updated_at','save_data,revision,updated_at']);assert.equal(e.server.requests.length,0);
+ console.log('PASS cached archived remote reused only for exact fresh revision/time, metadata timeout retry and changed revision fallback');
  console.log('PASS cancelled timed-out HTTP builder and ambiguous committed write reconciled without duplicate RPC');
  console.log('PASS busy and saturated RPC backoff survives flush/manual sync; dirty progress drains once after recovery');
  console.log('PASS stale RPC circuit: failed remote read blocks further writes, manual retry respects cooldown, explicit conflict and clean remote restore preserved');

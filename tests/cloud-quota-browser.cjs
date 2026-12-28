@@ -7,8 +7,8 @@ const instrumented=source.replace(/\nif\(!cfg\.url\|\|!cfg\.publishableKey\)init
 window.__quotaQA={
  async login(remote){
   const copy=x=>JSON.parse(JSON.stringify(x));
-  window.__mockRow=copy(remote);window.__mockWrites=[];
-  client={from(){return{select(){return this},eq(){return this},maybeSingle(){return Promise.resolve({data:copy(window.__mockRow),error:null})},order(){return this},limit(){return Promise.resolve({data:[],error:null})}}},rpc(_name,body){window.__mockWrites.push(copy(body));if(body.p_expected_revision!==window.__mockRow.revision)return Promise.resolve({error:{code:'40001',message:'SAVE_CONFLICT'}});window.__mockRow={revision:window.__mockRow.revision+1,save_data:copy(body.p_save_data)};return Promise.resolve({data:[{revision:window.__mockRow.revision}],error:null})}};
+  window.__mockRow=copy(remote);window.__mockWrites=[];window.__mockReads=[];window.__mockFailOnce=false;
+  client={from(){return{select(fields){this.fields=fields;return this},eq(){return this},maybeSingle(){window.__mockReads.push(this.fields);if(window.__mockFailOnce){window.__mockFailOnce=false;return Promise.resolve({error:{code:'PGRST003',message:'Temporary read timeout'}})}const row=window.__mockRow;return Promise.resolve({data:this.fields==='revision,updated_at'?{revision:row.revision,updated_at:row.updated_at}:copy(row),error:null})},order(){return this},limit(){return Promise.resolve({data:[],error:null})}}},rpc(_name,body){window.__mockWrites.push(copy(body));if(body.p_expected_revision!==window.__mockRow.revision)return Promise.resolve({error:{code:'40001',message:'SAVE_CONFLICT'}});window.__mockRow={revision:window.__mockRow.revision+1,updated_at:'2026-12-28T01:01:00Z',save_data:copy(body.p_save_data)};return Promise.resolve({data:[{revision:window.__mockRow.revision}],error:null})}};
   await onSession({user:{id:'qa-storage-user',email:'qa@invalid.example'}},true);
  },
  state:()=>({conflict,savesReady,revision,journal:pendingConflict?.journal||null}),
@@ -49,7 +49,7 @@ const makeSave=(refine,reverse=false)=>{
    return {nativeQuota:quota,baselineStored,backupStored};
   },{local,cloud,base});
   console.log(name,sourceChoice,started);
-  await page.evaluate(cloud=>window.__quotaQA.login({revision:19989,save_data:cloud}),cloud);
+  await page.evaluate(cloud=>window.__quotaQA.login({revision:19989,updated_at:'2026-12-28T01:00:00Z',save_data:cloud}),cloud);
   const state=()=>page.evaluate(()=>window.__quotaQA.state());
   const readArchive=key=>page.evaluate(key=>new Promise((resolve,reject)=>{
    const open=indexedDB.open('towerbound-cloud-archive-v1',1);open.onerror=()=>reject(open.error);
@@ -65,7 +65,17 @@ const makeSave=(refine,reverse=false)=>{
    assert.equal(original.local.keys['tb-rpg-v2'],local.keys['tb-rpg-v2']);
    assert.equal(original.remote.save_data.keys['tb-rpg-v2'],cloud.keys['tb-rpg-v2']);
    const id=sourceChoice==='local'?'#tbCloudUseLocal':'#tbCloudUseRemote';
-   await page.locator(id).click();
+   if(sourceChoice==='remote'){
+    const readsBefore=await page.evaluate(()=>window.__mockReads.length);
+    await page.evaluate(()=>window.__mockFailOnce=true);
+    await page.locator(id).tap();
+    await page.waitForFunction(()=>document.querySelector('#tbCloudMessage').dataset.kind==='error'&&!document.querySelector('#tbCloudUseRemote').disabled);
+    const failed=await page.evaluate(()=>({game:localStorage.getItem('tb-rpg-v2'),writes:window.__mockWrites.length,ready:window.__quotaQA.state().savesReady}));
+    assert.equal(failed.game,local.keys['tb-rpg-v2']);assert.equal(failed.writes,0);assert.equal(failed.ready,false);
+    await page.locator(id).tap();
+    await page.waitForFunction(()=>window.__quotaQA.state().savesReady,{},{timeout:20000});
+    assert.deepEqual(await page.evaluate(n=>window.__mockReads.slice(n),readsBefore),['revision,updated_at','revision,updated_at'],'retry uses only version metadata');
+   }else await page.locator(id).tap();
    await page.waitForFunction(()=>window.__quotaQA.state().savesReady,{},{timeout:20000});
    const result=await page.evaluate(()=>({game:JSON.parse(localStorage.getItem('tb-rpg-v2')),writes:window.__mockWrites.length,server:window.__mockRow,storageKeys:Object.keys(localStorage)}));
    assert.equal(result.game.characters.length,6);
