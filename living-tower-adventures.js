@@ -137,6 +137,42 @@
   function breaksSeal(seal,action){
     return !!seal&&action?.previousKind===seal.first&&action.kind===seal.last&&action.cost>0&&(action.kind!=='attack'||!!action.connected);
   }
+  // Personal memories belong to this hero. Both paths can be found over separate floors.
+  const MEMORIES={
+    assassin:['Немой заказ','На ноже имя моей сестры. Ты ведь узнал почерк заказчика?','Сломать клинок','Вернуть заказ','Сборщик имён','В рукояти было твоё имя. Я боялась прочесть его вслух.','Ты оставил ему монету на глазах. Теперь он точно знает, что заказ отменён.'],
+    bishop:['Пустой хор','Я пела здесь, пока меня не вычеркнули из молитвы. Слышишь паузу?','Допеть за Лиру','Позвать настоятеля','Глухой кантор','Я забыла последний куплет. Спасибо, что придумал новый.','Он умолк. Впервые за сто лет я слышу собственное дыхание.'],
+    dragonkin:['Чешуя в золе','В этом пепле ещё бьётся сердце. А мне говорили, что я последняя, кто его помнит.','Согреть кладку','Вызвать охотника','Ловец первопламени','Смотри, он зевнул. Даже у дракона первый огонь крошечный.','С его пояса я сняла семь колец. На каждом — имя дракона.'],
+    destroyer:['Последняя опора','Под этой балкой мой дом. Смешно, я всё ещё помню скрип двери.','Подпереть свод','Выбить ворота','Каменщик без лица','Я нашла ключ. Зачем он мне? Дай просто подержать.','За воротами стояла моя чашка. Он строил тюрьму прямо вокруг нас.'],
+    elemental:['Снег в июле','Я заморозила этот день сама. Не хотела, чтобы наступило завтра.','Растопить снег','Призвать метель','Хозяин белого часа','Под снегом расцвёл вереск. Завтра пахнет мёдом.','Часы пошли. Побудь рядом ещё минуту, ладно?'],
+    duelist:['Третий шаг','На третьем шаге отец опустил шпагу. Все сочли его трусом. Даже я.','Отдать честь','Потребовать реванш','Секундант в маске','Ты тоже заметил ребёнка за спиной противника. Теперь я понимаю.','Под маской был судья. Он подменил протокол ещё до поединка.'],
+    shaman:['След босой девочки','Дух зовёт меня детским именем. Я никому его не говорила.','Проводить духа','Позвать похитителя','Вор колыбельных','Это была я. Маленькая, злая и ужасно одинокая. Она добралась домой.','Он вернул мне голос матери. Я думала, что никогда его не вспомню.']
+  };
+  function memoryView(c){
+    const cls=contextClass(c),story=MEMORIES[cls];if(!story)return null;
+    const row=c.progression?.lyraMemories?.[cls]||{},pending=row.pending;
+    const scenes=['mercy','challenge'].flatMap((path,i)=>row[path]?[{title:story[i+2],text:story[i+5],achievement:i?'Сорванная маска · '+story[4]:'Тихое чудо · '+story[0]}]:[]);
+    return {title:story[0],boss:story[4],scenes,pending:pending||null};
+  }
+  function acceptMemory(c,m,path){
+    const v=memoryView(c),cls=contextClass(c),floor=stage(m);
+    if(!v||v.pending||!['mercy','challenge'].includes(path)||floor>=250||c.progression?.lyraMemories?.[cls]?.[path])return false;
+    const book=((c.progression??={}).lyraMemories??={});
+    (book[cls]??={}).pending={path,floor:floor+1};return true;
+  }
+  function memoryTrial(c,m){
+    const v=memoryView(c),p=v?.pending;
+    if(!p||stage(m)<p.floor||!m.living||m.completed)return null;
+    return p.path==='challenge'?{boss:v.boss,hp:1.12,damage:1.05,block:0}:{boss:null,hp:1,damage:1,block:6};
+  }
+  function finishMemory(c,m){
+    const v=memoryView(c),p=v?.pending;
+    if(!p||!m?.completed||stage(m)<p.floor||m.living?.memoryDuel!==c.classId+'-'+p.path)return null;
+    const row=c.progression.lyraMemories[c.classId];delete row.pending;
+    if(row[p.path])return null;
+    row[p.path]=stage(m);
+    const scene=memoryView(c).scenes.find(x=>x.title===MEMORIES[c.classId][p.path==='challenge'?3:2]);
+    return 'Достижение «'+scene.achievement+'». Лира — «'+scene.text+'»';
+  }
   function makeOffer(m,n,c){
     const s=state(m);
     if(!s||!eligible(n)||s.decisions.some(d=>d.nodeId===n.id))return null;
@@ -146,6 +182,16 @@
     if(allowed('debt')&&s.debt&&(shrine||type==='merchant'))return panel('debt','Долг сундуку','Погаси долг сейчас или выдержи ещё '+s.debt.remaining+' боя (включая финал).',[choice('debt-pay','Погасить долг',s.debt.amount)]);
     if(allowed('guide')&&s.guide?.remaining>0&&event)return panel('guide',s.guide.kind==='rescued'?'Спасённый проводник':'Новый проводник','Проводник знает обход и целебные травы.',[choice('guide-help','Последовать за проводником')]);
     if(allowed('hunt')&&s.hunt?.phase==='pursuing'&&(shrine||type==='merchant')&&wallet(c)>=cost)return panel('hunt','Следы преследователя','Можно откупиться от местного дозорного.',[choice('hunt-hide','Скрыть следы',cost)]);
+    if(c?.features?.includes('memory')&&contextClass(c)&&!c.memory?.pending&&stage(m)<250&&(event||type==='rest')&&key(m,n,'memory')%3===0){
+      const t=MEMORIES[c.classId],options=[];
+      if(!c.memory?.mercy)options.push(choice('memory-mercy',t[2]+' · 6 блока в следующем финале'));
+      if(!c.memory?.challenge)options.push(choice('memory-challenge',t[3]+' · '+t[4]+' в следующем финале (+12% ОЗ, +5% урона)'));
+      if(options.length)return panel('memory',t[0],'Лира — «'+t[1]+'» Встреча продолжится со следующего этажа.',options);
+    }
+    if(c?.features?.includes('caravan')&&type==='merchant'&&!s.pact&&!used('caravan')&&key(m,n,'caravan')%3===0){
+      return key(m,n,'seller')%2?panel('caravan','Мара, хозяйка трав','«Свежие листья лечат. Сухие держат удар. Выбирай».',[choice('leaf','Восстановить до 20% ОЗ',cost),choice('bark','5 блока в следующем бою до финала',cost)]):
+       panel('caravan','Энно, меняла теней','«Отдай мне страх или чуть-чуть крови». Сделка на один бой до финала.',[choice('veil','Враги наносят на 6% меньше урона',cost),choice('thorn','Отдать до 8% ОЗ · у врагов на 8% меньше здоровья')]);
+    }
     if(c?.features?.includes('vault')&&!s.curse&&!used('vault')){
       if(n.livingAdventure&&n.vaultName&&type==='cache'&&s.decisions.some(d=>d.nodeId===n.livingAdventureFrom&&d.action==='adv:vault-door')){
         const ids=Object.keys(CURSES),i=key(m,n,'pair')%ids.length;
@@ -188,7 +234,12 @@
     const fork=(kind,reason)=>{if(!s.pendingFork&&!s.used.includes('branch-created'))s.pendingFork={kind,reason,sourceId:n.id};};
     const pact=(kind,extra)=>{s.pact={kind,sourceId:n.id,...extra};};
     const id=action.slice(4), guide=()=>giveGuide(s,n,id.startsWith('lira')?'lira':id.startsWith('rival')?'rival':'class');
-    if(id==='vault-door')fork('vault',VAULTS[key(m,n,'room')%VAULTS.length][2]);
+    if(id.startsWith('memory-'))effects.memory=id.slice(7);
+    else if(id==='leaf')effects.health=health(c,'heal',.2);
+    else if(id==='bark')pact(id,{block:5,negative:false});
+    else if(id==='veil')pact(id,{damageMultiplier:.94,negative:false});
+    else if(id==='thorn'){effects.health=health(c,'damage',.08);pact(id,{hpMultiplier:.92,negative:false});}
+    else if(id==='vault-door')fork('vault',VAULTS[key(m,n,'room')%VAULTS.length][2]);
     else if(id.startsWith('bind-'))s.curse={id:id.slice(5),sourceId:n.id};
     else if(id==='artifact-carry')s.burden={sourceId:n.id};
     else if(id==='artifact-deliver'){s.burden=null;effects.grantReward='cache';}
@@ -299,7 +350,7 @@
     if(s.debt)notices.push('Долг: '+s.debt.amount+' серебра · '+s.debt.remaining+' боёв (+5% урон врагов, включая финал)');
     if(s.hunt?.phase==='pursuing')notices.push(s.hunt.remaining?'Преследователь отстаёт на '+s.hunt.remaining+' комнаты':'Преследователь настигнет в следующем обычном бою');
     if(s.guide?.remaining)notices.push((s.guide.kind==='rescued'?'Спасённый проводник':'Проводник')+' поможет в следующем событии');
-    if(s.pact)notices.push('Подготовка: '+({'smith-guard':'усиленная защита','smith-edge':'заточка оружия','lira-deal':'плата Лире'}[s.pact.kind]||'следующий бой'));
+    if(s.pact)notices.push('Подготовка: '+({bark:'кора · +5 блока',veil:'тень · −6% урона врагов',thorn:'шип · −8% здоровья врагов','smith-guard':'усиленная защита','smith-edge':'заточка оружия','lira-deal':'плата Лире'}[s.pact.kind]||'следующий бой'));
     if(s.quest?.phase==='active')notices.push('Оковы отражения: завершить '+s.quest.remaining+' комнаты');
     return {notices,previews:(Array.isArray(choices)?choices:[]).map(x=>node(m,x)).filter(Boolean).map(x=>({nodeId:x.id,offer:makeOffer(m,x,c)})).filter(x=>x.offer).map(x=>({nodeId:x.nodeId,kind:x.offer.kind,title:x.offer.title})),fragmentIds:s.fragments.slice(),realmLocked:!realmAllowed(m,'real')};
   }
@@ -344,6 +395,6 @@
     if(Number(maxHp)>0)c.run.playerHp=Math.min(maxHp,Math.max(1,Number(c.run.playerHp)||1)+Math.round(maxHp*.25*boost));
     return 'Семь печатей завершены · голос освобождён, восстановлено до '+Math.round(25*boost)+'% ОЗ.';
   }
-  return Object.freeze({VERSION,bossSeal,breaksSeal,ensure,realmAllowed,offer,resolve,complete,frontier,isAvailable,battlePlan,finishFloor,describe,riddleAnswer,getLoreFragments,recordLoreFragment,storyView,chooseStory,finishStory});
+  return Object.freeze({VERSION,memoryView,acceptMemory,memoryTrial,finishMemory,bossSeal,breaksSeal,ensure,realmAllowed,offer,resolve,complete,frontier,isAvailable,battlePlan,finishFloor,describe,riddleAnswer,getLoreFragments,recordLoreFragment,storyView,chooseStory,finishStory});
 });
 

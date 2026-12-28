@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1893';
+const CACHE = 'towerbound-v1894';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -302,7 +302,7 @@ const SHELL = [
   './tower-expedition-map.js?v=1704',
   './living-tower-evolution.js?v=1704',
   './living-tower-combat-rules.js?v=1799',
-  './living-tower-adventures.js?v=1885',
+  './living-tower-adventures.js?v=1894',
   './living-tower-view.js?v=1885',
   './aaa-onboarding.css?v=1707',
   './living-tower.css?v=1704',
@@ -423,7 +423,7 @@ const SHELL = [
   './aaa-menu-standard.js?v=1707',
   './aaa-menu-standard.css?v=1707',
 
-  './refuge-ngplus.js?v=1887', './rpg-rework-v2.js?v=1891',
+  './refuge-ngplus.js?v=1887', './rpg-rework-v2.js?v=1894',
   './towerbound-diagnostics.js?v=1',
   './utils.js?v=1704',
   './styles.css?v=1171',
@@ -844,7 +844,7 @@ const SHELL = [
   './assets/audio/gameplay/enemy-sfx-resolver.js?v=1754',
   './aaa-tower-ambience.js?v=1754',
   './aaa-gameplay-sfx.js?v=1879',
-  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1872', './day-chain.css?v=1891', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1892', './rpg-rework-ui.js?v=1893',
+  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1872', './day-chain.css?v=1891', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1892', './rpg-rework-ui.js?v=1894',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',
@@ -861,7 +861,7 @@ const SHELL = [
   './assassin-2d-rig.js?v=1684',
   './class-2d-rigs.js?v=1684',
   './assets/vfx/physical-slash.svg',
-  './progression-24.js?v=1853',
+  './progression-24.js?v=1894',
   './social-endgame.js?v=1874',
   './citadel.css?v=1760',
   './citadel-night-shell.css?v=1766',
@@ -882,7 +882,7 @@ const SHELL = [
   './endgame-systems.js?v=1790',
   './juice-pwa.js?v=1821',
   './supabase-config.js?v=1',
-  './towerbound-cloud.js?v=1876', './towerbound-player-market.js?v=1876', './towerbound-player-market.css?v=1876', './towerbound-inventory-undo.js?v=1875', './towerbound-inventory-undo.css?v=1875',
+  './towerbound-cloud.js?v=1894', './towerbound-player-market.js?v=1876', './towerbound-player-market.css?v=1876', './towerbound-inventory-undo.js?v=1875', './towerbound-inventory-undo.css?v=1875',
   './towerbound-online.js?v=1854',
   './towerbound-guild.css?v=8',
   './fortress.css?v=1',
@@ -1255,7 +1255,8 @@ self.addEventListener('fetch', event => {
   // Always revalidate the app shell and executable/style/data files against GitHub Pages.
   // cache:'no-store' bypasses Safari's HTTP cache; Cache Storage is retained only as an offline fallback.
   if (mustRevalidate && (isHtml || isCode)) {
-    event.respondWith((async () => {
+    let write;
+    const responseTask = (async () => {
       const fallback = async () => {
         try {
           const cache = await caches.open(CACHE);
@@ -1274,10 +1275,11 @@ self.addEventListener('fetch', event => {
         const freshRequest = new Request(request, { cache: 'no-store' });
         const response = await fetch(freshRequest);
         if (response && response.ok) {
+          // Clone before delivery. Slow mobile storage must not delay script parsing.
           try {
-            const cache = await caches.open(CACHE);
-            await cache.put(request, response.clone());
-          } catch (_) { /* cache quota must not hide a successful response */ }
+            const copy = response.clone();
+            write = caches.open(CACHE).then(cache => cache.put(request, copy)).catch(() => {});
+          } catch (_) { /* preserve the successful network response */ }
         } else if (response && ([408, 425, 429].includes(response.status) || response.status >= 500)) {
           // A CDN overload or transient server outage is just as recoverable
           // as an offline fetch, provided the exact release is already cached.
@@ -1288,7 +1290,9 @@ self.addEventListener('fetch', event => {
       } catch (_) {
         return await fallback() || Response.error();
       }
-    })());
+    })();
+    event.respondWith(responseTask);
+    event.waitUntil(responseTask.then(() => write).catch(() => {}));
     return;
   }
 

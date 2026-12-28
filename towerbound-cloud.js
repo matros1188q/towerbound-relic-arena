@@ -864,11 +864,14 @@ try{const proto=Storage.prototype,rawSet=proto.setItem,rawRemove=proto.removeIte
  proto.setItem=function(k,v){const r=rawSet.apply(this,arguments);try{if(this===window.localStorage&&isSaveKey(k)){markLocalMutation();queueSave();}}catch(_){}return r;};
  proto.removeItem=function(k){const r=rawRemove.apply(this,arguments);try{if(this===window.localStorage&&isSaveKey(k)){markLocalMutation();queueSave();}}catch(_){}return r;};
 }catch(e){console.warn('[Towerbound cloud] storage hook skipped',e);}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&session&&!conflict){clearTimeout(timer);saveLoop();}});
+function resumeDirtySave(){
+ if(!document.hidden&&dirty&&session&&savesReady&&!syncing&&!restoring&&!conflict){clearTimeout(timer);saveLoop();}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&session&&!conflict){clearTimeout(timer);saveLoop();}else resumeDirtySave();});
+window.addEventListener('pageshow',resumeDirtySave);
 window.addEventListener('pagehide',()=>{if(session&&!conflict){clearTimeout(timer);flushSave();}});
-window.addEventListener('online',()=>{if(session&&!conflict)queueSave();});
 // When connectivity returns, do not wait for an offline retry backoff (up to 2 minutes).
-window.addEventListener('online',()=>{if(session&&!conflict){retryAfter=0;clearTimeout(timer);queueSave();}});
+window.addEventListener('online',()=>{if(session&&!conflict&&dirty){retryAfter=0;clearTimeout(timer);queueSave();}});
 setInterval(()=>{if(session&&!conflict&&dirty&&Date.now()>=retryAfter)saveLoop();},5000);
 $('#tbCloudSignIn').addEventListener('click',async()=>{const button=$('#tbCloudSignIn');if(button.disabled)return;button.disabled=true;try{say('Входим в игру и загружаем сохранение…');await signIn($('#loginInput').value,$('#passInput').value,$('#tbCloudRememberMe').checked);}catch(e){say(localizedAuthError(e,'Не удалось войти'),'error');}finally{button.disabled=false;}});
 $('#tbCloudSignUp').addEventListener('click',async()=>{try{say('Создаём игровой аккаунт…');await signUp($('#loginInput').value,$('#passInput').value,$('#tbCloudRememberMe').checked);}catch(e){say(localizedAuthError(e,'Не удалось зарегистрироваться'),'error');}});
