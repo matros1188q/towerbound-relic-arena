@@ -16,10 +16,10 @@ for(const height of [956,770]){
  await section.waitFor();const before=await state();assert.equal(before.view.dust,3);assert.equal(before.view.receipts.length,0);assert.match(await section.innerText(),/Обновление:.*UTC/);assert.match(await section.innerText(),/осталось 1\/1/);
  for(const b of [heal,anti]){const r=await b.boundingBox();assert.ok(r&&r.height>=43&&r.width>40)}
  const bagCount=(x,type,frac)=>x.bag.filter(i=>i.type===type&&(frac===undefined||i.healFraction===frac)).reduce((n,i)=>n+i.quantity,0);
- page.once('dialog',d=>d.dismiss());await tap(heal);assert.deepEqual(await state(),before);
- page.once('dialog',d=>d.accept());await tap(heal);await page.waitForFunction(()=>window.TowerboundRework.state.characters[0].relicRecycling.dust===2);
+ const dialog=page.locator('dialog.tb-scroll-dialog[open]');await tap(heal);await dialog.waitFor();await tap(dialog.locator('.td-cancel'));await dialog.waitFor({state:'hidden'});assert.deepEqual(await state(),before);
+ await tap(heal);await dialog.waitFor();await tap(dialog.locator('.td-accept'));await dialog.waitFor({state:'hidden'});await page.waitForFunction(()=>window.TowerboundRework.state.characters[0].relicRecycling.dust===2);
  let after=await state();assert.equal(after.view.receipts.length,1);assert.equal(bagCount(after,'healing_potion',.25),bagCount(before,'healing_potion',.25)+1);assert.deepEqual(after.economy,before.economy);assert.equal(await heal.isDisabled(),true);
- page.once('dialog',d=>d.accept());await tap(anti);await page.waitForFunction(()=>window.TowerboundRework.state.characters[0].relicRecycling.dust===1);
+ await tap(anti);await dialog.waitFor();await tap(dialog.locator('.td-accept'));await dialog.waitFor({state:'hidden'});await page.waitForFunction(()=>window.TowerboundRework.state.characters[0].relicRecycling.dust===1);
  after=await state();assert.equal(after.view.receipts.length,2);assert.equal(bagCount(after,'antidote'),bagCount(before,'antidote')+2);assert.equal(await anti.isDisabled(),true);assert.deepEqual(after.economy,before.economy);
  await tap(section.locator('summary'));assert.match(await section.innerText(),/История обмена · 2/);assert.match(await section.innerText(),/осталось 0\/1/);
  await page.evaluate(()=>window.TowerboundSaveManager.save(window.TowerboundRework.state));await page.reload({waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.TowerboundBalanceQA?.inspect()?.character?.classId==='assassin');await page.evaluate(()=>window.TowerboundReworkUI.openProfileTab('relics'));await section.waitFor();assert.deepEqual(await state(),after);assert.equal(await heal.isDisabled(),true);assert.equal(await anti.isDisabled(),true);
