@@ -18,9 +18,9 @@ const mod=path.resolve(__dirname,'../towerbound-guild.js');
    window.TowerboundDialog={toast(){}};
    const hero={id:'hero-a',name:'Synthetic',classId:'assassin'};
    window.TowerboundRework={state:{characters:[hero],activeCharacterId:hero.id}};
-   window.TowerboundCloud={signedIn:true,savesReady:true,session:{user:{id:'a'}},client:{rpc:async name=>{
-     if(name!=='tb_guild_snapshot')throw Error('Unexpected RPC '+name);
-     return{data:{member:true,guild:{id:'guild-a',name:'Fixture',tag:'QA'},members:[{user_id:'a',nickname:'Synthetic',role:'leader'}],treasury:{},leaderboard:[],boss:{hp,max_hp:10000},my_last_attempt:new Date(1700000000000-3590000).toISOString()}};
+   window.TowerboundCloud={signedIn:true,savesReady:true,session:{user:{id:'a'}},client:{rpc:async (name,args)=>{
+     if(name!=='tb_hero_guild_snapshot'||args?.p_character_id!==hero.id)throw Error('Unexpected hero RPC '+name);
+     return{data:{member:true,guild:{id:'guild-a',name:'Fixture',tag:'QA'},members:[{user_id:'a',character_id:'hero-a',nickname:'Synthetic',role:'leader'}],treasury:{},leaderboard:[],boss:{hp,max_hp:10000},my_last_attempt:new Date(1700000000000-3590000).toISOString()}};
    }}};
   });
   await page.addScriptTag({path:mod});await page.evaluate(async()=>{await TowerboundGuild.load(false,true);document.querySelector('#socPanel main').innerHTML=TowerboundGuild.render()});

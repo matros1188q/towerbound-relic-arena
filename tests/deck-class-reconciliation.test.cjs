@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const ui=fs.readFileSync(require('node:path').join(__dirname,'../rpg-rework-ui.js'),'utf8');
+const line=prefix=>{const l=ui.split('\n').find(x=>x.trimStart().startsWith(prefix));assert.ok(l,prefix);return l};
+const legal=['strike','defend','dash'],definitions={strike:{id:'strike',classId:'common',type:'attack'},defend:{id:'defend',classId:'common',type:'defense'},dash:{id:'dash',classId:'common',type:'skill'},foreign:{id:'foreign',classId:'shaman',type:'attack'}};
+const ids=[...Array(5).fill('strike'),...Array(5).fill('defend'),...Array(4).fill('dash'),'foreign'];let seq=0;
+const hero={classId:'assassin',run:{deckCardIds:ids.slice()},deck:ids.map(id=>({...definitions[id],instanceId:'qa-'+ ++seq})),hand:[],discard:[],exhaustPile:[],cardArchive:[],cardDeckVersion:3,energy:3,currentEnergy:3,cardDecks:{equippedSnapshot:{cards:ids.slice()},list:[{id:'legacy',cards:ids.slice()}]},unlockedCards:['foreign']};
+const ctx=vm.createContext({window:{},CARD_DATABASE:definitions,cardDefinition:id=>definitions[id],currentEnergyLimit:()=>3,createCardInstance:id=>({...definitions[id],instanceId:'qa-'+ ++seq}),makeStarterDeck:()=>[],starterDeckIdentityPlan:()=>({baseIds:legal.flatMap(id=>Array(5).fill(id)),extraIds:[]}),gameRandom:()=>.5});
+const planStart=ui.indexOf(' function activeRunDeckPlan(c){'),planEnd=ui.indexOf(' function ensureCardDeck(c){');assert.ok(planStart>=0&&planEnd>planStart);vm.runInContext([line('function deckClassScope('),line('function deckCardAllowed('),line('function deckCardLimit('),line('function isBattleTemporaryCard('),ui.slice(planStart,planEnd),line('function ensureCardDeck(c){')].join('\n'),ctx);
+for(let i=0;i<2;i++)ctx.ensureCardDeck(hero);
+console.log('RECONCILED',hero.deck.map(x=>x.id).join(','));
+assert.equal(hero.deck.length,15,'legal replacement keeps the full run deck');assert.ok(hero.deck.every(x=>x.classId==='common'||x.classId===hero.classId),'a rejected cross-class card must not be reconstructed from stale run IDs');assert.deepEqual(hero.run.deckCardIds,[...ids.slice(0,-1),'dash'],'the repaired run identity is a legal 15-card roster');assert.deepEqual(hero.cardDecks.equippedSnapshot.cards,ids,'the saved deck remains untouched');assert.deepEqual(hero.cardDecks.list[0].cards,ids);assert.deepEqual(hero.unlockedCards,['foreign'],'account collection is preserved');

@@ -44,11 +44,11 @@ const old={classId:"assassin",deck:[{id:"strike"}]};assert.equal(D.secret(old),n
 assert(!D.swap(old,"1","other",valid,id=>({id})));
 assert.equal(D.mutations({...card,isUpgraded:false,mutation:null,battleGenerated:true},{}).length,0);
 console.log("real card effect pipeline and old save tests passed");
-assert(src.includes('selectedRunIds=c.run?.deckCardIds'));
+assert(src.includes('const selected=c.run?.deckCardIds'));
 const ensureStart=src.indexOf(" function ensureCardDeck(c){"),ensureEnd=src.indexOf("\n",ensureStart+1);
-const base={...c,run:{...c.run},cardDeckVersion:3,energy:3,currentEnergy:3,cardArchive:[]};
+const base={...c,classId:"assassin",run:{...c.run},cardDeckVersion:3,energy:3,currentEnergy:3,cardArchive:[]};
 const ec={window:{TowerboundRunDeck:D},CARD_DATABASE:{strike:{id:"strike"},other:{id:"other"}},currentEnergyLimit:()=>3,createCardInstance:id=>({id,instanceId:id+"-restore"}),cardDefinition:id=>["strike","other"].includes(id)?{id}:null,makeStarterDeck:()=>Array.from({length:15},()=>({id:"strike",instanceId:"legacy"})),gameRandom:()=>.5};
-vm.createContext(ec);const tempLine=src.split("\n").find(x=>x.trimStart().startsWith("function isBattleTemporaryCard("));assert(tempLine);vm.runInContext(tempLine+"\n"+src.slice(ensureStart,ensureEnd),ec);
+vm.createContext(ec);const tempLine=src.split("\n").find(x=>x.trimStart().startsWith("function isBattleTemporaryCard("));assert(tempLine);const scopeLine=src.split("\n").find(x=>x.trimStart().startsWith("function deckClassScope(")),allowedLine=src.split("\n").find(x=>x.trimStart().startsWith("function deckCardAllowed("));assert(scopeLine&&allowedLine);const limitLine=src.split("\n").find(x=>x.trimStart().startsWith("function deckCardLimit(")),planStart=src.indexOf(" function activeRunDeckPlan(c){");assert(limitLine&&planStart>=0);vm.runInContext([scopeLine,allowedLine,limitLine,tempLine,src.slice(planStart,ensureStart),src.slice(ensureStart,ensureEnd)].join("\n"),ec);
 ec.ensureCardDeck(base);assert.equal(base.deck.length,15);assert.equal(base.deck.filter(card=>card.id==="other").length,1);assert.equal(base.deck.filter(card=>card.id==="strike").length,14);
 console.log("real deck reconciliation preserves sideboard swap");
 

@@ -5,12 +5,13 @@ function playCardFixture(){
  const hero={id:'h',classId:'assassin',hand:[{id:'strike'}],discard:[]};
  const enemy={index:1,alive:true,hp:10},battle={actor:{type:'player'},enemies:[enemy],enemy,targetIndex:1,cardsPlayedThisTurn:0,fastBattle:false};
  const calls=[],node={classList:{add(){}}};let accept=true;
- const c={battle,screen:'battle',selectedStage:1,routeChoice:null,postBattleSummary:null,trainingSession:true,towerFloorSession:null,engine:{state:{}},pendingCardTimer:0,pendingCardAction:null,root:{querySelector:()=>node},live:()=>hero,cardChoiceOptions:()=>[],cardChoiceView:card=>card,previewCardOutcome:()=>({}),cardEffects:()=>({damage:1}),isAttackCard:()=>true,cardVisualElement:()=> 'physical',combatActorElement:x=>x,
+ const c={CARD_DATABASE:{strike:{id:'strike',classId:'common'},foreign:{id:'foreign',classId:'shaman'}},battle,screen:'battle',selectedStage:1,routeChoice:null,postBattleSummary:null,trainingSession:true,towerFloorSession:null,engine:{state:{}},pendingCardTimer:0,pendingCardAction:null,root:{querySelector:()=>node},live:()=>hero,cardChoiceOptions:()=>[],cardChoiceView:card=>card,previewCardOutcome:()=>({}),cardEffects:()=>({damage:1}),isAttackCard:()=>true,cardVisualElement:()=> 'physical',combatActorElement:x=>x,
   window:{TowerboundArena:{cast:(target,...rest)=>calls.push({kind:'cast',target,accepted:battle.cardsPlayedThisTurn,...rest})},TowerboundVisual210Cards:{capture:()=>({}),accepted:()=>calls.push({kind:'accepted'})},TowerboundVisual210CombatCinema:{reset(){},commit(){}}},
   setTimeout:()=>1,clearTimeout(){},playSfx(){},save(){},render(){},notify(){},recoverBattleControl(){},console:{warn(){},error(){}},endPlayerTurn(){},resolveCardPlay(){if(accept){battle.cardsPlayedThisTurn++;hero.discard.push(hero.hand.shift());calls.push({kind:'resolved'});}}};
- vm.createContext(c);const a=ui.indexOf('function playCard(cardIndex)'),b=ui.indexOf('function triggerAncientRelicProc(',a);assert.ok(a>0&&b>a);vm.runInContext(ui.slice(a,b),c);
+ vm.createContext(c);const a=ui.indexOf('function playCard(cardIndex)'),b=ui.indexOf('function triggerAncientRelicProc(',a);assert.ok(a>0&&b>a);const scope=ui.split('\n').find(x=>x.trimStart().startsWith('function deckClassScope('));assert.ok(scope);vm.runInContext(scope+'\n'+ui.slice(a,b),c);
  return{c,hero,battle,calls,fire(){const cb=c.pendingCardAction;c.pendingCardAction=null;cb();},reject(){accept=false;}};
 }
+test('foreign class card cannot schedule or cast even if present in legacy hand',()=>{const f=playCardFixture();f.hero.hand[0]={id:'foreign'};assert.equal(f.c.playCard(0),false);assert.equal(f.calls.length,0);assert.equal(f.hero.hand[0].id,'foreign');});
 test('no class cast before accepted resolution or if scheduled target changed',()=>{
  const f=playCardFixture();assert.equal(f.c.playCard(0),true);assert.equal(f.calls.length,0,'preview cannot cast');f.battle.targetIndex=2;f.fire();assert.equal(f.calls.length,0,'cancelled target cannot cast');
 });
