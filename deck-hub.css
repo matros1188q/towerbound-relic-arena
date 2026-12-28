@@ -186,6 +186,16 @@ html body #tbRpg .tb-v2 .tb-deck-hub .tb-dk-equip:disabled{border-color:#68583f;
  background-image:repeating-linear-gradient(135deg,#242019 0 8px,#332c22 8px 9px,#242019 9px 16px)!important;
  box-shadow:inset 0 1px #b4a58c99,inset 0 -1px #b4a58c66!important;color:#f8eedc!important
 }
+/* Keep the earned cosmetic layers above the later reference resets in
+   both the actual collection and arena. Only active non-classic skins match. */
+body[data-tb-card-appearance="card_engraved"]{--tb-earned-mat:3px double #c2c6c6;--tb-earned-plaque:linear-gradient(180deg,#30383b,#161a1c),repeating-linear-gradient(45deg,transparent 0 3px,#c2c6c626 3px 4px);--tb-earned-plaque-blend:screen;--tb-earned-plaque-shadow:inset 0 1px #9ca9aa88,inset 0 -1px #9ca9aa66;--tb-earned-ink:#f5f2eb}
+body[data-tb-card-appearance="card_runic"]{--tb-earned-mat:2px dashed #b4a58c;--tb-earned-plaque:repeating-linear-gradient(135deg,#242019 0 8px,#332c22 8px 9px,#242019 9px 16px);--tb-earned-plaque-blend:normal;--tb-earned-plaque-shadow:inset 0 1px #b4a58c99,inset 0 -1px #b4a58c66;--tb-earned-ink:#f8eedc}
+html body.rpg-open:is([data-tb-card-appearance="card_engraved"],[data-tb-card-appearance="card_runic"]) #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-deck-hub .tb-dk-grid>button.tb-dk-card[data-deck-card]>img,
+html body.rpg-open:is([data-tb-card-appearance="card_engraved"],[data-tb-card-appearance="card_runic"]) #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-deck-hub div.tb-dk-detail-card>img,
+html body.rpg-open.tb-battle-lock:is([data-tb-card-appearance="card_engraved"],[data-tb-card-appearance="card_runic"]) #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap.tb-perspective-pve #cardHand .card-img-wrapper>.card-image{outline:var(--tb-earned-mat)!important;outline-offset:-5px!important}
+html body.rpg-open:is([data-tb-card-appearance="card_engraved"],[data-tb-card-appearance="card_runic"]) #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-deck-hub.tb-dkx-reference .tb-dk-grid>button.tb-dk-card[data-deck-card] .tb-dk-name,
+html body.rpg-open:is([data-tb-card-appearance="card_engraved"],[data-tb-card-appearance="card_runic"]) #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-deck-hub.tb-dkx-reference .tb-dk-detail-card .tb-dk-name,
+html body.rpg-open.tb-battle-lock:is([data-tb-card-appearance="card_engraved"],[data-tb-card-appearance="card_runic"]) #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap.tb-perspective-pve.tb-reference-combat #cardHand.new-hand-row>.v2-card .card-name{background-image:var(--tb-earned-plaque)!important;background-blend-mode:var(--tb-earned-plaque-blend);box-shadow:var(--tb-earned-plaque-shadow)!important;color:var(--tb-earned-ink)!important}
 .tb-card-appearance{margin:18px 0 8px;padding:12px;border:1px solid #6b573c;border-radius:10px;background:linear-gradient(145deg,#241e17,#111418);color:#e7d9bb}
 .tb-card-appearance h3{margin:0 0 6px;font-size:15px;letter-spacing:.06em}
 .tb-card-appearance p{font-size:12px;line-height:1.45;margin:0 0 12px;color:#c5b9a2}

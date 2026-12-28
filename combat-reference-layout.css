@@ -168,3 +168,19 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"
 .tb-reference-target-content>.tb-reference-status-list{display:flex!important;flex-wrap:wrap!important;gap:4px;align-items:center;justify-content:flex-start;min-width:0;width:100%;height:auto!important;max-height:none!important;overflow:visible!important}
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-status-list button.tb-combat-status{position:relative!important;inset:auto!important;transform:none!important;float:none!important;display:inline-flex!important;min-width:44px!important;width:auto!important;height:44px!important;min-height:44px!important;max-height:44px!important;padding:4px!important;gap:3px!important;margin:0!important;align-items:center!important;justify-content:center!important}
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-status-list button.tb-combat-status .new-enemy-status-icon{width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important}
+
+/* Bosses need room for the visible phase/break/anatomy meter as well as the
+   actual intent. The 25px ordinary-enemy plate cannot contain these rows. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .new-enemy-item.tb-boss-enemy>.tb-perspective-enemy-plate{
+ display:grid!important;grid-template-columns:minmax(0,1fr) 24px!important;grid-template-rows:auto auto!important;align-items:start!important;gap:2px 3px!important;height:auto!important;min-height:0!important;max-height:none!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .new-enemy-item.tb-boss-enemy>.tb-perspective-enemy-plate>.tb-perspective-enemy-meta{
+ grid-column:1/-1!important;grid-row:1!important;display:flex!important;flex-direction:column!important;flex:none!important;align-items:stretch!important;gap:2px!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .new-enemy-item.tb-boss-enemy>.tb-perspective-enemy-plate>.tb-perspective-enemy-meta>.tb-aaa-combined{flex:none!important}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .new-enemy-item.tb-boss-enemy>.tb-perspective-enemy-plate>.tb-perspective-enemy-plan{
+ grid-column:1!important;grid-row:2!important;align-self:start!important;flex:none!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .new-enemy-item.tb-boss-enemy>.tb-perspective-enemy-plate>.tb-cine-target-info{
+ position:relative!important;inset:auto!important;grid-column:2!important;grid-row:2!important;justify-self:end!important;align-self:start!important;margin:0!important;
+}

@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1855';
+const CACHE = 'towerbound-v1856';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -303,11 +303,11 @@ const SHELL = [
   './living-tower-evolution.js?v=1704',
   './living-tower-combat-rules.js?v=1799',
   './living-tower-adventures.js?v=1674',
-  './living-tower-view.js?v=1774',
+  './living-tower-view.js?v=1856',
   './aaa-onboarding.css?v=1707',
   './living-tower.css?v=1704',
   './living-reference.css?v=1774',
-  './combat-reference-layout.css?v=1851',
+  './combat-reference-layout.css?v=1856',
   './gothic-art.css?v=1662',
   './towerbound-reference-map-assets.css?v=15',
   './art/assets/TowerBound_UI_Assets/map-custom/map-node-sprite.jpg',
@@ -491,7 +491,7 @@ const SHELL = [
   './inventory-hub.css?v=7',
   './inventory-ux.css?v=1790',
   './equipment-sheet-ui.css?v=15',
-  './deck-hub.css?v=1666',
+  './deck-hub.css?v=1856',
   './hero-select-ref.css?v=1',
   './stats-ref.css?v=10',
   './assets/ui/main-menu/tb-menu-background.jpg',
@@ -774,7 +774,7 @@ const SHELL = [
   './pve-world-art.js?v=1754-fam3',
   './pve-world-art.css?v=1755',
   './chronicle-shop-art.css?v=1757',
-  './pve-perspective.js?v=1851',
+  './pve-perspective.js?v=1856',
   './mob-motion.js?v=1812',
   './mob-motion.css?v=1812',
   './boss-motion.js?v=1816',

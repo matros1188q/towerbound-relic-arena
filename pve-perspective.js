@@ -122,7 +122,8 @@ function anchorEnemyPlate(actor){
   const x=art.offsetLeft+(width-w)/2,y=art.offsetTop+artHeight-h;
   const footX=x+w*bounds.footX,footY=y+h*bounds.maxY,headY=y+h*bounds.minY;
   actor.style.setProperty('--tb-foot-x',footX+'px');actor.style.setProperty('--tb-foot-y',footY+'px');actor.style.setProperty('--tb-ring-w',Math.max(23,Math.min(110,w*(bounds.maxX-bounds.minX)*.8))+'px');
-  setLayout(plate,{top:Math.max(0,headY-29)+'px',left:plateCenter(footX,actor.offsetWidth,plate.offsetWidth)+'px'});
+  const aboveHead=actor.classList.contains('tb-boss-enemy')?Math.max(29,plate.offsetHeight+4):29;
+  setLayout(plate,{top:Math.max(0,headY-aboveHead)+'px',left:plateCenter(footX,actor.offsetWidth,plate.offsetWidth)+'px'});
  };
  align();if(!art.complete)art.addEventListener('load',align,{once:true});actor.ownerDocument.defaultView?.requestAnimationFrame(align);
 }
