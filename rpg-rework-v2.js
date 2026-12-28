@@ -686,6 +686,41 @@
    const quests=balance.heroic.daily_quests.map(quest=>({...clone(quest),progress:daily.progress[quest.metric]||0,complete:(daily.progress[quest.metric]||0)>=quest.target,claimed:daily.claimed.includes(quest.id)}));
    return{date:daily.date,modifier:dailyModifierForNow(),quests,boss:clone(daily.boss)};
   }
+  // Daily receipts belong to the hero. The weekly milestone counts distinct UTC dates across the account.
+  function activityView(cid){
+   const c=getChar(cid),day=ensureDaily(c),week=weeklyState(c);
+   const floors=Math.max(0,Number(day.progress.stages_cleared)||0),elite=Number(day.progress.elite_kills)>0;
+   const calendar=c.progression?.calendar,checked=calendar?.lastDay===day.date;
+   const taken=Number.isInteger(day.chainStep)&&day.chainStep>=0&&day.chainStep<=3?day.chainStep:0;
+   const rows=[
+    ["Забери награду календаря или пройди этаж",checked?1:floors,1,30],
+    ["Пройди три этажа",floors,3,60],
+    ["Пройди пять этажей или победи элиту",elite?5:floors,5,90]
+   ].map(([label,value,target,silver],i)=>({id:String(i+1),label,silver,progress:Math.min(value,target),target,claimed:i<taken,ready:i===taken&&value>=target}));
+   const days=Array.from(new Set((Array.isArray(week.chainDays)?week.chainDays:[]).filter(d=>typeof d==="string"&&d>=week.week&&d<=day.date&&/^\d{4}-\d{2}-\d{2}$/.test(d))));
+   return {date:day.date,week:week.week,taken,rows,days,checked,calendarDay:checked?Number(calendar.streak)||1:0,
+    milestone:{id:"week",label:"Заверши цепочку в четыре разных дня",progress:Math.min(4,days.length),target:4,silver:350,claimed:!!week.chainPaid,ready:days.length>=4&&!week.chainPaid}};
+  }
+  function claimActivity(cid,key,date){
+   const c=getChar(cid),v=activityView(cid),weekly=key==="week",row=weekly?v.milestone:v.rows.find(x=>x.id===key);
+   if(date!==v.date||!row?.ready||c.run?.id==="training"||c.run?.dailyChallengeActive||c.run?.stage?.temporaryEncounterType)throw new Error("Обнови задания и проверь условия награды");
+   const next=Number(c.silver)+row.silver;
+   if(!Number.isSafeInteger(next)||next<0)throw new Error("Не удалось начислить серебро");
+   if(weekly)state.account.weekly.chainPaid=true;
+   else{
+    c.daily.chainStep=v.taken+1;
+    if(c.daily.chainStep===3&&!v.days.includes(date))state.account.weekly.chainDays=[...v.days,date];
+   }
+   c.silver=next;
+   return {silver:row.silver,weekly};
+  }
+  function recordBranchUse(cid,branch){
+   const c=getChar(cid),stage=c.run?.stage,active=typeof c.branch==="object"?c.branch?.id:c.branch;
+   if(!branch||branch!==active||!c.run?.active||!stage?.expedition||stage.autoReplay||stage.temporaryEncounterType||stage.encounterResolution||c.run.id==="training"||c.run.dailyChallengeActive)return false;
+   recordDailyProgress(cid,"branch_skills_used",1);
+   recordWeeklyProgress(c,"branch_skills_used",1);
+   return true;
+  }
   function dailyChestSnapshot(characterId){
    const character=getChar(characterId),lastOpenedAt=Math.max(0,Number(character.dailyChest?.lastOpenedAt)||0);
    const readyAt=lastOpenedAt+24*60*60*1000,remainingMs=Math.max(0,readyAt-now());
@@ -3991,7 +4026,7 @@
    speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,prepareRebirth,confirmDeath,voluntaryRestart,autoBattle,autoReplayReason,beginAutoReplayStage,
    rollLoot,rollEndlessEquipmentDrop,equipmentSlotUnlockLevel,equipmentSlotAvailable,mergeStones,craftStone,equipItem,equipBest,unequipItem,chooseSetStance,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getUniqueEquipmentProperty,getMasteryEquipmentTactics,getEquipmentCollection:equipmentCollectionSnapshot,getDiscoveryBook,registerDiscoveryCatalog,reconcileDiscoveryBook,recordCardDiscovery,recordRelicDiscovery,recordEquipmentDiscovery,recordGenericChestDiscovery,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,getBossRelicOffer,dismissUnavailableBossRelicOffer,RELICS_DATABASE,relicEligible,getRelicRecyclingSnapshot,setRelicEchoLock,recycleRelicEcho,getRelicDustExchangeSnapshot,exchangeRelicDust,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,inventoryChestKind,inventoryChestDescription,openInventoryChest,workshopStoneInputs,consumeWorkshopStones,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,getReforgeOptions,applyReforge,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
    chooseBranch,resetTalents,useTalentPoint,canUseCampStop,useCampRest,claimCampForge,leaderboard,saveSnapshot,activateItem,
-   recordDailyProgress,dailySnapshot,claimDailyQuest,dailyChestSnapshot,claimDailyChest,startDailyBoss,completeDailyBoss,pvpSnapshot,
+   activityView,claimActivity,recordBranchUse,recordDailyProgress,dailySnapshot,claimDailyQuest,dailyChestSnapshot,claimDailyChest,startDailyBoss,completeDailyBoss,pvpSnapshot,
    ensurePvpDaily,matchmakePvp,resolvePvpDuel,simulatePvpDuel,createPvpGhostBuild,getPvpPending,discardPvpDuel,purchasePvpItem,publishGhostSnapshot,friendRunGhostSummary,submitWeeklyRating,weeklyLeaderboard,stashDeposit,stashWithdraw,deleteCharacter,resetCharacter,
    tutorialStep,claimTutorialReward,claimAchievement,achievementState,readLore,logCombatEvent,saveSettings,assignParagon,resetParagon,
    syncCheckpointSnapshot:(characterId,options)=>syncCheckpointSnapshot(getChar(characterId),options),

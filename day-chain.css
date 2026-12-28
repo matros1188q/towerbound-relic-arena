@@ -1,0 +1,9 @@
+/* Home activity ledger */
+#tbRpg .tb-map-gates-page .tb-day-body{padding:6px 12px 12px;color:#f6e3b9;text-align:left;line-height:1.35}
+#tbRpg .tb-day-body p{font:13px/1.4 system-ui;color:#d4c6af;margin:7px 0}
+#tbRpg .tb-day-body h4{color:#ffdc8c;margin:14px 0 4px;font-size:15px}
+#tbRpg .tb-day-step{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #906a444d}
+#tbRpg .tb-day-step b{font:600 14px/1.3 system-ui;overflow-wrap:anywhere}
+#tbRpg .tb-day-step small{display:block;color:#e0b975;font:13px/1.45 system-ui}
+#tbRpg .tb-day-step>span{color:#a7d9ae;font-size:21px}
+html body #tbRpg#tbRpg .tb-map-gates-page .tb-day-step button[data-activity-claim]{min-height:44px!important;width:auto!important;flex:none;padding:7px 12px!important;font:600 14px system-ui!important;color:#ffebbd!important;border:1px solid #bd9357!important;border-radius:7px!important;background:linear-gradient(#642b23,#361513)!important}

@@ -3700,7 +3700,7 @@ function beginStage(){
   const inspect=event.target?.closest?.("[data-card-inspect]");if(inspect?.dataset?.cardInspect!==undefined&&root.contains(inspect)){event.preventDefault();event.stopPropagation();showCardInspect(Number(inspect.dataset.cardInspect));return;}
   const statusButton=event.target?.closest?.("[data-combat-status]");
   if(statusButton&&root.contains(statusButton)){stopAutoReplay();event.preventDefault();event.stopPropagation();showStatusTooltip(statusButton.dataset.statusSide,statusButton.dataset.combatStatus,statusButton.dataset.statusIndex);return;}
-  const t=event.target?.closest?.("[data-dkx-close],[data-action],[data-card-appearance-unlock],[data-card-appearance-equip],[data-inv-detail],[data-deck-card],[data-deck-scroll],[data-deck-view],[data-deck-pick],[data-deck-equip],[data-deck-cancel],[data-deck-save],[data-deck-new],[data-deck-rename],[data-deck-delete],[data-deck-add],[data-deck-remove],[data-deck-reserve-add],[data-deck-reserve-remove],[data-deck-reset],[data-deck-info],[data-deck-filter],[data-deck-sort],[data-deck-search-clear],[data-deck-search-reset],[data-delete-pick],[data-relic-buy],[data-relic-echo-lock],[data-relic-echo-recycle],[data-dust-exchange],[data-stash-deposit],[data-stash-withdraw],[data-run-modifier],[data-eg-launch], [data-shaman-free-mode],[data-pick],[data-class],[data-creation-gender],[data-stage],[data-tab],[data-weekly-claim],[data-artisan-claim],[data-achievement-claim],[data-branch],[data-talent],[data-tree-node],[data-card-play],[data-arena-object],[data-target],[data-equip],[data-unequip-slot],[data-tome-spin],[data-tome-last],[data-replace-skill],[data-cosmetic-buy],[data-cosmetic-equip],[data-shop-open],[data-shop-close],[data-shop-currency],[data-shop-buy],[data-battle-potion],[data-deck-viewer],[data-deck-viewer-close],[data-item-select],[data-collection-class],[data-set-stance],[data-preset-save],[data-preset-apply],[data-preset-delete],[data-preset-preview],[data-salvage],[data-item-lock],[data-craft-stone],[data-merge],[data-chisel-open],[data-chisel-target],[data-stone-picker],[data-stone-preview],[data-stone-choice],[data-inspect-stone],[data-extract-gem],[data-refine-item],[data-add-socket],[data-use],[data-open-inventory-chest],[data-belt-assign],[data-camp-rest],[data-camp-forge],[data-camp-remove-open],[data-camp-back],[data-camp-close],[data-camp-upgrade],[data-camp-remove],[data-bag-filter],[data-bag-rarity],[data-bag-purpose],[data-bag-sort],[data-tree-branch],[data-tree-select],[data-tree-node],[data-tree-search-result],[data-tree-search-clear],[data-tree-path-step],[data-tree-path-clear]");
+  const t=event.target?.closest?.("[data-dkx-close],[data-action],[data-card-appearance-unlock],[data-card-appearance-equip],[data-inv-detail],[data-deck-card],[data-deck-scroll],[data-deck-view],[data-deck-pick],[data-deck-equip],[data-deck-cancel],[data-deck-save],[data-deck-new],[data-deck-rename],[data-deck-delete],[data-deck-add],[data-deck-remove],[data-deck-reserve-add],[data-deck-reserve-remove],[data-deck-reset],[data-deck-info],[data-deck-filter],[data-deck-sort],[data-deck-search-clear],[data-deck-search-reset],[data-delete-pick],[data-relic-buy],[data-relic-echo-lock],[data-relic-echo-recycle],[data-dust-exchange],[data-stash-deposit],[data-stash-withdraw],[data-run-modifier],[data-eg-launch], [data-shaman-free-mode],[data-pick],[data-class],[data-creation-gender],[data-stage],[data-tab],[data-activity-claim],[data-weekly-claim],[data-artisan-claim],[data-achievement-claim],[data-branch],[data-talent],[data-tree-node],[data-card-play],[data-arena-object],[data-target],[data-equip],[data-unequip-slot],[data-tome-spin],[data-tome-last],[data-replace-skill],[data-cosmetic-buy],[data-cosmetic-equip],[data-shop-open],[data-shop-close],[data-shop-currency],[data-shop-buy],[data-battle-potion],[data-deck-viewer],[data-deck-viewer-close],[data-item-select],[data-collection-class],[data-set-stance],[data-preset-save],[data-preset-apply],[data-preset-delete],[data-preset-preview],[data-salvage],[data-item-lock],[data-craft-stone],[data-merge],[data-chisel-open],[data-chisel-target],[data-stone-picker],[data-stone-preview],[data-stone-choice],[data-inspect-stone],[data-extract-gem],[data-refine-item],[data-add-socket],[data-use],[data-open-inventory-chest],[data-belt-assign],[data-camp-rest],[data-camp-forge],[data-camp-remove-open],[data-camp-back],[data-camp-close],[data-camp-upgrade],[data-camp-remove],[data-bag-filter],[data-bag-rarity],[data-bag-purpose],[data-bag-sort],[data-tree-branch],[data-tree-select],[data-tree-node],[data-tree-search-result],[data-tree-search-clear],[data-tree-path-step],[data-tree-path-clear]");
   if(diag)shopDiag.trace("modern candidate="+(t?"yes":"none")+" root="+!!(t&&root.contains(t)));
   if(!t||!root.contains(t)||t.matches("input,textarea,select"))return;
   if(t.dataset.action==="player-market-open"){event.preventDefault();window.TowerboundPlayerMarket?.open(()=>{save();return !diagnosticLocalSaveFailed;},t);return;}
@@ -3823,6 +3823,22 @@ function beginStage(){
   if(t.dataset.pick){selectedId=t.dataset.pick;engine.state.activeCharacterId=selectedId;selectedStage=live()?.progress.currentStage||1;screen="characters";render();save();speakRosterSelection(event,live());return;}
   if(t.dataset.achievementClaim!==undefined){const c=live();try{const reward=engine.claimAchievement(c.id,t.dataset.achievementClaim);save();render();notify(reward.medal?"Медаль получена":"Достижение получено · "+Number(reward.silver||0)+" серебра"+((reward.cosmetic||[]).length?" · косметическая награда":""));}catch(error){notify(error.message||"Достижение ещё не выполнено");}return;}
   if(t.dataset.artisanClaim!==undefined){const c=live();try{if(!c||trainingSession||battle)throw new Error("Печать можно забрать между боями");const receipt=engine.claimArtisanContract(c.id,t.dataset.artisanClaim,t.dataset.artisanWeek);save();render();for(const panel of root.querySelectorAll(".tb-home-more,.tb-weekly-panel"))panel.open=true;notify("✦ "+receipt.seal+" · добавлена в журнал");}catch(error){notify(error.message);}return;}
+  if(t.dataset.activityClaim!==undefined){
+   const c=live(),panel=t.closest(".tb-day-chain");
+   if(!c||battle||trainingSession||!panel||panel.dataset.hero!==String(c.id)||!panel.isConnected||t.disabled)return;
+   t.disabled=true;
+   let message;
+   try{
+    const key=t.dataset.activityClaim,date=panel.dataset.date;
+    if(engine.activityView(c.id).date!==date)throw new Error("Начался новый день. Список обновлён");
+    const r=key.startsWith("quest-")?engine.claimDailyQuest(c.id,key.slice(6)):engine.claimActivity(c.id,key,date);
+    save();
+    message="Получено "+(r.rewardSilver??r.silver)+" серебра"+(r.eventSeals?" · печати +"+r.eventSeals:"");
+   }catch(error){message=error.message;}
+   renderWithScrollSave();
+   const updated=root.querySelector(".tb-day-chain");if(updated)updated.open=true;
+   notify(message);return;
+  }
   if(t.dataset.weeklyClaim!==undefined){const c=live();try{const reward=engine.claimWeeklyQuest(c.id,t.dataset.weeklyClaim);save();render();notify("Еженедельное задание: награда получена · "+Number(reward.silver||0)+" серебра"+(reward.diamonds?" · "+Number(reward.diamonds)+" алмаза":"")+(reward.eventSeals?" · +"+reward.eventSeals+" печатей":""));}catch(error){notify(error.message||"Недельное задание ещё не выполнено");}return;}
   if(t.hasAttribute("data-camp-rest")){const c=live(),stage=Number(campStopStage);try{if(!c)throw new Error("Персонаж не найден");const result=engine.useCampRest(c.id,stage);save();document.querySelector(".tb-camp-overlay")?.remove();campStopStage=null;render();notify("Привал · восстановлено "+Number(result.restored||0)+" ОЗ");}catch(error){notify(error.message||"Не удалось отдохнуть");}return;}
   if(t.hasAttribute("data-camp-forge")){renderCampStopOverlay(campStopStage,"forge");return;}
@@ -5843,6 +5859,30 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
    '<section class="tb-feature-info"><h3>МАГАЗИН АРЕНЫ</h3><p>Трать очки арены на редкие предметы и косметические награды.</p><button class="tb-feature-secondary" data-action="open-pvp-store">ОТКРЫТЬ НАГРАДЫ АРЕНЫ</button></section>';
   return '<main class="tb-activity-screen tb-activity-'+activityScreen+(activityScreen==="rewards"||activityScreen==="boss"?' tb-gates-activity':'')+'"><header class="tb-activity-header"><button type="button" data-action="close-activity" aria-label="Назад">‹</button><div><small>TOWERBOUND · RELIC ARENA</small><h1>'+title+'</h1><p>'+subtitle+'</p></div></header><div class="tb-activity-content">'+content+'</div></main>';
  }
+ function refreshDayChain(panel){
+  if(!panel?.isConnected||screen!=="map"||trainingSession||battle)return;
+  const c=live();if(!c||String(c.id)!==panel.dataset.hero)return;
+  const before=panel.dataset.date,now=engine.activityView?.(c.id);
+  if(!now||before===now.date&&String(now.checked)===panel.dataset.calendar)return;
+  const template=document.createElement("template");template.innerHTML=dayChainMarkup(c);
+  const fresh=template.content.firstElementChild;if(!fresh)return;
+  panel.dataset.date=fresh.dataset.date;panel.dataset.calendar=fresh.dataset.calendar;
+  panel.replaceChildren(...fresh.childNodes);
+  window.TowerboundLocaleFlow?.translate(panel);
+ }
+ root.addEventListener("toggle",event=>{
+  if(event.target?.open&&event.target.matches(".tb-day-chain"))refreshDayChain(event.target);
+ },true);
+ document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden)refreshDayChain(root.querySelector(".tb-day-chain"));
+ });
+ function dayChainMarkup(c){
+  const v=engine.activityView?.(c.id);if(!v)return "";
+  const quests=engine.dailySnapshot(c.id).quests.map(q=>({id:"quest-"+q.id,label:q.metric==="branch_skills_used"?"Используй умения ветки или её карты за энергию":q.name,progress:Math.min(q.target,q.progress),target:q.target,ready:q.complete&&!q.claimed,claimed:q.claimed,silver:q.reward_silver}));
+  const ready=[...v.rows,v.milestone,...quests].filter(x=>x.ready).length;
+  const row=x=>'<div class="tb-day-step"><div><b>'+esc(x.label)+'</b><small>'+(x.claimed?'Получено':x.progress>=x.target?'Выполнено':x.progress+' / '+x.target)+' · '+x.silver+' серебра</small></div>'+(x.ready?'<button type="button" data-activity-claim="'+esc(x.id)+'" aria-label="Забрать '+x.silver+' серебра за задание «'+esc(x.label)+'»">Забрать</button>':x.claimed?'<span aria-label="Получено">✓</span>':'')+'</div>';
+  return '<details class="tb-system-card tb-day-chain" data-calendar="'+String(v.checked)+'" data-date="'+esc(v.date)+'" data-hero="'+esc(c.id)+'"><summary>Путь дня · '+v.taken+'/3'+(ready?' · Забрать '+ready:'')+'</summary><div class="tb-day-body"><p>Награды по порядку. Прогресс идёт сразу по всем шагам. Сброс в 03:00 мск.</p><p>'+(v.checked?'Календарь · день '+v.calendarDay+' из 28':'Календарь входов в разделе «Прогресс»')+'</p>'+v.rows.map(row).join("")+'<h4>Неделя · весь аккаунт</h4>'+row(v.milestone)+'<p>Один день засчитывается один раз для всех героев после получения третьей награды. Новая неделя начинается в понедельник в 03:00 мск.</p><h4>Ежедневные задания героя</h4>'+quests.map(row).join("")+'</div></details>';
+ }
  function mapScreen(){
   const c=live();if(!c)return characterList();
   const daily=engine.dailySnapshot(c.id),chapter=engine.chapterForStage(selectedStage||c.progress.currentStage),modifierChoices=engine.runModifierOptions(c.id),weekly=engine.weeklySnapshot(c.id),account=engine.state.account||{};
@@ -5966,7 +6006,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
    '<div class="tb-bottom-strip"><span>Прогресс героя сохраняется между забегами</span><span>'+(c.heroic?"ГЕРОИЧЕСКИЙ РЕЖИМ":"ОБЫЧНЫЙ РЕЖИМ")+'</span></div></div></details>';
   return header()+
    '<section class="tb-map-screen tb-home-reference-screen tb-map-gates-page">'+
-    topIdentity+sceneMarkup+prestartMarkup+newGamePlusMarkup(c)+quickActions+'<button type="button" data-way-launch>Путеводитель</button><details class="tb-system-card tb-challenges"><summary>Испытания и задачи</summary>'+(window.TowerEvents?.markup(engine.state.account,tacticalWeek())||"")+tacticalMarkup()+'</details>'+moreMarkup.replace('<button type="button" data-action="open-daily-boss">ДНЕВНОЙ БОСС</button>','')+
+    topIdentity+sceneMarkup+prestartMarkup+newGamePlusMarkup(c)+quickActions+dayChainMarkup(c)+'<button type="button" data-way-launch>Путеводитель</button><details class="tb-system-card tb-challenges"><summary>Испытания и задачи</summary>'+(window.TowerEvents?.markup(engine.state.account,tacticalWeek())||"")+tacticalMarkup()+'</details>'+moreMarkup.replace('<button type="button" data-action="open-daily-boss">ДНЕВНОЙ БОСС</button>','')+
     '<div class="tb-map-layout tb-map-layout-legacy" hidden style="display:none!important" aria-hidden="true"><div class="tb-map-scroll"><div class="tb-map-grid">'+nodes+'</div></div></div>'+towerMapMarkup+
    '</section>';
  }
@@ -7281,7 +7321,9 @@ function enemyTurnActual(enemy){
   const generators=Array.isArray(upgradedGenerators)?upgradedGenerators:Array.isArray(card.generateCards)?card.generateCards:(card.generate?[{id:card.generate,count:1}]:[]);for(const spec of generators){const amount=Math.max(0,Math.floor(Number(spec?.count)||0));for(let n=0;n<amount;n++){const generated=createCardInstance(spec.id);if(!generated)continue;if(c.run.stage?.autoReplay)generated.autoTemporary=true;if(!window.TowerboundRunDeck?.addTemporary(c,generated,"generated")){notify("Лимит созданных карт: 6 активных");break;}}}
   // Only after a real paid card was accepted and its own outcomes settled.
   // Never react to previews, free cards, charged spells, or enemy actions.
-  if(battle&&!prepaid){const action={kind:playedKind,cost,connected:cardHitConnected,previousKind:battle.turnCards?.at(-2)};const locationUsed=applyLocationCardAction(c,action,target),petUsed=applyFamiliarCardAction(c,action);const sealUsed=applyBossSeal(c,action,pressureHits);if(locationUsed||petUsed||sealUsed)planEnemyIntents();}
+  if(battle&&!prepaid){
+   if(cost>0&&!trainingSession&&bossReactionEnabled(c)&&card.branchId&&card.classId===c.classId)engine.recordBranchUse?.(c.id,card.branchId);
+   const action={kind:playedKind,cost,connected:cardHitConnected,previousKind:battle.turnCards?.at(-2)};const locationUsed=applyLocationCardAction(c,action,target),petUsed=applyFamiliarCardAction(c,action);const sealUsed=applyBossSeal(c,action,pressureHits);if(locationUsed||petUsed||sealUsed)planEnemyIntents();}
   if(battle)battle.actionDamageLedger={}; // Next preview starts a fresh action.
   finishCardHistory(cardHistoryFrame);
   if(killed&&battle){if(battle.guildRaid){finishGuildRaid();return;}finishCurrentEnemy();if(!battle)return;}
@@ -7311,6 +7353,7 @@ function enemyTurnActual(enemy){
    for(const enemy of selected){if(c.run.playerHp<=0)break;const threshold=Number(effect.execute_threshold)||0,execute=threshold>0&&enemy.hp/enemy.maxHp<=threshold,raw=Math.max(1,Math.round(base*power*(execute?Number(effect.execute_multiplier)||1.5:1)));const result=applyTargetDamage(enemy,raw,effect.damage_type||skill.damage_type||"physical");dealt+=result.dealt;if(type==="dot"){if(effect.status==="poison")trackStatusValue(enemy,"poison",(Number(enemy.poison)||0)+Math.max(1,Number(effect.stacks)||1),"Навык «"+skill.name+"»");else trackStatusValue(enemy,"bleed",(Number(enemy.bleed)||0)+Math.max(1,Number(effect.stacks)||1),"Навык «"+skill.name+"»");}}
    logCombatEvent(skill.name+" · нанесено "+dealt+" урона","#f1c47d");
   }
+  if(battle&&!trainingSession&&bossReactionEnabled(c)&&branchSkills(c).some(x=>x.id===skill.id))engine.recordBranchUse?.(c.id,c.branch);
   if(!battle)return true;if(c.run.playerHp<=0){endFromDamage();return true;}if(Number(target.slowTurns)>previousSkillSlow&&(String(effect.damage_type||skill.damage_type||"").toLowerCase()==="ice"||c.classId==="dragonkin"&&c.branch==="ice_dragon"))playSfx("freeze");processCombo(slotIndex);battle.busy=false;
   if((battle.enemies||[]).some(enemy=>enemy.hp<=0&&enemy.alive)){finishCurrentEnemy();if(!battle)return true;}
   save();render();return true;
