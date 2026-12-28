@@ -659,6 +659,12 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
   const priorDeckDialog=root.querySelector("dialog.tb-dkx-modal[open]");if(priorDeckDialog?.close){try{priorDeckDialog.close();}catch(_){}}
   const priorItemDialog=root.querySelector("dialog.tb-item-detail-overlay[open]");if(priorItemDialog?.close){try{priorItemDialog.close();}catch(_){}}
   root.innerHTML='<div class="tb-v2" data-screen="'+esc(screen)+'" data-profile-tab="'+esc(profileTab)+'">'+finalMarkup+'</div>';
+  // Legacy controls can remain focusable underneath the fixed RPG even before CSS loads.
+  if(screen==="characters"){
+   for(const old of document.querySelectorAll("body > main.app > header.top, body > main.app > #tbFlowWorkspace")){
+    if(!old.contains(root)&&!old.inert)old.inert=true;
+   }
+  }
   const mountedDeckDialog=root.querySelector("dialog.tb-dkx-modal");if(mountedDeckDialog){try{mountedDeckDialog.showModal();}catch(_){mountedDeckDialog.setAttribute("open","");}mountedDeckDialog.addEventListener("cancel",event=>{event.preventDefault();deckModalOpen=false;renderWithScrollSave();});}
   else if(screen!=="profile"||profileTab!=="skills")deckModalOpen=false;
   // Keep the genuine modal outside animated/scrolling profile panels. A
