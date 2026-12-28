@@ -148,3 +148,16 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"
  html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat #cardHand.new-hand-row>.v2-card .tb210-card-type{display:none!important}
  html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap.tb-reference-combat{--rear-bottom:242px}
 }
+
+/* The reference formation resets the enemy cell background. Reapply only the
+   existing, state-backed static poison/bleed treatments on the current cell.
+   No overlay, additional layer, transition, or change to target geometry. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .new-enemies-side>.new-enemy-item.tb-status-poison{
+ background-image:radial-gradient(ellipse at 50% 47%,#9ce86722 25%,#548e4164 48%,transparent 74%)!important;background-size:95% 80%!important;background-repeat:no-repeat!important;background-position:center 20%!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .new-enemies-side>.new-enemy-item.tb-status-bleed{
+ background-image:url('./assets/ui/visual210/combat/bleed-streaks.svg')!important;background-size:94% 70%!important;background-repeat:no-repeat!important;background-position:center 18%!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .new-enemies-side>.new-enemy-item.tb-status-poison.tb-status-bleed{
+ background-image:url('./assets/ui/visual210/combat/bleed-streaks.svg'),radial-gradient(ellipse at 50% 47%,#9ce86722 25%,#548e4164 48%,transparent 74%)!important;background-size:94% 70%,95% 80%!important;background-repeat:no-repeat!important;background-position:center 18%,center 20%!important;
+}

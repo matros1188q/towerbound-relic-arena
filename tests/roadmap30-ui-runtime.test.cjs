@@ -52,8 +52,17 @@ test('cloud recovery flags reflect real queued/active async even with dirty fals
 test('diagnostic clicks are trusted capture, never trigger the generic gameplay autosave',()=>{
  assert.match(ui,/dataset\.diagnosticAction\);\},true\);/);
  assert.match(ui,/event\.stopImmediatePropagation\(\);if\(event\.isTrusted===true\)handleDiagnosticAction/);
- const autosave=part(ui,' // Safety net for every in-game button',' root.addEventListener("click",event=>{\n  const target=');
- assert.match(autosave,/button\.hasAttribute\("data-diagnostic-action"\)\)return;\s*queueMicrotask\(/);
+ const capture=ui.match(/^ root\.addEventListener\("click",event=>\{const target=event\.target\?\.closest\?\.\("\[data-diagnostic-action\]"\).*?\},true\);$/m)?.[0];assert.ok(capture,'actual trusted capture listener');
+ const autosave=part(ui,' // Safety net for every in-game button',' async function handleShopAction(');
+ const handlers=[],jobs=[],actions=[];let saves=0;
+ const root={contains:x=>!!x,isConnected:true,addEventListener:(type,fn,capture)=>handlers.push({type,fn,capture})};
+ const ctx=vm.createContext({root,engine:{state:{}},queueMicrotask:fn=>jobs.push(fn),save:()=>saves++,handleDiagnosticAction:id=>actions.push(id)});
+ vm.runInContext(capture+'\n'+autosave,ctx);assert.equal(handlers.length,2);assert.equal(handlers[0].capture,true);
+ const click=(attribute,trusted)=>{let stopped=false,prevented=false;const button={dataset:{diagnosticAction:'report'},disabled:false,hasAttribute:k=>k===attribute,closest:s=>s==='[data-diagnostic-action]'&&attribute!=='data-diagnostic-action'?null:button};const event={target:button,isTrusted:trusted,preventDefault(){prevented=true},stopImmediatePropagation(){stopped=true}};handlers[0].fn(event);handlers[1].fn(event);return{stopped,prevented};};
+ assert.deepEqual(click('data-diagnostic-action',false),{stopped:true,prevented:true});assert.deepEqual(actions,[]);assert.equal(jobs.length,0);
+ assert.deepEqual(click('data-diagnostic-action',true),{stopped:true,prevented:true});assert.deepEqual(actions,['report']);assert.equal(jobs.length,0,'even direct safety net call excludes diagnostic');
+ assert.deepEqual(click('data-reforge-action',true),{stopped:false,prevented:false});assert.equal(jobs.length,0,'reforge has its own settlement');
+ assert.deepEqual(click('data-gameplay-action',true),{stopped:false,prevented:false});assert.equal(jobs.length,1);jobs.shift()();assert.equal(saves,1);
 });
 test('actual online pending remains true for scheduled publish, season write and claim until RPC settles',async()=>{
  const source=fs.readFileSync(path.join(root,'towerbound-online.js'),'utf8'),timers=new Map();let seq=0,resolveRPC;

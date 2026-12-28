@@ -54,7 +54,12 @@ for(const [id,data] of Object.entries(balance.classes.classes)){
 }
 assert.ok(ui.includes('[data-creation-gender]'),'delegated gender control is wired');
 assert.ok(ui.includes('data-hero-gender='));
-assert.ok(read('assassin-2d-rig.js').includes('heroGender==="female"'));
+const shim=read('assassin-2d-rig.js'),eligibility=shim.split('\n').find(line=>line.trimStart().startsWith('function eligible(img)'));assert.ok(eligibility);
+const eligible=vm.runInNewContext(eligibility+';eligible');
+const actor=(gender,rear=false)=>({dataset:{},closest:()=>({dataset:{heroGender:gender,heroClass:'assassin',heroRear:String(rear)}}),getAttribute:()=>''});
+assert.equal(eligible(actor('male')),true,'legacy shim still renders front male assassin');
+assert.equal(eligible(actor('female')),false,'female class rig exclusively owns female assassin');
+assert.equal(eligible(actor('male',true)),false,'rear artwork is not remounted by legacy shim');
 // The class rig now resolves gender via a local variable (and validates the
 // actual female profile/class/branch); the former literal property comparison
 // belongs only to the legacy assassin shim.

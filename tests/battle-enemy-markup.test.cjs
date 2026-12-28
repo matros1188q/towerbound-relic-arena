@@ -1,5 +1,11 @@
 const fs=require('fs'),assert=require('assert');
 const s=fs.readFileSync(require('path').join(__dirname,'..','rpg-rework-ui.js'),'utf8');
 assert(!/data-enemy-id="'\+esc\(key\./.test(s),'enemy markup must not use the out-of-scope variable "key" (battle fails to open)');
-assert(/data-enemy-id="'\+esc\(String\(target\./.test(s),'enemy id must come from the target');
+const markup=s.match(/data-enemy-id="'\+esc\(animationEnemyId\(target\)\.toLowerCase\(\)\.replace\(\/\[\^a-z0-9-\]\/g,""\)\)\+'" data-target="'\+targetIndex/);
+assert(markup,'actual render identity and hit target stay tied to the same target');
+const helper=s.slice(s.indexOf('function animationEnemyId('),s.indexOf('function enqueueCombatPose('));
+const vm=require('node:vm'),ctx=vm.createContext({bossProfile:()=>({id:'fallback-boss'})});vm.runInContext(helper,ctx);
+assert.equal(ctx.animationEnemyId({type:'normal',mobId:'ash-wolf',id:'unrelated',key:'other'}),'ash-wolf');
+assert.equal(ctx.animationEnemyId({type:'boss',mobId:'warden-20',id:'different'}),'warden-20');
+assert.equal(ctx.animationEnemyId({type:'boss',id:'unknown'}),'fallback-boss');
 console.log('battle enemy markup ok');

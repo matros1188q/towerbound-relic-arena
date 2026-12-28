@@ -30,5 +30,11 @@ schedule();const oldMain=h.pendingTimer,oldBackup=h.enemyQueueWatchdog;h.battle=
 h.battle.enemyQueueState={indices:[0,99,1],cursor:2};run('resumeEnemyTurnQueue(140)');invoke(h.pendingTimer);assert.equal(h.calls.at(-1).enemy,1);assert.equal(h.calls.at(-1).index,2);
 assert.match(src,/scheduleEnemyTurnQueue\(queue,0,queueToken,500\+pause\)/);
 assert.doesNotMatch(src,/if\(pause\)setTimeout/);
-assert.match(src,/function pauseForFocusLoss\(\)\{clearEnemyQueueWatchdog\(\)/);
+// Exercise the real currently registered focus lifecycle, not its source formatting.
+Object.assign(h,{stopAutoReplay(){h.focusCalls.push('stop-replay')},flushPendingCardAction(){h.focusCalls.push('flush-card')},engine:{state:{account:{settings:{}}}},save(){h.focusCalls.push('save')},render(){h.focusCalls.push('render')},live:()=>({name:'QA'}),focusCalls:[]});
+vm.runInContext(range(' function pauseForFocusLoss(', ' document.addEventListener("visibilitychange"'),h);
+h.battle.actor={type:'enemy'};h.battle.enemyQueueState={indices:[0,1],cursor:1};schedule(1);const focusMain=h.pendingTimer,focusWatch=h.enemyQueueWatchdog;
+run('pauseForFocusLoss()');assert.equal(h.battle.paused,true);assert.equal(h.battle.autoPausedForBlur,true);assert.equal(h.enemyQueueWatchdog,null);assert.equal(h.pendingTimer,null);assert.deepEqual(h.focusCalls,['stop-replay','flush-card','save','render']);
+run('resumeAfterFocusLoss()');assert.equal(h.battle.paused,false);const focusResumed=h.pendingTimer;invoke(focusMain,true);invoke(focusWatch,true);assert.equal(h.pendingTimer,focusResumed);invoke(focusResumed);assert.equal(h.calls.at(-1).enemy,1);
+assert.match(src,/window\.addEventListener\("blur",pauseForFocusLoss\)/);assert.match(src,/window\.addEventListener\("focus",resumeAfterFocusLoss\)/);
 console.log('Roadmap 3: single-owner callback, lost timer, blur+resume, stale battle identity, history cursor and foreground watchdog passed.');

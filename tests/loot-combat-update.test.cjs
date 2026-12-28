@@ -131,7 +131,9 @@ const ids=['assassin','duelist','destroyer','bishop','elemental','dragonkin','sh
 }
 {
  const uiSource=fs.readFileSync(path.join(__dirname,'../rpg-rework-ui.js'),'utf8');
- assert.ok(uiSource.includes('const selected=selectedItemId?visibleBag.find(item=>item.id===selectedItemId):null;'),'opening the backpack does not auto-select the first item');
+ const selectedSource=uiSource.match(/const selected=selectedItemId\?[^;]+;/)?.[0];assert.ok(selectedSource);
+ const vm=require('node:vm');const bagItem={id:'bag'},gearItem={id:'gear'};const ctx=vm.createContext({visibleBag:[bagItem],c:{gear:[gearItem]},selectedItemId:null});const selected=()=>vm.runInContext('(()=>{'+selectedSource+'return selected})()',ctx);
+ assert.equal(selected(),null,'no automatic first item on open');ctx.selectedItemId='bag';assert.equal(selected(),bagItem);ctx.selectedItemId='gear';assert.equal(selected(),gearItem);ctx.selectedItemId='gone';assert.equal(selected(),null);
  assert.ok(uiSource.includes('invDetailOpen=!!selectedItemId;'),'tapping an item explicitly opens its description modal');
  assert.ok(uiSource.includes('class="tb-item-detail-close" data-item-select=""'),'the modal close control clears the current item selection');
  assert.equal((uiSource.match(/if\(engine\.normalizeCraftMaterialStacks\?\.\(\)\)save\(\);/g)||[]).length,3,'all local and cloud hydration paths persist inventory normalization when stacks change');
@@ -143,7 +145,7 @@ const ids=['assassin','duelist','destroyer','bishop','elemental','dragonkin','sh
  assert.match(ui,/data-card-play/,'battle UI renders and routes cards from the hand');
  assert.match(ui,/CARD_DATABASE[\s\S]*function drawCards\(amount\)[\s\S]*function playCard\(cardIndex\)/,'battle UI uses a draw pile, hand, discard pile and energy-costed card actions');
  assert.match(ui,/engine\.restoreResource\(c\.id,profile\.resourceGain\)/,'basic attack restores resource on a successful hit');
- assert.match(ui,/function useUltimate\(\)[\s\S]*?for\(const enemy of list\)\{for\(let hit=0;hit<3&&enemy\.hp>0&&c\.run\.playerHp>0;hit\+\+\)\{const result=applyTargetDamage\(enemy,[\s\S]*?ultimate\.damage_type\|\|"physical",\{ultimate:true\}\);total\+=result\.dealt;if\(!battle\|\|c\.run\.playerHp<=0\)return true;/,"single-target ultimate resolves three capped hits and stops when the player dies or the battle ends");
+ assert.match(ui,/function useUltimate\(\)[\s\S]*?for\(const enemy of list\)\{for\(let hit=0;hit<3&&enemy\.hp>0&&c\.run\.playerHp>0;hit\+\+\)\{const result=applyTargetDamage\(enemy,[\s\S]*?ultimate\.damage_type\|\|"physical",\{ultimate:true\}\);total\+=result\.dealt;visualOutcome\.damage\+=Math\.max\(0,Number\(result\.dealt\)\|\|0\);if\(!battle\|\|c\.run\.playerHp<=0\)return true;/,"single-target ultimate resolves three capped hits and stops when the player dies or the battle ends");
  assert.match(ui,/engine\.capBossDamage\(target,damage,used,options\.ultimate\?"ultimate":undefined\)/,'direct, ordinary and ultimate boss hits use their separate per-hit caps');
  assert.match(ui,/data-action="equip-best"/,'inventory exposes equip best');
  assert.match(ui,/data-action="salvage-gray"/,'inventory exposes bulk gray salvage');
