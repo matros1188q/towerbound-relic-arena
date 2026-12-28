@@ -232,7 +232,7 @@ async function journey(type,name,viewport,url,lite=false){
      signUp:async({email,password})=>{window.__tbLastAuth={email,password};const session={user:{id:'qa-user',email}};localStorage.setItem('__tb_qa_auth_session',JSON.stringify(session));if(listener)listener('SIGNED_IN',session);return{data:{session},error:null};},
      signOut:async()=>{localStorage.removeItem('__tb_qa_auth_session');if(listener)listener('SIGNED_OUT',null);return{error:null};}},
      from:()=>{const query={select(){return this;},eq(){return this;},neq(){return this;},gte(){return this;},lte(){return this;},gt(){return this;},order(){return this;},limit:async()=>({data:[],error:null}),maybeSingle:async()=>({data:null,error:null}),upsert:async()=>({data:null,error:null})};return query;},
-     rpc:async (name,args)=>name.startsWith("tb_hero_guild_")&&(!args?.p_character_id||args.p_character_id!==window.TowerboundRework?.state?.activeCharacterId)?{error:{message:"GUILD_HERO_SYNC"}}:({data:window.__socialNotices?.[name]||{revision:1},error:null})};
+     rpc:async (name,args)=>name==="tb_season_modifier_status"?{data:{seasonId:Math.floor(Date.now()/2592000000),selectedChoice:null,serverNow:new Date().toISOString(),source:"closed_season_poll"},error:null}:name.startsWith("tb_hero_guild_")&&(!args?.p_character_id||args.p_character_id!==window.TowerboundRework?.state?.activeCharacterId)?{error:{message:"GUILD_HERO_SYNC"}}:({data:window.__socialNotices?.[name]||{revision:1},error:null})};
    }};
    Object.freeze(qaAdapter);
    Object.defineProperty(window,'supabase',{configurable:false,enumerable:true,writable:false,value:qaAdapter});

@@ -1,0 +1,20 @@
+/* Compact nested utility: scoped to its own modal and entry button only. */
+.tb-inventory-undo-dialog,.tb-inventory-undo-wait{
+ position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(560px,calc(100vw - 24px));max-width:calc(100vw - 24px);
+ height:max-content;max-height:calc(100dvh - 28px);overflow:auto;overscroll-behavior:contain;color:#f4dfb7;
+ background:linear-gradient(155deg,#30201a,#14131b 68%,#241612);border:1px solid #aa804c;border-radius:12px;
+ padding:15px;box-shadow:0 12px 50px #000b;font:500 14px/1.45 system-ui,sans-serif;z-index:2147483645
+}
+.tb-inventory-undo-dialog::backdrop,.tb-inventory-undo-wait::backdrop{background:rgba(6,5,9,.78)}
+.tb-inventory-undo-dialog>header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tb-inventory-undo-dialog h3{margin:0;color:#e8c588;font:700 19px/1.2 Georgia,serif;text-transform:uppercase}
+.tb-inventory-undo-dialog p{margin:10px 0;color:#dfcdb1}
+.tb-inventory-undo-dialog section{display:grid;gap:8px}
+.tb-inventory-undo-dialog article{display:grid;gap:6px;padding:10px;background:#1a1718;border:1px solid #7e6043;border-radius:7px;min-width:0;overflow-wrap:anywhere}
+.tb-inventory-undo-dialog article small{color:#c6b59b}
+.tb-inventory-undo-dialog button{min-height:44px;background:linear-gradient(#54371f,#251914);border:1px solid #a87b41;border-radius:6px;color:#ffe4ac;font:700 13px/1.2 system-ui,sans-serif;padding:8px}
+.tb-inventory-undo-dialog button:disabled{opacity:.55}
+.tb-inventory-undo-dialog [data-inventory-undo-close]{width:44px;font-size:23px}
+.tb-inventory-undo-dialog [data-inventory-undo-refresh]{width:100%;margin-top:12px}
+.tb-inventory-undo-wait{text-align:center}
+.tb-inventory-undo-dialog [data-inventory-undo-status]{color:#e8bb7e;white-space:normal;overflow-wrap:anywhere}

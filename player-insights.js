@@ -49,6 +49,7 @@
  // Historical entries refer to verified released work, not simulated balance changes.
  // Future releases append immutable IDs and narrowly scoped class/branch/card/gear facts.
  const registry=Object.freeze([
+  {id:'1875-inventory-undo',release:1875,title:'Отмена ручного разбора',body:'В журнале вещей можно вернуть предмет, разобранный через облако не более 10 минут назад, если полученные материалы ещё доступны.',scope:{anyGear:true}},
   {id:'1874-guild-season',release:1874,title:'Лига гильдий и выбор сезона',body:'В Общении доступна недельная лига с подтверждёнными результатами турнира и голосование за модификатор следующего сезона.',scope:{all:true}},
   {id:'1873-player-insights',release:1873,title:'Статистика карт и отчёты',body:'В Колоде добавлена личная статистика фактически сыгранных карт и завершённых ручных боёв; из настроек можно отправить отчёт об ошибке с подтверждением.',scope:{all:true}},
   {id:'1872-refuge',release:1872,title:'Личное убежище',body:'Общее место аккаунта для героев, фамильяров и трофеев. Украшения открываются за достижения.',scope:{all:true}},
