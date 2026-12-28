@@ -58,15 +58,7 @@ html body #tbRpg#tbRpg .tb-perspective-pve .tb-cine-target-info{position:absolut
 @keyframes tbCineLoot{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.tb-cine-fx:not(.tb-cine-static),.tb-perspective-pve .tb-cine-drawn,.tb-cine-victory .tb-victory-loot li{animation:none!important}.tb-cine-fx:not(.tb-cine-static){display:none!important}.tb-perspective-pve.tb-cine-zoom>.tb-arena-bg-layer{animation:none!important}}
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap.tb-perspective-pve .new-enemy-item::after{top:var(--cine-shadow-top,auto)!important;bottom:auto!important;left:50%!important;right:auto!important;width:var(--cine-shadow-width,40%)!important;transform:translateX(-50%)!important;height:12px!important;background:radial-gradient(ellipse,#000b,transparent 71%)!important;pointer-events:none!important}
-.tb-cine-atmosphere{position:absolute!important;inset:0!important;z-index:1!important;pointer-events:none!important;opacity:.38!important;background:radial-gradient(ellipse at 18% 72%,#cbdddb30,transparent 37%),radial-gradient(ellipse at 78% 59%,#cbdddb22,transparent 30%)}
-.tb-perspective-pve[data-cine-weather="frost"] .tb-cine-atmosphere{background:radial-gradient(circle at 16% 20%,#cde9ff 1px,transparent 2px),radial-gradient(circle at 74% 44%,#d1ebfd 1px,transparent 2px),radial-gradient(circle at 39% 66%,#dfedf8 1.5px,transparent 2px)}
-.tb-perspective-pve[data-cine-weather="ember"] .tb-cine-atmosphere{background:radial-gradient(circle at 24% 26%,#ffb96a 1.5px,transparent 2px),radial-gradient(circle at 82% 55%,#e99750 1px,transparent 2px),radial-gradient(circle at 42% 70%,#ffe4a0 1px,transparent 2px)}
-.tb-perspective-pve[data-cine-weather="dust"] .tb-cine-atmosphere{background:radial-gradient(circle at 18% 20%,#d7c5a2 1.2px,transparent 2px),radial-gradient(circle at 59% 55%,#c1aa89 1px,transparent 2px),radial-gradient(circle at 75% 72%,#ece1c7 1px,transparent 2px)}
-.tb-perspective-pve[data-cine-weather="violet"] .tb-cine-atmosphere{background:radial-gradient(ellipse at 40% 75%,#a58bdf33,transparent 40%)}
-@media(prefers-reduced-motion:no-preference){.tb-cine-atmosphere{animation:tbCineAir 8s linear infinite alternate!important}}
-@keyframes tbCineAir{0%{transform:translateY(-3%);opacity:.2}100%{transform:translateY(3%);opacity:.5}}
 html body #tbRpg#tbRpg .tb-perspective-pve .tb-cine-target-info{width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;top:15px!important;right:-7px!important}
-.tb-perspective-pve[data-cine-lowfx="true"] .tb-cine-atmosphere{animation:none!important;opacity:.25!important}
 .tb-perspective-pve .new-enemy-item[data-cine-wound="wounded"]>.tb-foe-mesh{opacity:.97!important}
 .tb-perspective-pve .new-enemy-item[data-cine-wound="critical"]>.tb-foe-mesh{opacity:.9!important}
 .tb-perspective-pve .new-enemy-item[data-cine-status~="poison"]>.tb-foe-mesh{filter:drop-shadow(0 5px 5px #0009) drop-shadow(0 0 5px #6bad43)!important}
@@ -284,3 +276,96 @@ html body #tbRpg#tbRpg .tb-perspective-pve img.tb-transform-concealed{opacity:0!
 .tb-cine-critical[data-cine-impact]{animation-name:tbCineReceiptCritical}
 @keyframes tbCineReceiptCritical{0%,12%{opacity:1;transform:translate(-50%,-50%) scale(.95) rotate(0)}49%{opacity:.8;transform:translate(-50%,-51%) scale(1.13) rotate(4deg)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.45) rotate(8deg)}}
 @media(prefers-reduced-motion:reduce){.tb-cine-contact-flash,.tb-cine-contact-spark{display:none!important;animation:none!important}}
+
+/* Confine weather to the existing battle field. Two tiled planes, one reusable light. */
+.tb-perspective-pve[data-cine-weather="rain"]>.tb-arena-bg-layer:after{background:linear-gradient(174deg,#142c4d55,transparent 50%,#5993b22e)!important}
+.tb-perspective-pve[data-cine-weather="tide"]>.tb-arena-bg-layer:after{background:linear-gradient(155deg,#298ba23d,transparent 48%,#09415948)!important}
+.tb-cine-atmosphere{
+ position:absolute!important;inset:0!important;z-index:1!important;pointer-events:none!important;
+ display:block;overflow:hidden;contain:strict;isolation:isolate;
+ --grain:#eadab8;--drift:tbAirRise;--period:15s;--near:.4;--far:.19;
+ background:radial-gradient(ellipse 78% 25% at 50% 105%,#08051255,transparent);
+}
+.tb-cine-atmosphere *{pointer-events:none!important}
+.tb-cine-atmosphere:before,.tb-cine-atmosphere:after{
+ content:"";display:block;position:absolute;inset:0 -18px -148px;
+ background:
+ radial-gradient(circle at 9% 62%,var(--grain) .6px,transparent 1.6px),
+ radial-gradient(circle at 36% 13%,var(--grain) .45px,transparent 1.3px),
+ radial-gradient(circle at 84% 82%,var(--grain) .75px,transparent 1.8px),
+ radial-gradient(circle at 59% 49%,var(--grain) .35px,transparent 1.1px);
+ background-size:183px 146px;
+ opacity:var(--near);
+}
+.tb-cine-atmosphere:after{background-position:71px 43px;opacity:var(--far)}
+[data-cine-weather="ember"] .tb-cine-atmosphere{
+ --grain:#ffbc62;--period:3.6s;--near:.79;--far:.48;
+ background:radial-gradient(ellipse 75% 26% at 22% 108%,#fa591e64,transparent),radial-gradient(ellipse 43% 23% at 98% 92%,#e6402133,transparent);
+}
+[data-cine-weather="ember"] .tb-cine-atmosphere:before{
+ background-image:radial-gradient(ellipse 1.15px 2.2px at 22% 36%,#fff4b6,transparent),
+ radial-gradient(circle at 22% 36%,#ff761060,transparent 5px),
+ radial-gradient(ellipse 1px 2px at 62% 80%,#ffad58,transparent),
+ radial-gradient(circle at 82% 54%,#ffad76 .6px,transparent 2px);
+}
+[data-cine-weather="frost"] .tb-cine-atmosphere{
+ --grain:#e5f7ff;--period:5.4s;--drift:tbAirFall;--near:.8;--far:.48;
+ background:linear-gradient(0deg,#9fc9ee29,transparent 29%);
+}
+[data-cine-weather="rain"] .tb-cine-atmosphere{
+ --drift:tbAirRain;--period:.72s;--near:.48;--far:.29;
+ background:linear-gradient(165deg,#88addf26,transparent 54%);
+}
+[data-cine-weather="frost"] .tb-cine-atmosphere:before,
+[data-cine-weather="frost"] .tb-cine-atmosphere:after{inset:-148px -18px 0}
+[data-cine-weather="rain"] .tb-cine-atmosphere:before,
+[data-cine-weather="rain"] .tb-cine-atmosphere:after{
+ inset:-148px -70px 0;
+ background-image:radial-gradient(ellipse .85px 11px at 17% 23%,#d8f1ff,transparent),
+ radial-gradient(ellipse .8px 7px at 55% 60%,#bbe5ff,transparent),
+ radial-gradient(ellipse .7px 10px at 84% 89%,#b2ddff,transparent);
+ background-size:104px 146px;
+}
+[data-cine-weather="mist"] .tb-cine-atmosphere{--grain:#fde298;--period:12s;--near:.66;--far:.47}
+[data-cine-weather="mist"] .tb-cine-atmosphere:after,
+[data-cine-weather="violet"] .tb-cine-atmosphere:after{
+ inset:40% -23% -12%;background:radial-gradient(ellipse 42% 24% at 25% 74%,var(--air-edge),transparent),radial-gradient(ellipse 51% 19% at 73% 62%,var(--air-edge),transparent);
+ opacity:.21;--drift:tbAirBank;--period:6s;
+}
+[data-cine-weather="violet"] .tb-cine-atmosphere{
+ --grain:#dfbcff;--period:8s;--near:.79;
+ background:radial-gradient(ellipse 38% 74% at 94% 2%,#9654ea30,transparent);
+}
+[data-cine-weather="tide"] .tb-cine-atmosphere{--grain:#a3fbff;--period:7s;--near:.55}
+[data-cine-weather="tide"] .tb-cine-atmosphere:after{
+ inset:-5% -22%;--drift:tbAirBank;--period:3.9s;opacity:.22;
+ background:linear-gradient(116deg,transparent 17%,#85edee8c 22%,transparent 25%,#a4fbff66 29%,transparent 34%,transparent 64%,#95eaff77 72%,transparent 76%);
+}
+.tb-cine-atmosphere[data-pressure="boss"]{box-shadow:inset 0 0 30px -12px var(--air-edge)}
+.tb-cine-atmosphere[data-pressure="high"]{box-shadow:inset 0 0 34px -8px #b83256b0}
+.tb-cine-reflection{
+ display:block;position:absolute;inset:0;opacity:0;transform-origin:50% 76%;
+ background:radial-gradient(ellipse 70% 24% at 50% 84%,var(--air-tint),transparent 85%),
+ radial-gradient(ellipse 20% 52% at 4% 68%,var(--air-tint),transparent);
+}
+.tb-cine-reflection[data-kind="critical"]{
+ background:radial-gradient(ellipse 58% 12% at 64% 72%,var(--air-tint),transparent),linear-gradient(170deg,transparent 46%,var(--air-tint) 49%,transparent 51%);
+}
+.tb-cine-reflection[data-kind="gate"]{
+ transform-origin:62% 62%;
+ background:radial-gradient(ellipse 53% 85% at 62% 52%,transparent 42%,#090510b0 96%),
+ linear-gradient(98deg,transparent 29%,var(--air-tint) 32%,transparent 38%,transparent 77%,var(--air-tint) 84%,transparent 87%);
+}
+@media(prefers-reduced-motion:no-preference){
+ .tb-cine-atmosphere:before,.tb-cine-atmosphere:after{
+  animation:var(--drift) var(--period) linear var(--air-delay,0ms) infinite;
+ }
+ .tb-cine-atmosphere:after{animation-duration:calc(var(--period) * 1.61)}
+}
+@keyframes tbAirRise{0%{transform:translate(0,0)}50%{transform:translate(11px,-73px)}100%{transform:translate(0,-146px)}}
+@keyframes tbAirFall{0%{transform:translate(0,0)}50%{transform:translate(-14px,73px)}100%{transform:translate(0,146px)}}
+@keyframes tbAirRain{from{transform:skewX(-9deg) translateY(0)}to{transform:skewX(-9deg) translateY(146px)}}
+@keyframes tbAirBank{0%,100%{transform:translateX(-7%);opacity:.12}50%{transform:translateX(7%);opacity:.24}}
+.tb-perspective-pve[data-cine-lowfx="true"] .tb-cine-atmosphere,
+body:is(.tbp-low-effects,.tbv2199-low) .tb-cine-atmosphere{display:none!important}
+@media(prefers-reduced-motion:reduce){.tb-cine-atmosphere{display:none!important}}
