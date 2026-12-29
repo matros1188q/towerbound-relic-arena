@@ -1,0 +1,30 @@
+{
+  "hearth.js": [
+    {
+      "old": "ids.map(title).join(', ')+'</p>').join('')+'</details></details>';",
+      "new": "ids.map(id=>id===10?'Растение':title(id)).join(', ')+'</p>').join('')+'</details></details>';"
+    },
+    {
+      "old": "const title=i=>i<100?names[i%20]:labels[Math.floor(i/20)-5][i%20];",
+      "new": "const plantTitles={50:'Колокольчики',70:'Алые лилии',90:'Лунные цветы'};\nconst title=i=>i<100?(plantTitles[i]||names[i%20]):labels[Math.floor(i/20)-5][i%20];"
+    },
+    {
+      "old": "const label=title(id),plant=id<100&&id%20===10&&label==='Папоротник';",
+      "new": "const label=title(id),plant=id<100&&id%20===10;\n     const plantLabel=id===50?'Ко&shy;ло&shy;коль&shy;чи&shy;ки':id===70||id===90?label:'Па&shy;по&shy;рот&shy;ник';"
+    },
+    {
+      "old": "hyphens:manual!important\">Па&shy;по&shy;рот&shy;ник</span>':label)",
+      "new": "hyphens:manual!important\">'+plantLabel+'</span>':label)"
+    }
+  ],
+  "hearth-dialogue.js": [
+    {
+      "old": "Папоротнику повезло: здесь о нём умеют заботиться.",
+      "new": "Растению повезло: здесь о нём умеют заботиться."
+    },
+    {
+      "old": "Не забыли полить папоротник?','Если забыли, исправимся. Он терпеливее нас.",
+      "new": "Не забыли полить растение?','Если забыли, исправимся. Оно терпеливее нас."
+    }
+  ]
+}
