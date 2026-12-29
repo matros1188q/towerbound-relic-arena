@@ -11,10 +11,10 @@
  // All approved images are 576 x 768; landmarks are independently calibrated.
  // [x, y, rx, ry, tilt radians, inner half aperture] in authored pixels.
  const PROFILES=Object.freeze({
-  smirk:{eyes:[[264,195,29,17,.18,6.3],[329,218,23,16,.27,6.8]],mouth:[296,256,37,30,.20,5.4],torso:[322,532,216,192],secondary:[323,551,164,122],shoulders:[239,398,198,90]},
-  laugh:{eyes:[[256,192,29,17,.20,6.8],[321,214,25,17,.31,7.2]],mouth:[288,257,43,34,.31,13],torso:[310,526,217,190],secondary:[314,550,166,123],shoulders:[228,403,199,86],laugh:true},
-  annoyed:{eyes:[[285,223,27,18,.16,7.4],[350,226,25,17,-.28,7.0]],mouth:[312,291,28,29,.09,5.9],torso:[348,531,213,192],secondary:[348,546,165,120],shoulders:[251,415,198,78]},
-  flirt:{eyes:[[288,157,26,15,.20,5.7],[347,168,22,15,.27,5.8]],mouth:[325,210,29,29,.13,5.3],torso:[275,489,173,175],secondary:[267,498,109,110],shoulders:[275,364,158,88]}
+  smirk:{eyes:[[264,195,29,17,.18,6.3],[329,218,23,16,.27,6.8]],mouth:[296,256,37,30,.20,5.4],jaw:[300,286,33,20,.20,0],cheek:[296,261,53,18,.20,0],torso:[322,532,216,192],secondary:[323,551,164,122],shoulders:[239,398,198,90],cape:[[68,655,68,105]],hair:[[54,435,48,88]]},
+  laugh:{eyes:[[256,192,29,17,.20,6.8],[321,214,25,17,.31,7.2]],mouth:[288,257,43,34,.31,13],jaw:[291,294,35,20,.31,0],cheek:[288,263,58,18,.31,0],torso:[310,526,217,190],secondary:[314,550,166,123],shoulders:[228,403,199,86],cape:[[68,655,68,105]],hair:[[54,435,48,88]],laugh:true},
+  annoyed:{eyes:[[285,223,27,18,.16,7.4],[350,226,25,17,-.28,7.0]],mouth:[312,291,28,29,.09,5.9],jaw:[314,315,31,20,.09,0],cheek:[312,293,46,16,.09,0],torso:[348,531,213,192],secondary:[348,546,165,120],shoulders:[251,415,198,78],cape:[[72,641,70,111]],hair:[[73,435,62,92],[479,456,45,77]]},
+  flirt:{eyes:[[288,157,26,15,.20,5.7],[347,168,22,15,.27,5.8]],mouth:[325,210,29,29,.13,5.3],jaw:[326,244,28,20,.13,0],cheek:[325,215,46,16,.13,0],torso:[275,489,173,175],secondary:[267,498,109,110],shoulders:[275,364,158,88],cape:[[100,659,74,103],[497,633,63,118]],hair:[[76,450,54,94],[487,443,47,83]]}
  });
  const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
  const TAU=Math.PI*2;
@@ -22,12 +22,13 @@
   const m=String(src||'').split(/[?#]/)[0].match(/(?:^|\/)assets\/lira\/(smirk|laugh|annoyed|flirt)\.jpg$/);
   return m?.[1]||null;
  }
- function idleMotion(ms){
-  const slow=ms/1000,phase=TAU*(slow/4.55+.023*Math.sin(slow*.39));
-  const breath=.5-.5*Math.cos(phase);
-  // Delayed, damped secondary response follows the torso rather than moving
-  // in a separate rhythmic loop. Tiny irregularity keeps the cycle alive.
-  const lag=.5-.5*Math.cos(phase-.39);
+ function idleMotion(ms,phaseOverride){
+  const slow=ms/1000,phase=Number.isFinite(phaseOverride)?phaseOverride:slow/4.55+.023*Math.sin(slow*.39);
+  // A quiet breath has a shorter inspiration, longer expiration, and a
+  // brief rest at the bottom. Each join has continuous zero velocity.
+  const cycle=p=>{const t=((p%1)+1)%1;return t<.40?.5-.5*Math.cos(Math.PI*t/.40):t<.94?.5+.5*Math.cos(Math.PI*(t-.40)/.54):0;};
+  const breath=cycle(phase);
+  const lag=cycle(phase-.39/TAU);
   return {breath,sway:(lag-breath)*1.15+.19*lag};
  }
  // Secondary garment motion obeys a damped spring coupled to the rib cage.
@@ -45,9 +46,10 @@
  }
  function blinkAmount(ms){
   if(ms<0||ms>=210)return 0;
-  if(ms<88){const t=ms/88;return t*t*(3-2*t);}
-  if(ms<108)return 1;
-  const t=(ms-108)/102;return 1-t*t*(3-2*t);
+  // The closing reflex is quick; opening is slower and controlled.
+  if(ms<65){const t=ms/65;return t*t*(3-2*t);}
+  if(ms<87)return 1;
+  const t=(ms-87)/123;return 1-t*t*(3-2*t);
  }
  function soft(x,y,rx,ry){
   const d=(x/rx)**2+(y/ry)**2;
@@ -62,22 +64,33 @@
   return {...b,kind,out:new Uint8ClampedArray(b.w*b.h*4)};
  }
  function bodyPatch(profile,width,height,sx,sy){
-  const fields=[profile.torso,profile.secondary,profile.shoulders].map(([x,y,rx,ry])=>[x*sx,y*sy,rx*sx,ry*sy]);
+  const fields=[profile.torso,profile.secondary,profile.shoulders,...profile.cape,...profile.hair].map(([x,y,rx,ry])=>[x*sx,y*sy,rx*sx,ry*sy]);
   const x0=Math.min(...fields.map(f=>f[0]-f[2])),y0=Math.min(...fields.map(f=>f[1]-f[3]));
   const x1=Math.max(...fields.map(f=>f[0]+f[2])),y1=Math.max(...fields.map(f=>f[1]+f[3]));
   const p=patch('body',bounds((x0+x1)/2,(y0+y1)/2,(x1-x0)/2,(y1-y0)/2,width,height));
   const n=p.w*p.h;
-  p.dx=new Float32Array(n);p.dy=new Float32Array(n);p.sx=new Float32Array(n);p.sy=new Float32Array(n);
-  const [a,b,c]=fields;
+  p.dx=new Float32Array(n);p.dy=new Float32Array(n);p.sx=new Float32Array(n);p.sy=new Float32Array(n);p.cx=new Float32Array(n);p.cy=new Float32Array(n);p.clothDx=new Float32Array(n);p.clothDy=new Float32Array(n);p.hairDx=new Float32Array(n);p.hairDy=new Float32Array(n);
+  const [a,b,c]=fields,cloths=fields.slice(3,3+profile.cape.length),hairs=fields.slice(3+profile.cape.length);
   for(let j=0,i=0;j<p.h;j++)for(let k=0;k<p.w;k++,i++){
    const x=p.x+k,y=p.y+j,A=soft(x-a[0],y-a[1],a[2],a[3]),B=soft(x-b[0],y-b[1],b[2],b[3]),C=soft(x-c[0],y-c[1],c[2],c[3]);
    // Inhalation raises the rib cage and shoulders, with mild outward expansion.
    // The fitted garment follows that motion with secondary inertia; neckline,
    // armor detail and silhouette all warp through continuous falloff.
-   p.dx[i]=(x-a[0])*.047*A+(x-b[0])*.018*B+(x-c[0])*.025*C;
-   p.dy[i]=-(13.0*A+2.4*B+7.0*C)*sy;
+   p.dx[i]=(x-a[0])*.047*A+(x-b[0])*.018*B;
+   p.dy[i]=-(13.0*A+2.4*B)*sy;
+   p.cx[i]=(x-c[0])*.025*C;p.cy[i]=-7.0*sy*C;
    p.sx[i]=(x-b[0])*.012*B;
    p.sy[i]=-4.6*sy*B;
+   // Separate cape folds carry the garment spring outside the rib-cage field.
+   // The edge attenuation keeps every cropped silhouette boundary fixed.
+   const rim=clamp(x/(12*sx))*clamp((width-1-x)/(12*sx))*clamp((height-1-y)/(12*sy));
+   for(const f of cloths){const F=soft(x-f[0],y-f[1],f[2],f[3])*rim;
+    p.clothDx[i]+=2.8*sx*(f[0]<width/2?-1:1)*F;p.clothDy[i]+=5.2*sy*F;
+   }
+   // Only the lower loose locks: no head, hairline, eye or mouth movement.
+   for(const f of hairs){const H=soft(x-f[0],y-f[1],f[2],f[3])*rim;
+    p.hairDx[i]+=3.4*sx*(f[0]<width/2?-1:1)*H;p.hairDy[i]+=-2.3*sy*H;
+   }
   }
   return p;
  }
@@ -96,7 +109,7 @@
  function makeRig(mood,width,height,base){
   const profile=PROFILES[mood];if(!profile||!width||!height||!base||base.length!==width*height*4)return null;
   const sx=width/576,sy=height/768;
-  return {width,height,base,patches:[bodyPatch(profile,width,height,sx,sy),...profile.eyes.map(e=>facePatch('eye',e,width,height,sx,sy)),facePatch('mouth',profile.mouth,width,height,sx,sy,!!profile.laugh)]};
+  return {width,height,base,patches:[bodyPatch(profile,width,height,sx,sy),...profile.eyes.map(e=>facePatch('eye',e,width,height,sx,sy)),facePatch('mouth',profile.mouth,width,height,sx,sy,!!profile.laugh)],jaw:facePatch('jaw',profile.jaw,width,height,sx,sy),cheek:facePatch('cheek',profile.cheek,width,height,sx,sy)};
  }
  // Piecewise linear inverse mapping: preserves the surrounding skin and
  // does not create a seam at the outer patch boundary.
@@ -120,22 +133,31 @@
  }
  function renderPatch(p,rig,motion){
   const dest=p.out,breath=clamp(motion.breath||0),sway=clamp(motion.sway||0,-1,1),blink=clamp(motion.blink||0),mouth=clamp(motion.mouth||0),spread=clamp(motion.spread||0,-1,1);
-  const speaking=!!motion.speaking||mouth>.015;
+  const speaking=!!motion.speaking||mouth>.015,gaze=clamp(motion.gaze||0,-1,1),shoulder=clamp(motion.shoulder??breath),hair=clamp(motion.hair||0,-1,1),jaw=clamp(motion.jaw||0),cheek=clamp(motion.cheek||0,-1,1);
   for(let j=0,i=0;j<p.h;j++)for(let k=0;k<p.w;k++,i++){
    const x=p.x+k,y=p.y+j;let dx=0,dy=0,cavity=0;
    if(p.kind==='body'){
-    dx=-(p.dx[i]*breath+p.sx[i]*sway);
-    dy=-(p.dy[i]*breath+p.sy[i]*sway);
+    dx=-(p.dx[i]*breath+p.sx[i]*sway+p.cx[i]*shoulder+p.clothDx[i]*sway+p.hairDx[i]*hair);
+    dy=-(p.dy[i]*breath+p.sy[i]*sway+p.cy[i]*shoulder+p.clothDy[i]*sway+p.hairDy[i]*hair);
    }else{
     const X=p.localX[i],Y=p.localY[i];
     if(Math.abs(X)<p.rx&&Math.abs(Y)<p.ry){
      const edge=(1-(X/p.rx)**2)**2;
      let Y2=Y,X2=X;
+     if(p.kind==='cheek'&&cheek){const C=soft(Math.abs(X)-p.rx*.62,Y,p.rx*.38,p.ry);X2=X-Math.sign(X)*2.8*(rig.width/576)*cheek*C;}
+     if(p.kind==='jaw'&&jaw){Y2=Y-2.6*(rig.height/768)*jaw*soft(X,Y,p.rx,p.ry);}
+     if(p.kind==='eye'&&gaze){X2=X-2.8*(rig.width/576)*gaze*(1-blink)*soft(X,Y,p.rx*.58,p.inner*.95);}
      if(p.kind==='eye'&&blink>0){
       // Real eyelids converge: the actual painted eye opening compresses
       // while nearby cheek and brow pixels follow the outer fixed boundary.
       const t=clamp((1-Math.abs(X)/p.rx)/.47),lid=t*t*(3-2*t);
-      Y2=mapAxis(Y,p.inner,p.ry,p.inner*(1-.94*blink*lid));
+      // The upper eyelid travels farther than the lower one. Shift the
+      // closed seam downward while keeping the outer eye field fixed.
+      const closing=blink*lid,dest=clamp(p.inner*(1-.94*closing),.15,p.ry-.15),offset=.34*p.inner*closing;
+      const upper=offset-dest,lower=offset+dest;
+      if(Y<upper)Y2=-p.ry+(Y+p.ry)*(p.ry-p.inner)/(upper+p.ry);
+      else if(Y>lower)Y2=p.inner+(Y-lower)*(p.ry-p.inner)/(p.ry-lower);
+      else Y2=-p.inner+(Y-upper)*p.inner/dest;
      }else if(p.kind==='mouth'&&speaking){
       const around=(1-(Y/p.ry)**2)**2;
       X2=X-X*.25*spread*edge*around;
@@ -171,17 +193,29 @@
  // source portraits still provide the closed/idle fallback and all layout.
  const ATLAS_COLS='XABCDEFGHI',ATLAS_W=96,ATLAS_H=76;
  const ATLAS_POS=Object.freeze({smirk:[0,248,216],laugh:[1,238,220],annoyed:[2,266,250],flirt:[3,275,171]});
- let atlas=null,atlasPending=null;
+ let atlas=null,previewAtlas=null,atlasPending=null,fullPending=null,previewPending=null,transitions=null,transitionsRequested=false;
+ const TRANSITIONS=[..."CDEFGHI"].map(k=>"B"+k).concat(["DG","GI","CG","CH","HI","DH","EG","EH"]);
+ function loadTransitions(){if(transitionsRequested||typeof w.Image!=="function")return;transitionsRequested=true;const i=new w.Image();i.onload=()=>{if(i.naturalWidth===ATLAS_W*TRANSITIONS.length&&i.naturalHeight===ATLAS_H*4)transitions=i;};i.onerror=()=>{transitionsRequested=false;};i.src="./assets/lira/mouth-transitions-v2.webp?v=1";}
+ function startFull(){
+  if(atlas)return Promise.resolve(true);if(fullPending)return fullPending;
+  fullPending=new Promise(resolve=>{const i=new w.Image();i.onload=()=>{if(i.naturalWidth===ATLAS_W*ATLAS_COLS.length&&i.naturalHeight===ATLAS_H*4){atlas=i;if(current&&!disabled(current))loadTransitions();resolve(true);}else resolve(false);};i.onerror=()=>resolve(false);i.src='./assets/lira/mouth-rig-v2.webp?v=1';}).finally(()=>fullPending=null);return fullPending;
+ }
+ function startPreview(){
+  if(previewAtlas)return Promise.resolve(true);if(previewPending)return previewPending;
+  previewPending=new Promise(resolve=>{const i=new w.Image();i.fetchPriority='high';i.onload=()=>{if(i.naturalWidth===ATLAS_W*ATLAS_COLS.length/2&&i.naturalHeight===ATLAS_H*2){previewAtlas=i;resolve(true);}else resolve(false);};i.onerror=()=>resolve(false);i.src='./assets/lira/mouth-rig-preview-v1.webp?v=1';}).finally(()=>previewPending=null);return previewPending;
+ }
  function ready(){
   if(current&&disabled(current))return Promise.resolve(false);
-  if(atlas)return Promise.resolve(true);
-  if(atlasPending)return atlasPending;
-  if(typeof w.Image!=='function')return Promise.resolve(false);
-  atlasPending=new Promise(resolve=>{
-   const image=new w.Image();image.onload=()=>{if(image.naturalWidth===ATLAS_W*ATLAS_COLS.length&&image.naturalHeight===ATLAS_H*4){atlas=image;resolve(true);}else resolve(false);};
-   image.onerror=()=>resolve(false);image.src='./assets/lira/mouth-rig-v2.webp?v=1';
-  }).finally(()=>atlasPending=null);
-  return atlasPending;
+  if(atlas){loadTransitions();return Promise.resolve(true);}
+  if(atlasPending)return atlasPending;if(typeof w.Image!=='function')return Promise.resolve(false);
+  const full=startFull();if(previewAtlas)return Promise.resolve(true);
+  // The compact atlas is requested only if the detailed original is slow.
+  // It uses the same authored pixels and all ten exact lip shapes.
+  atlasPending=new Promise(resolve=>{let settled=false,timer;
+   const finish=ok=>{if(settled)return;settled=true;w.clearTimeout(timer);resolve(ok);};
+   const preview=()=>startPreview().then(ok=>ok?finish(true):full.then(finish));
+   timer=w.setTimeout(preview,100);full.then(ok=>ok?finish(true):(w.clearTimeout(timer),preview()));
+  }).finally(()=>atlasPending=null);return atlasPending;
  }
  function atlasRegion(r){
   const p=ATLAS_POS[r.mood],sx=r.canvas.width/576,sy=r.canvas.height/768;
@@ -190,14 +224,22 @@
   return {p,x,y,w:w0,h:h0,...b,drawX:x,drawY:y,drawW:w0,drawH:h0,base:r.ctx.getImageData(b.x,b.y,b.w,b.h)};
  }
  function fallbackViseme(p){if(!p?.speaking)return null;if(p.kind!=='pcm')return 'X';return p.level>.64?'D':p.level>.32?'C':p.level>.08?'B':'X';}
- function paintAtlas(r,pose){
-  if(!atlas||!r.atlasRegion)return false;
+ function paintAtlas(r,pose,blink,gaze,jaw,cheek,forceFace){
+  const activeAtlas=atlas||previewAtlas;if(!activeAtlas||!r.atlasRegion)return false;
   const sh=pose?.speaking&&(ATLAS_COLS.includes(pose.viseme||'?')?pose.viseme:fallbackViseme(pose));
-  const key=sh||null;
-  if(r.lastAtlasShape===key)return false;
+  const mid=sh&&pose?.kind==='phonetic'&&pose.visemeAgeMs>=0&&pose.visemeAgeMs<18&&pose.visemeDurationMs>=60&&transitions?TRANSITIONS.indexOf([pose.previousViseme,sh].sort().join('')):-1;
+  const key=mid>=0?TRANSITIONS[mid]:sh||null;
+  const sheet=mid>=0?transitions:activeAtlas;
+  if(r.lastAtlasImage===sheet&&r.lastAtlasShape===key&&blink===r.blink&&gaze===r.gaze&&jaw===r.lastJaw&&cheek===r.lastCheek&&!forceFace)return false;
   const b=r.atlasRegion;r.ctx.putImageData(b.base,b.x,b.y);
-  if(key){const col=ATLAS_COLS.indexOf(key);if(col>=0)r.ctx.drawImage(atlas,col*ATLAS_W,b.p[0]*ATLAS_H,ATLAS_W,ATLAS_H,b.drawX,b.drawY,b.drawW,b.drawH);}
-  r.lastAtlasShape=key;r.mouthPaints++;return true;
+  if(cheek||r.lastCheek)paint(r,r.rig.cheek,{cheek});r.lastCheek=cheek;
+  if(jaw||r.lastJaw)paint(r,r.rig.jaw,{jaw});r.lastJaw=jaw;
+  // Recompose the overlapping face rectangles in layer order. The atlas has
+  // transparent edges; painting whole eye ImageData last erases live lips.
+  if(blink>0||r.blink>0||gaze||r.gaze){const motion={blink,gaze};paint(r,r.rig.patches[1],motion);paint(r,r.rig.patches[2],motion);}
+  if(key){const col=mid>=0?mid:ATLAS_COLS.indexOf(key),w0=sheet===previewAtlas?ATLAS_W/2:ATLAS_W,h0=sheet===previewAtlas?ATLAS_H/2:ATLAS_H;if(col>=0)r.ctx.drawImage(sheet,col*w0,b.p[0]*h0,w0,h0,b.drawX,b.drawY,b.drawW,b.drawH);}
+  r.lastAtlasImage=sheet;
+  if(r.lastAtlasShape!==key)r.mouthPaints++;r.lastAtlasShape=key;return true;
  }
  let current=null;
  const isOpen=r=>r.panel.isConnected&&!r.panel.hidden&&r.panel.getAttribute('aria-hidden')!=='true'&&!r.panel.classList.contains('is-hidden')&&!r.panel.classList.contains('tb-aaa-campaign-open')&&!r.panel.classList.contains('is-leaving');
@@ -230,7 +272,7 @@
  function release(r){
   pause(r);restoreStyle(r);r.resize?.disconnect();r.resize=null;
   if(r.canvas){r.canvas.width=0;r.canvas.height=0;r.canvas.remove();}
-  r.canvas=null;r.ctx=null;r.rig=null;r.mood=null;r.atlasRegion=null;r.lastAtlasShape=null;
+  r.canvas=null;r.ctx=null;r.rig=null;r.mood=null;r.atlasRegion=null;r.lastAtlasShape=null;r.lastAtlasImage=null;
  }
  function build(r){
   if(r!==current||disabled(r)||!r.img.complete||!r.img.naturalWidth)return false;
@@ -251,8 +293,8 @@
    ctx.drawImage(r.img,0,0,canvas.width,canvas.height);
    const original=ctx.getImageData(0,0,canvas.width,canvas.height);
    const rig=makeRig(mood,canvas.width,canvas.height,original.data);if(!rig)return false;
-   r.canvas=canvas;r.ctx=ctx;r.rig=rig;r.mood=mood;r.atlasRegion=atlasRegion(r);r.lastAtlasShape=null;ready();
-   for(const p of rig.patches){p.frame=ctx.createImageData(p.w,p.h);}
+   r.canvas=canvas;r.ctx=ctx;r.rig=rig;r.mood=mood;r.atlasRegion=atlasRegion(r);r.lastAtlasShape=null;r.lastAtlasImage=null;ready();
+   for(const p of [...rig.patches,rig.jaw,rig.cheek]){p.frame=ctx.createImageData(p.w,p.h);}
    r.holder.insertBefore(canvas,r.img.nextSibling);
    saveStyle(r);if(!layout(r)){release(r);return false;}
    if(w.ResizeObserver){r.resize=new w.ResizeObserver(()=>{if(r===current&&r.canvas)layout(r);});r.resize.observe(r.holder);r.resize.observe(r.img);}
@@ -272,7 +314,7 @@
   if(!r.rig||moodFromSource(r.img.currentSrc||r.img.src)!==r.mood){release(r);sync(r);return;}
   // Use only the browser's frame clock; older WebKit/WPE environments
   // need not share performance.now()'s time origin with RAF timestamps.
-  if(r.started==null){r.started=ms;r.nextPaint=ms;r.nextBlink=ms+1400+Math.random()*1400;}
+  if(r.started==null){r.started=ms;r.nextPaint=ms;r.nextBlink=ms+1400+Math.random()*1400;r.gazeFrom=0;r.gazeTarget=0;r.gazeStart=ms;r.nextGaze=ms+700+Math.random()*600;}
   const dt=ms-(r.last||ms-42);
   let pose;try{pose=w.TowerboundSpeech?.getLiraSpeechPose?.(r.panel);}catch(_){}
   // Exact viseme cue boundaries use the audio clock directly on every RAF.
@@ -282,23 +324,59 @@
   r.spread=pose?.speaking?clamp(pose.spread||0,-1,1):0;
   r.speaking=!!pose?.speaking;r.viseme=pose?.viseme||null;
   try{
-   const mouthChanged=paintAtlas(r,pose);
+   // Blinks are slightly more likely at a conversational pause. Never hold
+   // a blink longer than 360 ms waiting for a suitable speech boundary.
+   const inWord=r.speaking&&r.viseme&&r.viseme!=='X';
+   if(ms>=r.nextBlink&&(!inWord||ms-r.nextBlink>=360||r.doubleBlink)){
+    r.blinkStart=ms;r.blinks++;
+    // A rare pair of blinks is more human than a strictly periodic loop.
+    // The pair is never recursive; a normal long interval always follows.
+    if(!r.doubleBlink&&Math.random()<.12){r.doubleBlink=true;r.nextBlink=ms+380+Math.random()*80;}
+    else{r.doubleBlink=false;r.nextBlink=ms+2400+Math.random()*3200;}
+   }
+   const blink=blinkAmount(r.blinkStart==null?210:ms-r.blinkStart);
+   let bodyPainted=false;
    if(ms>=r.nextPaint){
+    bodyPainted=true;
     r.nextPaint=Math.max(ms-42,r.nextPaint+1000/24);
-    const motion=idleMotion(ms-r.started);
+    // Speech uses expiratory airflow. Progress the existing phase smoothly:
+    // a quicker preparation, then a longer exhale during a voiced phrase.
+    const elapsed=ms-r.started,step=clamp(dt,0,100)/1000;
+    if(r.respPhase==null)r.respPhase=0;
+    else{
+     const active=r.speaking&&r.viseme!=='X'?1:0;
+     r.speechGate+=(active-r.speechGate)*(1-Math.exp(-step/.28));
+     const phase=((r.respPhase%1)+1)%1,speed=phase<.40?1.65:phase<.94?.56:1.10;
+     const irregular=1+.0408*Math.cos(elapsed/1000*.39);
+     r.respPhase+=step/4.55*irregular*(1+(speed-1)*r.speechGate);
+    }
+    const motion=idleMotion(elapsed,r.respPhase);
     const lag=stepSpring(r.fabric,motion.breath,Math.min(100,Math.max(0,dt))/1000);
     motion.sway=(lag-motion.breath)*1.15+.19*lag;
-    if(ms>=r.nextBlink){r.blinkElapsed=0;r.blinks++;r.nextBlink=ms+2400+Math.random()*3200;}
-    else if(r.blinkElapsed<210)r.blinkElapsed+=Math.min(74,Math.max(0,dt));
-    const blink=blinkAmount(r.blinkElapsed);
-    motion.breath=clamp(motion.breath+r.mouth*.04);motion.blink=blink;
+    // The rib cage cannot follow individual phonemes. A continuous envelope
+    // couples phrasing to respiration, while the lips retain exact audio cues.
+    const speechTarget=r.speaking?(Number.isFinite(pose?.intensity)?clamp(pose.intensity):r.mouth):0;
+    const tau=speechTarget>r.speechBreath?.17:.25;
+    r.speechBreath+=(speechTarget-r.speechBreath)*(1-Math.exp(-clamp(dt,0,100)/1000/tau));
+    motion.breath=clamp(motion.breath+r.speechBreath*.04);motion.blink=blink;
+    // The upper shoulder girdle follows the rib cage with its own inertia.
+    r.shoulder+=(motion.breath-r.shoulder)*(1-Math.exp(-step/.19));
+    motion.shoulder=r.shoulder;
+    r.hair+=(r.shoulder-r.hair)*(1-Math.exp(-step/.32));
+    motion.hair=clamp((r.hair-r.shoulder)*2.1,-.5,.5);
     paint(r,r.rig.patches[0],motion);
-    if(blink>0||r.blink>0){paint(r,r.rig.patches[1],motion);paint(r,r.rig.patches[2],motion);}
-    r.blink=blink;r.breath=motion.breath;r.last=ms;r.frames++;
-   }else if(mouthChanged&&r.blink>0){
-    const motion={blink:r.blink};
-    paint(r,r.rig.patches[1],motion);paint(r,r.rig.patches[2],motion);
+    r.breath=motion.breath;r.last=ms;r.frames++;
    }
+   if(ms>=r.nextGaze){r.gazeFrom=r.gaze;r.gazeTarget=(Math.random()-.5)*1.5;r.gazeStart=ms;r.nextGaze=ms+1800+Math.random()*2200;}
+   const gt=clamp((ms-r.gazeStart)/140),gaze=Math.round((r.gazeFrom+(r.gazeTarget-r.gazeFrom)*gt*gt*(3-2*gt))*32)/32;
+   const jawTarget=r.speaking?r.mouth:0,jawDt=clamp(ms-(r.lastFace||ms),0,100)/1000;
+   r.lastFace=ms;r.jaw+=(jawTarget-r.jaw)*(1-Math.exp(-jawDt/.055));
+   const jaw=Math.round(r.jaw*24)/24;
+   r.cheek+=((r.speaking?r.spread:0)-r.cheek)*(1-Math.exp(-jawDt/.065));
+   const cheek=Math.round(r.cheek*24)/24;
+   const composited=paintAtlas(r,pose,blink,gaze,jaw,cheek,bodyPainted&&!!(jaw||r.lastJaw||cheek||r.lastCheek));
+   if(!composited&&(blink!==r.blink||gaze!==r.gaze)){const motion={blink,gaze};paint(r,r.rig.patches[1],motion);paint(r,r.rig.patches[2],motion);}
+   r.blink=blink;r.gaze=gaze;
   }catch(_){release(r);return;}
   r.raf=w.requestAnimationFrame(t=>frame(r,t));
  }
@@ -308,9 +386,9 @@
   if(!build(r))return;
   saveStyle(r);layout(r);
   if(!r.raf){
-   r.started=null;r.fabric={x:0,v:0};r.last=0;r.nextPaint=0;r.nextBlink=0;r.blinkElapsed=210;r.blink=0;r.mouth=0;r.speaking=false;r.spread=0;
+   r.started=null;r.fabric={x:0,v:0};r.last=0;r.nextPaint=0;r.nextBlink=0;r.blinkStart=null;r.doubleBlink=false;r.gaze=0;r.jaw=0;r.lastJaw=0;r.cheek=0;r.lastCheek=0;r.lastFace=0;r.speechBreath=0;r.respPhase=null;r.speechGate=0;r.shoulder=0;r.hair=0;r.blink=0;r.mouth=0;r.speaking=false;r.spread=0;
    // Repaint at neutral on each reactivation, so no frozen mid-blink frame.
-   r.ctx.drawImage(r.img,0,0,r.canvas.width,r.canvas.height);r.lastAtlasShape=null;
+   r.ctx.drawImage(r.img,0,0,r.canvas.width,r.canvas.height);r.lastAtlasShape=null;r.lastAtlasImage=null;
    for(const p of r.rig.patches)paint(r,p,{breath:0,sway:0,blink:0,mouth:0,spread:0,speaking:false});
    r.canvas.hidden=false;r.canvas.style.visibility='visible';
    r.raf=w.requestAnimationFrame(t=>frame(r,t));
@@ -343,6 +421,6 @@
   }
   sync(r);return true;
  }
- function status(){const r=current;return {mounted:!!r,running:!!r?.raf,mood:r?.mood||null,frames:r?.frames||0,blinks:r?.blinks||0,blink:r?.blink||0,mouth:r?.mouth||0,speaking:!!r?.speaking,viseme:r?.viseme||null,breath:r?.breath||0,atlasReady:!!atlas,mouthPaints:r?.mouthPaints||0,mouthShape:r?.lastAtlasShape||null};}
+ function status(){const r=current;return {mounted:!!r,running:!!r?.raf,mood:r?.mood||null,frames:r?.frames||0,blinks:r?.blinks||0,blink:r?.blink||0,gaze:r?.gaze||0,mouth:r?.mouth||0,speaking:!!r?.speaking,viseme:r?.viseme||null,breath:r?.breath||0,shoulder:r?.shoulder||0,jaw:r?.jaw||0,cheek:r?.cheek||0,atlasReady:!!(atlas||previewAtlas),atlasQuality:atlas?"full":previewAtlas?"preview":null,mouthPaints:r?.mouthPaints||0,mouthShape:r?.lastAtlasShape||null};}
  return Object.freeze({PROFILES,moodFromSource,idleMotion,stepSpring,blinkAmount,makeRig,renderPatch,mount,unmount,status,ready});
 });

@@ -127,9 +127,10 @@ for (const key of '0123456789abcdef') {
   if (!fs.existsSync(source) || !fs.existsSync(target)) missing.add('Lira viseme bucket missing: ' + name);
   else if (!fs.readFileSync(source).equals(fs.readFileSync(target))) missing.add('Lira viseme bucket changed: ' + name);
 }
-const mouthAtlas='assets/lira/mouth-rig-v2.webp';
-if(!fs.existsSync(path.join(root,mouthAtlas))||!fs.existsSync(path.join(out,mouthAtlas)))missing.add('Lira original mouth atlas missing');
-else if(!fs.readFileSync(path.join(root,mouthAtlas)).equals(fs.readFileSync(path.join(out,mouthAtlas))))missing.add('Lira mouth atlas changed');
+for(const mouthAtlas of ['assets/lira/mouth-rig-v2.webp','assets/lira/mouth-transitions-v2.webp','assets/lira/mouth-rig-preview-v1.webp']){
+ if(!fs.existsSync(path.join(root,mouthAtlas))||!fs.existsSync(path.join(out,mouthAtlas)))missing.add('Lira mouth atlas missing: '+mouthAtlas);
+ else if(!fs.readFileSync(path.join(root,mouthAtlas)).equals(fs.readFileSync(path.join(out,mouthAtlas))))missing.add('Lira mouth atlas changed: '+mouthAtlas);
+}
 if (fs.existsSync(path.join(out, 'lira-visemes.js'))) missing.add('eager Lira development checkpoint leaked into dist');
 for (const forbidden of ['tests', 'docs', 'tools', 'scripts', '.github', 'package.json', 'README.md', 'art-inbox']) {
   if (fs.existsSync(path.join(out, forbidden))) missing.add('development-only entry leaked into dist: ' + forbidden);
