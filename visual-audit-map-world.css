@@ -102,3 +102,33 @@ html body.rpg-open>.tb-map-event-overlay[data-expedition-node-type]>.tb-map-even
   white-space:normal!important;text-align:left!important;
   overflow-wrap:break-word!important;
 }
+
+/* A legitimately saved 15-card deck can contain 15 different names. Keep the
+   action bar always in reach; only the list scrolls. A short starter is unchanged. */
+html body>.tb-quick-deck-overlay>.tb-quick-deck-modal .tb-starter-base-grid>.tb-quick-card>span>b {
+  min-width:0;max-width:100%;overflow-wrap:anywhere!important;word-break:normal;
+}
+html body>.tb-quick-deck-overlay:has(.tb-quick-card:nth-child(11)) {
+  align-items:center!important;
+  padding:12px 10px max(144px,env(safe-area-inset-bottom,0px))!important;
+  overflow:hidden!important;
+}
+html body>.tb-quick-deck-overlay>.tb-quick-deck-modal:has(.tb-quick-card:nth-child(11)) {
+  max-height:calc(100dvh - 156px)!important;
+  overflow:hidden!important;
+}
+html body>.tb-quick-deck-overlay>.tb-quick-deck-modal:has(.tb-quick-card:nth-child(11)) :is(.tb-eyebrow,h2,p,.tb-starter-deck-actions) {
+  flex:0 0 auto!important;
+}
+html body>.tb-quick-deck-overlay>.tb-quick-deck-modal:has(.tb-quick-card:nth-child(11)) .tb-starter-base-grid {
+  flex:0 1 auto!important;min-height:0!important;
+  grid-auto-rows:84px!important;
+  align-content:start;
+  padding-inline-end:3px!important;
+  overflow-y:auto!important;overflow-x:hidden!important;
+  overscroll-behavior:contain;scrollbar-width:thin;
+}
+html body>.tb-quick-deck-overlay>.tb-quick-deck-modal:has(.tb-quick-card:nth-child(11)) .tb-starter-base-grid>.tb-quick-card {
+  min-height:84px!important;
+  height:auto!important;
+}
