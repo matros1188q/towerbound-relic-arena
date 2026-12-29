@@ -11,3 +11,14 @@ html body #socPanel#socPanel#socPanel#socPanel .soc-window[data-soc-tab="leaderb
   line-height:1.15!important;
 }
 }
+
+/* Refresh is an independent action, not the fifth ranking tab.
+   Bronze treatment stays within the approved gothic frame and hit area. */
+@layer citadel {
+html body #socPanel#socPanel#socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-exact-toolbar>button.tb-rank-refresh:not(:disabled) {
+  background:linear-gradient(180deg,#604525,#2e2119)!important;
+  color:#fff0d0!important;
+  box-shadow:inset 0 0 0 1px #d5b17055!important;
+}
+@media(max-width:600px) {html body #socPanel#socPanel#socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-exact-toolbar>button.tb-rank-refresh:not(:disabled) {font-size:10px!important;}}
+}
