@@ -41,8 +41,11 @@ function slotBox(slot,count){
 // prominence, and leaves the lower-left foreground to the actual hero HUD.
 function portraitSlotBox(slot,count){
  const ordinal=count===2&&slot==='right'?1:({main:0,left:1,right:2,'left-high':3,'right-high':4}[slot]??(Number(String(slot).split('-').at(-1))+1));
- const layouts={1:[[50,6,47,88]],2:[[43,4,43,54],[62,60,36,37]],3:[[37,32,39,60],[38,4,37,28],[77,57,22,40]],4:[[34,1,32,46],[67,1,32,46],[34,49,32,48],[67,49,32,48]],5:[[1,0,32,39],[34,0,32,39],[67,0,32,39],[34,41,32,51],[67,41,32,51]]};
- const box=layouts[count]?.[ordinal];if(!box)return slotBox(slot,count);
+ const layouts={1:[[50,6,47,88]],2:[[43,4,43,54],[62,60,36,37]],3:[[39,39,34,58],[38,4,42,34],[74,57,25,40]],4:[[34,1,32,46],[67,1,32,46],[45,49,26,48],[72,49,27,48]],5:[[1,0,32,39],[34,0,32,39],[67,0,32,39],[45,41,26,51],[72,41,27,51]]};
+ const compact=[[34,0,32,27],[1,0,32,27],[67,0,32,27],[1,28,32,27],[34,28,32,27],[67,28,32,27]];
+ const dense=count===6?compact:count===7?[...compact,[67,57,32,39]]:count===8?[...compact,[72,57,27,39],[45,57,26,39]]:null;
+ const rows=Math.ceil(count/3),row=Math.floor(ordinal/3),col=ordinal%3;
+ const box=layouts[count]?.[ordinal]||dense?.[ordinal]||(count>=9?[1+col*33,row*59/rows,32,59/rows-1]:null);if(!box)return slotBox(slot,count);
  const [left,top,width,height]=box;return{left:left+'%',right:'auto',top:top+'%',bottom:'auto',width:width+'%',height:height+'%'};
 }
 function positionActors(enemies,form,portrait=false){
@@ -142,17 +145,17 @@ function alignEnemyPlates(actors){
   if(!actor.isConnected)continue;
   const plate=actor.querySelector('.tb-perspective-enemy-plate'),art=actor.querySelector('.new-enemy-img');
   if(!plate||!art)continue;
-  const height=actor.offsetHeight,vitals=actor.querySelector('.tb-redesign-enemy-vitals'),portrait=!!vitals;
+  const height=actor.offsetHeight,vitals=actor.querySelector('.tb-redesign-enemy-vitals'),portrait=!!vitals,wide=portrait&&actor.parentElement?.dataset.perspectiveCount==='3'&&art.naturalWidth>0&&art.naturalHeight>0&&art.naturalWidth/art.naturalHeight>=.78;
   const clearance=portrait?Math.min(Math.max(20,plate.offsetHeight+3),Math.max(20,height*.43)):Math.min(30,Math.max(20,height*.2));
   const lower=portrait?Math.min(Math.max(18,vitals.offsetHeight+6),Math.max(18,height*.4)):5;
-  entries.push({actor,plate,art,height,clearance,lower,vitals});
+  entries.push({actor,plate,art,height,clearance,lower,vitals,wide});
  }
- for(const {art,height,clearance,lower} of entries)setLayout(art,{top:clearance+'px',bottom:'auto',height:Math.max(15,height-clearance-lower)+'px','object-position':'center bottom'});
- const anchors=entries.map(({actor,plate,art,vitals})=>{
+ for(const {art,height,clearance,lower,wide} of entries)setLayout(art,{top:clearance+'px',bottom:'auto',height:Math.max(15,height-clearance-lower)+'px','object-position':wide?'center center':'center bottom'});
+ const anchors=entries.map(({actor,plate,art,vitals,wide})=>{
   const width=art.offsetWidth,artHeight=art.offsetHeight,bounds=silhouetteBounds(art)||{minX:0,maxX:1,minY:0,maxY:1,footX:.5};
   const ratio=art.naturalWidth&&art.naturalHeight?Math.min(width/art.naturalWidth,artHeight/art.naturalHeight):1;
   const w=art.naturalWidth?art.naturalWidth*ratio:width,h=art.naturalHeight?art.naturalHeight*ratio:artHeight;
-  const x=art.offsetLeft+(width-w)/2,y=art.offsetTop+artHeight-h;
+  const x=art.offsetLeft+(width-w)/2,y=art.offsetTop+(artHeight-h)*(wide ? 0.5 : 1);
   const footX=x+w*bounds.footX,footY=y+h*bounds.maxY,headY=y+h*bounds.minY;
   const aboveHead=actor.classList.contains('tb-boss-enemy')?Math.max(29,plate.offsetHeight+4):29;
   return {actor,plate,vitals,footX,footY,ring:Math.max(23,Math.min(110,w*(bounds.maxX-bounds.minX)*.8)),top:Math.max(0,headY-aboveHead),left:plateCenter(footX,actor.offsetWidth,plate.offsetWidth)};
@@ -251,7 +254,7 @@ function setupPortraitRedesign(arena,b,form){
    const logSummary=panel.querySelector('.new-log-row summary');if(logSummary){logSummary.dataset.redesignMenuLabel=t('Журнал боя','Battle log');cleanup.push(()=>delete logSummary.dataset.redesignMenuLabel);}
    const closeChildren=()=>{for(const child of panel.querySelectorAll('details[open]'))child.open=false;};
    let dismissedTarget=null;const close=e=>{dismissedTarget=null;if(more.open&&(e.target===scrim||!more.contains(e.target))){dismissedTarget=e.target;more.open=false;closeChildren();e.preventDefault();e.stopPropagation();}};
-   const guardClick=e=>{if(dismissedTarget&&(e.target===dismissedTarget||dismissedTarget.contains?.(e.target))){dismissedTarget=null;e.preventDefault();e.stopImmediatePropagation();}};
+   const guardClick=e=>{if(dismissedTarget){dismissedTarget=null;e.preventDefault();e.stopImmediatePropagation();}};
    const escape=e=>{if(e.key==='Escape'&&more.open){e.preventDefault();e.stopImmediatePropagation();more.open=false;closeChildren();summary.focus({preventScroll:true});}};
    const toggle=()=>{if(!more.open)closeChildren();};more.addEventListener('toggle',toggle);
    const choose=event=>{const button=event.target?.closest?.('button');if(button&&panel.contains(button)&&!button.disabled){more.open=false;closeChildren();}};panel.addEventListener('click',choose,true);
@@ -272,7 +275,7 @@ function setupPortraitRedesign(arena,b,form){
    // The actor is a layout container, not an interactive ancestor of its info
    // and status buttons. Keep actual target selection on the art hit node.
    const art=actor.querySelector('.new-enemy-img');if(art){attr(actor,'role',null);attr(actor,'tabindex',null);attr(actor,'aria-pressed',null);attr(art,'role','button');attr(art,'tabindex','0');attr(art,'aria-pressed',actor.classList.contains('selected')?'true':'false');attr(art,'aria-label',t('Выбрать цель: ','Select target: ')+(art.alt||e.name||''));const activate=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();art.click();}};art.addEventListener('keydown',activate);cleanup.push(()=>art.removeEventListener('keydown',activate));}
-   const hp=actor.querySelector('.new-enemy-hp-bar'),hpText=actor.querySelector('.new-enemy-hp-text'),statuses=actor.querySelector('.new-enemy-statuses'),name=actor.querySelector('.new-enemy-name');const vitals=add(actor,'tb-redesign-enemy-vitals');if(name&&actor.classList.contains('selected'))move(name,vitals);
+   const hp=actor.querySelector('.new-enemy-hp-bar'),hpText=actor.querySelector('.new-enemy-hp-text'),statuses=actor.querySelector('.new-enemy-statuses'),name=actor.querySelector('.new-enemy-name');const vitals=add(actor,'tb-redesign-enemy-vitals');if(name){for(const token of name.querySelectorAll('span[aria-label]'))attr(token,'role','img');move(name,vitals);}
    if(hpText){texts.push([hpText,hpText.textContent,hpText.getAttribute('aria-label'),hpText.getAttribute('title')]);hpText.textContent=Math.ceil(Math.max(0,Number(e.hp)||0))+'/'+Math.ceil(Math.max(1,Number(e.maxHp)||1));hpText.setAttribute('aria-label',t('Здоровье ','Health ')+hpText.textContent);hpText.classList.add('tb-redesign-enemy-hp');move(hpText,vitals);}
    if(hp)move(hp,vitals);if(statuses?.children.length&&actor.classList.contains('selected'))move(statuses,vitals);
    const intent=actor.querySelector('.new-enemy-intent');if(intent&&actor.dataset.pveIntentLabel){const label=add(intent,'tb-redesign-intent-label','span');label.textContent=actor.dataset.pveIntentLabel;}
