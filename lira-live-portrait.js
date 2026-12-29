@@ -308,7 +308,10 @@
   r.spread=pose?.speaking?clamp(pose.spread||0,-1,1):0;
   r.speaking=!!pose?.speaking;r.viseme=pose?.viseme||null;
   try{
-   if(ms>=r.nextBlink){r.blinkStart=ms;r.blinks++;r.nextBlink=ms+2400+Math.random()*3200;}
+   // Blinks are slightly more likely at a conversational pause. Never hold
+   // a blink longer than 360 ms waiting for a suitable speech boundary.
+   const inWord=r.speaking&&r.viseme&&r.viseme!=='X';
+   if(ms>=r.nextBlink&&(!inWord||ms-r.nextBlink>=360)){r.blinkStart=ms;r.blinks++;r.nextBlink=ms+2400+Math.random()*3200;}
    const blink=blinkAmount(r.blinkStart==null?210:ms-r.blinkStart);
    if(ms>=r.nextPaint){
     r.nextPaint=Math.max(ms-42,r.nextPaint+1000/24);
