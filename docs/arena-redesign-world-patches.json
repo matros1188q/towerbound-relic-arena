@@ -1,0 +1,22 @@
+[
+  {
+    "file": "rpg-rework-ui.js",
+    "old": " function openTactics(){",
+    "new": " // Compact, read-only presentation of the actual temporary battle session.\n // The renderer owns the session; the layout must not infer the mode from enemies or text.\n function redesignTrainingGoal(session,round){\n  if(!session)return \"\";\n  const en=window.TowerboundLocale?.getLanguage()===\"en\",turn=Math.max(1,Number(round)||1),t=(ru,english)=>en?english:ru;\n  if(session.portal)return t(\"Эхо Разлома · раунд \",\"Rift Echo · round \")+turn+\"/\"+session.portal.roundLimit;\n  if(session.short)return (session.short.vault?t(\"Подземелье \",\"Dungeon \"):t(\"Экспедиция \",\"Expedition \"))+session.short.round+\"/\"+session.short.total+t(\" · раунд \",\" · round \")+turn;\n  if(session.challenge){const title=en?({weekly:\"Weekly challenge\",\"puzzle-1\":\"Puzzle I · Precision strike\",\"puzzle-2\":\"Puzzle II · Second chance\"}[session.challenge.id]||session.challenge.title):session.challenge.title;return title+t(\" · ход \",\" · turn \")+turn+\"/\"+session.challenge.roundLimit;}\n  return (session.rematch?t(\"Реванш\",\"Rematch\"):session.compare?t(\"Сравнение\",\"Comparison\"):t(\"Тренировка\",\"Training\"))+t(\" · раунд \",\" · round \")+turn;\n }\n function openTactics(){"
+  },
+  {
+    "file": "rpg-rework-ui.js",
+    "old": "panel.innerHTML='<header><div><small>'+(trainingSession?.portal?",
+    "new": "panel.innerHTML='<header><div><small>'+(trainingSession?.challenge?esc(redesignTrainingGoal(trainingSession,battle.round)):trainingSession?.portal?"
+  },
+  {
+    "file": "rpg-rework-ui.js",
+    "old": "esc(arenaBackground)+'\\')\"><div class=\"tb-arena-top\"",
+    "new": "esc(arenaBackground)+'\\')\" data-redesign-goal-label=\"'+esc(redesignTrainingGoal(trainingSession,battle.round))+'\"><div class=\"tb-arena-top\""
+  },
+  {
+    "file": "rpg-rework-ui.js",
+    "old": "notify(challenge?challenge.title+\" · победа за \"+challenge.roundLimit+\" ходов\":",
+    "new": "notify(challenge?challenge.title+\" · победа за \"+challenge.roundLimit+(challenge.roundLimit===1?\" ход\":challenge.roundLimit===2?\" хода\":\" ходов\"):"
+  }
+]
