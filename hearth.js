@@ -810,7 +810,7 @@ function init(node){
    }
    if(edit){
     html+=layoutPresetsMarkup();
-    html+='<div>'+rooms[room]+' · '+local.length+'/'+slots(k,room)+' · Перетащи предмет пальцем</div>';
+    html+='<div class="hh-edit-help">'+rooms[room]+' · '+local.length+'/'+slots(k,room)+'<small>Выбери предмет, перемести его на сцене или кнопками со стрелками. Затем нажми «Поставить» или «Отмена».'+(k===0?' Уют открывает комнаты. Питомник — в плане дома.':'')+'</small></div>';
 
     if(!preview&&undo)html+=button('undo','Отменить');
     if(!preview&&chosen>=0&&items.some(a=>a[0]===chosen)){

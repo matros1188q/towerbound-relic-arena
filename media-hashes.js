@@ -3794,5 +3794,11 @@ self.TB_MEDIA_HASHES = {
  "assets/weapons/heavy/DF_WPN_HEAVY_017_1024.png": "987b54747b97fd222c344c7db86d3eea5f113ee6",
  "assets/weapons/heavy/DF_WPN_HEAVY_018_1024.png": "1a30fbbcfce06fd48c4d6f6c39af82d590646b80",
  "assets/weapons/heavy/DF_WPN_HEAVY_019_1024.png": "6b5b96fcd77d9b460236f7909f1e12fb215ba106",
- "assets/weapons/heavy/DF_WPN_HEAVY_020_1024.png": "2b4951505d3fa25d520707de8b9551cd4caa694a"
+ "assets/weapons/heavy/DF_WPN_HEAVY_020_1024.png": "2b4951505d3fa25d520707de8b9551cd4caa694a",
+ "decor.webp": "f6a0d3c1058ac8a91bafeccf2394d3e151521ea6",
+ "hearth-private.webp": "dc8f0a40d556926350c245a131f38459829a8791",
+ "hearth-rest.webp": "9a84ed9e351eef44ec05af8983e9b3fbec170855",
+ "hearth-walk.webp": "8efa9cd7ab7c16325152bacd96f195f6abc61725",
+ "hearth-wings.webp": "1b1d235523a1b46e43cbd9e8059fc0da9a4a5d9a",
+ "rooms.webp": "60dd39adf54fe892a843ee4cc3655ad8018e1270"
 };
