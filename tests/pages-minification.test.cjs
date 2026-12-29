@@ -17,9 +17,9 @@ try{
  // The Pages build now requires all original-audio cue buckets. Exercise
  // that invariant in the disposable fixture using the actual shipped bytes.
  const visemes='0123456789abcdef'.split('').map(key=>'assets/voice/lira/visemes-'+key+'.json');
- const mouthAtlas='assets/lira/mouth-rig-v2.webp';
- for(const name of [...visemes,mouthAtlas])write(name,fs.readFileSync(path.join(root,name)));
- const assertVisemes=()=>{for(const name of [...visemes,mouthAtlas])assert(fs.readFileSync(path.join(fixture,'dist',name)).equals(fs.readFileSync(path.join(fixture,name))),'lazy Lira asset survives deploy byte-for-byte');assert(!fs.existsSync(path.join(fixture,'dist','lira-visemes.js')),'development checkpoint stays out of dist');};
+ const mouthAtlases=['assets/lira/mouth-rig-v2.webp','assets/lira/mouth-transitions-v2.webp','assets/lira/mouth-rig-preview-v1.webp'];
+ for(const name of [...visemes,...mouthAtlases])write(name,fs.readFileSync(path.join(root,name)));
+ const assertVisemes=()=>{for(const name of [...visemes,...mouthAtlases])assert(fs.readFileSync(path.join(fixture,'dist',name)).equals(fs.readFileSync(path.join(fixture,name))),'lazy Lira asset survives deploy byte-for-byte');assert(!fs.existsSync(path.join(fixture,'dist','lira-visemes.js')),'development checkpoint stays out of dist');};
  const build=env=>execFileSync(process.execPath,['scripts/build-pages.mjs'],{cwd:fixture,env,encoding:'utf8'});
  const clean={...process.env};delete clean.TB_ESBUILD_BIN;build(clean);assertVisemes();for(const [name,source] of Object.entries(samples))assert.equal(read('dist/'+name),source,'unminified build preserves bytes');
  const pinned={...clean,TB_ESBUILD_BIN:path.resolve(binary)};build(pinned);assertVisemes();const first={};

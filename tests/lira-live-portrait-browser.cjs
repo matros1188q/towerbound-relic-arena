@@ -128,7 +128,7 @@ async function runNormal(browser,url,engine,viewport,evidence){
      requestAnimationFrame(watch);
     }
     requestAnimationFrame(watch);
-   }),{duration:evidence?({smirk:5400,laugh:10500,annoyed:12500,flirt:5400}[mood]):4600,evidence});
+   }),{duration:({smirk:5400,laugh:10500,annoyed:12500,flirt:5400}[mood]),evidence});
    const samples=observed.samples,hasBlink=samples.some(v=>v.live.blink>.35),hasMouth=samples.some(v=>v.live.mouth>.12),hadVoice=samples.some(v=>v.pose.speaking),voiceWasPCM=samples.some(v=>v.pose.speaking&&v.pose.kind==='pcm'),voiceWasPhonetic=samples.some(v=>v.pose.speaking&&v.pose.kind==='phonetic');
    for(const [label,data] of Object.entries(observed.shots))fs.writeFileSync(path.join(OUT,engine+'-'+mood+'-'+label+'.png'),Buffer.from(data.split(',')[1],'base64'));
    if(rec)await recordStop(page,engine+'-'+mood+'-live');
@@ -188,7 +188,8 @@ async function runReduced(browser,url,engine,viewport){
   try{
    await runNormal(browser,url,selected,{width:440,height:956},true);
    await runReduced(browser,url,selected,{width:375,height:812});
-   if(selected==='webkit')await runNormal(browser,url,selected,{width:440,height:770},false);
+   if(selected==='webkit'||process.env.LIRA_EXTRA_VIEWPORTS==='1')await runNormal(browser,url,selected,{width:440,height:770},false);
+   if(process.env.LIRA_EXTRA_VIEWPORTS==='1')await runNormal(browser,url,selected,{width:390,height:844},false);
   }finally{await browser.close();}
  }finally{server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
