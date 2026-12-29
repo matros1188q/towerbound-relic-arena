@@ -1,0 +1,10 @@
+/* Cycle 4: compact only short server states; leave populated boards intact. */
+html body>#tbLeagueVote.tblv-dialog:has(.tblv-scroll>.tblv-error) {
+  height:max-content!important;
+}
+html body>dialog.tb-player-market .tb-market-claim:empty {
+  display:none!important;
+}
+html body>dialog.tb-player-market [data-market-status]:is(:empty,:has(>span:empty)) {
+  min-height:0!important;margin:0!important;padding:0!important;line-height:0!important;
+}

@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1911';
+const CACHE = 'towerbound-v1912';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -838,6 +838,11 @@ const SHELL = [
   './visual-cycle3-community.css?v=1911',
   './visual-audit-cycle3-map-world.css?v=1911',
   './visual-audit-cycle3-shop-account.css?v=1911',
+  './visual-audit-cycle4-character.css?v=1912',
+  './visual-audit-cycle4-combat.css?v=1912',
+  './visual-cycle4-community.css?v=1912',
+  './visual-audit-cycle4-map-world.css?v=1912',
+  './visual-audit-cycle4-shop-account.css?v=1912',
   './aaa-beta.js?v=1704',
   './aaa-quality.js?v=1704',
   './aaa-quality.css?v=1704',
@@ -868,7 +873,7 @@ const SHELL = [
   './assets/audio/gameplay/enemy-sfx-resolver.js?v=1754',
   './aaa-tower-ambience.js?v=1754',
   './aaa-gameplay-sfx.js?v=1879',
-  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1872', './day-chain.css?v=1891', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1892', './rpg-rework-ui.js?v=1909',
+  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1872', './day-chain.css?v=1891', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1892', './rpg-rework-ui.js?v=1912',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',
@@ -906,7 +911,7 @@ const SHELL = [
   './endgame-systems.js?v=1790',
   './juice-pwa.js?v=1821',
   './supabase-config.js?v=1',
-  './towerbound-cloud.js?v=1894', './towerbound-player-market.js?v=1876', './towerbound-player-market.css?v=1876', './towerbound-inventory-undo.js?v=1875', './towerbound-inventory-undo.css?v=1875',
+  './towerbound-cloud.js?v=1894', './towerbound-player-market.js?v=1912', './towerbound-player-market.css?v=1876', './towerbound-inventory-undo.js?v=1875', './towerbound-inventory-undo.css?v=1875',
   './towerbound-online.js?v=1854',
   './towerbound-guild.css?v=8',
   './fortress.css?v=1',
