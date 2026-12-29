@@ -23,11 +23,12 @@
   return m?.[1]||null;
  }
  function idleMotion(ms){
-  const slow=ms/1000,phase=TAU*(slow/4.55+.023*Math.sin(slow*.39));
-  const breath=.5-.5*Math.cos(phase);
-  // Delayed, damped secondary response follows the torso rather than moving
-  // in a separate rhythmic loop. Tiny irregularity keeps the cycle alive.
-  const lag=.5-.5*Math.cos(phase-.39);
+  const slow=ms/1000,phase=slow/4.55+.023*Math.sin(slow*.39);
+  // A quiet breath has a shorter inspiration, longer expiration, and a
+  // brief rest at the bottom. Each join has continuous zero velocity.
+  const cycle=p=>{const t=((p%1)+1)%1;return t<.40?.5-.5*Math.cos(Math.PI*t/.40):t<.94?.5+.5*Math.cos(Math.PI*(t-.40)/.54):0;};
+  const breath=cycle(phase);
+  const lag=cycle(phase-.39/TAU);
   return {breath,sway:(lag-breath)*1.15+.19*lag};
  }
  // Secondary garment motion obeys a damped spring coupled to the rib cage.
