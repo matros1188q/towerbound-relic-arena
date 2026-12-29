@@ -33,3 +33,10 @@
   font:700 10px/1.05 system-ui!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;flex:0 0 auto!important;min-width:0!important;text-align:center!important
  }
 }
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+ /* The inherited 10px invisible expansion steals Chromium touch
+    adjustment from the third actor's actual sprite. Keep the 24px
+    real info button, but let noninteractive labels pass through. */
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat:not(.tb-redesign-combat) .new-enemies-side[data-perspective-count="3"] .tb-perspective-enemy-plate{pointer-events:none!important}
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat:not(.tb-redesign-combat) .new-enemies-side[data-perspective-count="3"] .tb-cine-target-info::after{inset:-1px!important;pointer-events:none!important}
+}
