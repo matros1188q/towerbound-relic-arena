@@ -8,18 +8,19 @@
     --tb-roadmap6-dock-height: var(--tb-landscape-dock) !important;
     --tb-roadmap6-dock-reserve: var(--tb-landscape-reserve) !important;
   }
-  html body #tbGlobalBottomNav.tb-bottom-nav.tb-bottom-nav {
+  html body #tbGlobalBottomNav#tbGlobalBottomNav.tb-bottom-nav.tb-bottom-nav {
     width:324px!important;
     max-width:calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))!important;
     height:var(--tb-landscape-dock)!important;
+    max-height:var(--tb-landscape-dock)!important;
     background-size:100% auto!important;
     background-position:center center!important;
   }
-  html body #tbGlobalBottomNav.tb-bottom-nav.tb-bottom-nav > button[data-nav-tab] {
+  html body #tbGlobalBottomNav#tbGlobalBottomNav.tb-bottom-nav.tb-bottom-nav > button[data-nav-tab] {
     min-height:44px!important;
     min-width:44px!important;
   }
-  html body #tbGlobalBottomNav.tb-bottom-nav.tb-bottom-nav > button[data-nav-tab] > small {
+  html body #tbGlobalBottomNav#tbGlobalBottomNav.tb-bottom-nav.tb-bottom-nav > button[data-nav-tab] > small {
     font-size:9px!important;
     bottom:4px!important;
     letter-spacing:-.02em!important;
@@ -59,7 +60,7 @@
    complete within their 54px native hit targets. */
 @layer mobileReview {
  @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
-  html body #tbGlobalBottomNav.tb-bottom-nav.tb-bottom-nav > button[data-nav-tab] > small {
+  html body #tbGlobalBottomNav#tbGlobalBottomNav.tb-bottom-nav.tb-bottom-nav > button[data-nav-tab] > small {
     font:600 10px/1.05 system-ui,sans-serif!important;
     letter-spacing:-.025em!important;
     overflow:visible!important;
