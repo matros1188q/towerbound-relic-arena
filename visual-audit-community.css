@@ -62,3 +62,40 @@ html body #socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-re
   transform:translate(-50%,-12%)!important;
  }
 }
+
+/* Short desktop windows: all seven community destinations stay visible.
+   Mobile and large desktop rows keep the approved dimensions. */
+@layer citadel {
+@media(min-width:900px) and (hover:hover) and (pointer:fine) and (max-height:800px) {
+ html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab="home"] .cit-grid {
+  grid-template-rows:clamp(96px,calc((100dvh - 334px)/3),145px) repeat(2,clamp(96px,calc((100dvh - 334px)/3),145px))!important;
+ }
+ html body:has(#socPanel[data-tab="home"]) .tb-chat-orb {translate:0 76px!important;}
+}
+}
+/* Desktop Tower: pair the original gate artwork with the live entry controls.
+   Secondary loot/route/trials remain below, in original DOM reading order. */
+@media(min-width:900px) and (hover:hover) and (pointer:fine) {
+ html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab="tower"] .egc-tower-page.egc-exact {
+   display:grid!important;
+   grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)!important;
+   gap:12px!important;align-items:start!important;
+ }
+ html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab="tower"] .egc-tower-page>.egc-source-gate {
+   grid-column:1!important;grid-row:1!important;width:100%!important;max-width:none!important;margin:0 0 56px!important;
+ }
+ html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab="tower"] .egc-tower-page>.egc-source-panel {
+   grid-column:2!important;grid-row:1!important;width:100%!important;max-width:none!important;margin:0!important;
+   align-self:center!important;
+ }
+ html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab="tower"] .egc-tower-page>.egc-tower-loot {
+   grid-column:1!important;grid-row:2!important;
+ }
+ html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab="tower"] .egc-tower-page>.egc-route-panel {
+   grid-column:2!important;grid-row:2!important;
+ }
+ html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab="tower"] .egc-source-panel .egc-source-start:not(.is-continue) span {font:700 clamp(17px,1.5vw,22px)/1.07 Georgia,serif!important;white-space:nowrap!important;letter-spacing:0!important;}
+ html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab="tower"] .egc-tower-page>.egc-trials {
+   grid-column:1/-1!important;
+ }
+}
