@@ -700,7 +700,7 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
     fresh.replaceWith(oldHero);
    }
   }
-  if(isBattle)window.TowerboundPerspectivePvE?.mount(root.querySelector(".new-battle-wrap"),battle,arenaLocationForStage(battle.stage).name);
+  if(isBattle){const realm=livingBattleRealm(live(),battle),location=arenaLocationForStage(battle.stage).name;window.TowerboundPerspectivePvE?.mount(root.querySelector(".new-battle-wrap"),battle,realm?realm+" · "+location:location);}
   try{window.TowerboundArena?.mount(root.querySelector(".new-battle-middle"),renderedEncounter)}catch(error){console.warn("Skipped arena backdrop",error)}
   requestAnimationFrame(enforceReadableText);
   if(screen==="profile"&&profileTab==="talents")setTimeout(drawTierLinks,0);
@@ -1980,6 +1980,16 @@ const LT_ADVENTURE_FEATURES=["memory","caravan","vault","burden","burden-deliver
 function livingCombatContext(c,map,node,stage=c?.run?.stage){
  const API=window.TowerboundExpeditionMap;
  return {mapSeed:map?.seed,floor:Number(map?.stage),nodeId:node?.id,encounterIndex:Number(stage?.expeditionEncounterIndex),expedition:stage?.expedition===true,final:stage?.expeditionFinal===true,temporary:!!stage?.temporaryEncounterType,guild:!!guildRaid,daily:!!dailyBossSession||!!c?.run?.dailyChallengeActive,endless:!!towerFloorSession||!!trainingSession,autoReplay:!!stage?.autoReplay,champion:!!c?.run?.pendingChampion,portal:node?.type==="event"&&node?.eventKind==="destroy_portal",trial:!!c?.run?.pendingTrial,blockade:!!blockadeForNode(c,map,node),branchEligible:!!API?.livingVictoryTarget?.(map,node),canBlock:[...(c?.deck||[]),...(c?.hand||[]),...(c?.discard||[])].filter(card=>Number(cardEffects(card).block)>0).length>=2,canRescue:node?.type==="elite"&&!node.secretFloor&&!c?.run?.pendingChampion&&!c?.run?.pendingTrial,firstClear:Number(map?.stage)>Number(c?.progress?.highestEver||0)};
+}
+// Derived combat presentation only; never infer a world for a shared/temporary encounter.
+function livingBattleRealm(c,b=battle){
+ const s=c?.run?.stage,m=c?.run?.expeditionMap,n=window.TowerboundExpeditionMap?.getNode(m,m?.currentNodeId);
+ if(!b||!s?.expedition||s.expeditionFinal||s.temporaryEncounterType||s.autoReplay||s.secretFloorNodeId||trainingSession||guildRaid||dailyBossSession||towerFloorSession||c?.run?.dailyChallengeActive||m?.living?.version!==1||Number(m.stage)!==Number(b.stage)||Number(s.stage)!==Number(b.stage)||!n||n.status!=="current"||n.secretFloor||n.type==="boss")return "";
+ const world=m.living.world;
+ if(!["real","reflection"].includes(world))return "";
+ if(n.livingWorld!==world&&n.livingWorld!=="both"&&!(world==="real"&&!n.livingWorld))return "";
+ const label=world==="reflection"?"ОТРАЖЕНИЕ":"ЯВЬ";
+ return window.TowerboundLocale?.text(label)||label;
 }
 function adventureContext(c){return {memory:c?.progression?.lyraMemories?.[c.classId],classId:c?.classId,silver:Number(c?.silver)||0,hp:Number(c?.run?.playerHp)||0,maxHp:engine.maxHp(c),loreIds:window.TowerboundLivingAdventures?.getLoreFragments?.(c).map(f=>f.id)||[],features:LT_ADVENTURE_FEATURES};}
 function ensureLivingTrials(c,map){
@@ -3440,7 +3450,7 @@ function beginStage(){
   panel.setAttribute("aria-labelledby","tbTacticsTitle");
   const hp=Math.max(0,Math.ceil(c.run.playerHp)),fatalBoss=targets.find(enemy=>enemy.type==="boss"&&enemy.intent?.bossFatal),hurt=fatalBoss?100:Math.min(100,loss/Math.max(1,hp)*100);
   const name=e=>esc(e.type==="boss"?bossProfile(e).name:e.name||balance.mobs.roles[e.role]?.name||"Враг");
-  panel.innerHTML='<header><div><small>'+(trainingSession?.portal?'ЭХО РАЗЛОМА · '+battle.round+'/'+trainingSession.portal.roundLimit+' · БЕЗ НАГРАД':trainingSession?.short?(trainingSession.short.vault?'ПОДЗЕМЕЛЬЕ ':'ЭКСПЕДИЦИЯ ')+trainingSession.short.round+'/'+trainingSession.short.total+' · РАУНД '+battle.round:'ЭТАП '+Number(battle.stage)+' ・ РАУНД '+Number(battle.round))+'</small><h2 id="tbTacticsTitle">Совет боя</h2></div><button data-close aria-label="Закрыть" autofocus>×</button></header>'+
+  panel.innerHTML='<header><div><small>'+(trainingSession?.portal?'ЭХО РАЗЛОМА · '+battle.round+'/'+trainingSession.portal.roundLimit+' · БЕЗ НАГРАД':trainingSession?.short?(trainingSession.short.vault?'ПОДЗЕМЕЛЬЕ ':'ЭКСПЕДИЦИЯ ')+trainingSession.short.round+'/'+trainingSession.short.total+' · РАУНД '+battle.round:(livingBattleRealm(c,battle)?esc(livingBattleRealm(c,battle)+' · '+(window.TowerboundLocale?.text('ЭТАП '+Number(battle.stage))||'ЭТАП '+Number(battle.stage))+' · '+(window.TowerboundLocale?.text('РАУНД '+Number(battle.round))||'РАУНД '+Number(battle.round))):'ЭТАП '+Number(battle.stage)+' ・ РАУНД '+Number(battle.round)))+'</small><h2 id="tbTacticsTitle">Совет боя</h2></div><button data-close aria-label="Закрыть" autofocus>×</button></header>'+
    '<div class="tc-vitals"><div>ОЗ после ударов <b>'+hp+' → ≈'+(fatalBoss?"0 при ярости":Math.max(0,hp-loss))+'</b></div><div>Броня <b>'+armor+'</b></div><div>Энергия <b>'+Number(c.currentEnergy)+'</b></div></div>'+
    '<div class="tc-meter"><i style="width:'+(100-hurt)+'%"></i></div>'+
    '<nav aria-label="Совет боя"><button data-view="0">План</button><button data-view="1">Угрозы · '+total+'</button><button data-view="2">Колода</button><button data-view="3">Манёвры</button></nav><section></section>';
@@ -3616,7 +3626,7 @@ function beginStage(){
   const renderedHand=renderHand(guardOptions);
   const handMarkup=renderedHand||'<div class="tb-empty-hand-note">РУКА ПУСТА · ЗАВЕРШИ ХОД ДЛЯ НОВОГО ДОБОРА</div>';
   const committedLivingGoal=c.run.expeditionMap?.living?.combat?.flight?.goal;
-  const roundDetails=(committedLivingGoal?"ЦЕЛЬ ПУТИ · "+esc(committedLivingGoal.description)+" · ":"")+(battle.trialObjective?'ИСПЫТАНИЕ · '+esc(battle.trialObjective.label)+' · ':'')+(battle.objective?'ЦЕЛЬ · '+esc(battle.objective.label)+' ('+esc(window.TowerboundObjectives.progress(battle.objective,objectiveStatsNow(c)))+') · ':'')+(battle.path&&battle.path.id!=='standard'?esc(battle.path.label)+' · ':'')+'ХОД '+Math.max(1,(Number(battle.playerTurnCount)||0)+1)+' · РАУНД '+battle.round+(window.TowerboundDeckSynergy?' · СИНЕРГИИ: '+window.TowerboundDeckSynergy.summary(c).slice(0,3).map(item=>item.icon+item.count).join(' '):'')+' · ЦЕПОЧКА: '+((battle.turnCards||[]).map(kind=>kind==="attack"?"АТАКА":kind==="defense"?"ЗАЩИТА":"НАВЫК").join(" → ")||"—")+' · ИНИЦИАТИВА';
+  const roundDetails=(livingBattleRealm(c,battle)?livingBattleRealm(c,battle)+" · "+arenaLocationForStage(battle.stage).name+" · ":"")+(committedLivingGoal?"ЦЕЛЬ ПУТИ · "+esc(committedLivingGoal.description)+" · ":"")+(battle.trialObjective?'ИСПЫТАНИЕ · '+esc(battle.trialObjective.label)+' · ':'')+(battle.objective?'ЦЕЛЬ · '+esc(battle.objective.label)+' ('+esc(window.TowerboundObjectives.progress(battle.objective,objectiveStatsNow(c)))+') · ':'')+(battle.path&&battle.path.id!=='standard'?esc(battle.path.label)+' · ':'')+'ХОД '+Math.max(1,(Number(battle.playerTurnCount)||0)+1)+' · РАУНД '+battle.round+(window.TowerboundDeckSynergy?' · СИНЕРГИИ: '+window.TowerboundDeckSynergy.summary(c).slice(0,3).map(item=>item.icon+item.count).join(' '):'')+' · ЦЕПОЧКА: '+((battle.turnCards||[]).map(kind=>kind==="attack"?"АТАКА":kind==="defense"?"ЗАЩИТА":"НАВЫК").join(" → ")||"—")+' · ИНИЦИАТИВА';
   const potionBlockReason=battlePotionBlockReason(c);
   const healingPotionCount=(c.bag||[]).filter(item=>item&&item.type==="healing_potion").reduce((sum,item)=>sum+Math.max(0,Number(item.quantity)||0),0);
   if(hpPct<=30&&!battle.lowHpWarningLogged){battle.lowHpWarningLogged=true;logExpeditionEvent("Здоровье ниже 30% · "+Math.ceil(c.run.playerHp)+" / "+hp+" ОЗ","#ff7777");}
