@@ -2,6 +2,7 @@
    39px ranking row when the power column is wide. Size by rendered content,
    not character count; standard single-line rows keep the 39px minimum. */
 @layer citadel {
+@media(max-width:600px) {
 html body #socPanel#socPanel#socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-row {
   height:auto!important;min-height:39px!important;
   grid-template-rows:auto!important;
@@ -11,7 +12,7 @@ html body #socPanel#socPanel#socPanel#socPanel .soc-window[data-soc-tab="leaderb
   line-height:1.15!important;
 }
 }
-
+}
 /* Refresh is an independent action, not the fifth ranking tab.
    Bronze treatment stays within the approved gothic frame and hit area. */
 @layer citadel {
@@ -22,7 +23,6 @@ html body #socPanel#socPanel#socPanel#socPanel .soc-window[data-soc-tab="leaderb
 }
 @media(max-width:600px) {html body #socPanel#socPanel#socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-exact-toolbar>button.tb-rank-refresh:not(:disabled) {font-size:10px!important;}}
 }
-
 /* A valid wide 18-character nickname must remain distinguishable in PMs.
    Wrap the actual nickname only, not the one-line message preview. */
 html body #tbChatPanel .tb-chat-contact-copy>b,
