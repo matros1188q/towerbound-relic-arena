@@ -69,10 +69,27 @@ function poseFromMedia(audio){
 }
 // Original recording hash + media clock choose offline phonetic cues.
 const VISEMES=Object.freeze({X:[0,0],A:[0,0],B:[.20,.36],C:[.52,.35],D:[1,.10],E:[.61,-.47],F:[.32,-.90],G:[.14,.35],H:[.43,.25]});
+const VISEME_FILE=/assets\/voice\/lira\/([a-z0-9_-]+)\.mp3\?v=[a-z0-9_-]+-([a-f0-9]{12})$/i;
+const cueBuckets=new Map(),cuePending=new Map(),cueRetry=new Map();
+// Only fetch the small hash bucket(s) for the active original recording(s).
+// They load in parallel with speech, never during app startup or while muted.
+function warmVisemes(paths){
+ if(typeof w.fetch!=='function')return;
+ for(const path of paths||[]){
+  const m=String(path).match(VISEME_FILE);if(!m)continue;
+  const key=m[2][0].toLowerCase();if(cueBuckets.has(key)||cuePending.has(key)||(cueRetry.get(key)||0)>Date.now())continue;
+  const load=w.fetch('./assets/voice/lira/visemes-'+key+'.json?v=1',{credentials:'same-origin'})
+   .then(r=>{if(!r.ok)throw new Error('Viseme HTTP');return r.json();})
+   .then(data=>{if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('Invalid visemes');cueBuckets.set(key,data);cueRetry.delete(key);})
+   .catch(()=>cueRetry.set(key,Date.now()+10000))
+   .finally(()=>cuePending.delete(key));
+  cuePending.set(key,load);
+ }
+}
 function poseFromViseme(path,seconds,fallback){
- const m=String(path||'').match(/assets\/voice\/lira\/([a-z0-9_-]+)\.mp3\?v=[a-z0-9_-]+-([a-f0-9]{12})$/i);
+ const m=String(path||'').match(VISEME_FILE);
  if(!m||!Number.isFinite(seconds)||seconds<0)return fallback;
- const entry=w.TowerboundLiraVisemes?.[m[1]];
+ const entry=cueBuckets.get(m[2][0].toLowerCase())?.[m[1]]||w.TowerboundLiraVisemes?.[m[1]];
  if(!entry||entry[0]!==m[2]||seconds*100>=entry[2])return fallback;
  const cues=entry[1],t=seconds*100;
  let lo=0,hi=cues.length-1;while(lo<hi){const mid=(lo+hi+1)>>1;if(cues[mid][0]<=t)lo=mid;else hi=mid-1;}
@@ -158,7 +175,7 @@ function mountLira(panel,text,mood,id,language='ru'){
  function start(){
   clearLiraRetry(a);if(!liraEnabled||!validLira(a)||!a.path||typeof w.Audio!=='function')return;if(liraVolume()<=0){status.textContent=language==='en'?'Game sound is off':'Звук игры отключён';return;}
   cancel();try{w.TowerboundCharacterVoice?.cancel?.();}catch(_){}
-  const run={};a.run=run;active=a;a.audio=null;a.sources=[];a.gain=null;a.abort=null;status.textContent=language==='en'?'Lira · speaking':'Лира · говорит';watch(a);syncScore();
+  const run={};a.run=run;active=a;warmVisemes(a.paths);a.audio=null;a.sources=[];a.gain=null;a.abort=null;status.textContent=language==='en'?'Lira · speaking':'Лира · говорит';watch(a);syncScore();
   const current=()=>active===a&&a.run===run&&validLira(a)&&liraEnabled&&liraVolume()>0;
   const failed=(err)=>{if(active!==a||a.run!==run)return;cancel();if(err?.name==='NotAllowedError'&&validLira(a)&&liraEnabled){status.textContent=language==='en'?'Voice will start after a tap':'Голос начнётся после касания';a.retry=ev=>{if(ev.isTrusted===false||ev.target===button||!validLira(a))return;clearLiraRetry(a);start();};doc.addEventListener?.('click',a.retry);doc.addEventListener?.('touchend',a.retry);}else status.textContent=language==='en'?'Recording unavailable':'Запись недоступна';};
   function media(buffers=[]){
