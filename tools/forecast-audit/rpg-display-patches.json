@@ -33,5 +33,10 @@
     "file": "rpg-rework-ui.js",
     "old": "  const projection=projectTarget(selected);",
     "new": "  const selectedProjection=projectTarget(selected),projection=selectedProjection&&selected?{...selectedProjection,sourceIndex:Number(index),targetIndex:selected.index,multipleTargets:Number(plan.effects?.damageAll)>0,hasDirectDamage:!!(isAttackCard(card,plan.effects)&&!plan.lock&&!plan.deadFromCost&&!['choice','unknown','unavailable','no-direct'].includes(selectedProjection.kind)&&(Number(row?.damage)>0||Number(row?.critical)>0||Number(row?.shieldDamage)>0||Number(row?.shieldCritical)>0))}:selectedProjection;"
+  },
+  {
+    "file": "rpg-rework-ui.js",
+    "old": "targetIndex:selected.index,multipleTargets:Number(plan.effects?.damageAll)>0,hasDirectDamage:",
+    "new": "targetIndex:selected.index,aimActive:!!(cardDragState?.peek||cardDragState?.vertical),multipleTargets:Number(plan.effects?.damageAll)>0,hasDirectDamage:"
   }
 ]
