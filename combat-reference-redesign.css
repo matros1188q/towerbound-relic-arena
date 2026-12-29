@@ -173,3 +173,10 @@
     aim SVG must explicitly remain an overlay, or it steals a battlefield row. */
  html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-redesign-combat>.tb-redesign-aim{position:absolute!important;inset:0!important;z-index:28!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;grid-area:auto!important;display:block!important;pointer-events:none!important;margin:0!important;padding:0!important}
 }
+@media (orientation:portrait) and (max-width:759px) and (pointer:coarse){
+ /* Keep the actual class meter inside its own row for all seven resource
+    schemas (including Bishop's longer subtitle and ten rage segments). */
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-redesign-combat .new-hero-resource-text .tb-aaa-resource-copy{gap:0!important;line-height:1!important;max-height:100%!important}
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-redesign-combat .new-hero-resource-text .tb-aaa-resource-meter{display:flex!important;position:static!important;inset:auto!important;align-items:center!important;justify-content:center!important;gap:2px!important;width:100%!important;height:6px!important;min-height:6px!important;max-height:6px!important;flex:0 0 6px!important;margin:1px 0 0!important;padding:0!important;overflow:hidden!important}
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-redesign-combat .new-hero-resource-text .tb-aaa-resource-meter>i{display:block!important;position:static!important;inset:auto!important;flex:0 1 10px!important;width:10px!important;min-width:3px!important;max-width:10px!important;height:5px!important;min-height:5px!important;max-height:5px!important;margin:0!important;padding:0!important;transform:none!important;box-sizing:border-box!important}
+}
