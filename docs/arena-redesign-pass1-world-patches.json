@@ -1,0 +1,37 @@
+[
+  {
+    "file": "rpg-rework-ui.js",
+    "old": " function redesignTrainingGoal(session,round){",
+    "new": " // Translate only the already rendered, canonical special-mode notices and labels.\n // Do not change queue priority, rewards, source messages or any battle state.\n function specialBattleDisplayCopy(value){\n  if(window.TowerboundLocale?.getLanguage()!==\"en\"||typeof value!==\"string\")return value;\n  const repeat=value.match(/( ×\\d+)$/),text=repeat?value.slice(0,-repeat[1].length):value,suffix=repeat?.[1]||\"\";\n  const exact={\n   \"Выйти из Эха Разлома\":\"Exit Rift Echo\",\"Выйти из подземелья\":\"Exit dungeon\",\"Выйти из экспедиции\":\"Exit expedition\",\n   \"ЭХО РАЗЛОМА · 3 раунда, без наград и изменений героя\":\"RIFT ECHO · 3 rounds, no rewards or changes to your hero\",\n   \"Эхо Разлома побеждено · настоящий портал ждёт решения\":\"Rift Echo defeated · the real portal awaits your decision\",\n   \"Эхо рассеялось · три раунда истекли\":\"The echo faded · three rounds expired\",\n   \"Эхо оказалось сильнее · герой не изменён\":\"The echo prevailed · hero unchanged\",\n   \"Испытание прервано · герой не изменён\":\"Trial interrupted · hero unchanged\",\n   \"Подземелье покинуто · герой восстановлен\":\"Dungeon left · hero restored\",\n   \"Подземелье прервано · герой восстановлен\":\"Dungeon interrupted · hero restored\",\n   \"Экспедиция прервана · герой не изменён\":\"Expedition interrupted · hero unchanged\",\n   \"Экспедиция завершена · 5 побед, герой не изменён\":\"Expedition complete · 5 wins, hero unchanged\"\n  };\n  if(Object.prototype.hasOwnProperty.call(exact,text))return exact[text]+suffix;\n  const action={\"ТАКТИКА\":\"TACTICS\",\"ТАКТИКА +\":\"TACTICS +\",\"РЕАКЦИЯ\":\"REACTION\",\"ЗАРЯД\":\"CHARGE\",\"Ближняя\":\"Close\",\"Дальняя\":\"Distant\",\"Укрытие\":\"Cover\",\"Обычная\":\"Normal\"};\n  const mode=label=>label===\"ПОДЗЕМЕЛЬЕ\"?\"DUNGEON\":\"EXPEDITION\";\n  let m=text.match(/^ЭХО · (\\d+\\/\\d+)(?: · (.+) ✦)?$/u);\n  if(m)return \"ECHO · \"+m[1]+(m[2]?\" · \"+(action[m[2]]||m[2])+\" ✦\":\"\")+suffix;\n  m=text.match(/^(ПОДЗЕМЕЛЬЕ|ЭКСПЕДИЦИЯ) (\\d+\\/\\d+) · Р(\\d+)(?: · (.+) ✦)?$/u);\n  if(m)return mode(m[1])+\" \"+m[2]+\" · R\"+m[3]+(m[4]?\" · \"+(action[m[4]]||m[4])+\" ✦\":\"\")+suffix;\n  m=text.match(/^ЭХО РАЗЛОМА · (\\d+\\/\\d+) · БЕЗ НАГРАД$/u);if(m)return \"RIFT ECHO · \"+m[1]+\" · NO REWARDS\"+suffix;\n  m=text.match(/^(ПОДЗЕМЕЛЬЕ|ЭКСПЕДИЦИЯ) (\\d+\\/\\d+) · РАУНД (\\d+)$/u);if(m)return mode(m[1])+\" \"+m[2]+\" · ROUND \"+m[3]+suffix;\n  m=text.match(/^(Подземелье|Экспедиция) · бой (\\d+)\\s*\\/\\s*(\\d+)$/u);if(m)return (m[1]===\"Подземелье\"?\"Dungeon\":\"Expedition\")+\" · battle \"+m[2]+\"/\"+m[3]+suffix;\n  m=text.match(/^Подземелье · поражение в бою (\\d+\\/\\d+) · герой восстановлен$/u);if(m)return \"Dungeon · defeat in battle \"+m[1]+\" · hero restored\"+suffix;\n  m=text.match(/^Экспедиция · поражение в бою (\\d+\\/\\d+) · герой не изменён$/u);if(m)return \"Expedition · defeat in battle \"+m[1]+\" · hero unchanged\"+suffix;\n  m=text.match(/^Подземелье пройдено · (.+)$/u);if(m)return \"Dungeon cleared · \"+m[1]+suffix;\n  return value;\n }\n function redesignTrainingGoal(session,round){"
+  },
+  {
+    "file": "rpg-rework-ui.js",
+    "old": "if(toast.textContent!==toastMessage)toast.textContent=toastMessage;const notice=notify.queue?.active?.();",
+    "new": "const displayToast=specialBattleDisplayCopy(toastMessage);if(toast.textContent!==displayToast)toast.textContent=displayToast;const notice=notify.queue?.active?.();"
+  },
+  {
+    "file": "rpg-rework-ui.js",
+    "old": "status.textContent=window.TowerboundLocale?.text(message)||message;",
+    "new": "status.textContent=specialBattleDisplayCopy(window.TowerboundLocale?.text(message)||message);"
+  },
+  {
+    "file": "rpg-rework-ui.js",
+    "old": "panel.innerHTML='<header><div><small>'+(trainingSession?.challenge?esc(redesignTrainingGoal(trainingSession,battle.round)):",
+    "new": "panel.innerHTML='<header><div><small>'+specialBattleDisplayCopy(trainingSession?.challenge?esc(redesignTrainingGoal(trainingSession,battle.round)):"
+  },
+  {
+    "file": "rpg-rework-ui.js",
+    "old": "+'>'+(guardRoundLabel(guardOptions)||eliteStandText(true)||squadText(true)||",
+    "new": "+'>'+specialBattleDisplayCopy(guardRoundLabel(guardOptions)||eliteStandText(true)||squadText(true)||"
+  },
+  {
+    "file": "rpg-rework-ui.js",
+    "old": "+'\" aria-label=\"'+(trainingSession?.challenge?\"Выйти из испытания\":",
+    "new": "+'\" aria-label=\"'+specialBattleDisplayCopy(trainingSession?.challenge?\"Выйти из испытания\":"
+  },
+  {
+    "file": "rpg-rework-ui.js",
+    "old": "+'\" title=\"'+(trainingSession?.portal?\"Выйти из Эха Разлома\":",
+    "new": "+'\" title=\"'+specialBattleDisplayCopy(trainingSession?.portal?\"Выйти из Эха Разлома\":"
+  }
+]
