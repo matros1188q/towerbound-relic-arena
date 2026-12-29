@@ -1,0 +1,17 @@
+{
+  "base_sha": "f11af5817fa7ba220c85390b91ac6586d1924a04",
+  "candidate_sha": "82edd06101acaf709986346e961f702a0cc7e2c0",
+  "files": {
+    "hearth.js": {
+      "base_sha": "f11af5817fa7ba220c85390b91ac6586d1924a04",
+      "candidate_sha": "82edd06101acaf709986346e961f702a0cc7e2c0",
+      "replacements": [
+        {
+          "old": "    html+='<div>'+rooms[room]+' · '+local.length+'/'+slots(k,room)+' · Перетащи предмет пальцем</div>';",
+          "new": "    html+='<div class=\"hh-edit-help\">'+rooms[room]+' · '+local.length+'/'+slots(k,room)+'<small>Выбери предмет, перемести его на сцене или кнопками со стрелками. Затем нажми «Поставить» или «Отмена».'+(k===0?' Уют открывает комнаты. Питомник — в плане дома.':'')+'</small></div>';"
+        }
+      ]
+    }
+  },
+  "scope": "truthful furniture placement guidance, rank-zero discoverability only, no mechanic changes"
+}
