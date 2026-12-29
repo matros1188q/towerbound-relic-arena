@@ -1,0 +1,98 @@
+/* Local-only display preference. Card identity, costs and resolution stay in the combat engine. */
+(function(w){
+'use strict';
+const doc=w.document,KEY='tb-combat-hand-mode-v1',SELECTOR='.tb-redesign-combat',BUTTON='[data-action="hand-mode-toggle"]';
+let list=false;try{list=w.localStorage.getItem(KEY)==='list';}catch(_){}
+const en=()=>w.TowerboundLocale?.getLanguage()==='en';
+const tx=(ru,eng)=>en()?eng:ru;
+const icon=()=>'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(list?'<path d="M3 5h5v14H3zM10 5h4v14h-4zM16 5h5v14h-5z"/>':'<path d="M8 5h12M8 12h12M8 19h12"/><circle cx="4" cy="5" r=".8"/><circle cx="4" cy="12" r=".8"/><circle cx="4" cy="19" r=".8"/>')+'</svg>';
+const actionLabel=()=>list?tx('Карты в ряд','Card row'):tx('Карты списком','Card list');
+const gestureLabel=()=>tx('Прокрутка по списку; нажми для применения. Потяни за изображение для выбора цели. Удержание — описание.','Scroll the list; tap to play. Drag the illustration to target. Hold for details.');
+const toggleMarkup=()=>'<button type="button" class="tb-redesign-hand-toggle" data-action="hand-mode-toggle" aria-pressed="'+String(list)+'" aria-label="'+tx('Карты списком','Card list')+'" title="'+actionLabel()+'" aria-keyshortcuts="L">'+icon()+'</button>';
+function mount(arena,reset=false){
+ if(!arena?.matches?.(SELECTOR))return;
+ arena.classList.toggle('tb-hand-list-mode',list);
+ const button=arena.querySelector(BUTTON),hand=arena.querySelector('#cardHand');
+ if(button){button.setAttribute('aria-pressed',String(list));button.setAttribute('aria-label',tx('Карты списком','Card list'));button.title=actionLabel();button.innerHTML=icon();}
+ if(!hand)return;
+ for(const card of hand.querySelectorAll(':scope>[data-card-play]')){
+  // The actual card button and accessibility description are preserved.
+  const label=card.dataset.tbHandRowLabel??card.getAttribute('aria-label')??'';
+  card.dataset.tbHandRowLabel=label;
+  card.setAttribute('aria-label',list?label.replace(/\. Свайп вверх или касание — применить\. Удержание — описание\.$/,'')+'. '+gestureLabel():label);
+  const art=card.querySelector('.card-img-wrapper');
+  if(art){if(list)art.title=tx('Потяни изображение к цели','Drag illustration to target');else art.removeAttribute('title');}
+ }
+ if(reset){hand.scrollTop=0;hand.scrollLeft=0;}
+}
+function toggle(arena){
+ if(!arena?.matches?.(SELECTOR)||!arena.querySelector(BUTTON)||doc.querySelector('#tbCardChoice,.tb-card-inspect-overlay'))return false;
+ list=!list;try{w.localStorage.setItem(KEY,list?'list':'row');}catch(_){}
+ mount(arena,true);return true;
+}
+doc.addEventListener('click',event=>{
+ const button=event.target?.closest?.(BUTTON),arena=button?.closest(SELECTOR);
+ if(!arena||button.disabled)return;
+ event.preventDefault();event.stopImmediatePropagation();
+ if(event.isTrusted)toggle(arena);
+},true);
+doc.addEventListener('keydown',event=>{
+ if(event.repeat||event.ctrlKey||event.metaKey||event.altKey||event.target?.matches?.('input,textarea,select,[contenteditable=true]'))return;
+ const button=event.target?.closest?.(BUTTON),arena=button?.closest(SELECTOR)||doc.querySelector(SELECTOR);
+ if(!arena||!arena.querySelector(BUTTON))return;
+ if(button&&event.key==='Tab'){event.stopImmediatePropagation();return;}
+ if(button&&['Enter',' '].includes(event.key)||event.key.toLowerCase()==='l'){
+  event.preventDefault();event.stopImmediatePropagation();if(event.isTrusted&&toggle(arena))arena.querySelector(BUTTON)?.focus({preventScroll:true});
+ }
+},true);
+function clearDock(overlay){
+ delete overlay.dataset.tbHandDocked;delete overlay.dataset.tbHandPlacement;
+ for(const p of ['x','y','w','h'])overlay.style.removeProperty('--tb-inspect-'+p);
+}
+function place(overlay,x,y,width,height){
+ overlay.dataset.tbHandDocked='';
+ overlay.style.setProperty('--tb-inspect-x',Math.max(3,x)+'px');
+ overlay.style.setProperty('--tb-inspect-y',Math.max(3,y)+'px');
+ overlay.style.setProperty('--tb-inspect-w',Math.min(width,w.innerWidth-x-3)+'px');
+ overlay.style.setProperty('--tb-inspect-h',Math.min(height,w.innerHeight-y-3)+'px');
+}
+function dockInspector(overlay){
+ if(!overlay)return;
+ const hand=doc.querySelector(SELECTOR+' #cardHand'),arena=hand?.closest(SELECTOR);
+ if(!hand){clearDock(overlay);return;}
+ const r=hand.getBoundingClientRect(),modal=overlay.querySelector('.tb-card-inspect-modal');
+ if(!modal||r.width<260||r.height<100){clearDock(overlay);return;}
+ place(overlay,r.left,r.top,r.width,r.height);overlay.dataset.tbHandPlacement='hand';
+ // Persistent inspect keeps the real retain button and allows ordinary scrolling.
+ const close=modal.querySelector('[data-card-inspect-close]');
+ if(close)modal.prepend(close);
+ if(!overlay.hasAttribute('data-card-peek')||modal.scrollHeight<=modal.clientHeight+1)return;
+ // A held read-only description cannot be scrolled. If needed, look for a
+ // genuinely empty region of the arena, outside actors and actual controls.
+ const field=arena.querySelector('.new-battle-middle'),f=field?.getBoundingClientRect();
+ if(!f||f.height<155){clearDock(overlay);return;}
+ const visible=selector=>[...field.querySelectorAll(selector)].map(e=>e.getBoundingClientRect()).filter(b=>b.width>1&&b.height>1&&b.right>f.left&&b.left<f.right&&b.bottom>f.top&&b.top<f.bottom);
+ const enemies=visible('.new-enemy-item[data-target],.tb-perspective-enemy-plate,.tb-reference-target-detail,[data-arena-object],.tb-status-tooltip-overlay,.new-hero-side');
+ const heroes=visible('.new-hero-stage,.tb-reference-familiar');
+ const occupied=[...enemies,...heroes],intersects=(a,b)=>a.x<b.right+4&&a.x+a.width>b.left-4&&a.y<b.bottom+4&&a.y+a.height>b.top-4;
+ const widths=[Math.floor(f.width-8),Math.min(Math.floor(f.width-8),Math.max(248,Math.floor(f.width*.70)))];
+ for(const allowHero of [false,true])for(const width of [...new Set(widths)]){
+  place(overlay,f.left+4,f.top+4,width,f.height-8);
+  const height=Math.ceil(modal.scrollHeight+2);
+  if(height>f.height-8)continue;
+  const obstacles=allowHero?enemies:occupied;
+  for(let y=Math.floor(f.bottom-height-4);y>=f.top+4;y-=8){
+   for(let x=Math.ceil(f.left+4);x+width<=f.right-3;x+=8){
+    const candidate={x,y,width,height};
+    if(obstacles.some(o=>intersects(candidate,o)))continue;
+    place(overlay,x,y,width,height);overlay.dataset.tbHandPlacement='field';return;
+   }
+  }
+ }
+ // The dense battlefield has no safe empty rectangle. Keep the existing,
+ // fully readable transient inspector rather than hiding or shrinking text.
+ clearDock(overlay);
+}
+w.addEventListener('resize',()=>{const overlay=doc.querySelector('.tb-card-inspect-overlay[data-tb-hand-docked]');if(!overlay)return;if(!doc.querySelector(SELECTOR+' #cardHand'))clearDock(overlay);else dockInspector(overlay);});
+w.TowerboundHandModes=Object.freeze({isList:()=>list,toggleMarkup,mount,dockInspector});
+})(window);
