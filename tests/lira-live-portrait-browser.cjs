@@ -128,15 +128,16 @@ async function runNormal(browser,url,engine,viewport,evidence){
     }
     requestAnimationFrame(watch);
    }),{duration:evidence?({smirk:5400,laugh:10500,annoyed:12500,flirt:5400}[mood]):4600,evidence});
-   const samples=observed.samples,hasBlink=samples.some(v=>v.live.blink>.35),hasMouth=samples.some(v=>v.live.mouth>.12),hadVoice=samples.some(v=>v.pose.speaking),voiceWasPCM=samples.some(v=>v.pose.speaking&&v.pose.kind==='pcm');
+   const samples=observed.samples,hasBlink=samples.some(v=>v.live.blink>.35),hasMouth=samples.some(v=>v.live.mouth>.12),hadVoice=samples.some(v=>v.pose.speaking),voiceWasPCM=samples.some(v=>v.pose.speaking&&v.pose.kind==='pcm'),voiceWasPhonetic=samples.some(v=>v.pose.speaking&&v.pose.kind==='phonetic');
    for(const [label,data] of Object.entries(observed.shots))fs.writeFileSync(path.join(OUT,engine+'-'+mood+'-'+label+'.png'),Buffer.from(data.split(',')[1],'base64'));
    if(rec)await recordStop(page,engine+'-'+mood+'-live');
    console.log('OBSERVED',engine,mood,JSON.stringify({samples:samples.length,first:samples[0].live,last:samples.at(-1).live,maxBlink:Math.max(...samples.map(s=>s.live.blink)),voiceWasPCM}));
    assert.ok(hadVoice,engine+' '+mood+' actual recording starts');
+   assert.ok(voiceWasPhonetic,engine+' '+mood+' exact recording cues drive mouth');
    assert.ok(hasMouth,engine+' '+mood+' mouth opens during real playback');
    assert.ok(hasBlink,engine+' '+mood+' eye motion');
    assert.ok(samples.at(-1).live.frames>samples[0].live.frames+20,engine+' '+mood+' continues bounded frame loop');
-   console.log('NATIVE',JSON.stringify({engine,viewport,mood,samples:samples.length,frames:samples.at(-1).live.frames-samples[0].live.frames,hadVoice,voiceWasPCM,maxMouth:Math.max(...samples.map(s=>s.live.mouth)),maxBlink:Math.max(...samples.map(s=>s.live.blink)),card:opened.card,portrait:opened.image,canvas:opened.canvas,errors:errors.slice(0,4)}));
+   console.log('NATIVE',JSON.stringify({engine,viewport,mood,samples:samples.length,frames:samples.at(-1).live.frames-samples[0].live.frames,hadVoice,voiceWasPCM,voiceWasPhonetic,maxMouth:Math.max(...samples.map(s=>s.live.mouth)),maxBlink:Math.max(...samples.map(s=>s.live.blink)),card:opened.card,portrait:opened.image,canvas:opened.canvas,errors:errors.slice(0,4)}));
    if(evidence){assert.equal(samples.at(-1).playing,false,'original recorded line naturally ends');assert.equal(samples.at(-1).live.mouth,0,'mouth fully rests after the final voiced syllable');}
    // Muting must bring the mouth to rest while idle animation stays active.
    await tap(page,'[data-aaa-speech-controls] button');await delay(700);
@@ -156,7 +157,7 @@ async function runNormal(browser,url,engine,viewport,evidence){
   await page.evaluate(()=>TowerboundSpeech.configure({context:()=>null}));
   if(await page.locator('[data-aaa-speech-controls] button').getAttribute('aria-pressed')==='false')await tap(page,'[data-aaa-speech-controls] button');
   await tap(page,'[data-aaa-speech-controls] button');
-  await page.waitForFunction(()=>TowerboundSpeech.getLiraSpeechPose(document.querySelector('.tb-lira-pop:not(.is-hidden)')).kind==='media-clock',null,{timeout:5000});
+  await page.waitForFunction(()=>['phonetic','media-clock'].includes(TowerboundSpeech.getLiraSpeechPose(document.querySelector('.tb-lira-pop:not(.is-hidden)')).kind),null,{timeout:5000});
   await tap(page,'.tb-lira-close');
   assert.equal(await page.evaluate(()=>TowerboundLiraLive.status().mounted||TowerboundSpeech.isPlaying()),false,'close while actual HTMLAudio fallback is playing releases both');
  }finally{await context.close();}
