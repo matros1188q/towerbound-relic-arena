@@ -1,0 +1,16 @@
+/* Post-combat card choices use mixed original art ratios (landscape and
+   portrait). Contain the whole original instead of cropping the top half.
+   On the narrow two-column layout, reserve a little more height for the
+   portrait art while retaining the existing card order and scroll/actions. */
+@media (max-width:759px){
+ html body>.card-reward-overlay .card-reward-modal #rewardGrid .card-img-wrapper .card-image{
+  width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;
+  object-fit:contain!important;object-position:center!important;
+ }
+}
+@media (max-width:389px){
+ html body>.card-reward-overlay .card-reward-modal #rewardGrid .card-img-wrapper{
+  height:118px!important;min-height:118px!important;max-height:118px!important;
+  flex:0 0 118px!important;aspect-ratio:auto!important;
+ }
+}

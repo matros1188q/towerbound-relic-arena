@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1913';
+const CACHE = 'towerbound-v1914';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -708,7 +708,7 @@ const SHELL = [
   './tower-factions.js?v=1676',
   './arena-tournament.js?v=1871',
   './arena-tournament-profile.js?v=1871',
-  './arena-tournament-ui.js?v=1871',
+  './arena-tournament-ui.js?v=1914',
   './arena-tournament.css?v=1871',
   './assets/ui/arena-tournament/hall-shattered-crown.webp',
   './assets/ui/arena-tournament/deck-altar.webp',
@@ -849,6 +849,9 @@ const SHELL = [
   './visual-cycle5-community.css?v=1913',
   './visual-audit-cycle5-map-world.css?v=1913',
   './visual-audit-cycle5-shop-account.css?v=1913',
+  './visual-battle-cycle1-pve.css?v=1914',
+  './visual-audit-battle-cycle1-bosses.css?v=1914',
+  './visual-audit-battle-cycle1-training.css?v=1914',
   './aaa-beta.js?v=1704',
   './aaa-quality.js?v=1704',
   './aaa-quality.css?v=1704',
@@ -879,7 +882,7 @@ const SHELL = [
   './assets/audio/gameplay/enemy-sfx-resolver.js?v=1754',
   './aaa-tower-ambience.js?v=1754',
   './aaa-gameplay-sfx.js?v=1879',
-  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1872', './day-chain.css?v=1891', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1892', './rpg-rework-ui.js?v=1912',
+  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1872', './day-chain.css?v=1891', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1892', './rpg-rework-ui.js?v=1914',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',

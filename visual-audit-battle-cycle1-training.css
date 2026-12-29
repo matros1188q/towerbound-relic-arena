@@ -1,0 +1,32 @@
+/* Native training setup: keep the exit reachable while browsing its lower
+   practice modes, and use the space available on short touch landscape. */
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse) {
+ html body dialog#tbTrainingSetup#tbTrainingSetup[open] {
+  width:min(760px,calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)))!important;
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:10px 14px!important;align-content:start!important;align-items:start!important;
+ }
+ html body dialog#tbTrainingSetup#tbTrainingSetup[open]>header {
+  grid-column:1/-1!important;position:sticky!important;top:0!important;z-index:3!important;
+  padding:0 0 6px!important;background:linear-gradient(100deg,#18121d,#211824)!important;border-bottom:1px solid #8e714566!important;
+ }
+ html body dialog#tbTrainingSetup#tbTrainingSetup[open]>p {grid-column:1!important;grid-row:2!important;margin:0!important;}
+ html body dialog#tbTrainingSetup#tbTrainingSetup[open]>form {grid-column:1!important;grid-row:3!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-content:start!important;min-width:0!important;}
+ html body dialog#tbTrainingSetup#tbTrainingSetup[open]>form>button[type="submit"] {grid-column:1/-1!important;}
+ html body dialog#tbTrainingSetup#tbTrainingSetup[open]>.tb-short-expedition-card {grid-column:2!important;grid-row:2/4!important;margin-top:0!important;min-width:0!important;}
+ html body dialog#tbTrainingSetup#tbTrainingSetup[open]>.tb-rematch-gallery {grid-column:1/-1!important;grid-row:4!important;margin-top:0!important;}
+}
+/* The two real comparison results share row tracks. Unequal deck-name or
+   health-value wrapping must not shift one column's later metrics. Keep the
+   existing section and semantic definition list, with the old fallback. */
+@supports (grid-template-rows:subgrid) {
+ html body dialog#tbBuildCompareResults .tb-build-report {
+  grid-template-rows:repeat(17,auto)!important;row-gap:6px!important;
+ }
+ html body dialog#tbBuildCompareResults .tb-build-report>section {
+  grid-row:1/span 17!important;display:grid!important;grid-template-rows:subgrid!important;row-gap:6px!important;
+ }
+ html body dialog#tbBuildCompareResults .tb-build-report>section:first-child {grid-column:1!important;}
+ html body dialog#tbBuildCompareResults .tb-build-report>section:nth-child(2) {grid-column:2!important;}
+ html body dialog#tbBuildCompareResults .tb-build-report>section>h3 {grid-row:1!important;margin:0!important;align-self:start!important;}
+ html body dialog#tbBuildCompareResults .tb-build-report>section>dl {grid-row:2/span 16!important;display:grid!important;grid-template-rows:subgrid!important;row-gap:6px!important;}
+}
