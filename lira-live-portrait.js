@@ -190,14 +190,17 @@
   return {p,x,y,w:w0,h:h0,...b,drawX:x,drawY:y,drawW:w0,drawH:h0,base:r.ctx.getImageData(b.x,b.y,b.w,b.h)};
  }
  function fallbackViseme(p){if(!p?.speaking)return null;if(p.kind!=='pcm')return 'X';return p.level>.64?'D':p.level>.32?'C':p.level>.08?'B':'X';}
- function paintAtlas(r,pose){
+ function paintAtlas(r,pose,blink){
   if(!atlas||!r.atlasRegion)return false;
   const sh=pose?.speaking&&(ATLAS_COLS.includes(pose.viseme||'?')?pose.viseme:fallbackViseme(pose));
   const key=sh||null;
-  if(r.lastAtlasShape===key)return false;
+  if(r.lastAtlasShape===key&&blink===r.blink)return false;
   const b=r.atlasRegion;r.ctx.putImageData(b.base,b.x,b.y);
+  // Recompose the overlapping face rectangles in layer order. The atlas has
+  // transparent edges; painting whole eye ImageData last erases live lips.
+  if(blink>0||r.blink>0){const motion={blink};paint(r,r.rig.patches[1],motion);paint(r,r.rig.patches[2],motion);}
   if(key){const col=ATLAS_COLS.indexOf(key);if(col>=0)r.ctx.drawImage(atlas,col*ATLAS_W,b.p[0]*ATLAS_H,ATLAS_W,ATLAS_H,b.drawX,b.drawY,b.drawW,b.drawH);}
-  r.lastAtlasShape=key;r.mouthPaints++;return true;
+  if(r.lastAtlasShape!==key)r.mouthPaints++;r.lastAtlasShape=key;return true;
  }
  let current=null;
  const isOpen=r=>r.panel.isConnected&&!r.panel.hidden&&r.panel.getAttribute('aria-hidden')!=='true'&&!r.panel.classList.contains('is-hidden')&&!r.panel.classList.contains('tb-aaa-campaign-open')&&!r.panel.classList.contains('is-leaving');
@@ -282,7 +285,6 @@
   r.spread=pose?.speaking?clamp(pose.spread||0,-1,1):0;
   r.speaking=!!pose?.speaking;r.viseme=pose?.viseme||null;
   try{
-   const mouthChanged=paintAtlas(r,pose);
    if(ms>=r.nextBlink){r.blinkStart=ms;r.blinks++;r.nextBlink=ms+2400+Math.random()*3200;}
    const blink=blinkAmount(r.blinkStart==null?210:ms-r.blinkStart);
    if(ms>=r.nextPaint){
@@ -294,10 +296,8 @@
     paint(r,r.rig.patches[0],motion);
     r.breath=motion.breath;r.last=ms;r.frames++;
    }
-   if(blink!==r.blink||(mouthChanged&&blink>0)){
-    const motion={blink};
-    paint(r,r.rig.patches[1],motion);paint(r,r.rig.patches[2],motion);
-   }
+   const composited=paintAtlas(r,pose,blink);
+   if(!composited&&blink!==r.blink){const motion={blink};paint(r,r.rig.patches[1],motion);paint(r,r.rig.patches[2],motion);}
    r.blink=blink;
   }catch(_){release(r);return;}
   r.raf=w.requestAnimationFrame(t=>frame(r,t));
