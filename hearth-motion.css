@@ -3,7 +3,8 @@
 tb-hearth .hh-stage[data-hh-motion-ready][data-hh-comfort]::before{opacity:var(--hh-comfort-glow,.19)}
 #tbRpg .tb-v2 tb-hearth .hh-stage[data-hh-motion-ready][data-hh-comfort]:not(.hh-private-scene)::before{opacity:var(--hh-comfort-glow,.19)}
 tb-hearth .hh-stage[data-hh-motion-ready] .hh-hero[data-hh-idle]:not(.hh-moving):not(.hh-busy) img{animation:hh-breathe var(--hh-idle-period,4.2s) ease-in-out var(--hh-idle-delay,0s) infinite alternate}
-tb-hearth .hh-stage[data-hh-motion-ready].hh-live .hh-hero.hh-moving{transition:translate var(--hh-walk-duration,2400ms) linear}
+/* Override the game-wide button transform transition only during a genuine sheet walk. */
+#tbRpg .tb-v2 tb-hearth .hh-stage[data-hh-motion-ready].hh-live .hh-hero.hh-moving{transition:translate var(--hh-walk-duration,2400ms) linear}
 tb-hearth .hh-stage[data-hh-motion-ready] .hh-hero.hh-moving .hh-frame{animation:hh-stride var(--hh-walk-cycle,800ms) steps(1,end) var(--hh-walk-cycles,3)}
 /* The actual den resident keeps its canonical positioning transform. */
 tb-hearth .hh-stage[data-hh-motion-ready][data-hh-den-motion] .hh-den-hero{transform-origin:50% 95%;animation:hhDenBreath 4.7s ease-in-out infinite alternate}
