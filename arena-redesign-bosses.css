@@ -19,10 +19,10 @@ html body dialog.tb-events.tb-siege[open] > small{
 }
 html body dialog.tb-events.tb-siege[open] > h2{
   display:flex!important;align-items:center!important;justify-content:center!important;
-  width:100%!important;min-height:50px!important;margin:0!important;padding:4px 27px!important;box-sizing:border-box!important;
+  width:100%!important;min-height:58px!important;margin:0!important;padding:7px 40px!important;box-sizing:border-box!important;
   background:transparent url('./assets/ui/arena-redesign/floor-plaque.webp') center/100% 100% no-repeat!important;
   color:#fff0c8!important;text-shadow:0 2px 3px #000!important;
-  font-size:clamp(17px,4.7vw,21px)!important;line-height:1.15!important;
+  font-size:clamp(17px,4.55vw,20px)!important;line-height:1.15!important;
 }
 html body dialog.tb-events.tb-siege[open] > img{
   background:radial-gradient(ellipse at 50% 55%,#5f83b12a,transparent 72%)!important;
@@ -59,4 +59,8 @@ html body dialog.tb-events.tb-siege[open] button:focus-visible{outline:2px solid
 @media (orientation:landscape) and (max-height:500px) and (pointer:coarse){
  html body dialog.tb-events.tb-siege[open]>h2{min-height:44px!important;}
  html body dialog.tb-events.tb-siege[open]>small{min-height:23px!important;}
+}
+
+@media (orientation:portrait) and (min-height:880px){
+ html body dialog.tb-events.tb-siege[open] > img{height:clamp(205px,27dvh,258px)!important;}
 }
