@@ -212,6 +212,107 @@ function init(node){
   else undo=remember?{items:before.items,room,people:oldPeople}:null;
   draw();
  }
+ const stories=[
+  ['Потайной ящик','Из-под половицы торчит край старой карты. На ней нарисован этот дом.','Поднять половицу','В тайнике лежит ключ от двери, которой пока нет.','Сверить план','На плане есть ещё одна комната. Вход отмечен на потолке.'],
+  ['Ночной стук','В дверь трижды стучат. На пороге пусто, но на снегу видны крошечные следы.','Оставить хлеб','К утру вместо хлеба на блюдце остаётся медная пуговица.','Пойти по следам','Следы заканчиваются у окна. Изнутри кто-то машет тебе лапой.'],
+  ['Чай на двоих','У огня ждут две горячие чашки. Одну кто-то придвинул к твоему креслу.','Сесть у огня','Из тени доносится тихое «Давно пора».','Поменять чашки','Кто-то фыркает. В обеих один и тот же чай.'],
+  ['Беспокойная тень','Твоя тень осталась у окна и отказывается идти спать.','Помахать ей','Она кланяется и послушно возвращается.','Посмотреть наружу','В соседнем окне другая тень рисует пальцем звёзды.'],
+  ['Сбежавший ужин','Крышка котелка приподнимается. Из-под неё раздаётся требовательный писк.','Приоткрыть крышку','Крылатая картофелина взлетает и прячется на балке.','Постучать ложкой','Котелок отбивает в ответ старый походный марш.'],
+  ['Письмо из Башни','Под дверью конверт. Обратный адрес — твоя собственная гостиная.','Прочитать','«Не забудь завтра закрыть окно». Подпись твоя.','Ответить','Ты пишешь «Спасибо». За дверью тут же раздаётся смешок.']
+ ];
+ const lights=['Янтарь','Лунный свет','Сирень','Северное сияние','Закат','Рубин'];
+ const hues=['#ffaf50','#83bfff','#c784ff','#59ffbb','#ff7055','#ef4373'];
+ const diets={wolf:'мясо',raven:'орехи',owl:'мясо',bat:'ягоды',golem:'кристалл'};
+ const moods=['smirk','laugh','flirt'];
+ let wing='',petIndex=0,reply='',mood=0,editing=false,slot=0;
+ function bond(){
+  try{return Number(globalThis.TowerboundLira?.getBond?.()?.trust)||0}catch{return 0}
+ }
+ function privatePanel(kind,actor,all,action=''){
+  stopLife(node);
+  const day=Math.floor(Date.now()/86400000);
+  const state=actor.homeJournal1||{},data={...state};
+  const pets=all.filter(f=>!actor.towerTrail?.bonds?.[f.id]?.life?.until);
+  const trust=bond(),locked=kind==='lady'?trust<4:kind==='den'&&!pets.length;
+  const seed=String(actor.id).split('').reduce((n,c)=>n+c.charCodeAt(0),0);
+  const idx=(day+seed)%stories.length,story=stories[idx];
+  const done=state.day>=day;
+  const roomsKey=kind==='lady'?'study':'den';
+  const picks=Array.from({length:3},(_,i)=>state[roomsKey]?.[i]??-1);
+  const inventory=model(s);
+  if(!pets[petIndex])petIndex=0;
+  if(action==='return'){wing='';editing=false;reply='';draw();return}
+  if(!locked){
+   if(/^answer[01]$/.test(action)&&kind==='story'&&!done){
+    data.day=day;data.choice=Number(action.slice(-1));data.light=(idx+data.choice)%6;data.colors=(state.colors||0)|(1<<data.light);data.reward=data.light;
+   }
+   if(/^light[0-5]$/.test(action)&&state.colors&(1<<Number(action.slice(-1))))data.light=Number(action.slice(-1));
+   if(/^pet[0-4]$/.test(action)){petIndex=Number(action.slice(-1));reply=''}
+   if(kind==='den'&&pets[petIndex]){
+    const f=pets[petIndex];
+    if(action==='feed'&&!(state.meals?.[f.id]>=day)){
+     data.meals={...state.meals,[f.id]:day};reply=f.name+' получает угощение · '+diets[f.id];
+    }
+    if(action==='touch'||action==='toy')reply=f.name+' '+petLines[f.id][action==='toy'?1:0]+'.';
+   }
+   if(kind==='lady'&&/^ask[0-2]$/.test(action)){
+    mood=Number(action.slice(-1));
+    reply=['«Тут я наконец могу закрыть дверь. В Башне двери всегда решают сами.»','«Скучала? Нет, конечно. Просто зачем-то заварила вторую чашку.»',trust>=8?'«Когда всё закончится, давай оставим этот дом. Нам обоим понадобится место, где тихо.»':'«Когда-нибудь расскажу. А пока посиди рядом, ладно?»'][mood];
+   }
+   if(action==='design'){editing=!editing;reply=''};
+   if(/^slot[0-2]$/.test(action))slot=Number(action.slice(-1));
+   if(editing&&/^put-?\d+$/.test(action)){
+    const id=Number(action.slice(3));
+    if(id===-1||valid(id,160)&&inventory.unlocked(id)){
+     data[roomsKey]=picks.map((v,i)=>i===slot?id:v===id?-1:v);
+    }
+   }
+  }
+  if(JSON.stringify(data)!==JSON.stringify(state)){
+   const original=actor.homeJournal1;
+   actor.homeJournal1=data;
+   let success=false;
+   try{success=save()===true}catch{}
+   if(!success){actor.homeJournal1=original;reply='Изменения не сохранены. Попробуй ещё раз.'}
+   return privatePanel(kind,actor,all);
+  }
+  const btn=(k,label,attr='')=>button('inside-'+k,label,attr);
+  let html='<div class="hh-private"><div class="hh-heading">'+btn('return','‹ Дом')+'<b>'+({lady:'Комната Лиры',den:'Фамильяры',story:'Домашнее событие'})[kind]+'</b></div>';
+  if(locked)html+='<p>'+(kind==='lady'?'Доверие Лиры · '+trust+' / 4. Продолжай диалоги на карте.':all.length?'Спутники в экспедиции. Дождись возвращения.':'Сначала открой фамильяра.')+'</p>';
+  else if(kind==='story'){
+   html+='<h3>'+story[0]+'</h3><p>'+story[1]+'</p>';
+   if(!done)html+=btn('answer0',story[2])+btn('answer1',story[4]);
+   else html+='<p>'+story[state.choice?5:3]+'</p><small>Подсветка «'+lights[state.reward]+'» · следующая история в 03:00 МСК</small>';
+   if(state.colors)html+='<div class="hh-row">'+lights.map((l,i)=>state.colors&(1<<i)?btn('light'+i,l,'aria-pressed="'+(i===state.light)+'"'):'').join('')+'</div>';
+  }else{
+   html+='<div class="hh-stage hh-private-scene" style="--metal:'+(hues[state.light]||'#f1ab61')+';background-position:'+(kind==='lady'?0:100)+'% 0">';
+   picks.forEach((v,i)=>{if(valid(v,160)&&inventory.unlocked(v))html+='<div class="hh-display" style="left:'+([19,49,79][i])+'%;top:'+([69,88,69][i])+'%">'+icon(v)+'</div>'});
+   if(kind==='lady')html+='<img class="hh-lady" alt="Лира" src="./assets/lira/'+moods[mood]+'.jpg">';
+   else pets.forEach((f,i)=>html+=btn('pet'+i,'<img alt="'+esc(f.name)+'" src="'+esc(pet(f))+'">','class="hh-pet" aria-pressed="'+(i===petIndex)+'" style="left:'+(20+i*14)+'%;top:'+(58+i%2*13)+'%"'));
+   html+='</div>';
+   if(!editing){
+    if(kind==='lady')html+='<small>Доверие · '+trust+'</small>'+btn('ask0','Тебе здесь уютно?')+btn('ask1','Скучала?')+btn('ask2','О чём мечтаешь?');
+    else{
+     const f=pets[petIndex],fed=state.meals?.[f.id]>=day;
+     html+='<div class="hh-row">'+pets.map((p,i)=>btn('pet'+i,esc(p.name),'aria-pressed="'+(i===petIndex)+'"')).join('')+'</div>'+btn('feed',fed?'Уже сыт':'Угостить · '+diets[f.id],fed?'disabled':'')+btn('touch','Погладить')+btn('toy','Поиграть');
+    }
+   }
+   html+=btn('design',editing?'Готово':'Украсить комнату');
+   if(editing){
+    html+='<small>Копии открытых украшений · без прибавки к уюту</small><div class="hh-row">'+['Слева','Центр','Справа'].map((l,i)=>btn('slot'+i,l,'aria-pressed="'+(slot===i)+'"')).join('')+'</div>'+btn('put-1','Убрать')+'<div class="hh-grid">';
+    for(let i=0;i<160;i++)if(inventory.unlocked(i))html+=btn('put'+i,icon(i)+title(i),'aria-pressed="'+(picks[slot]===i)+'"');
+    html+='</div>';
+   }
+  }
+  node.innerHTML=html+'<p role="status">'+esc(reply)+'</p></div>';
+  node.onpointerdown=null;
+  node.onclick=e=>{
+   const key=e.target.closest('[data-house]')?.dataset.house;
+   if(!key?.startsWith('inside-'))return;
+   if(owner!==user()||s.activeCharacterId!==actor.id||!s.characters.includes(actor)){wing='';draw();return}
+   privatePanel(kind,actor,engine.accountRefugeView().familiars,key.slice(7));
+  };
+ }
  function draw(){
   stopLife(node);
   if(owner!==user()){visiting=social=null;guest=null;room=0}
@@ -243,7 +344,7 @@ function init(node){
   if(k>=2)html+='<div class="hh-gains">Опыт +'+b[0]+'%'+(k>=3?' · Добыча +'+b[1]+'%':'')+(k===4?' · Серебро +'+b[2]+'%':'')+'</div>';
   if(k)html+='<div class="hh-row">'+row(rooms.slice(0,k+1),'r',room)+'</div>';
   const sky=room?'background-image:url(hearth-wings.webp);background-size:200% 200%;background-position:'+((room-1)%2*100)+'% '+(room>2?100:0)+'%;':'';
-  html+='<div class="hh-stage '+(walking?'hh-live':'hh-still')+'" style="--metal:'+accent+';background-position:'+k%2*100+'% '+Math.floor(k/2)*50+'%;'+sky+'">';
+  html+='<div class="hh-stage '+(walking?'hh-live':'hh-still')+'" style="--metal:'+(!guest&&hues[maker?.homeJournal1?.light]||accent)+';background-position:'+k%2*100+'% '+Math.floor(k/2)*50+'%;'+sky+'">';
   local.forEach(([id,r,x,y,mirror])=>{
    const type=id%20,flat=id<100&&type===11;
    const scale=id>=100?17:[18,26,23,23,16,24,17,13,16,17,15,28,12,12,21,15,14,18,21,16][type];
@@ -273,6 +374,7 @@ function init(node){
    html+='<nav>'+['Жители','Мебель','Дом','Гости'].map(t=>button(t,t,'aria-pressed="'+(mode===t)+'"')).join('')+'</nav>';
    html+='<div role="status">'+esc(message)+'</div>';
    if(mode==='Жители'){
+    if(maker)html+='<div class="hh-row">'+button('lady','Комната Лиры')+button('den','Фамильяры')+button('story',maker.homeJournal1?.day>=Math.floor(Date.now()/86400000)?'История дня':'Событие дня')+'</div>';
     if(heroes.length>1)html+=button('chat','Послушать разговор');
     if(!reduced&&(heroes.length||pets.length))html+=button('quiet',paused?'Оживить дом':'Пауза');
     if(person>=0&&pets.length)html+='<div class="hh-row">'+pets.map((f,i)=>button('call'+i,(companion===i?'Отпустить · ':'Позвать · ')+esc(f.name))).join('')+'</div>';
@@ -381,6 +483,10 @@ function init(node){
      message='Сначала поставь предмет или отмени размещение';draw();return;
     }
     preview=null;chosen=-1;
+   }
+   if(life&&maker&&['lady','den','story'].includes(key)){
+    wing=key;reply='';editing=false;slot=petIndex=mood=0;
+    return privatePanel(wing,maker,v.familiars);
    }
    if(key==='panorama'){
     const view=document.createElement('dialog');

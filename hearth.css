@@ -108,3 +108,13 @@ tb-hearth .hh-sleeping .hh-frame{background-position-x:66.6667%;height:82%;anima
 @keyframes hh-page{0%,95%{background-position-x:33.3333%}80%{background-position-x:100%}}
 @keyframes hh-rest{to{transform:translateX(-50%) scaleY(1.03)}}
 @media(prefers-reduced-motion:reduce){tb-hearth .hh-stage .hh-frame{animation:none}}
+tb-hearth .hh-private .hh-heading{padding:10px 12px;color:#ffdc94;font:600 17px Georgia,serif}
+tb-hearth .hh-private .hh-heading button{font:14px system-ui}
+tb-hearth .hh-private .hh-private-scene{background-image:url(hearth-private.webp);background-size:200% 100%}
+tb-hearth .hh-private-scene .hh-lady{position:absolute;left:34%;top:12%;width:32%;height:60%;object-fit:cover;object-position:center 20%;box-sizing:border-box;border:2px solid #c09a5a;border-radius:48% 48% 15% 15%;box-shadow:0 6px 20px #000b}
+tb-hearth .hh-private-scene .hh-display{position:absolute;width:18%;transform:translate(-50%,-50%);z-index:2;filter:drop-shadow(0 3px 4px #000b)}
+tb-hearth .hh-private-scene .hh-pet{width:19%;animation:none}
+tb-hearth .hh-private-scene .hh-pet[aria-pressed=true]{filter:drop-shadow(0 0 5px #ffcd73);z-index:108}
+tb-hearth .hh-private>button{margin:4px;max-width:95%}
+tb-hearth .hh-private>small{margin:6px}
+tb-hearth .hh-private [role=status]:empty{display:none}
