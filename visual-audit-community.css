@@ -1,0 +1,10 @@
+/* TowerBound community audit: preserve the approved layout and hit areas.
+   The global gothic button skin was hiding the active channel/market tab.
+   Use the existing aria-selected state, not new UI state or scripts. */
+html body #tbChatPanel .tb-chat-tabs>.tb-chat-tab[aria-selected="true"],
+html body dialog.tb-player-market>nav[role="tablist"]>button[aria-selected="true"] {
+  border-color:#e4bd76!important;
+  background:linear-gradient(180deg,#654224 0%,#432b24 55%,#281b21 100%)!important;
+  color:#fff1cd!important;
+  box-shadow:inset 0 0 0 1px #e4bd7645,inset 0 -3px 0 #e4bd76,0 1px 5px #0006!important;
+}
