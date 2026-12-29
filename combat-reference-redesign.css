@@ -180,3 +180,32 @@
  html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-redesign-combat .new-hero-resource-text .tb-aaa-resource-meter{display:flex!important;position:static!important;inset:auto!important;align-items:center!important;justify-content:center!important;gap:2px!important;width:100%!important;height:6px!important;min-height:6px!important;max-height:6px!important;flex:0 0 6px!important;margin:1px 0 0!important;padding:0!important;overflow:hidden!important}
  html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-redesign-combat .new-hero-resource-text .tb-aaa-resource-meter>i{display:block!important;position:static!important;inset:auto!important;flex:0 1 10px!important;width:10px!important;min-width:3px!important;max-width:10px!important;height:5px!important;min-height:5px!important;max-height:5px!important;margin:0!important;padding:0!important;transform:none!important;box-sizing:border-box!important}
 }
+@media (orientation:portrait) and (max-width:759px) and (pointer:coarse){
+ /* Keep the support-target hero hit region out of the enemy hit cells when
+    a five-plus encounter fills the upper field. Lower-right cells leave the
+    hero HP/resource receipt unobstructed. */
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-redesign-combat:has(.new-enemies-side[data-perspective-count="5"]) .new-battle-middle>.new-hero-stage{width:34%!important;height:40%!important}
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-redesign-combat.tb-dense-enemies .new-battle-middle>.new-hero-stage{width:32%!important;height:25%!important}
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-redesign-combat.tb-dense-enemies:not(:has(.new-enemies-side[data-perspective-count="6"],.new-enemies-side[data-perspective-count="7"],.new-enemies-side[data-perspective-count="8"])) .new-battle-middle>.new-hero-stage{height:22%!important}
+}
+@media (orientation:portrait) and (max-width:759px) and (pointer:coarse){
+ /* The original preview marker is absolutely positioned relative to its
+    HP bar. Keep the newly relocated bar positioned so the exact loss
+    segment cannot expand across names, statuses or the battlefield. */
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-redesign-combat .tb-redesign-enemy-vitals>.new-enemy-hp-bar{position:relative!important;inset:auto!important;height:8px!important;min-height:8px!important;max-height:8px!important;overflow:hidden!important;background:#32090b!important;border-color:#e1b877!important}
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-redesign-combat .tb-redesign-enemy-vitals>.new-enemy-hp-bar>.tb-cine-loss{position:absolute!important;top:0!important;bottom:0!important;height:100%!important;min-height:0!important;max-height:100%!important;overflow:hidden!important;border-radius:0!important;box-shadow:none!important;background:repeating-linear-gradient(135deg,#ffdf98 0 3px,#b96030 3px 6px)!important;opacity:.85!important;pointer-events:none!important;animation:none!important;transform:none!important}
+}
+@media (orientation:portrait) and (max-width:759px) and (pointer:coarse){
+ /* Reserve each actor's own name row whether selected or not: choosing a
+    target changes emphasis, not its art box. Nonselected names stay hidden
+    beneath the health bar to avoid duplicating the combat information. */
+ .tb-redesign-combat .tb-redesign-enemy-vitals>.tb-redesign-enemy-hp{order:0}
+ .tb-redesign-combat .tb-redesign-enemy-vitals>.new-enemy-hp-bar{order:1}
+ .tb-redesign-combat .tb-redesign-enemy-vitals>.new-enemy-name{order:2}
+ .tb-redesign-combat .tb-redesign-enemy-vitals>.new-enemy-statuses{order:3}
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-redesign-combat .new-enemy-item:not(.selected) .tb-redesign-enemy-vitals>.new-enemy-name{visibility:hidden!important;pointer-events:none!important}
+ /* In dense cells the legacy 10px expanded info hit region can cover the
+    centre of the adjacent art. Keep a visible independent info button and
+    the 44px menu detail control; its invisible enlargement stays local. */
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-redesign-combat:has(.new-enemies-side[data-perspective-count="5"],.new-enemies-side[data-perspective-count="6"],.new-enemies-side[data-perspective-count="7"],.new-enemies-side[data-perspective-count="8"]) .tb-cine-target-info::after{inset:-4px!important}
+}
