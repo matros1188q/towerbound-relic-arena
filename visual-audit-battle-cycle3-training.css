@@ -11,3 +11,22 @@
  html body.rpg-open.tb-battle-lock.tb-training-active>.tb-card-inspect-overlay:not(.tb-class-resource-overlay):not([data-card-peek]) .tb-card-inspect-modal>:not(.v2-card):not(.tb-eyebrow) {grid-column:2!important;min-width:0!important;margin:0!important;}
  html body.rpg-open.tb-battle-lock.tb-training-active>.tb-card-inspect-overlay:not(.tb-class-resource-overlay):not([data-card-peek]) .tb-card-inspect-modal>button {width:100%!important;}
 }
+/* Explicit large-text preference on the read-only practice hold preview. The
+   overlay is still noninteractive and release still dismisses it. */
+html body.tb-training-active.tb-aaa-large-text>.tb-card-inspect-overlay[data-card-peek] .tb-card-inspect-modal {
+ width:min(420px,92vw)!important;
+}
+html body.tb-training-active.tb-aaa-large-text>.tb-card-inspect-overlay[data-card-peek] .tb-card-inspect-modal :is(.card-desc,.tb-card-inspect-live),
+html body.tb-training-active.tb-aaa-large-text>.tb-card-inspect-overlay[data-card-peek] .tb-card-inspect-modal>p {
+ font:15px/1.3 system-ui,sans-serif!important;
+}
+html body.tb-training-active.tb-aaa-large-text>.tb-card-inspect-overlay[data-card-peek] .tb-card-inspect-modal .card-type {font:12px/1.2 system-ui,sans-serif!important;}
+html body.tb-training-active.tb-aaa-large-text>.tb-card-inspect-overlay[data-card-peek] .tb-card-inspect-modal .tb-eyebrow {font:700 12px/1.2 system-ui,sans-serif!important;}
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse) {
+ html body.tb-training-active.tb-aaa-large-text>.tb-card-inspect-overlay[data-card-peek] .tb-card-inspect-modal {
+  width:min(700px,92vw)!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-auto-rows:auto!important;align-content:start!important;align-items:start!important;gap:8px 14px!important;
+ }
+ html body.tb-training-active.tb-aaa-large-text>.tb-card-inspect-overlay[data-card-peek] .tb-card-inspect-modal>.tb-eyebrow {grid-column:1/-1!important;grid-row:1!important;}
+ html body.tb-training-active.tb-aaa-large-text>.tb-card-inspect-overlay[data-card-peek] .tb-card-inspect-modal>.v2-card {grid-column:1!important;grid-row:2/span 3!important;align-self:start!important;min-width:0!important;}
+ html body.tb-training-active.tb-aaa-large-text>.tb-card-inspect-overlay[data-card-peek] .tb-card-inspect-modal>:not(.v2-card):not(.tb-eyebrow) {grid-column:2!important;min-width:0!important;margin:0!important;}
+}
