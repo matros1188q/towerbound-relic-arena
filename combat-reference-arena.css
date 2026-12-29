@@ -72,3 +72,16 @@ html body #tbRpg .tb-at-screen.is-combat .tb-at-hand-card.selected>.tb-at-card-e
   height:100%!important;max-height:100%!important;min-height:0!important;padding:0!important;margin:0!important;overflow:hidden!important;
  }
 }
+
+/* Valid draw effects can leave 6–12 cards. Keep five full-size visible,
+   preserve the real hand order and scroll to all additional cards. */
+@media (orientation:portrait) and (max-width:767px) and (pointer:coarse) {
+ html body #tbRpg#tbRpg#tbRpg .tb-at-reference-combat:not(.tb-hand-list-mode)>.tb-at-hand:has(> :nth-child(6)){
+  grid-template-columns:none!important;grid-template-rows:minmax(0,1fr)!important;grid-auto-flow:column!important;
+  grid-auto-columns:calc((100% - 12px)/5)!important;overflow-x:auto!important;overflow-y:hidden!important;
+  touch-action:pan-x!important;overscroll-behavior-x:contain!important;scroll-snap-type:x proximity!important;scrollbar-width:thin!important;
+ }
+ html body #tbRpg#tbRpg#tbRpg .tb-at-reference-combat:not(.tb-hand-list-mode)>.tb-at-hand:has(> :nth-child(6))>.tb-approved-hand-cell{scroll-snap-align:start}
+ html body #tbRpg#tbRpg#tbRpg .tb-at-reference-combat .tb-at-extra-hand-count{color:#eacb8d;font:700 10px/1.1 system-ui,sans-serif;white-space:nowrap}
+}
+
