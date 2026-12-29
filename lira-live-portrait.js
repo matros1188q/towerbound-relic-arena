@@ -292,7 +292,12 @@
     const motion=idleMotion(ms-r.started);
     const lag=stepSpring(r.fabric,motion.breath,Math.min(100,Math.max(0,dt))/1000);
     motion.sway=(lag-motion.breath)*1.15+.19*lag;
-    motion.breath=clamp(motion.breath+r.mouth*.04);motion.blink=blink;
+    // The rib cage cannot follow individual phonemes. A continuous envelope
+    // couples phrasing to respiration, while the lips retain exact audio cues.
+    const speechTarget=r.speaking?r.mouth:0;
+    const tau=speechTarget>r.speechBreath?.17:.25;
+    r.speechBreath+=(speechTarget-r.speechBreath)*(1-Math.exp(-clamp(dt,0,100)/1000/tau));
+    motion.breath=clamp(motion.breath+r.speechBreath*.04);motion.blink=blink;
     paint(r,r.rig.patches[0],motion);
     r.breath=motion.breath;r.last=ms;r.frames++;
    }
@@ -308,7 +313,7 @@
   if(!build(r))return;
   saveStyle(r);layout(r);
   if(!r.raf){
-   r.started=null;r.fabric={x:0,v:0};r.last=0;r.nextPaint=0;r.nextBlink=0;r.blinkStart=null;r.blink=0;r.mouth=0;r.speaking=false;r.spread=0;
+   r.started=null;r.fabric={x:0,v:0};r.last=0;r.nextPaint=0;r.nextBlink=0;r.blinkStart=null;r.speechBreath=0;r.blink=0;r.mouth=0;r.speaking=false;r.spread=0;
    // Repaint at neutral on each reactivation, so no frozen mid-blink frame.
    r.ctx.drawImage(r.img,0,0,r.canvas.width,r.canvas.height);r.lastAtlasShape=null;
    for(const p of r.rig.patches)paint(r,p,{breath:0,sway:0,blink:0,mouth:0,spread:0,speaking:false});
