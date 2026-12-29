@@ -202,9 +202,44 @@ function init(node){
  const priorHomeView=homeViewByState.get(s);
  let room=priorHomeView?.room||0,mode='Жители',tier=0,chosen=-1,guest=null,message='',person=-1,talk=0;
  if(!valid(room,model(s).rank+1))room=0;
- const defaultRoomZoom=()=>globalThis.matchMedia?.('(orientation: portrait) and (max-width: 700px)').matches?1:0;
+ const roomArt=globalThis.TBHearthRoomArt;
+ let artRevision=0,roomFitRequested=false;
+ const displayPoint=(art,x,y)=>roomArt?.display(art,x,y)||[x,y];
+ const actorPoint=(art,x,y)=>roomArt?.actor(art,x,y)||[x,y];
+ const artAttribute=art=>art?' data-hh-rank-art="'+art.rank+':'+art.room+'"':'';
+ const artStyle=art=>roomArt?.stageStyle(art)||'';
+ function loadStageArt(rank,roomIndex,revision,stillCurrent,redraw){
+  if(!roomArt||roomArt.ready(rank,roomIndex))return;
+  roomArt.ensure(rank,roomIndex).then(entry=>{
+   if(entry&&node.isConnected&&artRevision===revision&&stillCurrent()&&!node.hearthDragCleanup&&!node.matches(':active')&&!node.querySelector('.hh-plan,.hh-view'))redraw();
+  });
+ }
+ const defaultRoomZoom=()=>{
+  const portrait=!!globalThis.matchMedia?.('(orientation: portrait) and (max-width: 700px)').matches;
+  return roomArt?.defaultZoom(roomArt.get(model(s,guest).rank,room),portrait)??(portrait?1:0);
+ };
+ function revealNaturalFit(){
+  const tabs=node.querySelector('nav.hh-early-room-tabs,nav'),stage=node.querySelector('.hh-room-scroll>.hh-stage');
+  if(!tabs||!stage||preview||node.hearthDragCleanup||keyboardInput)return;
+  let scroll=node.parentElement;
+  while(scroll&&scroll!==document.body&&!(scroll.scrollHeight>scroll.clientHeight+1&&/auto|scroll|overlay/.test(getComputedStyle(scroll).overflowY)))scroll=scroll.parentElement;
+  if(!scroll||scroll===document.body)scroll=document.scrollingElement;
+  if(!scroll)return;
+  const vp=globalThis.visualViewport,viewportTop=vp?.offsetTop||0,viewportBottom=viewportTop+(vp?.height||innerHeight);
+  const clip=scroll===document.scrollingElement?{top:viewportTop,bottom:viewportBottom}:scroll.getBoundingClientRect();
+  const head=document.querySelector('#tbRpg .tb-home-topbar.tb-ch-topbar'),dock=document.getElementById('tbGlobalBottomNav');
+  const top=Math.max(viewportTop,clip.top,head?.getBoundingClientRect().bottom||0)+4;
+  const dockTop=dock?Math.min(dock.getBoundingClientRect().top,...[...dock.children].map(c=>c.getBoundingClientRect().top)):viewportBottom;
+  const bottom=Math.min(viewportBottom,clip.bottom,dockTop-14);
+  const a=tabs.getBoundingClientRect(),b=stage.getBoundingClientRect(),zoom=node.querySelector('.hh-room-zoom')?.getBoundingClientRect();
+  const groupTop=Math.min(a.top,b.top,zoom?.top??b.top),groupBottom=Math.max(a.bottom,b.bottom),delta=Math.ceil(groupBottom-bottom);
+  // Only an explicit fit/room entry: when the entire room and nearby tabs fit,
+  // make the smallest vertical scroll that reveals both above the real dock.
+  if(delta>0&&groupTop-delta>=top)scroll.scrollTop+=delta;
+ }
  let roomFocus=true,roomZoom=defaultRoomZoom(),roomCenter=true,managementOpen=false;
  let furnitureFilter='all',pendingWarning=false,revealSelection=false,keyboardInput=false,focusOverride=null;
+ let guestCode='',guestCodeError=false,revealGuestRoom=false;
  node.addEventListener('keydown',()=>{keyboardInput=true},true);
  node.addEventListener('pointerdown',()=>{keyboardInput=false},true);
  const focusScope=el=>el.closest('.hh-stage')?'stage':el.closest('.hh-grid')?'grid':el.closest('.hh-room-management')?'management':'main';
@@ -310,7 +345,7 @@ function init(node){
     const g=data.layout;
     if(!valid(g?.rank,5)||!Array.isArray(g.items)||model(s,g).items.length!==g.items.length)throw Error();
     visiting={id:target.id,nickname:target.nickname,liked:data.liked,note:data.note,sent:data.sent};
-    guest=g;if(action==='open')room=0;
+    guest=g;if(action==='open'){room=0;roomCenter=true;revealGuestRoom=true;if(keyboardInput)focusOverride={kind:'house',key:'plan',scope:'main'};}
    }else social=data;
   }catch(e){
    if(token!==request)return;
@@ -325,7 +360,7 @@ function init(node){
  function validSpot(item,items){
   return !items.some(a=>a[0]!==item[0]&&a[1]===item[1]&&Math.abs(a[2]-item[2])<8&&Math.abs(a[3]-item[3])<7);
  }
- let recipe=-1,undo=null,turn=0,companion=-1,paused=false;
+ let recipe=-1,undo=null,turn=0,companion=-1,paused=false,layoutPresetsOpen=false;
  const positionsById=new Map();
  function commit(rank,items,people,remember=false){
 
@@ -340,6 +375,111 @@ function init(node){
   else{undo=remember?{items:before.items,room,people:oldPeople}:null;const afterRank=model(s).rank;if(afterRank>before.rank)message='Дом улучшен · '+houses[afterRank];}
   draw();
   const afterRank=ok?model(s).rank:before.rank;if(ok&&afterRank>before.rank)globalThis.TBHearthMotion?.celebrate(node,before.rank,afterRank);
+ }
+ // Layout presets are private local metadata. Their application follows
+ // the same validated, atomic furniture commit and its existing Undo.
+ function saveLayoutMetadata(result){
+  if(!result.ok)return false;
+  const old=s.account.hearth1,had=Object.prototype.hasOwnProperty.call(s.account,'hearth1'),current=model(s);
+  const base=old&&typeof old==='object'&&!Array.isArray(old)?old:{rank:current.rawRank,items:current.items,residents:residents(s,current.rank)};
+  s.account.hearth1={...base,[globalThis.TBHearthLayouts.FIELD]:result.value};
+  let ok=false;try{ok=save()===true}catch{}
+  if(!ok){if(had)s.account.hearth1=old;else delete s.account.hearth1;}
+  return ok;
+ }
+ function layoutReason(result){
+  const words={
+   UNSUPPORTED:'Этот формат планов нельзя изменить безопасно.',INVALID_NAME:'Введите название от 1 до 24 символов.',STALE:'План или дом изменился. Откройте предпросмотр снова.',
+   INVALID_LAYOUT:'Расстановка повреждена или недоступна.',EMPTY:'Этот слот пуст.',CAPACITY:'Расстановка не помещается в открытых комнатах или превышает лимит мебели.',
+   LOCKED_ITEMS:'Не все предметы сейчас доступны.',LEGACY_PROTECTED:'В текущем доме есть предметы, которые нельзя перемещать или убирать через план, пока они снова не открыты.',
+   UNCHANGED:'Эта расстановка уже используется.'
+  };
+  return (words[result.reason]||'Не удалось выполнить действие.')+(result.ids?.length?' '+result.ids.map(title).join(' · '):'');
+ }
+ function layoutPresetsMarkup(){
+  const api=globalThis.TBHearthLayouts;if(!api)return '';
+  const data=api.read(s),count=data.slots.filter(x=>x.kind==='saved').length;
+  return '<details class="hh-layout-presets" '+(layoutPresetsOpen?'open':'')+'><summary>Планы расстановки <small>'+count+'/3</small></summary><p>Сохраняет мебель во всех комнатах. Не выдаёт предметы; уют и ранг рассчитываются по текущим правилам.</p>'+
+    (!data.writable?'<p role="status">Формат сохранённых планов пока недоступен.</p>':data.slots.map(slot=>{
+     const has=slot.kind!=='empty',valid=slot.kind==='saved',disabled=preview?'disabled':'';
+     return '<section class="hh-layout-slot"><div><b>'+esc(valid?slot.name:has?'Повреждённый план':'План '+(slot.index+1))+'</b><small>'+(valid?slot.items.length+' предметов':has?'Нужна замена':'Свободный слот')+'</small></div><div class="hh-layout-actions">'+
+      (valid?button('layoutView'+slot.index,'Обзор',disabled):'')+button('layoutSave'+slot.index,has?'Заменить':'Сохранить',disabled)+(has?button('layoutDelete'+slot.index,'Удалить',disabled):'')+'</div></section>';
+    }).join(''))+(preview?'<small>Сначала завершите текущую расстановку предмета.</small>':'')+'</details>';
+ }
+ function layoutRoomArt(rank,r){
+  // The actual room art owns the precise natural aspect and coordinate map.
+  // Never substitute the legacy atlas when the new room isn't decoded yet.
+  const runtime=globalThis.TBHearthRoomArt;
+  if(runtime){const entry=runtime.ready?.(rank,r);return entry?{style:runtime.stageStyle(entry),entry,runtime}:null;}
+  if(globalThis.TBHearthRankArt||globalThis.TBHearthArt)return null;
+  return {style:r?'background-image:url(hearth-wings.webp);background-size:200% 200%;background-position:'+((r-1)%2*100)+'% '+(r>2?100:0)+'%':
+   'background-image:url(rooms.webp);background-size:200% 300%;background-position:'+(rank%2*100)+'% '+(Math.floor(rank/2)*50)+'%',entry:null,runtime:null};
+ }
+ function layoutPreviewRoom(result,r){
+  const art=layoutRoomArt(result.proposed.rank,r),placed=result.items.filter(a=>a[1]===r);
+  const miniature=art?'<div class="hh-layout-mini" style="'+art.style+'" role="img" aria-label="'+esc(rooms[r]+' · схема сохранённой расстановки')+'">'+placed.map(([id,,x,y,mirror])=>{
+   const type=id%20,flat=id<100&&type===11,scale=id>=100?17:[18,26,23,23,16,24,17,13,16,17,15,28,12,12,21,15,14,18,21,16][type];
+   const [px,py]=art.runtime?.display(art.entry,x,y)||[x,y];
+   return '<span data-hh-layout-item="'+id+'" class="hh-layout-mini-item '+(flat?'is-flat ':'')+(mirror?'is-mirror':'')+'" style="left:'+px+'%;top:'+py+'%;width:'+scale+'%;z-index:'+(flat?1:Math.round(py)+2)+'">'+icon(id)+'</span>';
+  }).join('')+'</div>':'';
+  return miniature+'<p class="hh-layout-items">'+(placed.length?placed.map(a=>esc(title(a[0]))).join(' · '):'Комната пуста')+'</p>';
+ }
+ function openLayoutDialog(action,index,opener){
+  const api=globalThis.TBHearthLayouts;if(!api||guest||mode!=='Мебель')return;
+  if(preview){pendingWarning=true;message='Сначала поставь предмет или отмени размещение';draw();return;}
+  const data=api.read(s),slot=data.slots[index];if(!data.writable||!slot)return;
+  const view=document.createElement('dialog');view.className='hh-layout-dialog';view.setAttribute('aria-label','План расстановки');
+  const captureModel=model(s),captureToken=JSON.stringify([captureModel.rank,captureModel.items]);
+  let result=action==='View'?api.preview(s,index,model):null,previewRoom=room,alert='';
+  const body=()=>{
+   const head=action==='View'?'Обзор расстановки':action==='Delete'?'Удалить сохранённый план':slot.kind==='empty'?'Сохранить расстановку':'Заменить сохранённый план';
+   let interior='';
+   if(action==='View'){
+    if(!result.ok)interior='<p role="alert">'+esc(layoutReason(result))+'</p>';
+    else{
+     if(!valid(previewRoom,result.proposed.rooms.length))previewRoom=0;
+     interior='<h3>'+esc(result.name)+'</h3><div class="hh-layout-delta"><span>Уют<b>'+result.current.score+' → '+result.proposed.score+'</b></span><span>Мебель<b>'+result.current.count+' → '+result.proposed.count+'</b></span><span>Ранг<b>'+ranks[result.current.rank]+' → '+ranks[result.proposed.rank]+'</b></span></div><p>Предметов с изменениями: '+result.changes+'. Ранг не снижается.</p>'+
+      '<div class="hh-layout-room-tabs">'+result.proposed.rooms.map((n,r)=>'<button type="button" data-hh-layout-room="'+r+'" aria-pressed="'+(r===previewRoom)+'">'+rooms[r]+' · '+n+'</button>').join('')+'</div>'+
+      '<div class="hh-layout-room-preview">'+layoutPreviewRoom(result,previewRoom)+'</div>'+(result.same?'<p>Эта расстановка уже используется.</p>':'');
+    }
+   }else if(action==='Delete')interior='<p>Удалить «'+esc(slot.name||'Повреждённый план')+'»? Мебель в доме останется на месте.</p>';
+   else interior='<p>'+(slot.kind==='empty'?'Сохранить текущую мебель во всех комнатах.':'Сохранённый план будет заменён текущей расстановкой. Дом не изменится.')+'</p><label>Название плана<input data-hh-layout-name maxlength="24" value="'+esc(slot.name||('План '+(index+1)))+'" autocomplete="off"></label>';
+   return '<header><h2>'+head+'</h2><button type="button" data-hh-layout-close aria-label="Закрыть">×</button></header><main>'+interior+'<p role="alert" class="hh-layout-alert">'+esc(alert)+'</p></main><footer>'+
+    (action==='View'?'<button type="button" data-hh-layout-confirm '+(!result.ok||result.same?'disabled':'')+'>Применить план</button>':action==='Delete'?'<button type="button" data-hh-layout-confirm>Удалить план</button>':'<button type="button" data-hh-layout-confirm>'+(slot.kind==='empty'?'Сохранить':'Заменить план')+'</button>')+
+    '<button type="button" data-hh-layout-close>Отмена</button></footer>';
+  };
+  const loadMini=()=>{
+   const runtime=globalThis.TBHearthRoomArt;if(action!=='View'||!result?.ok||!runtime?.ensure||runtime.ready?.(result.proposed.rank,previewRoom))return;
+   const rank=result.proposed.rank,r=previewRoom,token=result.token;
+   runtime.ensure(rank,r).then(entry=>{
+    if(!entry||!view.isConnected||!view.open||result?.token!==token||previewRoom!==r)return;
+    const target=view.querySelector('.hh-layout-room-preview');if(target)target.innerHTML=layoutPreviewRoom(result,r);
+   }).catch(()=>{});
+  };
+  const paint=()=>{const offset=view.querySelector('main')?.scrollTop||0;view.innerHTML=body();view.querySelector('main').scrollTop=offset;loadMini()};
+  const inform=value=>{alert=value;const out=view.querySelector('.hh-layout-alert');if(out)out.textContent=value};
+  view.addEventListener('click',e=>{
+   const b=e.target.closest('button');if(!b||b.disabled)return;e.stopPropagation();
+   if(b.hasAttribute('data-hh-layout-close')){view.close();return;}
+   if(owner!==user()||guest||mode!=='Мебель'||preview){view.close();return;}
+   if(b.hasAttribute('data-hh-layout-room')){const target=Number(b.dataset.hhLayoutRoom);if(result?.ok&&valid(target,result.proposed.rooms.length)){previewRoom=target;paint();if(e.detail===0&&keyboardInput)view.querySelector('[data-hh-layout-room="'+target+'"]')?.focus({preventScroll:true});}return;}
+   if(!b.hasAttribute('data-hh-layout-confirm'))return;
+   if(action==='View'){
+    const next=api.apply(s,index,model,result.token);
+    if(!next.ok){if(next.reason==='STALE'){result=api.preview(s,index,model);alert='Дом или план изменился. Проверьте обновлённый обзор.';paint();}else inform(layoutReason(next));return;}
+    if(e.detail===0&&keyboardInput)focusOverride={kind:'house',key:'layoutView'+index,scope:'main'};
+    view.close();chosen=-1;pendingWarning=false;layoutPresetsOpen=true;message='План применён · '+next.name;
+    return commit(model(s).rank,next.items,null,true);
+   }
+   if(action==='Save'){const liveModel=model(s);if(JSON.stringify([liveModel.rank,liveModel.items])!==captureToken){inform('Расстановка изменилась. Откройте сохранение снова.');return;}}
+   const next=action==='Delete'?api.remove(s,index,slot.token,true):api.capture(s,index,view.querySelector('[data-hh-layout-name]')?.value,model,slot.token,slot.kind!=='empty');
+   if(!next.ok){inform(layoutReason(next));return;}
+   if(!saveLayoutMetadata(next)){inform('Не удалось сохранить план. Предыдущие данные сохранены.');return;}
+   if(e.detail===0&&keyboardInput)focusOverride={kind:'house',key:'layoutSave'+index,scope:'main'};
+   view.close();layoutPresetsOpen=true;message=action==='Delete'?'План удалён':'Расстановка сохранена';draw();
+  });
+  view.onclose=()=>{view.remove();if(opener?.isConnected&&keyboardInput)opener.focus({preventScroll:true})};
+  paint();node.append(view);view.showModal();
  }
  const stories=[
   ['Потайной ящик','Из-под половицы торчит край старой карты. На ней нарисован этот дом.','Поднять половицу','В тайнике лежит ключ от двери, которой пока нет.','Сверить план','На плане есть ещё одна комната. Вход отмечен на потолке.'],
@@ -361,6 +501,7 @@ function init(node){
  function privatePanel(kind,actor,all,action=''){
   const retainedFocus=focusToken();
   stopLife(node);
+  const revision=++artRevision;
   const day=Math.floor(Date.now()/86400000);
   const state=actor.homeJournal1||{},data={...state};
   const pets=all.filter(f=>!actor.towerTrail?.bonds?.[f.id]?.life?.until);
@@ -409,6 +550,7 @@ function init(node){
    if(!success){actor.homeJournal1=original;reply='Изменения не сохранены. Попробуй ещё раз.'}
    return privatePanel(kind,actor,all);
   }
+  const denArt=kind==='den'&&(!editing||node.querySelector('.hh-stage')?.hasAttribute('data-hh-rank-art'))?roomArt?.ready(inventory.rank,5):null;
   const btn=(k,label,attr='')=>button('inside-'+k,label,attr);
   let html='<div class="hh-private"><div class="hh-heading">'+btn('return','‹ Дом')+'<b>'+({lady:'Комната Лиры',den:'Питомник',story:'Домашнее событие'})[kind]+'</b></div>';
   if(locked)html+='<p>Доверие Лиры · '+trust+' / 4. Продолжай диалоги на карте.</p>';
@@ -418,13 +560,14 @@ function init(node){
    else html+='<p>'+story[state.choice?5:3]+'</p><small>Подсветка «'+lights[state.reward]+'» · следующая история в 03:00 МСК</small>';
    if(state.colors)html+='<div class="hh-row">'+lights.map((l,i)=>state.colors&(1<<i)?btn('light'+i,l,'aria-pressed="'+(i===state.light)+'"'):'').join('')+'</div>';
   }else{
-   html+='<div class="hh-stage hh-private-scene '+(kind==='den'?'hh-den-scene':'')+'" style="--metal:'+(hues[state.light]||'#f1ab61')+';background-position:'+(kind==='lady'?0:100)+'% 0">';
-   picks.forEach((v,i)=>{if(valid(v,160)&&inventory.unlocked(v))html+='<div class="hh-display" style="left:'+([19,49,79][i])+'%;top:'+([69,88,69][i])+'%">'+icon(v)+'</div>'});
+   html+='<div class="hh-stage hh-private-scene '+(kind==='den'?'hh-den-scene':'')+'"'+artAttribute(denArt)+' style="--metal:'+(hues[state.light]||'#f1ab61')+';background-position:'+(kind==='lady'?0:100)+'% 0;'+artStyle(denArt)+'">';
+   picks.forEach((v,i)=>{if(valid(v,160)&&inventory.unlocked(v)){const [px,py]=displayPoint(denArt,[19,49,79][i],[69,88,69][i]);html+='<div class="hh-display" style="left:'+px+'%;top:'+py+'%">'+icon(v)+'</div>'}});
    if(kind==='lady')html+='<img class="hh-lady" alt="Лира" src="./assets/lira/'+moods[mood]+'.jpg">';
    else{
-    html+='<img class="hh-den-hero" alt="'+esc(actor.name)+'" src="'+esc(hero(actor))+'">';
+    const [hx,hy]=actorPoint(denArt,50,60);
+    html+='<img class="hh-den-hero" alt="'+esc(actor.name)+'" src="'+esc(hero(actor))+'"'+(denArt?' style="left:'+hx+'%;top:'+hy+'%;z-index:'+(Math.round(hy)+3)+'"':'')+'>';
     const petSpots=[[22,74],[36,82],[50,88],[64,82],[78,74]];
-    pets.forEach((f,i)=>{const [x,y]=petSpots[i%5];html+=btn('pet'+i,'<img alt="'+esc(f.name)+'" src="'+esc(pet(f))+'">','class="hh-pet" aria-pressed="'+(i===petIndex)+'" style="left:'+x+'%;top:'+y+'%;z-index:'+(y+4)+'"')});
+    pets.forEach((f,i)=>{const [x,y]=actorPoint(denArt,...petSpots[i%5]);html+=btn('pet'+i,'<img alt="'+esc(f.name)+'" src="'+esc(pet(f))+'">','class="hh-pet" aria-pressed="'+(i===petIndex)+'" style="left:'+x+'%;top:'+y+'%;z-index:'+(Math.round(y)+4)+'"')});
    }
    html+='</div>';
    if(!editing){
@@ -434,7 +577,7 @@ function init(node){
      if(away.length)html+='<p>В экспедиции: '+away.map(f=>esc(f.name)).join(' · ')+'</p>';
      if(pets.length){
       const f=pets[petIndex],fed=state.meals?.[f.id]>=day;
-      html+='<div class="hh-row">'+pets.map((p,i)=>btn('pet'+i,esc(p.name),'aria-pressed="'+(i===petIndex)+'"')).join('')+'</div>'+btn('feed',fed?'Уже сыт':'Угостить · '+diets[f.id],fed?'disabled':'')+btn('touch','Погладить')+btn('toy','Поиграть');
+      html+='<div class="hh-row hh-den-roster" aria-label="Фамильяры в питомнике">'+pets.map((p,i)=>btn('pet'+i,esc(p.name),'aria-pressed="'+(i===petIndex)+'"')).join('')+'</div>'+btn('feed',fed?'Уже сыт':'Угостить · '+diets[f.id],fed?'disabled':'')+btn('touch','Погладить')+btn('toy','Поиграть');
      }else html+='<p>'+(all.length?'Все фамильяры в экспедиции. Дождись их возвращения.':'Пока нет открытых фамильяров. Их комната уже ждёт питомцев.')+'</p>';
     }
    }
@@ -450,6 +593,7 @@ function init(node){
   globalThis.TBHearthMotion?.attach(node,{den:kind==='den'&&!editing&&!locked,comfortRatio:inventory.score/goals[inventory.rank]});
   if(kind==='den'&&!locked&&!editing&&pets[petIndex]&&['touch','toy'].includes(action))globalThis.TBHearthMotion?.react(node,pets[petIndex].id,action);
   node.onpointerdown=null;node.onchange=null;restoreKeyboardFocus(retainedFocus);
+  if(kind==='den'&&!denArt)loadStageArt(inventory.rank,5,revision,()=>wing==='den'&&!editing&&owner===user()&&s.activeCharacterId===actor.id&&model(s).rank===inventory.rank,()=>privatePanel(kind,actor,all));
   node.onclick=e=>{
    const key=e.target.closest('[data-house]')?.dataset.house;
    if(!key?.startsWith('inside-'))return;
@@ -460,10 +604,19 @@ function init(node){
  }
  function draw(){
   const retainedFocus=focusToken();
+  const oldCode=node.querySelector('textarea[data-hh-guest-code]');if(oldCode)guestCode=oldCode.value;
   stopLife(node);
+  const revision=++artRevision;
   const priorManagement=node.querySelector('.hh-room-management');if(priorManagement)managementOpen=priorManagement.open;
+  const priorLayouts=node.querySelector('.hh-layout-presets');if(priorLayouts)layoutPresetsOpen=priorLayouts.open;
   if(owner!==user()){visiting=social=null;guest=null;room=0}
   const m=model(s,guest),{rank:k,items,score,bonus:b}=m;
+  const oldArtKey=node.querySelector('.hh-stage')?.dataset.hhRankArt;
+  const activeArt=preview&&!oldArtKey?null:roomArt?.ready(k,room),renderedRoom=room;
+  const earlyTabs=!!(!guest&&activeArt&&activeArt.aspect<1.17&&globalThis.matchMedia?.('(orientation: portrait) and (max-width: 700px) and (pointer: coarse)').matches);
+  const desktopFit=!!(activeArt&&globalThis.matchMedia?.('(min-width: 900px) and (hover: hover) and (pointer: fine)').matches);
+  const revealFit=(earlyTabs||desktopFit)&&roomFocus&&roomZoom===0&&mode==='Жители'&&!preview&&!retainedFocus&&!keyboardInput&&roomFitRequested;
+  roomFitRequested=false;
   const maker=s.characters.find(h=>h.id===s.activeCharacterId);
   const displayed=preview?[...items.filter(a=>a[0]!==preview[0]),preview]:items;
   const local=displayed.filter(a=>a[1]===room),edit=mode==='Мебель'&&!guest;
@@ -501,20 +654,22 @@ function init(node){
    button('r'+Math.max(0,room-1),'‹','aria-label="Предыдущая комната" '+(room===0?'disabled':''))+
    button('r'+Math.min(k,room+1),'›','aria-label="Следующая комната" '+(room===k?'disabled':''))+'</div>';
   if(preview&&pendingWarning)html+='<div class="hh-draft-warning"><b>Сначала поставь предмет или отмени размещение</b><div class="hh-controls">'+button('place','Поставить',projectedHome?'':'disabled')+button('cancelPlace','Отмена')+'</div></div>';
+  if(earlyTabs)html+='<nav class="hh-early-room-tabs">'+['Жители','Мебель','Дом','Гости'].map(t=>button(t,t,'aria-pressed="'+(mode===t)+'"')).join('')+'</nav>';
   if(roomFocus)html+='<div class="hh-room-zoom" aria-label="Масштаб комнаты">'+button('zoom0','Весь зал','aria-pressed="'+(roomZoom===0)+'"')+button('zoom1','130%','aria-pressed="'+(roomZoom===1)+'"')+button('zoom2','160%','aria-pressed="'+(roomZoom===2)+'"')+button('panorama','Обзор','aria-label="Обзор комнаты на весь экран"')+'</div><div class="hh-room-scroll" data-zoom="'+roomZoom+'" tabindex="0" aria-label="Интерактивная комната, прокрутите по горизонтали для осмотра">';
 
   const env=skyState(s);
   function skyCaption(e){return times[e.phase]+' · '+weather[e.effect]}
   const sky=room?'background-image:url(hearth-wings.webp);background-size:200% 200%;background-position:'+((room-1)%2*100)+'% '+(room>2?100:0)+'%;':'';
-  html+='<div class="hh-stage '+(walking?'hh-live':'hh-still')+(!edit&&!paused&&!reduced?' hh-climate':'')+'" style="--metal:'+(!guest&&hues[maker?.homeJournal1?.light]||accent)+';background-position:'+k%2*100+'% '+Math.floor(k/2)*50+'%;'+sky+'">';
+  html+='<div class="hh-stage '+(walking?'hh-live':'hh-still')+(!edit&&!paused&&!reduced?' hh-climate':'')+'"'+artAttribute(activeArt)+' style="--metal:'+(!guest&&hues[maker?.homeJournal1?.light]||accent)+';background-position:'+k%2*100+'% '+Math.floor(k/2)*50+'%;'+sky+artStyle(activeArt)+'">';
   html+='<div class="hh-weather" aria-hidden="true" data-phase="'+env.phase+'" data-weather="'+(edit?1:env.effect)+'"></div>';
   local.forEach(([id,r,x,y,mirror])=>{
    const type=id%20,flat=id<100&&type===11;
    const scale=id>=100?17:[18,26,23,23,16,24,17,13,16,17,15,28,12,12,21,15,14,18,21,16][type];
    const lit=id<100&&[5,7,12,14,16,19].includes(type);
+   const [px,py]=displayPoint(activeArt,x,y);
    const attrs='aria-label="'+name(id)+'" aria-pressed="'+(chosen===id)+'" class="hh-object '+(edit?'hh-move ':'')+
     (chosen===id?'hh-on ':'')+(mirror?'hh-mirror ':'')+(preview?.[0]===id?'hh-draft ':'')+(flat?'hh-rug ':'')+(lit?'hh-light':'')+
-    '" style="left:'+x+'%;top:'+y+'%;--size:'+scale+'%;--tone:'+palette[quality(id)]+';z-index:'+(flat?1:y+2)+'"';
+    '" style="left:'+px+'%;top:'+py+'%;--size:'+scale+'%;--tone:'+palette[quality(id)]+';z-index:'+(flat?1:Math.round(py)+2)+'"';
    html+=button('i'+id,icon(id),attrs);
   });
   if(!edit){
@@ -522,13 +677,15 @@ function init(node){
     const id=s.characters.indexOf(h),task=active(id)?people[id].task:-1;
     const sprite=h.gender==='female'?-1:spriteRows.indexOf(h.classId);
     const pose=sprite<0?'':({1:'hh-reading',5:'hh-sitting',6:'hh-sleeping'}[task]||'');
+    const [px,py]=actorPoint(activeArt,...coords[i]);
     const attr='class="hh-hero '+(selected===i?'hh-current ':'')+(task>=0?'hh-busy ':'')+pose+
-     '" style="--row:'+Math.max(0,sprite)*100/6+'%;left:'+coords[i][0]+'%;top:'+coords[i][1]+'%;z-index:'+(coords[i][1]+3)+'"';
+     '" style="--row:'+Math.max(0,sprite)*100/6+'%;left:'+px+'%;top:'+py+'%;z-index:'+(Math.round(py)+3)+'"';
     html+=button('h'+id,'<img src="'+esc(hero(h))+'" alt="'+esc(h.name)+'">'+(sprite>=0?'<span class="hh-frame" aria-hidden="true"></span>':''),attr);
    });
    pets.forEach((f,i)=>{
     const called=i===companion&&selected>=0, [x,y]=called?coords[selected]:[[22,74],[36,82],[50,88],[64,82],[78,74]][i%5];
-    html+=button('p'+i,'<img alt="'+esc(f.name)+'" src="'+esc(pet(f))+'">','class="hh-pet '+(called?'hh-called':'')+'" style="left:'+(called?x+(x>50?-11:11):x)+'%;top:'+Math.min(94,y+(called?7:0))+'%;z-index:'+(Math.min(94,y+(called?7:0))+4)+';animation-delay:-'+i+'s"');
+    const [px,py]=actorPoint(activeArt,called?x+(x>50?-11:11):x,Math.min(94,y+(called?7:0)));
+    html+=button('p'+i,'<img alt="'+esc(f.name)+'" src="'+esc(pet(f))+'">','class="hh-pet '+(called?'hh-called':'')+'" style="left:'+px+'%;top:'+py+'%;z-index:'+(Math.round(py)+4)+';animation-delay:-'+i+'s"');
    });
   }
   html+='</div>';
@@ -545,7 +702,7 @@ function init(node){
   }
   if(guest)html+='В гостях · '+button('exit','Домой')+(visiting?socialPanel():'');
   else{
-   html+='<nav>'+['Жители','Мебель','Дом','Гости'].map(t=>button(t,t,'aria-pressed="'+(mode===t)+'"')).join('')+'</nav>';
+   if(!earlyTabs)html+='<nav>'+['Жители','Мебель','Дом','Гости'].map(t=>button(t,t,'aria-pressed="'+(mode===t)+'"')).join('')+'</nav>';
    html+='<div role="status">'+esc(message)+'</div>';
    if(mode==='Жители'){
     if(hall)html+=button('hall','К жителям','aria-expanded="true"');
@@ -596,6 +753,7 @@ function init(node){
     html+='<details><summary>Все комплекты</summary>'+suites.map(([label,ids])=>'<p>'+label+' · '+ids.map(title).join(', ')+'</p>').join('')+'</details></details>';
    }
    if(edit){
+    html+=layoutPresetsMarkup();
     html+='<div>'+rooms[room]+' · '+local.length+'/'+slots(k,room)+' · Перетащи предмет пальцем</div>';
 
     if(!preview&&undo)html+=button('undo','Отменить');
@@ -635,18 +793,22 @@ function init(node){
     html+='Лучший этаж аккаунта · '+m.floor+'<br>Уют дают расставленные предметы и завершённые комплекты. Ранг и бонусы показаны отдельными шкалами.';
     if(k<4)html+='<p>Следующий дом · '+houses[k+1]+' · уют '+score+' / '+levels[k+1]+'</p><small>Дом улучшится автоматически, когда наберёшь нужный уют. Ранг не снижается.</small>';else html+='<p>Высший ранг дома достигнут</p>';
    }
-   if(mode==='Гости')html+=socialPanel()+'<p>Поделись обстановкой без данных аккаунта. Гости увидят копию дома.</p><textarea aria-label="Код дома" placeholder="Вставь код друга"></textarea>'+button('share','Мой код')+button('visit','В гости');
+   if(mode==='Гости')html+=socialPanel()+'<p>Поделись обстановкой без данных аккаунта. Гости увидят копию дома.</p><textarea data-hh-guest-code aria-label="Код дома" placeholder="Вставь код друга"'+(guestCodeError?' aria-invalid="true" aria-describedby="hh-code-error"':'')+'></textarea>'+(guestCodeError?'<p class="hh-code-error" id="hh-code-error" role="alert">Проверь код дома и попробуй снова.</p>':'')+button('share','Мой код')+button('visit','В гости');
   }
   const roomScroll=node.querySelector('.hh-room-scroll'),roomOffset=roomScroll?.scrollLeft||0;
   const scrolls=Array.from(node.querySelectorAll?.('.hh-row')||[],el=>el.scrollLeft);
   const grid=node.querySelector?.('.hh-grid'),offset=grid?.scrollTop||0;
   node.innerHTML=html;
+  const codeBox=node.querySelector('textarea[data-hh-guest-code]');if(codeBox)codeBox.value=guestCode;
   const newRoomScroll=node.querySelector('.hh-room-scroll');
   if(newRoomScroll){newRoomScroll.scrollLeft=roomCenter?(newRoomScroll.scrollWidth-newRoomScroll.clientWidth)/2:roomOffset;roomCenter=false;}
   const next=node.querySelector?.('.hh-grid');if(next&&grid?.dataset?.tier===String(tier)&&grid?.dataset?.filter===furnitureFilter)next.scrollTop=offset;
   node.querySelectorAll?.('.hh-row').forEach((el,i)=>{el.scrollLeft=scrolls[i]||0;const on=el.querySelector('[aria-pressed=true]');if(on)el.scrollLeft=on.offsetLeft-el.offsetLeft-(el.clientWidth-on.offsetWidth)/2});
   const revealNow=revealSelection;revealFurniture();
   if(revealNow&&keyboardInput)restoreKeyboardFocus({kind:'house',key:'i'+chosen,scope:'stage'});else restoreKeyboardFocus(retainedFocus);
+  if(revealGuestRoom){revealGuestRoom=false;node.querySelector('.hh-head')?.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});}
+  if(revealFit)revealNaturalFit();
+  if(!activeArt)loadStageArt(k,renderedRoom,revision,()=>room===renderedRoom&&model(s,guest).rank===k&&!preview&&!edit&&!wing,draw);
   node.onchange=e=>{const select=e.target.closest?.('[data-hh-filter]');if(!select||mode!=='Мебель'||guest)return;const value=select.value;if(!['all','available','unplaced','room'].includes(value))return;furnitureFilter=value;draw();};
   globalThis.TBHearthMotion?.attach(node,{comfortRatio:score/goals[k],rank:k});
   if(node.isConnected&&!edit&&(!env.time||!env.sky)){
@@ -681,15 +843,16 @@ function init(node){
       !local.some(f=>Math.abs(f[2]-u)<10&&Math.abs(f[3]-v)<9));
      const dest=choices[step%choices.length],el=node.querySelector('.hh-hero[data-house="h'+id+'"]');
      if(dest&&el){
-      const motion=globalThis.TBHearthMotion,go=!motion||motion.prepareWalk(el,[x,y],dest)>0;
+      const [sx,sy]=actorPoint(activeArt,x,y),[px,py]=actorPoint(activeArt,...dest);
+      const motion=globalThis.TBHearthMotion,go=!motion||motion.prepareWalk(el,[sx,sy],[px,py])>0;
       if(go){
        if(!motion&&el.querySelector?.('.hh-frame')){
         el.classList.toggle('hh-left',dest[0]<x);
         el.classList.add('hh-moving');
         setTimeout(()=>el.classList.remove('hh-moving'),2400);
        }
-       el.style.zIndex=String(dest[1]+3);coords[i]=dest;positionsById.set(id,{room,xy:dest});
-       el.style.translate=((dest[0]-parseFloat(el.style.left))*el.parentElement.clientWidth/100)+'px '+((dest[1]-parseFloat(el.style.top))*el.parentElement.clientHeight/100)+'px';
+       el.style.zIndex=String(Math.round(py)+3);coords[i]=dest;positionsById.set(id,{room,xy:dest});
+       el.style.translate=((px-parseFloat(el.style.left))*el.parentElement.clientWidth/100)+'px '+((py-parseFloat(el.style.top))*el.parentElement.clientHeight/100)+'px';
       }
      }
     }
@@ -703,6 +866,7 @@ function init(node){
   node.onclick=e=>{
    const key=e.target.closest('[data-house]')?.dataset.house;if(!key)return;
    e.stopPropagation(); // house state-changing actions commit explicitly; data-pick still bubbles
+   const layoutAction=/^layout(View|Save|Delete)([0-2])$/.exec(key);if(layoutAction){openLayoutDialog(layoutAction[1],Number(layoutAction[2]),e.target.closest('button'));return;}
    if(!guest&&key==='hall'){hall=!hall;message='';draw();return}
    if(!guest&&/^showcase1[01]\d$/.test(key)){
     const id=Number(key.slice(8));if(!m.unlocked(id))return;
@@ -742,6 +906,7 @@ function init(node){
     const ready=displayed;preview=null;pendingWarning=false;message='';return commit(k,ready,null,true);
    }
    if(key==='focus'||/^zoom[0-2]$/.test(key)){
+    if(key==='zoom0'&&!preview&&mode==='Жители'&&!keyboardInput)roomFitRequested=true;
     if(key==='focus'){roomFocus=!roomFocus;if(roomFocus)roomZoom=defaultRoomZoom();}
     else{roomFocus=true;roomZoom=Number(key.slice(4));}
     roomCenter=true;draw();return;
@@ -768,7 +933,14 @@ function init(node){
      if(target!==room){room=target;person=chosen=companion=-1;message='';}
      roomFocus=true;roomZoom=defaultRoomZoom();roomCenter=true;if(e.detail===0&&keyboardInput)focusOverride={kind:'house',key:'plan',scope:'main'};view.close();draw();
     });
-    view.onclose=()=>view.remove();node.append(view);view.showModal();return;
+    view.onclose=()=>view.remove();node.append(view);view.showModal();
+    if(roomArt)view.querySelectorAll('.hh-plan-card').forEach(card=>{
+     const roomIndex=card.dataset.hhRoom==='den'?5:Number(card.dataset.hhRoom),entry=roomArt.preview(k,roomIndex),tile=card.querySelector('.hh-plan-art');
+     if(!entry||!tile)return;
+     const update=art=>{if(art&&view.open&&view.isConnected&&tile.isConnected)tile.style.cssText=roomArt.planStyle(art)};
+     const readyArt=roomArt.ready(entry.rank,entry.room);if(readyArt)update(readyArt);else roomArt.ensure(entry.rank,entry.room).then(update);
+    });
+    return;
    }
    if(preview&&key!=='panorama'){pendingWarning=true;message='Сначала поставь предмет или отмени размещение';draw();return;}
    if(life&&maker&&['lady','den','story'].includes(key)){
@@ -816,7 +988,7 @@ function init(node){
     const f=pets[companion];
     message=globalThis.TBHearthDialogue?.pet(f,{action:key==='pat'?'touch':'toy',turn:petTalk++,day:Math.floor(Date.now()/86400000)})||f.name+' '+(petLines[f.id]||['радуется','играет'])[key==='pat'?0:1]+'.';
    }
-   else if(key==='exit'){guest=null;room=0;mode='Гости';if(online())return network('net-list')}
+   else if(key==='exit'){guest=null;room=0;mode='Гости';roomCenter=true;revealGuestRoom=true;if(keyboardInput)focusOverride={kind:'house',key:'plan',scope:'main'};if(online())return network('net-list')}
    else if(/^r\d/.test(key)){if(!valid(n,k+1))return;room=n;person=chosen=-1;roomCenter=true;}
    else if(guest)return;
    else if(['Жители','Мебель','Дом','Гости'].includes(key)){mode=key;hall=false;person=chosen=-1;if(key==='Гости'&&online())return network('net-list')}
@@ -838,12 +1010,12 @@ function init(node){
 
    else if(key==='remove'){const rest=items.filter(a=>a[0]!==chosen);chosen=-1;return commit(k,rest,null,true)}
    else if(key==='share'){
-    const box=node.querySelector('textarea');box.value='TBH1-'+btoa(JSON.stringify({rank:k,items}));box.select();navigator.clipboard?.writeText(box.value).catch(()=>{});return;
+    const box=node.querySelector('textarea');box.value='TBH1-'+btoa(JSON.stringify({rank:k,items}));guestCodeError=false;box.removeAttribute('aria-invalid');box.removeAttribute('aria-describedby');node.querySelector('.hh-code-error')?.remove();box.select();navigator.clipboard?.writeText(box.value).catch(()=>{});return;
    }else if(key==='visit'){request++;busy=false;visiting=null;
     try{const code=node.querySelector('textarea').value.trim();if(!code.startsWith('TBH1-')||code.length>2500)throw Error();
      const g=JSON.parse(atob(code.slice(5)));if(!valid(g.rank,5)||!Array.isArray(g.items)||model(s,g).items.length!==g.items.length)throw Error();
-     guest=g;room=0;chosen=-1;
-    }catch{message='Проверь код дома'}
+     guest=g;room=0;chosen=-1;guestCodeError=false;roomCenter=true;revealGuestRoom=true;if(keyboardInput)focusOverride={kind:'house',key:'plan',scope:'main'};
+    }catch{guestCodeError=true;message='';}
    }else if(key==='l'){person=-1;message=['Лира · Даже Башня не посмеет войти сюда без стука.','Лира · Я бы поставила кресло у окна. Для себя, конечно.','Лира · Сегодня я останусь у огня. Расскажешь о походе?'][talk++%3]}
    else if(key==='say'){const h=s.characters[person];if(!h||!heroes.includes(h))return;const sequence=talk++,sky=skyState(s);message=globalThis.TBHearthDialogue?.solo(h,{room,items:local,turn:sequence,day:Math.floor(Date.now()/86400000),phase:sky.phase,effect:sky.effect,activity:active(person)?people[person]?.task:-1})||[voices[h.classId]||'«Как хорошо вернуться.»','«Помню наш лучший этаж — '+(h.progress?.highestEver||0)+'. Дойдём ещё выше?»','«За дверью Башня, а здесь можно выдохнуть.»','«Давай соберём всех у камина.»'][sequence%4]}
    else if(/^h\d/.test(key)){person=n;message=active(n)?.[2]||job[s.characters[n].classId]||'Отдыхает у окна'}
@@ -873,6 +1045,7 @@ function init(node){
    const el=e.target.closest('.hh-move');if(!el||!edit)return;
    const box=el.parentElement.getBoundingClientRect(),a=local.find(i=>i[0]===Number(el.dataset.house.slice(1)));
    if(e.isPrimary===false||!a)return;const x=e.clientX,y=e.clientY,id=e.pointerId;
+   let target=[a[2],a[3]];
    node.hearthDragCleanup?.();
    el.setPointerCapture(id);
    // The game root consumes pointerup in capture. Finish this one local
@@ -887,7 +1060,7 @@ function init(node){
    const finish=p=>{
     if(p.pointerId!==id)return;cleanup();
     if(!node.isConnected||!el.isConnected)return;
-    const px=parseInt(el.style.left),py=parseInt(el.style.top);
+    const [px,py]=target;
     if(a[2]===px&&a[3]===py)return;
     chosen=a[0];preview=a.slice();preview[2]=px;preview[3]=Math.abs(py-wallY(px))<=3?wallY(px):py;pendingWarning=false;message='';draw();
    };
@@ -896,9 +1069,11 @@ function init(node){
    document.addEventListener('pointercancel',cancel,true);
    el.onpointermove=p=>{
     if(p.pointerId!==id)return;
-    const dx=Math.round((p.clientX-x)*100/box.width),dy=Math.round((p.clientY-y)*100/box.height);
-    if(Math.hypot(p.clientX-x,p.clientY-y)<5){el.style.left=a[2]+'%';el.style.top=a[3]+'%';return}
-    el.style.left=Math.min(86,Math.max(14,a[2]+dx))+'%';el.style.top=Math.min(92,Math.max(38,a[3]+dy))+'%';
+    const dx=(p.clientX-x)*100/box.width,dy=(p.clientY-y)*100/box.height;
+    if(Math.hypot(p.clientX-x,p.clientY-y)<5)target=[a[2],a[3]];
+    else target=roomArt?.drag(activeArt,a[2],a[3],dx,dy)||[Math.min(86,Math.max(14,a[2]+Math.round(dx))),Math.min(92,Math.max(38,a[3]+Math.round(dy)))];
+    const [px,py]=displayPoint(activeArt,...target);
+    el.style.left=px+'%';el.style.top=py+'%';
    };
   };
  }

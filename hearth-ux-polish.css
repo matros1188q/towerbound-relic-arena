@@ -35,3 +35,9 @@
    instead of pushing the diorama down by another full row on short phones. */
 #tbRpg .tb-v2 tb-hearth .hh-room-route .hh-room-comfort{padding:1px 0 0;background:none;border:0;gap:2px 6px;font-size:11px;line-height:1.2;color:#d9c4a4}
 #tbRpg .tb-v2 tb-hearth .hh-room-route .hh-room-comfort b{font:600 11px/1.2 system-ui;color:#f3d9a5}
+
+/* Den roster: all names are immediately available, no horizontal roster swipe. */
+#tbRpg .tb-v2 tb-hearth .hh-den-roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;overflow:visible}
+#tbRpg .tb-v2 tb-hearth .hh-den-roster button{min-width:0;min-height:44px;white-space:normal;overflow-wrap:anywhere;line-height:1.2;padding:6px 4px}
+#tbRpg .tb-v2 tb-hearth .hh-code-error{margin:4px 8px;color:#ffca9f;font-size:13px;font-weight:600}
+#tbRpg .tb-v2 tb-hearth textarea[data-hh-guest-code][aria-invalid=true]{border-color:#e49b65}
