@@ -68,15 +68,16 @@
   const x1=Math.max(...fields.map(f=>f[0]+f[2])),y1=Math.max(...fields.map(f=>f[1]+f[3]));
   const p=patch('body',bounds((x0+x1)/2,(y0+y1)/2,(x1-x0)/2,(y1-y0)/2,width,height));
   const n=p.w*p.h;
-  p.dx=new Float32Array(n);p.dy=new Float32Array(n);p.sx=new Float32Array(n);p.sy=new Float32Array(n);
+  p.dx=new Float32Array(n);p.dy=new Float32Array(n);p.sx=new Float32Array(n);p.sy=new Float32Array(n);p.cx=new Float32Array(n);p.cy=new Float32Array(n);
   const [a,b,c]=fields;
   for(let j=0,i=0;j<p.h;j++)for(let k=0;k<p.w;k++,i++){
    const x=p.x+k,y=p.y+j,A=soft(x-a[0],y-a[1],a[2],a[3]),B=soft(x-b[0],y-b[1],b[2],b[3]),C=soft(x-c[0],y-c[1],c[2],c[3]);
    // Inhalation raises the rib cage and shoulders, with mild outward expansion.
    // The fitted garment follows that motion with secondary inertia; neckline,
    // armor detail and silhouette all warp through continuous falloff.
-   p.dx[i]=(x-a[0])*.047*A+(x-b[0])*.018*B+(x-c[0])*.025*C;
-   p.dy[i]=-(13.0*A+2.4*B+7.0*C)*sy;
+   p.dx[i]=(x-a[0])*.047*A+(x-b[0])*.018*B;
+   p.dy[i]=-(13.0*A+2.4*B)*sy;
+   p.cx[i]=(x-c[0])*.025*C;p.cy[i]=-7.0*sy*C;
    p.sx[i]=(x-b[0])*.012*B;
    p.sy[i]=-4.6*sy*B;
   }
@@ -121,12 +122,12 @@
  }
  function renderPatch(p,rig,motion){
   const dest=p.out,breath=clamp(motion.breath||0),sway=clamp(motion.sway||0,-1,1),blink=clamp(motion.blink||0),mouth=clamp(motion.mouth||0),spread=clamp(motion.spread||0,-1,1);
-  const speaking=!!motion.speaking||mouth>.015,gaze=clamp(motion.gaze||0,-1,1);
+  const speaking=!!motion.speaking||mouth>.015,gaze=clamp(motion.gaze||0,-1,1),shoulder=clamp(motion.shoulder??breath);
   for(let j=0,i=0;j<p.h;j++)for(let k=0;k<p.w;k++,i++){
    const x=p.x+k,y=p.y+j;let dx=0,dy=0,cavity=0;
    if(p.kind==='body'){
-    dx=-(p.dx[i]*breath+p.sx[i]*sway);
-    dy=-(p.dy[i]*breath+p.sy[i]*sway);
+    dx=-(p.dx[i]*breath+p.sx[i]*sway+p.cx[i]*shoulder);
+    dy=-(p.dy[i]*breath+p.sy[i]*sway+p.cy[i]*shoulder);
    }else{
     const X=p.localX[i],Y=p.localY[i];
     if(Math.abs(X)<p.rx&&Math.abs(Y)<p.ry){
@@ -321,6 +322,9 @@
     const tau=speechTarget>r.speechBreath?.17:.25;
     r.speechBreath+=(speechTarget-r.speechBreath)*(1-Math.exp(-clamp(dt,0,100)/1000/tau));
     motion.breath=clamp(motion.breath+r.speechBreath*.04);motion.blink=blink;
+    // The upper shoulder girdle follows the rib cage with its own inertia.
+    r.shoulder+=(motion.breath-r.shoulder)*(1-Math.exp(-step/.19));
+    motion.shoulder=r.shoulder;
     paint(r,r.rig.patches[0],motion);
     r.breath=motion.breath;r.last=ms;r.frames++;
    }
@@ -338,7 +342,7 @@
   if(!build(r))return;
   saveStyle(r);layout(r);
   if(!r.raf){
-   r.started=null;r.fabric={x:0,v:0};r.last=0;r.nextPaint=0;r.nextBlink=0;r.blinkStart=null;r.gaze=0;r.speechBreath=0;r.respPhase=null;r.speechGate=0;r.blink=0;r.mouth=0;r.speaking=false;r.spread=0;
+   r.started=null;r.fabric={x:0,v:0};r.last=0;r.nextPaint=0;r.nextBlink=0;r.blinkStart=null;r.gaze=0;r.speechBreath=0;r.respPhase=null;r.speechGate=0;r.shoulder=0;r.blink=0;r.mouth=0;r.speaking=false;r.spread=0;
    // Repaint at neutral on each reactivation, so no frozen mid-blink frame.
    r.ctx.drawImage(r.img,0,0,r.canvas.width,r.canvas.height);r.lastAtlasShape=null;
    for(const p of r.rig.patches)paint(r,p,{breath:0,sway:0,blink:0,mouth:0,spread:0,speaking:false});
@@ -373,6 +377,6 @@
   }
   sync(r);return true;
  }
- function status(){const r=current;return {mounted:!!r,running:!!r?.raf,mood:r?.mood||null,frames:r?.frames||0,blinks:r?.blinks||0,blink:r?.blink||0,gaze:r?.gaze||0,mouth:r?.mouth||0,speaking:!!r?.speaking,viseme:r?.viseme||null,breath:r?.breath||0,atlasReady:!!atlas,mouthPaints:r?.mouthPaints||0,mouthShape:r?.lastAtlasShape||null};}
+ function status(){const r=current;return {mounted:!!r,running:!!r?.raf,mood:r?.mood||null,frames:r?.frames||0,blinks:r?.blinks||0,blink:r?.blink||0,gaze:r?.gaze||0,mouth:r?.mouth||0,speaking:!!r?.speaking,viseme:r?.viseme||null,breath:r?.breath||0,shoulder:r?.shoulder||0,atlasReady:!!atlas,mouthPaints:r?.mouthPaints||0,mouthShape:r?.lastAtlasShape||null};}
  return Object.freeze({PROFILES,moodFromSource,idleMotion,stepSpring,blinkAmount,makeRig,renderPatch,mount,unmount,status,ready});
 });
