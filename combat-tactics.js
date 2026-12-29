@@ -221,8 +221,80 @@
   const bypass=intent?.type==="adaptive_feint"&&intent.adaptive==="feint"?Math.floor(incoming*.25):0,absorbed=Math.min(block,Math.max(0,incoming-bypass));
   return {absorbed,incoming:incoming-absorbed,block:block-absorbed};
  }
+ // A single telegraphed defensive manoeuvre, independent of the enemy card queue.
+ const habits={
+  "shadow-goblin":["Дымовая завеса","screen"],"grave-archer":["Запасная позиция","watch"],
+  "ash-imp":["Зольный покров","screen"],"ash-wolf":["Круг стаи","watch"],
+  "cursed-alchemist":["Живая склянка","mend"],"plague-witch":["Чумная нить","mend"],
+  "swamp-reaper":["Жатва болот","mend"],"spider-matron":["Кокон","wall"],
+  "blind-monk":["Отражение","watch"],"rune-golem":["Рунный заслон","wall"],
+  "stone-minotaur":["Каменная дуга","wall"],"root-colossus":["Сплетение корней","mend"],
+  "abyss-knight":["Клятва рыцаря","wall"],"soul-harvester":["Сбор душ","mend"],
+  "void-hunter":["Шаг в пустоту","screen"]
+ };
+ ["Чаша печати","Гончая в засаде","Крыло ворона","Запертый ковчег","Рог охоты","Пепельный настой","Панцирь","Дым горна","Засада в иле","Песнь глубин","Морской туман","Коралловый щит","Грозовая броня","Порыв ветра","Змеиный эликсир","Завеса рун","Взгляд пустоты","Сумеречная дымка","Костяная ловушка","Вторая маска"].forEach((name,i)=>{
+  habits["sentry-"+i]=[name,["mend","watch","screen","wall","watch","mend","wall","screen","watch","mend","screen","wall","wall","watch","mend","screen","mend","screen","watch","wall"][i]];
+ });
+ const patterns={
+  screen:["Дымовая завеса","Щит на двоих","split","attack"],
+  watch:["Засада","Волчья засада","single","defense"],
+  mend:["Перевязка","Полевая помощь","heal","pair"],
+  wall:["Укрепление","Живая стена","single","mixed"]
+ };
+ const counters={attack:["Атака","Сыграй атаку"],defense:["Защита","Сыграй защиту"],pair:["Две карты","Сыграй любые две карты"],mixed:["Два типа","Сыграй карты двух разных типов"]};
+ function openingPlan(state){
+  const list=state?.enemies;
+  if(!Array.isArray(list)||!list.length||!(state.stage>=12)||state.round!==1||state.isPlayerTurn===false||state.actor?.type!=="player"||state.enemyQueueState||state.cardsPlayedThisTurn||state.turnCards?.length)return null;
+  if(list.some(e=>!alive(e)||!(e.type==="normal"||e.type==="elite"&&e.mechanic==="berserk")||e.champion||e.summoned||e.fusedEnemy||e.livingEcho||e.trailNemesisId||e.trailHuntId||e.type==="normal"&&e.mechanic||Number.isInteger(e.linkPartnerIndex)||Number.isInteger(e.revivedFromIndex)||!Number.isInteger(e.index)||!(e.maxHp>0)||e.turnsTaken))return null;
+  const team=list.length>1;
+  const profile=e=>Object.hasOwn(habits,e.mobId)?habits[e.mobId]:null;
+  const rank=e=>({mend:0,wall:1,screen:2,watch:3})[profile(e)?.[1]]??4;
+  const source=list.filter(e=>e.type==="normal"&&!e.stunned&&profile(e)).sort((a,b)=>rank(a)-rank(b)||a.index-b.index)[0];
+  if(!source)return null;
+  const [solo,kind]=profile(source);
+  let [,group,effect,counter]=patterns[kind];
+  const ally=list.filter(e=>e!==source&&!e.stunned).sort((a,b)=>a.maxHp-b.maxHp||a.index-b.index)[0];
+  if(team&&!ally)return null;
+  const target=ally||source;
+  if(team){
+   const partner=profile(ally)?.[1];
+   if(kind==="wall"&&ally.type==="elite"){group="Щит берсерка";counter="defense";}
+   else if(kind==="watch"&&ally.role==="poison"){group="Ядовитая засада";counter="mixed";effect="split";}
+   else if(kind==="mend"&&partner==="wall"){group="Полевой лазарет";counter="attack";}
+   else if(kind==="screen"&&partner==="watch"){group="Скрытый дозор";counter="pair";}
+   else if(kind==="wall"&&partner==="screen"){group="Дымовой бастион";effect="split";counter="attack";}
+  }
+  const name=team?group:solo;
+  const units=(team&&effect==="split"?[source,target]:[target]).map(e=>({index:e.index,amount:Math.max(1,Math.round(e.maxHp*(team&&effect==="split"?.03:effect==="heal"?.06:.05)))}));
+  return {name,source:source.index,units,counter,heal:effect==="heal",done:false};
+ }
+ function openingView(state){
+  const p=state?.squadOpening;
+  if(!p||p.done||state.round!==1||!Object.hasOwn(counters,p.counter)||!Array.isArray(p.units))return null;
+  const get=i=>state.enemies.find(e=>e.index===i);
+  const source=get(p.source),targets=p.units.map(u=>get(u.index));
+  const cards=state.turnCards||[],pair=p.counter==="pair",mixed=p.counter==="mixed";
+  const progress=pair?cards.length:mixed?new Set(cards).size:Number(cards.includes(p.counter)),need=pair||mixed?2:1;
+  const broken=[source,...targets].some(e=>!alive(e)||e.stunned)||progress>=need;
+  const [short,hint]=counters[p.counter];
+  return {source,targets,broken,short,hint,progress:Math.min(progress,need),need};
+ }
+ function settleOpening(state){
+  const view=openingView(state);
+  if(!view)return null;
+  const p=state.squadOpening;p.done=true;
+  if(view.broken)return {broken:true,changes:[]};
+  return {broken:false,changes:view.targets.map((e,i)=>{
+   const key=p.heal?"hp":"shield",before=Number(e[key])||0;
+   const limit=p.heal?e.maxHp:Math.round(e.maxHp*.18);
+   const amount=Math.max(0,Math.min(p.units[i].amount,limit-before));
+   e[key]=before+amount;
+   if(e.index===state.targetIndex){if(p.heal)state.enemyHp=e.hp;else state.shield=e.shield;}
+   return {index:e.index,amount};
+  })};
+ }
  const BOMB_FRACTION=.1;
- const api=Object.freeze({TACTICS,ORDER,ADAPTIVE_HELP,observePlayerTactics,planAdaptiveMobs,adaptiveSupport,adaptiveDamageMultiplier,resolveAdaptiveBlock,BOMB_FRACTION,LINK_MULTIPLIER,assignLinkedGroup,projectLinkedDeaths,linkState,linkPartner,firstHitMultiplier,shieldTarget,willShieldNext,assign,damageTakenMultiplier,damageDealtMultiplier,onDeath,shouldSummon,willSummonNext,tacticState});
+ const api=Object.freeze({openingPlan,openingView,settleOpening,TACTICS,ORDER,ADAPTIVE_HELP,observePlayerTactics,planAdaptiveMobs,adaptiveSupport,adaptiveDamageMultiplier,resolveAdaptiveBlock,BOMB_FRACTION,LINK_MULTIPLIER,assignLinkedGroup,projectLinkedDeaths,linkState,linkPartner,firstHitMultiplier,shieldTarget,willShieldNext,assign,damageTakenMultiplier,damageDealtMultiplier,onDeath,shouldSummon,willSummonNext,tacticState});
  root.TowerboundTactics=api;
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);

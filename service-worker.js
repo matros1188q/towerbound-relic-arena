@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1899';
+const CACHE = 'towerbound-v1900';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -292,7 +292,7 @@ const SHELL = [
   './towerbound-visual-evolution.js?v=1701',
   './towerbound-design-system.css?v=1',
   './towerbound-motion.css?v=1706',
-  './combat-tactics.js?v=1805',
+  './combat-tactics.js?v=1900',
   './combat-combos.js?v=1799',
   './cards-expansion.js?v=1766',
   './cards-battle-mods.js?v=1',
@@ -847,7 +847,7 @@ const SHELL = [
   './assets/audio/gameplay/enemy-sfx-resolver.js?v=1754',
   './aaa-tower-ambience.js?v=1754',
   './aaa-gameplay-sfx.js?v=1879',
-  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1872', './day-chain.css?v=1891', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1892', './rpg-rework-ui.js?v=1899',
+  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1872', './day-chain.css?v=1891', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1892', './rpg-rework-ui.js?v=1900',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',

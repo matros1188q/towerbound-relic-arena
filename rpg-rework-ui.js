@@ -3426,6 +3426,7 @@ function beginStage(){
    if(enemy.type==="boss"&&!(Number(enemy.breakRestUntil)>=battle.round)&&battle.bossBreak>=enemy.maxHp*.2)return [];
    return enemyIntentHits(enemy,type);
   },Math.max(0,Number(battle.reservedReaction?.block)||0));
+  const squad=squadText(),squadGuide=squad?'<p style="color:#ffd797"><b>Приём врага</b> · '+esc(squad)+'</p>':"";
   const guardOptions=activeGuard()?[]:null;
   const rows=c.hand.map(card=>{
    const plan=previewCardOutcome(card,target,null,true);
@@ -3463,7 +3464,7 @@ function beginStage(){
     const plan=tacticalPlan(rows,c,battle,defend,loss);
     body.innerHTML='<div class="tc-options"><button data-mode="attack" aria-pressed="'+!defend+'">Урон</button><button data-mode="guard" aria-pressed="'+defend+'">Защита</button></div>'+
      (fatalBoss?'<p class="tc-alert">Срок ярости босса истекает: защита и оглушение не спасут. Нужно победить босса до её срабатывания.</p>':loss>=hp?'<p class="tc-alert">Удары могут стать смертельными. Проверь защиту и зелья.</p>':'')+
-     command+(petHint&&!pet.commandUsed?'<p>'+esc(petHint)+' Автоматически или вручную: один общий заряд за бой.</p>':"")+(locHint?'<p><b>'+esc(locHint.label)+'</b> · '+esc(locHint.description)+'</p>':"")+potionInfo+guardGuide+pressureGuide+guardGuideMarkup(guardOptions)+bossGuide+deepBuildBattleMarkup(c,battle)+'<p>Цель · '+name(target)+' · '+Math.ceil(target.hp)+' ОЗ'+(enemyAffinityText(target)?' · '+esc(enemyAffinityText(target)):'')+'</p>'+
+     command+(petHint&&!pet.commandUsed?'<p>'+esc(petHint)+' Автоматически или вручную: один общий заряд за бой.</p>':"")+(locHint?'<p><b>'+esc(locHint.label)+'</b> · '+esc(locHint.description)+'</p>':"")+potionInfo+guardGuide+pressureGuide+squadGuide+guardGuideMarkup(guardOptions)+bossGuide+deepBuildBattleMarkup(c,battle)+'<p>Цель · '+name(target)+' · '+Math.ceil(target.hp)+' ОЗ'+(enemyAffinityText(target)?' · '+esc(enemyAffinityText(target)):'')+'</p>'+
      (plan.length?'<ol>'+plan.map(r=>'<li>'+esc(r.card.name)+'</li>').join("")+'</ol>':'<p>Нет подходящей серии. Проверь эффекты карт.</p>')+
      (c.run.dailyChallengeActive&&c.run.dailyChallengeModifier==="blood"?"<p>Цена крови · −2 ОЗ за каждую карту</p>":"")+
      '<small>До трёх карт по текущим значениям. Без карт X и будущих усилений. После розыгрыша открой совет ещё раз.</small>'+
@@ -3632,7 +3633,7 @@ function beginStage(){
   const energyBank=planningAllowed()&&Number(c.currentEnergy)>=1,energyBankLabel=energyBank?" · +1 эн. дальше":"";
   const endTurnMarkup=battle.guildRaid?'':'<button type="button" class="new-end-turn tb-hero-end-turn" id="endturn" data-action="end-turn" '+(battle.actor?.type!=="player"||battle.paused||battle.busy||battle.isCardAnimating||battle.enemyQueueState?"disabled":"")+'>'+(battle.actor?.type==="player"?'<span>Завершить ход'+(forecastBadge?' · '+forecastBadge:energyBankLabel)+'</span>':'<span>Ход противника…</span>')+'</button>';
   return '<div class="new-battle-wrap tb-arena tb-slay-spire-battle'+(battle.fastBattle?" tb-fast-battle":"")+(perspective?" tb-perspective-pve":"")+'" style="--tb-arena-background:url(\''+esc(arenaBackground)+'\')"><div class="tb-arena-top" aria-hidden="true">ЭТАП '+Number(battle.stage||selectedStage||1)+'</div>'+
-   '<div class="new-battle-top"><button type="button" class="new-round-label" aria-haspopup="dialog" data-action="open-tactics" title="'+esc(roundDetails)+'" '+(battle.guildRaid||battle.busy||battle.actor?.type!=="player"?"disabled":"")+'>'+(guardRoundLabel(guardOptions)||((trainingSession?.challenge?esc(trainingSession.challenge.title)+" · "+battle.round+"/"+trainingSession.challenge.roundLimit:trainingSession?.short?"ЭКСПЕДИЦИЯ "+trainingSession.short.round+"/"+trainingSession.short.total+" · Р"+battle.round:trainingSession?.rematch?"РЕВАНШ · "+battle.round:trainingSession?.portal?"ЭХО · "+battle.round+"/"+trainingSession.portal.roundLimit: (trainingSession?"ТРЕНИРОВКА · ":"РАУНД ")+battle.round)+(battle.guildRaid?'':' · '+(battle.reservedReaction?'РЕАКЦИЯ':battle.chargedSpell?'ЗАРЯД':battle.combatPosition?positionName(battle):(commandPet(c)&&!commandPet(c).commandUsed?'ТАКТИКА +':'ТАКТИКА'))+' ✦')))+'</button><div class="tb-initiative-row" aria-label="Порядок ходов">'+initiativeMarkup+objectiveBadge+chapterEnvironmentMarkup()+'</div><div class="new-battle-relics" aria-label="Активные реликвии" hidden>'+relicMarkup+'</div>'+
+   '<div class="new-battle-top"><button type="button" class="new-round-label" aria-haspopup="dialog" data-action="open-tactics" title="'+esc(roundDetails)+'" '+(battle.guildRaid||battle.busy||battle.actor?.type!=="player"?"disabled":"")+'>'+(guardRoundLabel(guardOptions)||squadText(true)||((trainingSession?.challenge?esc(trainingSession.challenge.title)+" · "+battle.round+"/"+trainingSession.challenge.roundLimit:trainingSession?.short?"ЭКСПЕДИЦИЯ "+trainingSession.short.round+"/"+trainingSession.short.total+" · Р"+battle.round:trainingSession?.rematch?"РЕВАНШ · "+battle.round:trainingSession?.portal?"ЭХО · "+battle.round+"/"+trainingSession.portal.roundLimit: (trainingSession?"ТРЕНИРОВКА · ":"РАУНД ")+battle.round)+(battle.guildRaid?'':' · '+(battle.reservedReaction?'РЕАКЦИЯ':battle.chargedSpell?'ЗАРЯД':battle.combatPosition?positionName(battle):(commandPet(c)&&!commandPet(c).commandUsed?'ТАКТИКА +':'ТАКТИКА'))+' ✦')))+'</button><div class="tb-initiative-row" aria-label="Порядок ходов">'+initiativeMarkup+objectiveBadge+chapterEnvironmentMarkup()+'</div><div class="new-battle-relics" aria-label="Активные реликвии" hidden>'+relicMarkup+'</div>'+
    '<div class="new-battle-actions"><button type="button" class="tb-battle-map-btn" data-action="'+(trainingSession?"training-exit":"bottom-map")+'" aria-label="'+(trainingSession?.challenge?"Выйти из испытания":trainingSession?.short?"Выйти из экспедиции":trainingSession?.rematch?"Выйти из реванша":trainingSession?.portal?"Выйти из Эха Разлома":trainingSession?"Выйти из тренировки":"Вернуться к карте")+'" title="'+(trainingSession?"Выйти из тренировки":"Вернуться к карте")+'">'+(trainingSession?"✕":"⌂")+'</button><button type="button" class="tb-fast-battle-btn" data-action="toggle-fast-battle" aria-label="Ускорить бой" aria-pressed="'+String(!!battle.fastBattle)+'">'+(battle.fastBattle?"×2":"×1")+'</button><button type="button" class="new-pause-btn" data-action="pause" aria-label="'+(battle.paused?"Продолжить бой":"Приостановить бой")+'" aria-pressed="'+(battle.paused?"true":"false")+'" title="'+(battle.paused?"Продолжить бой":"Приостановить бой")+'">'+(battle.paused?"▶":"Ⅱ")+'</button><button type="button" class="new-pause-btn tb-mute-btn" data-action="battle-settings" aria-label="Настройки боя"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f2d9a9" stroke-width="1.8" stroke-linecap="round"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg></button></div></div>'+
    '<div class="new-battle-middle'+(window.TowerboundCardReceipts?' tb-card-history-active':'')+'">'+arenaObjectMarkup(c)+'<div class="new-hero-stage" data-hero-class="'+esc(c.classId)+'" data-hero-gender="'+(c.gender==="female"?"female":"male")+'" data-hero-branch="'+esc(c.branch||"")+'"'+(perspective?' data-hero-rear="true"':"")+' aria-label="Герой на арене"><div class="new-hero-stage-aura" aria-hidden="true"></div><img src="'+esc(rearArt||characterArt(c))+'"'+(rearArt?' data-hero-fallback="'+esc(characterArt(c))+'" onerror="this.onerror=null;this.src=this.dataset.heroFallback"':heroArtFallbackAttrs(c))+' class="new-hero-stage-img" alt="'+esc(c.name)+'"><div class="new-hero-stage-name">'+esc(c.name)+'</div><div class="tb-arena-hero-bars" aria-hidden="true"><span class="tb-arena-level">'+(Number(c.level)||1)+'</span><div class="tb-arena-hp"><i style="width:'+hpPct+'%"></i></div><small>'+Math.ceil(c.run.playerHp)+' / '+hp+'</small></div>'+(heroStatusChips?'<div class="tb-hero-combat-statuses" aria-label="Статусы героя">'+heroStatusChips+'</div>':"")+'</div><section class="new-hero-side'+(ancientSetAwakened?' tb-ancient-awakened tb-ancient-'+ancientSetTierClass+' tb-ancient-'+esc(c.classId):'')+'"><span class="tb-ancient-orbit" aria-hidden="true"></span><div class="tb-battle-hero-portrait"><img src="'+esc(characterPortrait(c))+'" class="new-hero-img" alt=""></div>'+
    '<div class="tb-battle-hero-copy"><div class="new-hero-name" data-locale-raw>'+esc(c.name)+'</div><div class="new-hp-bar"><div style="width:'+hpPct+'%"></div></div>'+
@@ -5546,10 +5547,35 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
   if(plan.state==="planned"||plan.state==="ready")return "Хочет украсть «"+plan.name+"» · сыграй отмеченную карту, оглуши или победи врага";
   return "";
  }
+ function planSquadOpening(c){
+  const run=c?.run?.stage;
+  if(!run||battle.squadOpening!==undefined||battle.round!==1||!campaignBattle(c)||trainingSession||guildRaid||dailyBossSession||towerFloorSession||battle.dailyBoss||battle.towerFloor||battle.lyraGuard||run.autoReplay||run.expeditionFinal||run.secretFloorNodeId||run.boss||run.expeditionRoute==="swift"||battle.alternativeWin||battle.prisonerRescue)return;
+  battle.squadOpening=window.TowerboundTactics?.openingPlan?.(battle)||null;
+  if(battle.squadOpening)logCombatEvent(squadText(),"#f3ca86");
+ }
+ function squadText(compact=false){
+  const p=battle?.squadOpening,v=p&&window.TowerboundTactics?.openingView?.(battle);
+  if(!v)return "";
+  if(v.broken)return compact?"Р1 · Приём сорван":p.name+" · приём сорван";
+  if(compact)return "Р1 · "+v.short+" "+v.progress+"/"+v.need+" ✦";
+  const effect=v.targets.map((e,i)=>enemySupportName(e)+" "+(p.heal?"до +":"щит до +")+p.units[i].amount+(p.heal?" ОЗ":"")).join(", ");
+  return p.name+" · "+enemySupportName(v.source)+" → "+effect+". "+v.hint+" до конца первого хода ("+v.progress+"/"+v.need+") или оглуши одного из участников.";
+ }
+ function settleSquadOpening(){
+  const p=battle?.squadOpening,result=p&&window.TowerboundTactics?.settleOpening?.(battle);
+  if(!result)return;
+  const changes=result.changes.map(x=>{
+   const e=battle.enemies.find(y=>y.index===x.index);
+   if(x.amount>0)showFloatingText(e,"+"+x.amount,p.heal?"#9fe9a4":"#a2dfff",p.heal?"heal":"block");
+   return enemySupportName(e)+" +"+x.amount+(p.heal?" ОЗ":" щита");
+  });
+  logCombatEvent(p.name+" · "+(result.broken?"приём сорван":changes.join(", ")),"#f3ca86");
+ }
  function planEnemyIntents(){
   if(!battle)return;
   const c=live(),D=window.TowerboundCombatDepth,enemyList=battle.enemies||[],mobPlan=mobAdaptivePlan(c,battle),transformPlan=planEnemyTransformations(c,battle);
   const theft=planCardTheft(c,battle,mobPlan);
+  planSquadOpening(c);
   const labelHits=hits=>hits.map(x=>Math.max(0,x)).join("+");
   const inEnemyQueue=!!battle.enemyQueueState&&!battle.isPlayerTurn;
   const remaining=inEnemyQueue?new Set((battle.enemyQueueState.indices||[]).slice(Math.max(0,Number(battle.enemyQueueState.cursor)||0))):null;
@@ -7548,6 +7574,7 @@ function enemyTurnActual(enemy){
   const activeDots=Array.isArray(battle.dots)?battle.dots:(battle.dot?[battle.dot]:[]);for(const dot of activeDots){if(dot?.ticks>0){if(!Number.isFinite(Number(dot.targetIndex)))dot.targetIndex=Number(battle.targetIndex);const target=battle.enemies.find(x=>Number(x.index)===Number(dot.targetIndex)&&x.alive&&Number(x.hp)>0);if(target){applyTargetDamage(target,dot.damage,"dark");if(!battle)return;dot.ticks--;if(c.run.playerHp<=0){endFromDamage();return;}if(target.hp<=0){finishCurrentEnemy();if(!battle)return;}}else dot.ticks=0;}}battle.dots=activeDots.filter(dot=>dot&&dot.ticks>0);battle.dot=battle.dots[0]||null;
   if(battle.hot?.ticks>0){const before=c.run.playerHp;c.run.playerHp=Math.min(engine.maxHp(c),c.run.playerHp+battle.hot.heal);visualStatusPulse("heal",c.run.playerHp-before);battle.hot.ticks--;}
   {const breakTarget=(battle.enemies||[]).find(enemy=>enemy&&enemy.type==="boss"&&enemy.alive&&Number(enemy.hp)>0);if(breakTarget&&!(Number(breakTarget.breakRestUntil)>=battle.round)&&(Number(battle.bossBreak)||0)>=Math.max(1,Number(breakTarget.maxHp)||1)*.2){if(combatManeuversEnabled(c))breakTarget.breakRestUntil=Number(battle.round)+1;trackStatusValue(breakTarget,"stunned",true,"Разрыв защиты босса: урон за ход");notify("РАЗРЫВ · босс оглушён и отменяет атаку");logCombatEvent("РАЗРЫВ · атака босса сорвана","#ffd27a");}battle.bossBreak=0;}
+  settleSquadOpening();
   if(battle&&!battle.guildRaid)planEnemyIntents();
   if(reconcileBattleCompletion())return;
   const queue=(battle.enemies||[]).filter(enemy=>enemy.alive&&Number(enemy.hp)>0);
