@@ -1,0 +1,8 @@
+{
+  "pve-perspective.js": [
+    {
+      "old": "'Выбери карту':'Choose a card','Без зелий':'No potions'",
+      "new": "'Выбери карту':'Choose a card','Двойной':'Double','⚔ Двойной':'⚔ Double','Без зелий':'No potions'"
+    }
+  ]
+}
