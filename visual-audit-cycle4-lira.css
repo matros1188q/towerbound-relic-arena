@@ -1,0 +1,27 @@
+/* Short touch landscape only: the dock must not cover an open Lira dialog. */
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+ html body.tb-lira-dialog-active #tbGlobalBottomNav{visibility:hidden!important;pointer-events:none!important}
+ html body.tb-lira-dialog-active .tb-lira-pop[data-mood][role="dialog"]:not(.tb-aaa-campaign-open):not(.is-hidden){
+  z-index:2147483647!important;pointer-events:auto!important;padding:max(4px,env(safe-area-inset-top,0px)) 0 max(4px,env(safe-area-inset-bottom,0px))!important;gap:4px!important;
+ }
+ html body.tb-lira-dialog-active .tb-lira-pop[data-mood][role="dialog"]:not(.tb-aaa-campaign-open)>.tb-lira-card{
+  height:calc(100dvh - 68px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;
+  max-height:calc(100dvh - 68px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;
+  width:min(94vw,900px)!important;max-width:94vw!important;grid-template-columns:minmax(0,27%) minmax(0,1fr)!important;padding:6px!important;gap:6px!important;
+ }
+ html body.tb-lira-dialog-active .tb-lira-pop[data-mood][role="dialog"]:not(.tb-aaa-campaign-open) .tb-lira-panel{
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:auto auto minmax(0,1fr) auto!important;gap:4px!important;padding:6px!important;min-height:0!important;overflow:hidden!important;
+ }
+ html body.tb-lira-dialog-active .tb-lira-pop[data-mood][role="dialog"]:not(.tb-aaa-campaign-open) .tb-lira-panel header{grid-column:1/-1;grid-row:1;padding-bottom:4px!important}
+ html body.tb-lira-dialog-active .tb-lira-pop[data-mood][role="dialog"]:not(.tb-aaa-campaign-open) .tb-aaa-story-button{grid-column:1;grid-row:2;margin:0!important}
+ html body.tb-lira-dialog-active .tb-lira-pop[data-mood][role="dialog"]:not(.tb-aaa-campaign-open) .tb-lira-conversation{grid-column:1;grid-row:3;min-height:0!important;overflow-y:auto!important;padding:4px 1px!important}
+ html body.tb-lira-dialog-active .tb-lira-pop[data-mood][role="dialog"]:not(.tb-aaa-campaign-open) .tb-lira-options{grid-column:2;grid-row:2/4;max-height:none!important;min-height:0!important;overflow-y:auto!important;align-content:start!important;align-items:start!important;grid-auto-rows:max-content!important;padding:0 1px 2px!important}
+ html body.tb-lira-dialog-active .tb-lira-pop[data-mood][role="dialog"]:not(.tb-aaa-campaign-open) .tb-lira-options .tb-lira-choice{height:auto!important;min-height:44px!important;max-height:none!important;overflow-wrap:anywhere!important}
+ html body.tb-lira-dialog-active .tb-lira-pop[data-mood][role="dialog"]:not(.tb-aaa-campaign-open) .tb-lira-panel footer{grid-column:1/-1;grid-row:4;padding-top:4px!important}
+ html body.tb-lira-dialog-active .tb-lira-pop[data-mood][role="dialog"]:not(.tb-aaa-campaign-open) .tb-lira-panel:has(>.v210-lira-illustration){grid-template-rows:auto auto minmax(0,44px) minmax(0,1fr) auto!important}
+ html body.tb-lira-dialog-active .tb-lira-pop[data-mood][role="dialog"]:not(.tb-aaa-campaign-open) .tb-lira-panel>.v210-lira-illustration{grid-column:1;grid-row:3;min-height:0!important;max-height:44px!important;margin:0!important}
+ html body.tb-lira-dialog-active .tb-lira-pop[data-mood][role="dialog"]:not(.tb-aaa-campaign-open) .tb-lira-panel>.v210-lira-illustration img{object-fit:contain!important}
+ html body.tb-lira-dialog-active .tb-lira-pop[data-mood][role="dialog"]:not(.tb-aaa-campaign-open) .tb-lira-panel:has(>.v210-lira-illustration) .tb-lira-conversation{grid-row:4}
+ html body.tb-lira-dialog-active .tb-lira-pop[data-mood][role="dialog"]:not(.tb-aaa-campaign-open) .tb-lira-panel:has(>.v210-lira-illustration) .tb-lira-options{grid-row:2/5}
+ html body.tb-lira-dialog-active .tb-lira-pop[data-mood][role="dialog"]:not(.tb-aaa-campaign-open) .tb-lira-panel:has(>.v210-lira-illustration) footer{grid-row:5}
+}
