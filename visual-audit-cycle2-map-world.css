@@ -1,0 +1,70 @@
+/* Large-text mode: actual room consequences and combat goals must remain
+   readable, while the standard layout and route state are untouched. */
+html body.tb-aaa-large-text>.tb-expedition-overlay.tb-living-tower>.tb-lt-reference .tb-lt-goal{
+  font:500 12px/1.28 system-ui,sans-serif!important;
+  padding:2px 6px!important;
+  text-wrap:pretty;overflow-wrap:anywhere!important;
+}
+html body.tb-aaa-large-text>.tb-expedition-overlay.tb-living-tower>.tb-lt-reference:is([data-lt-choice-count]) .tb-lt-scene-copy p{
+  font:500 12px/1.24 system-ui,sans-serif!important;
+  overflow-wrap:anywhere!important;
+}
+/* Forge comparisons are decisions, not decorative captions. Only the
+   explicit large-text mode receives readable values and compact rows. */
+html body.tb-aaa-large-text>.tb-rest-node-overlay .tb-camp-forge .tb210-upgrade-comparison{
+  font:500 13px/1.3 system-ui,sans-serif!important;
+  color:#f2e4cc!important;
+}
+html body.tb-aaa-large-text>.tb-rest-node-overlay .tb-camp-forge .tb210-upgrade-comparison>span{
+  min-width:0!important;overflow-wrap:anywhere!important;
+}
+html body.tb-aaa-large-text>.tb-rest-node-overlay .tb-camp-forge .tb210-upgrade-comparison small{
+  font:700 11px/1.2 system-ui,sans-serif!important;
+}
+@media(max-width:600px), (min-width:900px) and (hover:hover) and (pointer:fine){
+ html body.tb-aaa-large-text>.tb-rest-node-overlay .tb-camp-forge .tb-camp-card-grid{
+  grid-template-columns:1fr!important;
+ }
+ html body.tb-aaa-large-text>.tb-rest-node-overlay .tb-camp-forge .tb-camp-card-grid>button.tb-camp-upgrade-card.v2-card:has(.tb210-upgrade-comparison){
+  display:grid!important;
+  grid-template-columns:74px minmax(0,1fr)!important;
+  grid-template-rows:auto auto!important;
+  align-items:start!important;align-content:start!important;
+  gap:4px 8px!important;
+  padding:6px!important;min-height:110px!important;
+ }
+ html body.tb-aaa-large-text>.tb-rest-node-overlay .tb-camp-forge .tb-camp-upgrade-card:has(.tb210-upgrade-comparison)>.tb-camp-card-art{
+  grid-column:1!important;grid-row:1/3!important;
+  width:74px!important;height:100%!important;min-height:100px!important;max-height:160px!important;
+  object-fit:cover!important;object-position:50% 27%!important;
+  border:1px solid var(--forge-rim,#88673f)!important;border-radius:4px!important;
+ }
+ html body.tb-aaa-large-text>.tb-rest-node-overlay .tb-camp-forge .tb-camp-upgrade-card:has(.tb210-upgrade-comparison)>.card-name{
+  grid-column:2!important;grid-row:1!important;
+  margin:0!important;font:700 15px/1.2 Georgia,serif!important;
+  white-space:normal!important;overflow-wrap:anywhere!important;
+ }
+ html body.tb-aaa-large-text>.tb-rest-node-overlay .tb-camp-forge .tb-camp-upgrade-card>.tb210-upgrade-comparison{
+  grid-column:2!important;grid-row:2!important;padding:0!important;margin:0!important;
+  align-self:start!important;
+ }
+}
+@media(max-width:390px){
+ html body.tb-aaa-large-text>.tb-rest-node-overlay .tb-camp-forge .tb-camp-upgrade-card>.tb210-upgrade-comparison{
+  grid-template-columns:1fr!important;
+ }
+ html body.tb-aaa-large-text>.tb-rest-node-overlay .tb-camp-forge .tb210-upgrade-comparison small{
+  display:inline!important;margin:0 6px 0 0!important;
+ }
+}
+@media(min-width:900px) and (hover:hover) and (pointer:fine){
+ html body.tb-aaa-large-text>.tb-rest-node-overlay .tb-camp-forge .tb-camp-card-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ }
+ html body.tb-aaa-large-text>.tb-rest-node-overlay .tb-camp-forge .tb-camp-card-grid>button.tb-camp-upgrade-card.v2-card:has(.tb210-upgrade-comparison){
+  grid-template-columns:96px minmax(0,1fr)!important;
+ }
+ html body.tb-aaa-large-text>.tb-rest-node-overlay .tb-camp-forge .tb-camp-upgrade-card:has(.tb210-upgrade-comparison)>.tb-camp-card-art{
+  width:96px!important;min-height:120px!important;
+ }
+}
