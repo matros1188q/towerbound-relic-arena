@@ -5,7 +5,7 @@ class Node{constructor(doc){this.ownerDocument=doc;this.children=[];this.dataset
 const doc={hidden:false,body:{},createElement(){return new Node(doc)},addEventListener(){}};
 const context={state:'running',currentTime:1,destination:{},decodeAudioData:async(data)=>({duration:2,data}),createGain(){return {gain:{value:0},connect(){},disconnect(){}}},createBufferSource(){return {connect(){},disconnect(){},start(t){sources.push({source:this,t,data:this.buffer.data});},stop(){stops++}}}};
 const window={document:doc,Audio:class{constructor(){audioCalls++}},fetch:async(url)=>{urls.push(url);return {ok:true,arrayBuffer:async()=>url}},MutationObserver:class{constructor(cb){observer=cb}observe(){}disconnect(){}},addEventListener(){},TowerboundLiraChatVoiceManifest:{version:'v1',lines:{'one':{file:'one.mp3',text:'Первое.'},'two':{file:'two.mp3',text:'Второе.'}}}};
-const box={window};vm.runInNewContext(fs.readFileSync(require.resolve('../aaa-speech.js'),'utf8'),box);
+const box={window,setTimeout};vm.runInNewContext(fs.readFileSync(require.resolve('../aaa-speech.js'),'utf8'),box);
 const S=window.TowerboundSpeech;S.configure({context:()=>context,prefs:()=>({sound_enabled:true,volume_master:1,volume_effects:.8})});
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 (async()=>{
