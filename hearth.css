@@ -213,3 +213,9 @@ tb-hearth .hh-gifting i{max-width:70px;margin:auto}
 #tbRpg .tb-v2 .tb-account-refuge:has(tb-hearth){
  padding-bottom:max(84px,env(safe-area-inset-bottom))!important;
 }
+/* A short landscape room must fit within its scroll viewport above the dock. */
+@media(max-height:500px) and (orientation:landscape) and (pointer:coarse){
+ #tbRpg .tb-v2 tb-hearth > .hh-stage{
+  width:min(100%,calc((100dvh - 106px)*1.369863));margin-inline:auto;
+ }
+}
