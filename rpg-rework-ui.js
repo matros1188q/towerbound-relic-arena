@@ -6814,6 +6814,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   const bank=playSfx.bank;
   if(bank){const effects=prefs.sound_enabled===false?0:Math.max(0,Math.min(1,(prefs.volume_master??1)*(prefs.volume_effects??.8)));bank.gain.gain.cancelScheduledValues(now);bank.gain.gain.setValueAtTime(document.hidden?0:effects,now);if(!effects||document.hidden)for(const dispose of [...bank.voices])dispose();window.TowerboundGameplaySfx?.sync(audioContext,{muted:!effects||document.hidden,voiceBusy:window.TowerboundSpeech?.isPlaying?.()===true||(window.TowerboundCharacterVoice?.getMusicFactor?.()??1)<1,combatScope:screen==="battle"?battle:null});}
   const c=live(),floor=Number(battle?.stage||c?.progress?.currentStage||1),mode=scoreSceneMode(),voiceFactor=window.TowerboundSpeech?.isPlaying?.()?0.18:(window.TowerboundCharacterVoice?.getMusicFactor?.()??1);
+  try{window.TBHearthSound?.sync(audioContext,{prefs,voiceFactor,hidden:document.hidden});}catch(_){}
   try{const scope=effectiveAmbientScreen(mode);if(!ambienceNodes&&scope&&window.TowerboundTowerAmbience)ambienceNodes=window.TowerboundTowerAmbience.createPlayer(audioContext);ambienceNodes?.sync({floor,screen:scope,prefs,voiceFactor,hidden:document.hidden});}catch(_){}
   try{syncLowHpSfx();}catch(_){}
   const soundtrack=window.TowerboundAaaScore;

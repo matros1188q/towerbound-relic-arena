@@ -173,7 +173,7 @@ function meeting(a,b,items,turn,room=0){
  const [,ask,answer]=options[turn%options.length];
  return a.name+' · '+ask+'\n'+b.name+' · '+answer;
 }
-function stopLife(node){globalThis.TBHearthMotion?.detach(node);node.hearthDragCleanup?.();clearTimeout(node.skyTimer);clearInterval(node.lifeTimer);clearInterval(node.residentTimer);node.lifeTimer=null;node.residentTimer=null}
+function stopLife(node){globalThis.TBHearthMotion?.detach(node);globalThis.TBHearthSound?.detach(node);node.hearthDragCleanup?.();clearTimeout(node.skyTimer);clearInterval(node.lifeTimer);clearInterval(node.residentTimer);node.lifeTimer=null;node.residentTimer=null}
 const ui=new WeakMap(),homeViewByState=new WeakMap();
 const positions=[[24,65],[76,65],[50,84],[50,60],[35,76],[65,76],[15,72],[85,72],[50,72]];
 function freeSpot(items){
@@ -401,9 +401,10 @@ function init(node){
   const data=api.read(s),count=data.slots.filter(x=>x.kind==='saved').length;
   return '<details class="hh-layout-presets" '+(layoutPresetsOpen?'open':'')+'><summary>Планы расстановки <small>'+count+'/3</small></summary><p>Сохраняет мебель во всех комнатах. Не выдаёт предметы; уют и ранг рассчитываются по текущим правилам.</p>'+
     (!data.writable?'<p role="status">Формат сохранённых планов пока недоступен.</p>':data.slots.map(slot=>{
-     const has=slot.kind!=='empty',valid=slot.kind==='saved',disabled=preview?'disabled':'';
+     const has=slot.kind!=='empty',valid=slot.kind==='saved',disabled=preview?'disabled':'',label=String(slot.index+1)+(valid?' · '+slot.name:has?' · Повреждённый план':'');
+     const accessible=verb=>disabled+' aria-label="'+esc(verb+' '+label)+'"';
      return '<section class="hh-layout-slot"><div><b>'+esc(valid?slot.name:has?'Повреждённый план':'План '+(slot.index+1))+'</b><small>'+(valid?slot.items.length+' предметов':has?'Нужна замена':'Свободный слот')+'</small></div><div class="hh-layout-actions">'+
-      (valid?button('layoutView'+slot.index,'Обзор',disabled):'')+button('layoutSave'+slot.index,has?'Заменить':'Сохранить',disabled)+(has?button('layoutDelete'+slot.index,'Удалить',disabled):'')+'</div></section>';
+      (valid?button('layoutView'+slot.index,'Обзор',accessible('Обзор плана')):'')+button('layoutSave'+slot.index,has?'Заменить':'Сохранить',accessible(has?'Заменить план':'Сохранить план'))+(has?button('layoutDelete'+slot.index,'Удалить',accessible('Удалить план')):'')+'</div></section>';
     }).join(''))+(preview?'<small>Сначала завершите текущую расстановку предмета.</small>':'')+'</details>';
  }
  function layoutRoomArt(rank,r){
@@ -591,7 +592,8 @@ function init(node){
   }
   node.innerHTML=html+'<p role="status">'+esc(reply)+'</p></div>';
   globalThis.TBHearthMotion?.attach(node,{den:kind==='den'&&!editing&&!locked,comfortRatio:inventory.score/goals[inventory.rank]});
-  if(kind==='den'&&!locked&&!editing&&pets[petIndex]&&['touch','toy'].includes(action))globalThis.TBHearthMotion?.react(node,pets[petIndex].id,action);
+  globalThis.TBHearthSound?.attach(node,{den:kind==='den',fire:kind==='den',weather:1,disabled:kind!=='den'||editing||locked});
+  if(kind==='den'&&!locked&&!editing&&pets[petIndex]&&['touch','toy'].includes(action)){globalThis.TBHearthMotion?.react(node,pets[petIndex].id,action);globalThis.TBHearthSound?.react(node,action);}
   node.onpointerdown=null;node.onchange=null;restoreKeyboardFocus(retainedFocus);
   if(kind==='den'&&!denArt)loadStageArt(inventory.rank,5,revision,()=>wing==='den'&&!editing&&owner===user()&&s.activeCharacterId===actor.id&&model(s).rank===inventory.rank,()=>privatePanel(kind,actor,all));
   node.onclick=e=>{
@@ -811,11 +813,13 @@ function init(node){
   if(!activeArt)loadStageArt(k,renderedRoom,revision,()=>room===renderedRoom&&model(s,guest).rank===k&&!preview&&!edit&&!wing,draw);
   node.onchange=e=>{const select=e.target.closest?.('[data-hh-filter]');if(!select||mode!=='Мебель'||guest)return;const value=select.value;if(!['all','available','unplaced','room'].includes(value))return;furnitureFilter=value;draw();};
   globalThis.TBHearthMotion?.attach(node,{comfortRatio:score/goals[k],rank:k});
+  globalThis.TBHearthSound?.attach(node,{fire:room===0,weather:env.effect,disabled:!!guest||edit||paused||mode==='Гости'});
   if(node.isConnected&&!edit&&(!env.time||!env.sky)){
    function updateSky(){
     if(!node.isConnected)return;
     const e=skyState(s);
     node.querySelectorAll?.('.hh-weather').forEach(el=>{el.dataset.phase=e.phase;el.dataset.weather=e.effect});
+    globalThis.TBHearthSound?.weather(node,e.effect);
     const caption=node.querySelector('[data-sky-caption]');
     if(caption)caption.textContent=skyCaption(e);
     node.skyTimer=setTimeout(updateSky,60000);node.skyTimer.unref?.();
