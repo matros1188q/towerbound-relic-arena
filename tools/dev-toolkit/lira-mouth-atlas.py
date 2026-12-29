@@ -12,7 +12,8 @@ PROF={'smirk':(296,254,.30,27,23),'laugh':(286,258,.30,33,27),'annoyed':(314,288
 # O/U round; I/E spread slightly; M/B/P seal. Widths in authored pixels.
 POSES={'X':(0,0),'A':(0,0),'B':(1.2,.02),'C':(3.1,.045),'D':(7.2,.055),'E':(4.1,-.15),'F':(2.2,-.22),'G':(.8,.01),'H':(2.4,.03),'I':(1.55,.11)}
 if args.transitions:
-    POSES={('B'+k):tuple((x+y)*.5 for x,y in zip(POSES['B'],POSES[k])) for k in 'CDEFGHI'}
+    pairs=['B'+k for k in 'CDEFGHI']+['DG','GI','CG','CH','HI','DH','EG','EH']
+    POSES={pair:tuple((x+y)*.5 for x,y in zip(POSES[pair[0]],POSES[pair[1]])) for pair in pairs}
 W,H=96,76
 IM={m:np.asarray(Image.open('assets/lira/'+m+'.jpg').convert('RGB')).astype(np.float32) for m in PROF}
 def smooth(t):

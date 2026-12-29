@@ -192,8 +192,8 @@
  const ATLAS_COLS='XABCDEFGHI',ATLAS_W=96,ATLAS_H=76;
  const ATLAS_POS=Object.freeze({smirk:[0,248,216],laugh:[1,238,220],annoyed:[2,266,250],flirt:[3,275,171]});
  let atlas=null,atlasPending=null,transitions=null,transitionsRequested=false;
- const TRANSITIONS=[..."CDEFGHI"].map(k=>"B"+k);
- function loadTransitions(){if(transitionsRequested||typeof w.Image!=="function")return;transitionsRequested=true;const i=new w.Image();i.onload=()=>{if(i.naturalWidth===ATLAS_W*TRANSITIONS.length&&i.naturalHeight===ATLAS_H*4)transitions=i;};i.onerror=()=>{transitionsRequested=false;};i.src="./assets/lira/mouth-transitions-v1.webp?v=1";}
+ const TRANSITIONS=[..."CDEFGHI"].map(k=>"B"+k).concat(["DG","GI","CG","CH","HI","DH","EG","EH"]);
+ function loadTransitions(){if(transitionsRequested||typeof w.Image!=="function")return;transitionsRequested=true;const i=new w.Image();i.onload=()=>{if(i.naturalWidth===ATLAS_W*TRANSITIONS.length&&i.naturalHeight===ATLAS_H*4)transitions=i;};i.onerror=()=>{transitionsRequested=false;};i.src="./assets/lira/mouth-transitions-v2.webp?v=1";}
  function ready(){
   if(current&&disabled(current))return Promise.resolve(false);
   loadTransitions();
