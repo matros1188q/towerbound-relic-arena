@@ -118,3 +118,31 @@ tb-hearth .hh-private-scene .hh-pet[aria-pressed=true]{filter:drop-shadow(0 0 5p
 tb-hearth .hh-private>button{margin:4px;max-width:95%}
 tb-hearth .hh-private>small{margin:6px}
 tb-hearth .hh-private [role=status]:empty{display:none}
+
+/* Changes to light are confined to the diorama. */
+tb-hearth .hh-weather{position:absolute;inset:0;pointer-events:none;z-index:110;overflow:hidden}
+tb-hearth .hh-weather[data-phase="1"]{background:linear-gradient(125deg,#ffaa6750,transparent 58%,#ab77d523)}
+tb-hearth .hh-weather[data-phase="2"]{background:radial-gradient(ellipse at 29% 26%,#fff5c820,transparent 64%)}
+tb-hearth .hh-weather[data-phase="3"]{background:linear-gradient(225deg,#ff74394a,transparent 58%,#67263b47)}
+tb-hearth .hh-weather[data-phase="4"]{background:linear-gradient(145deg,#17255553,#0b0c2b66 60%,#475ba237)}
+tb-hearth .hh-weather:not([data-weather="1"]):before,
+tb-hearth .hh-weather:not([data-weather="1"]):after{content:"";position:absolute;inset:-40%;opacity:.48;mask-image:linear-gradient(black 15%,transparent 59%);-webkit-mask-image:linear-gradient(black 15%,transparent 59%)}
+tb-hearth .hh-weather[data-weather="2"]:before,tb-hearth .hh-weather[data-weather="2"]:after{
+ background:linear-gradient(110deg,transparent 44%,#bedcff 47%,transparent 53%) 0 0/24px 35px;
+ animation:hh-shower .76s linear infinite}
+tb-hearth .hh-weather[data-weather="3"]:before,tb-hearth .hh-weather[data-weather="3"]:after{
+ background:radial-gradient(circle at 20% 30%,white 1px,transparent 1.7px) 0 0/57px 49px,radial-gradient(circle at 80% 75%,#ecf6ff 1px,transparent 2px) 0 0/57px 49px;
+ animation:hh-flakes 5s linear infinite}
+tb-hearth .hh-weather[data-weather="4"]:before,tb-hearth .hh-weather[data-weather="4"]:after{
+ background:radial-gradient(ellipse at 38% 40%,#dde6f694,transparent 35%);animation:hh-mist 9s ease-in-out infinite alternate}
+tb-hearth .hh-weather[data-weather]:after{animation-delay:-.43s;animation-duration:1.6s;left:-32%}
+tb-hearth .hh-weather[data-weather="3"]:after{animation-duration:8s;animation-delay:-5s}
+tb-hearth .hh-weather[data-weather="4"]:after{animation-duration:12s;animation-delay:-9s}
+@keyframes hh-shower{to{transform:translate(-24px,70px)}}
+@keyframes hh-flakes{to{transform:translate(57px,49px)}}
+@keyframes hh-mist{from{transform:translateX(-22%)}to{transform:translateX(32%)}}
+tb-hearth .hh-still:not(.hh-climate) .hh-weather:before,tb-hearth .hh-still:not(.hh-climate) .hh-weather:after{animation:none}
+@media(prefers-reduced-motion:reduce){tb-hearth .hh-weather:before,tb-hearth .hh-weather:after{animation:none!important}}
+tb-hearth .hh-hall,tb-hearth .hh-sets{margin:8px;padding:8px;border:1px solid #6c5034;background:#140f10;border-radius:10px}
+tb-hearth .hh-hall summary,tb-hearth .hh-sets summary{cursor:pointer;line-height:24px;padding:10px 0;color:#ffdc94}
+tb-hearth .hh-hall p,tb-hearth .hh-sets p{font-size:13px;text-align:left;border-top:1px solid #ab834033;padding:7px;margin:0}

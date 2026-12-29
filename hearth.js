@@ -16,6 +16,35 @@ const labels=[
 const quality=i=>i<100?Math.floor(i/20):Math.floor(i%20/4);
 const price=i=>[5,12,25,50,100][quality(i)];
 const owned=s=>new Set(Array.isArray(s.account.refugeDecor1)?s.account.refugeDecor1.filter(i=>valid(i,160)&&i>=100):[]);
+const suites=[
+ ['У камина',[0,5,11,12]],
+ ['Звездочёт',[3,9,15,16]],
+ ['Тихий сад',[8,10,13,14]],
+ ['Покои правителя',[1,4,6,18]],
+ ['Вечер менестреля',[2,7,17,19]]
+];
+function furnitureSets(items){
+ const groups=new Map();
+ for(const [id,r] of items){
+  if(id>=100)continue;
+  const tier=quality(id),group=suites.findIndex(([,ids])=>ids.includes(id%20));
+  if(group<0)continue;
+  const key=[r,tier,group].join('/');
+  if(!groups.has(key))groups.set(key,{room:r,tier,group,missing:suites[group][1].map(n=>n+tier*20)});
+  const entry=groups.get(key);
+  entry.missing=entry.missing.filter(n=>n!==id);
+ }
+ const rows=[...groups.values()].sort((a,b)=>a.missing.length-b.missing.length);
+ return {rows,extra:rows.reduce((sum,e)=>sum+(e.missing.length?0:points[e.tier]),0)};
+}
+const times=['Авто','Рассвет','День','Закат','Ночь'],weather=['Авто','Ясно','Дождь','Снег','Туман'];
+function skyState(s,now=new Date()){
+ const pref=s.account.hearthSky||{};
+ const time=valid(pref.time,5)?pref.time:0,sky=valid(pref.sky,5)?pref.sky:0;
+ const h=now.getHours(),block=Math.floor(now.getTime()/10800000);
+ return {time,sky,phase:time||(h<5?4:h<8?1:h<18?2:h<21?3:4),effect:sky||[1,2,1,4,1,3,1][block%7]};
+}
+function history(s){return Array.isArray(s.account.hearthVictories)?s.account.hearthVictories:[]}
 function awardDecor(s,c,stage,roll=Math.random){
  const r=c?.run,f=stage?.stage;
  if(!r?.active||r.stage!==stage||!r.id||r.id==='training'||!(r.playerHp>0)||r.dailyChallengeActive||
@@ -24,6 +53,10 @@ function awardDecor(s,c,stage,roll=Math.random){
    !stage.mobs?.length||!stage.mobs.every((_,i)=>stage.killedIndices?.includes(i)))return [];
  const inventory=owned(s),fresh=[];
  const boss=stage.boss===true&&stage.mobs.some(m=>m?.type==='boss');
+ if(boss){
+  const entry={floor:f,hero:String(c.name||'Герой').slice(0,48),at:Date.now()};
+  s.account.hearthVictories=[entry,...history(s).slice(0,29)];
+ }
  const index=bossFloors.indexOf(f);
  if(boss&&index>=0&&!inventory.has(100+index))fresh.push(100+index);
  if(boss||roll()<.15){
@@ -63,13 +96,14 @@ function model(s,guest){
   if(!valid(id,160)||(!guest&&id>=100&&!unlocked(id))||seen.has(id)||!valid(r,rank+1)||!valid(x,101)||!valid(y,101)||items.length>=caps[rank]||items.filter(i=>i[1]===r).length>=slots(rank,r))continue;
   seen.add(id);items.push(a[4]===1?[id,r,x,y,1]:[id,r,x,y]);
  }
- const score=items.reduce((v,[i])=>v+points[quality(i)],0);
+ const sets=furnitureSets(items);
+ const score=sets.extra+items.reduce((v,[i])=>v+points[quality(i)],0);
  const bonus=max[rank].map(v=>Math.floor(v*Math.min(1,score/goals[rank])*100)/100);
- return {rank,items,score,bonus,unlocked,floor};
+ return {rank,items,score,sets,bonus,unlocked,floor};
 }
 function need(id){return [0,20,60,120,200][Math.floor(id/20)]+Math.max(0,id%20-4)*2}
 function slots(k,r){return [[8],[8,6],[8,7,7],[8,8,8,8],[9,9,9,9,9]][k][r]}
-globalThis.TBHearth={model,awardDecor,craft,bonus:s=>model(s).bonus};
+globalThis.TBHearth={model,skyState,awardDecor,craft,bonus:s=>model(s).bonus};
 if(typeof document==='undefined')return;
 const rooms=['Гостиная','Спальня','Библиотека','Зал славы','Обсерватория'];
 const meetings=[
@@ -107,7 +141,7 @@ function meeting(a,b,items,turn){
  const [,ask,answer]=options[turn%options.length];
  return a.name+' · '+ask+'\n'+b.name+' · '+answer;
 }
-function stopLife(node){clearInterval(node.lifeTimer);node.lifeTimer=null}
+function stopLife(node){clearTimeout(node.skyTimer);clearInterval(node.lifeTimer);node.lifeTimer=null}
 const ui=new WeakMap();
 const positions=[[24,65],[76,65],[50,84],[50,60],[35,76],[65,76],[15,72],[85,72],[50,72]];
 function freeSpot(items){
@@ -224,6 +258,7 @@ function init(node){
  const hues=['#ffaf50','#83bfff','#c784ff','#59ffbb','#ff7055','#ef4373'];
  const diets={wolf:'мясо',raven:'орехи',owl:'мясо',bat:'ягоды',golem:'кристалл'};
  const moods=['smirk','laugh','flirt'];
+ let hall=false;
  let wing='',petIndex=0,reply='',mood=0,editing=false,slot=0;
  function bond(){
   try{return Number(globalThis.TowerboundLira?.getBond?.()?.trust)||0}catch{return 0}
@@ -343,8 +378,11 @@ function init(node){
    '<div class="hh-meter">Уют <progress aria-label="Уют" max="'+goals[k]+'" value="'+Math.min(score,goals[k])+'"></progress><b>'+score+' / '+goals[k]+'</b></div></div>';
   if(k>=2)html+='<div class="hh-gains">Опыт +'+b[0]+'%'+(k>=3?' · Добыча +'+b[1]+'%':'')+(k===4?' · Серебро +'+b[2]+'%':'')+'</div>';
   if(k)html+='<div class="hh-row">'+row(rooms.slice(0,k+1),'r',room)+'</div>';
+  const env=skyState(s);
+  function skyCaption(e){return times[e.phase]+' · '+weather[e.effect]}
   const sky=room?'background-image:url(hearth-wings.webp);background-size:200% 200%;background-position:'+((room-1)%2*100)+'% '+(room>2?100:0)+'%;':'';
-  html+='<div class="hh-stage '+(walking?'hh-live':'hh-still')+'" style="--metal:'+(!guest&&hues[maker?.homeJournal1?.light]||accent)+';background-position:'+k%2*100+'% '+Math.floor(k/2)*50+'%;'+sky+'">';
+  html+='<div class="hh-stage '+(walking?'hh-live':'hh-still')+(!edit&&!paused&&!reduced?' hh-climate':'')+'" style="--metal:'+(!guest&&hues[maker?.homeJournal1?.light]||accent)+';background-position:'+k%2*100+'% '+Math.floor(k/2)*50+'%;'+sky+'">';
+  html+='<div class="hh-weather" aria-hidden="true" data-phase="'+env.phase+'" data-weather="'+(edit?1:env.effect)+'"></div>';
   local.forEach(([id,r,x,y,mirror])=>{
    const type=id%20,flat=id<100&&type===11;
    const scale=id>=100?17:[18,26,23,23,16,24,17,13,16,17,15,28,12,12,21,15,14,18,21,16][type];
@@ -374,6 +412,22 @@ function init(node){
    html+='<nav>'+['Жители','Мебель','Дом','Гости'].map(t=>button(t,t,'aria-pressed="'+(mode===t)+'"')).join('')+'</nav>';
    html+='<div role="status">'+esc(message)+'</div>';
    if(mode==='Жители'){
+    html+=button('hall',hall?'К жителям':'Зал славы','aria-expanded="'+hall+'"');
+    if(hall){
+     const relics=Array.from({length:20},(_,i)=>100+i).filter(m.unlocked);
+     const wins=history(s),medals=v.medals||[],hunts=v.trophies||[];
+     html+='<div class="hh-hall"><h3>Трофеи Башни · '+relics.length+'/20</h3>';
+     html+='<div class="hh-grid">'+Array.from({length:20},(_,i)=>{
+      const id=i+100,won=m.unlocked(id),placed=items.find(a=>a[0]===id);
+      return button('showcase'+id,icon(id)+title(id)+'<small>'+(placed?rooms[placed[1]]:won?'Выставить':'Босс '+bossFloors[i])+'</small>',won?'':'disabled');
+     }).join('')+'</div>';
+     html+='<details><summary>Победы над боссами · '+wins.length+'</summary>'+
+       (wins.length?wins.map(w=>'<p>'+esc(w.hero)+' · этаж '+Number(w.floor)+' · '+esc(new Date(w.at).toLocaleDateString('ru-RU'))+'</p>').join(''):'Здесь появятся следующие победы над боссами Башни.')+'</details>';
+     for(const [label,list] of [['Достижения',medals],['Охотничьи трофеи',hunts]]){
+      html+='<details><summary>'+label+' · '+list.length+'</summary>'+list.map(e=>'<p>'+esc(e.heroName)+' · '+esc(e.name)+'</p>').join('')+'</details>';
+     }
+     html+='</div>';
+    }else{
     if(maker)html+='<div class="hh-row">'+button('lady','Комната Лиры')+button('den','Фамильяры')+button('story',maker.homeJournal1?.day>=Math.floor(Date.now()/86400000)?'История дня':'Событие дня')+'</div>';
     if(heroes.length>1)html+=button('chat','Послушать разговор');
     if(!reduced&&(heroes.length||pets.length))html+=button('quiet',paused?'Оживить дом':'Пауза');
@@ -389,6 +443,16 @@ function init(node){
      if(active(person))html+='<div>'+active(person)[0]+'</div>';
      else html+='<small>Для занятий поставь стол, камин, шкаф, арфу или котёл</small>';
     }
+   }
+   }
+   if(edit||mode==='Дом'){
+    const sets=preview?furnitureSets(displayed):m.sets;
+    html+='<details class="hh-sets"><summary>Комплекты · +'+sets.extra+' уюта'+(preview?' · прогноз':'')+'</summary><p>Поставь четыре предмета одной редкости в одной комнате. Бонус равен уюту одного предмета этой редкости.</p>';
+    for(const entry of sets.rows){
+     const {tier:t,room:r,group:g,missing}=entry;
+     html+='<p><b>'+rooms[r]+' · '+suites[g][0]+' · '+ranks[t]+' · '+(4-missing.length)+'/4</b><br>'+(missing.length?'Не хватает · '+missing.map(title).join(', '):'Собран · +'+points[t])+'</p>';
+    }
+    html+='<details><summary>Все комплекты</summary>'+suites.map(([label,ids])=>'<p>'+label+' · '+ids.map(title).join(', ')+'</p>').join('')+'</details></details>';
    }
    if(edit){
     html+='<div>'+rooms[room]+' · '+local.length+'/'+slots(k,room)+' · Перетащи предмет пальцем</div>';
@@ -425,6 +489,7 @@ function init(node){
     html+='</div>';
    }
    if(mode==='Дом'){
+    html+='<h3 data-sky-caption>'+skyCaption(env)+'</h3><small>Время телефона · игровая погода каждые 3 часа</small><div class="hh-row">'+row(times,'phase',env.time)+'</div><div class="hh-row">'+row(weather,'sky',env.sky)+'</div>';
     html+='Лучший этаж аккаунта · '+m.floor+'<br>Уют дают только расставленные предметы. Бонусы с эпического ранга растут до заполнения шкалы.';
     if(k<4)html+='<p>'+houses[k+1]+' · этаж '+floors[k+1]+' · уют '+levels[k+1]+'</p>'+button('upgrade','Улучшить дом',m.floor>=floors[k+1]&&score>=levels[k+1]?'':'disabled');
    }
@@ -435,7 +500,18 @@ function init(node){
   node.innerHTML=html;
   const next=node.querySelector?.('.hh-grid');if(next&&grid?.dataset?.tier===String(tier))next.scrollTop=offset;
   node.querySelectorAll?.('.hh-row').forEach((el,i)=>{el.scrollLeft=scrolls[i]||0;const on=el.querySelector('[aria-pressed=true]');if(on)el.scrollLeft=on.offsetLeft-el.offsetLeft-(el.clientWidth-on.offsetWidth)/2});
-  if(walking&&heroes.length&&node.isConnected){
+  if(node.isConnected&&!edit&&(!env.time||!env.sky)){
+   function updateSky(){
+    if(!node.isConnected)return;
+    const e=skyState(s);
+    node.querySelectorAll?.('.hh-weather').forEach(el=>{el.dataset.phase=e.phase;el.dataset.weather=e.effect});
+    const caption=node.querySelector('[data-sky-caption]');
+    if(caption)caption.textContent=skyCaption(e);
+    node.skyTimer=setTimeout(updateSky,60000);node.skyTimer.unref?.();
+   }
+   node.skyTimer=setTimeout(updateSky,60000);node.skyTimer.unref?.();
+  }
+  if(walking&&!hall&&heroes.length&&node.isConnected){
    let step=0;
    node.lifeTimer=setInterval(()=>{
     if(!node.isConnected)return stopLife(node);
@@ -467,6 +543,28 @@ function init(node){
   }
   node.onclick=e=>{
    const key=e.target.closest('[data-house]')?.dataset.house;if(!key)return;
+   if(!guest&&key==='hall'){hall=!hall;message='';draw();return}
+   if(!guest&&/^showcase1[01]\d$/.test(key)){
+    const id=Number(key.slice(8));if(!m.unlocked(id))return;
+    hall=false;mode='Мебель';tier=5;chosen=id;person=companion=-1;message='';
+    const existing=items.find(a=>a[0]===id);
+    if(existing)room=existing[1];
+    else{
+     const options=Array.from({length:k+1},(_,i)=>i);
+     if(k>=3)options.unshift(3);else options.unshift(room);
+     const target=options.find(r=>items.filter(a=>a[1]===r).length<slots(k,r));
+     if(target===undefined){chosen=-1;message='Все комнаты заполнены. Освободи место для трофея.'}
+     else{room=target;preview=[id,room,...freeSpot(items.filter(a=>a[1]===room))]}
+    }
+    draw();return;
+   }
+   if(!guest&&mode==='Дом'&&/^(phase|sky)[0-4]$/.test(key)){
+    const prior=s.account.hearthSky;
+    s.account.hearthSky={time:env.time,sky:env.sky,[key.startsWith('phase')?'time':'sky']:Number(key.slice(-1))};
+    let success=false;try{success=save()===true}catch{}
+    message='';if(!success){s.account.hearthSky=prior;message='Настройки не сохранены'}
+    draw();return;
+   }
    if(key==='cancelPlace'){preview=null;chosen=-1;message='';draw();return}
    if(edit&&(key==='flip'||key==='wall')){
     const current=preview||items.find(a=>a[0]===chosen);if(!current)return;
@@ -532,7 +630,7 @@ function init(node){
    else if(key==='exit'){guest=null;room=0;mode='Гости';if(online())return network('net-list')}
    else if(/^r\d/.test(key)){room=n;person=chosen=-1}
    else if(guest)return;
-   else if(['Жители','Мебель','Дом','Гости'].includes(key)){mode=key;person=chosen=-1;if(key==='Гости'&&online())return network('net-list')}
+   else if(['Жители','Мебель','Дом','Гости'].includes(key)){mode=key;hall=false;person=chosen=-1;if(key==='Гости'&&online())return network('net-list')}
    else if(key==='undo'&&undo){room=undo.room;chosen=-1;return commit(k,undo.items,undo.people)}
    else if(/^live[0-4]$/.test(key)&&people[person]){
     const target=Number(key.slice(4));if(target>k)return;
