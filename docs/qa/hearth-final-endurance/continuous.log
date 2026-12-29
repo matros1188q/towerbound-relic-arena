@@ -46,3 +46,16 @@ TICK 20 {"tick":20,"ts":"2026-12-29T23:19:38.009Z","memory":{"Documents":4,"JSEv
 ACTUAL PLAN PAUSE/RESUME { motion: false, sources: 0 } { motion: true, sources: 1 }
 detached 2026-12-29T23:19:55.314Z { interval: 0, timeout: 0, io: 0, mo: 0 } external navigation saves 2
 CHECKPOINT 20 real elapsed seconds 1817
+TICK 21 {"tick":21,"ts":"2026-12-29T23:21:08.004Z","memory":{"Documents":4,"JSEventListeners":441,"Nodes":3054,"JSHeapUsedSize":15009984},"counts":{"interval":2,"timeout":1,"io":2,"mo":1},"source":1,"sky":{"utc":"2026-12-29T23:21:08.048Z","local":"Wed Dec 30 2026 02:21:08 GMT+0300 (Москва, стандартное время)","phase":4,"effect":3,"actualPhase":4,"actualEffect":3,"ms":1798586468048},"pop":{"tick":19984294,"ids":["h0","h1","h2"],"actual":["h0","h1","h2"],"auto":[["h1",5,0]],"expected":[["h1",5,0]]}}
+TICK 22 {"tick":22,"ts":"2026-12-29T23:22:38.040Z","memory":{"Documents":4,"JSEventListeners":441,"Nodes":3053,"JSHeapUsedSize":15040296},"counts":{"interval":2,"timeout":1,"io":2,"mo":1},"source":1,"sky":{"utc":"2026-12-29T23:22:38.087Z","local":"Wed Dec 30 2026 02:22:38 GMT+0300 (Москва, стандартное время)","phase":4,"effect":3,"actualPhase":4,"actualEffect":3,"ms":1798586558087},"pop":{"tick":19984295,"ids":["h0","h2"],"actual":["h0","h2"],"auto":[["h2",5,0]],"expected":[["h2",5,0]]}}
+TICK 23 {"tick":23,"ts":"2026-12-29T23:24:08.034Z","memory":{"Documents":4,"JSEventListeners":441,"Nodes":3049,"JSHeapUsedSize":14743732},"counts":{"interval":2,"timeout":1,"io":2,"mo":1},"source":1,"sky":{"utc":"2026-12-29T23:24:08.096Z","local":"Wed Dec 30 2026 02:24:08 GMT+0300 (Москва, стандартное время)","phase":4,"effect":3,"actualPhase":4,"actualEffect":3,"ms":1798586648096},"pop":{"tick":19984296,"ids":["h0"],"actual":["h0"],"auto":[],"expected":[]}}
+TICK 24 {"tick":24,"ts":"2026-12-29T23:25:38.002Z","memory":{"Documents":4,"JSEventListeners":441,"Nodes":3053,"JSHeapUsedSize":14744632},"counts":{"interval":2,"timeout":1,"io":2,"mo":1},"source":1,"sky":{"utc":"2026-12-29T23:25:38.059Z","local":"Wed Dec 30 2026 02:25:38 GMT+0300 (Москва, стандартное время)","phase":4,"effect":3,"actualPhase":4,"actualEffect":3,"ms":1798586738059},"pop":{"tick":19984297,"ids":["h0","h1"],"actual":["h0","h1"],"auto":[["h1",5,0]],"expected":[["h1",5,0]]}}
+TICK 25 {"tick":25,"ts":"2026-12-29T23:27:08.005Z","memory":{"Documents":4,"JSEventListeners":441,"Nodes":3054,"JSHeapUsedSize":14755304},"counts":{"interval":2,"timeout":1,"io":2,"mo":1},"source":1,"sky":{"utc":"2026-12-29T23:27:08.060Z","local":"Wed Dec 30 2026 02:27:08 GMT+0300 (Москва, стандартное время)","phase":4,"effect":3,"actualPhase":4,"actualEffect":3,"ms":1798586828061},"pop":{"tick":19984298,"ids":["h0","h2","h3"],"actual":["h0","h2","h3"],"auto":[["h3",5,0]],"expected":[["h3",5,0]]}}
+ACTUAL PLAN PAUSE/RESUME { motion: false, sources: 0 } { motion: true, sources: 1 }
+ACTUAL SCROLL visibility {
+  off: true,
+  rect: [ -417.84375, -102.890625, 956 ],
+  sources: 0,
+  motion: false
+} { motion: true, sources: 1 }
+CHECKPOINT 25 real elapsed seconds 2262
