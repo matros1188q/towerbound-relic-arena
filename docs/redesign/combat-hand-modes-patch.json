@@ -1,0 +1,34 @@
+[
+  [
+    "const arenaHandScroll=oldArenaHand?{key:oldArenaHand.dataset.handKey,left:oldArenaHand.scrollLeft}:null;",
+    "const arenaHandScroll=oldArenaHand?{key:oldArenaHand.dataset.handKey,left:oldArenaHand.scrollLeft,top:oldArenaHand.closest(\".tb-hand-list-mode\")?oldArenaHand.scrollTop:null}:null;"
+  ],
+  [
+    "if(nextHand?.dataset.handKey===arenaHandScroll.key)nextHand.scrollLeft=arenaHandScroll.left;",
+    "if(nextHand?.dataset.handKey===arenaHandScroll.key){nextHand.scrollLeft=arenaHandScroll.left;if(arenaHandScroll.top!==null&&nextHand.closest(\".tb-hand-list-mode\"))nextHand.scrollTop=arenaHandScroll.top;}"
+  ],
+  [
+    "const g={card,index,instance,instanceId:instance.instanceId,battle,round:battle.round,mode:cardDragMode(instance),pointerId:event.pointerId,",
+    "const listScroll=!!touch&&!!card.closest(\".tb-redesign-combat.tb-hand-list-mode\")&&!event.target?.closest?.(\".card-img-wrapper\");const g={card,index,instance,instanceId:instance.instanceId,battle,round:battle.round,mode:cardDragMode(instance),listScroll,pointerId:event.pointerId,"
+  ],
+  [
+    "clearTimeout(g.timer);\n   if(Math.abs(dx)>Math.abs(dy)*1.25)",
+    "clearTimeout(g.timer);\n   if(g.listScroll){g.cancelled=true;return;}\n   if(Math.abs(dx)>Math.abs(dy)*1.25)"
+  ],
+  [
+    "ghost.style.width=Math.max(86,r.width)+\"px\";ghost.style.height=Math.min(210,Math.max(145,r.height*.84))+\"px\";",
+    "ghost.style.width=(g.card.closest(\".tb-redesign-combat.tb-hand-list-mode\")?108:Math.max(86,r.width))+\"px\";ghost.style.height=(g.card.closest(\".tb-redesign-combat.tb-hand-list-mode\")?162:Math.min(210,Math.max(145,r.height*.84)))+\"px\";"
+  ],
+  [
+    "if(title)title.textContent=\"УДЕРЖИВАЙ · ОТПУСТИ, ЧТОБЫ ЗАКРЫТЬ\";",
+    "if(title)title.textContent=window.TowerboundLocale?.getLanguage()===\"en\"?\"HOLD · RELEASE TO CLOSE\":\"УДЕРЖИВАЙ · ОТПУСТИ, ЧТОБЫ ЗАКРЫТЬ\";"
+  ],
+  [
+    "window.TowerboundLocaleFlow?.translate(o);document.body.appendChild(o);o.addEventListener(\"click\",e=>{if(e.target===o||e.target.closest(\"[data-card-inspect-close]\"))",
+    "window.TowerboundLocaleFlow?.translate(o);document.body.appendChild(o);requestAnimationFrame(()=>{if(o.isConnected)window.TowerboundHandModes?.dockInspector(o);});o.addEventListener(\"click\",e=>{if(e.target===o||e.target.closest(\"[data-card-inspect-close]\"))"
+  ],
+  [
+    "(card.retain?'Сохранение':'')+'</small>':'')+'</span></button>';}).join(\"\");}",
+    "(card.retain?'Сохранение':'')+'</small>':'')+'<span class=\"tb-hand-list-rule\">'+esc(battleCardDescription(card))+'</span></span></button>';}).join(\"\");}"
+  ]
+]
