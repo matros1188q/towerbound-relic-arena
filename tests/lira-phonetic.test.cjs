@@ -2,10 +2,14 @@
 const assert=require('node:assert/strict');
 const speech=require('../aaa-speech.js');
 const fallback={speaking:true,level:.35,spread:.1,kind:'pcm'};
-global.TowerboundLiraVisemes={sample:['0123456789ab',[[0,'X'],[10,'A'],[20,'D'],[40,'F'],[60,'X']],80]};
+global.TowerboundLiraVisemes={sample:['0123456789ab',[[0,'X'],[10,'A'],[20,'D'],[40,'F'],[55,'I'],[60,'X']],80,'mfa-ru-v2']};
 const path='./assets/voice/lira/sample.mp3?v=original-0123456789ab';
 assert.equal(speech.poseFromViseme(path,.01,fallback).level,0);
 assert.equal(speech.poseFromViseme(path,.12,fallback).viseme,'A');
+assert.equal(speech.poseFromViseme(path,.199,fallback).level,0,'bilabial closure is not blended away');
+assert.equal(speech.poseFromViseme(path,.2,fallback).viseme,'D','audio boundary moves on exact cue');
+assert.equal(speech.poseFromViseme(path,.56,fallback).viseme,'I','separate Russian narrow vowel');
+assert.equal(speech.poseFromViseme(path,.25,fallback).source,'mfa-ru-v2');
 assert.equal(speech.poseFromViseme(path,.25,fallback).level,1);
 assert.ok(speech.poseFromViseme(path,.45,fallback).spread<0);
 assert.equal(speech.poseFromViseme(path,.81,fallback),fallback);
@@ -13,4 +17,6 @@ assert.equal(speech.poseFromViseme(path.replace('0123456789ab','ff23456789ab'),.
 assert.equal(speech.poseFromViseme(path.replace('sample','other'),.25,fallback),fallback);
 assert.equal(speech.poseFromViseme(path,-1,fallback),fallback);
 assert.equal(speech.poseFromViseme(path,.25,{...fallback,speaking:false}).speaking,false);
+global.TowerboundLiraVisemes.sample[3]='legacy';
+assert.equal(speech.poseFromViseme(path,.25,fallback),fallback,'never use stale approximate recognizer cue data');
 console.log('Lira phonetic shape, silence, round shape, exact recording hash and fallback verified.');
