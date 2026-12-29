@@ -1,0 +1,20 @@
+/* Guild raid health can contain eight digits on both sides. On narrow portrait
+   screens keep the full boss name on its own row, without clipping the exact
+   live health value, forecast, intent or the existing target-detail control. */
+@media (max-width:480px) and (orientation:portrait) and (pointer:coarse) {
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat:has(.tb-raid-card-count) .tb-perspective-forecast:not(.is-forecast) {
+  grid-template-columns:minmax(0,1fr)!important;grid-template-rows:14px 12px minmax(0,1fr)!important;gap:0!important;
+  padding-top:3px!important;
+ }
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat:has(.tb-raid-card-count) .tb-perspective-forecast:not(.is-forecast) .tb-perspective-forecast-left {
+  grid-column:1/-1!important;grid-row:1!important;max-width:none!important;min-width:0!important;height:14px!important;max-height:14px!important;
+ }
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat:has(.tb-raid-card-count) .tb-perspective-forecast:not(.is-forecast) [data-pve-preview="card"] {
+  max-width:none!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:12px!important;line-height:1.15!important;
+ }
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat:has(.tb-raid-card-count) .tb-perspective-forecast:not(.is-forecast) [data-pve-preview="value"] {
+  grid-column:1/-1!important;grid-row:2!important;justify-self:end!important;max-width:100%!important;text-align:right!important;font-size:10px!important;line-height:1.1!important;font-variant-numeric:tabular-nums!important;
+ }
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat:has(.tb-raid-card-count) .tb-perspective-forecast:not(.is-forecast) .tb-console-foe-hp {top:29px!important;height:5px!important;}
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat:has(.tb-raid-card-count) .tb-perspective-forecast:not(.is-forecast) [data-pve-preview="detail"] {bottom:2px!important;font-size:10px!important;line-height:1!important;}
+}

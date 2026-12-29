@@ -1,0 +1,19 @@
+/* The actual comparison report scrolls independently; never scroll its exit
+   off-screen when reading the final metrics and disclosure. */
+html body dialog#tbBuildCompareResults#tbBuildCompareResults[open]>.tb-build-heading {
+ position:sticky!important;top:-12px!important;z-index:3!important;
+ margin-top:-12px!important;padding-top:12px!important;
+ background:linear-gradient(180deg,#302219,#28201a)!important;
+}
+/* The local tactical result has its own fixed header/footer. On a short touch
+   landscape screen use available height so its medal and outcome disclosure
+   can be read, and fall back to start alignment if content needs scrolling. */
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse) {
+ html body dialog#tbTacticalResult#tbTacticalResult[open] {
+  height:min(92dvh,510px)!important;
+  max-height:calc(100dvh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;
+ }
+ html body dialog#tbTacticalResult#tbTacticalResult[open]>.tb-ranked-result {
+  align-content:start!important;align-content:safe center!important;
+ }
+}
