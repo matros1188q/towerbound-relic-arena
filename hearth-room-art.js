@@ -78,31 +78,41 @@ function planStyle(entry){
 const defaultZoom=(entry,portrait)=>portrait&&(!entry||entry.aspect>=1.17)?1:0;
 // Image loading is separate from all geometry. A missing or undecodable image
 // never activates the new geometry, allowing the unmodified legacy atlas path.
-const loaded=new Set(),pending=new Map();
+const loaded=new Set(),pending=new Map(),failed=new Map();
+const RETRY_COOLDOWN_MS=15000,LOAD_TIMEOUT_MS=20000,MAX_ATTEMPTS=3;
+const monotonicNow=()=>typeof root.performance?.now==='function'?root.performance.now():Date.now();
 const key=e=>e.rank+':'+e.room;
 function ready(rank,room){
  const entry=get(rank,room);
  return entry&&loaded.has(key(entry))?entry:null;
 }
-function ensure(rank,room){
+function ensure(rank,room,options){
  const entry=get(rank,room);
  if(!entry||typeof root.Image!=='function')return Promise.resolve(null);
  const id=key(entry);
  if(loaded.has(id))return Promise.resolve(entry);
  if(pending.has(id))return pending.get(id);
+ const previous=failed.get(id);
+ // Ordinary redraws, plans and miniatures never restart a failed download.
+ // Explicit room entry can retry after a cooldown, at most three attempts/session.
+ if(previous&&(options?.retry!==true||previous.count>=MAX_ATTEMPTS||monotonicNow()-previous.at<RETRY_COOLDOWN_MS))return Promise.resolve(null);
  const img=new root.Image();
  const work=new Promise(resolve=>{
-  let settled=false;
+  let settled=false,timer;
   const finish=ok=>{
-   if(settled)return;settled=true;img.onload=img.onerror=null;
+   if(settled)return;settled=true;clearTimeout(timer);img.onload=img.onerror=null;
    const good=ok&&img.naturalWidth===entry.width&&img.naturalHeight===entry.height;
-   if(good)loaded.add(id);resolve(good?entry:null);
+   if(good){loaded.add(id);failed.delete(id);}
+   else failed.set(id,{count:(previous?.count||0)+1,at:monotonicNow()});
+   resolve(good?entry:null);
   };
-  img.onload=()=>typeof img.decode==='function'?img.decode().then(()=>finish(true),()=>finish(false)):finish(true);
+  timer=setTimeout(()=>finish(false),LOAD_TIMEOUT_MS);
+  img.onload=()=>typeof img.decode==='function'?Promise.resolve().then(()=>img.decode()).then(()=>finish(true),()=>finish(false)):finish(true);
   img.onerror=()=>finish(false);
-  img.src=entry.path;
+  try{img.src=entry.path;}catch{finish(false);}
  });
  pending.set(id,work);
+ work.then(()=>{if(pending.get(id)===work)pending.delete(id)});
  return work;
 }
 root.TBHearthRoomArt=Object.freeze({get,preview,display,inverse,actor,drag,floorBand,wallY,stageStyle,planStyle,defaultZoom,ready,ensure});
