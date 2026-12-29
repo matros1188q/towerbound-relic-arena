@@ -378,6 +378,29 @@ async function journey(type,name,viewport,url,lite=false){
   assert.equal(originalStarter?.cards?.length,15,name+' offers a complete starter deck without equipping it');
   if(lite){assert.equal(await page.locator('.tb-expedition-overlay').count(),0,name+' desktop smoke preserves the deck gate');process.stdout.write('PASS '+name+' smoke startup, Lira and deck gate\\n');return;}
   assert.equal(await page.locator('.tb-expedition-overlay').count(),0,name+' blocks expedition entry until a 15-card deck is explicitly equipped');
+  if(await page.evaluate(()=>matchMedia("(max-width: 760px), (pointer: coarse)").matches)){
+    const editor=page.locator("dialog#tbPocket[open]");
+    await editor.waitFor({state:"visible",timeout:10000});
+    const action=op=>editor.locator('[data-pk="'+op+'"]');
+    assert.equal(await action('slot').count(),15,name+' 15 touch slots');
+    const strike=originalStarter.cards.indexOf("strike");
+    assert.ok(strike>=0);
+    await action("slot").nth(strike).click();
+    assert.equal(await action("apply").isDisabled(),true,name+' blocks short deck');
+    await editor.locator('[data-pk="card"][data-id="defend"]').click();
+    assert.equal(await action("apply").isDisabled(),false,name+' allows completed draft');
+    await action("undo").click();
+    await action("undo").click();
+    await action("best").click();
+    await action("analysis").click();
+    await action("suggest").click();
+    await action("back").click();
+    assert.equal(await editor.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.querySelector(".pk-scroll").clientHeight>80),true,name+" deck fits mobile viewport");
+    await action('close').click();
+    await editor.waitFor({state:"detached",timeout:5000});
+    const restored=await page.evaluate(()=>{const d=window.TowerboundRework.state.characters[0].cardDecks;return {equipped:d.equipped,cards:d.list.find(x=>x.id===d.active).cards,drafts:d.drafts.length};});
+    assert.deepEqual(restored,{equipped:null,cards:originalStarter.cards,drafts:0},name+" undo restores starter without equipping");
+  }
   await page.locator('[data-deck-card="strike"]').first().click();
   await page.locator('[data-deck-remove="strike"]').click();
   await page.locator(".tb-dkx-close").click();
