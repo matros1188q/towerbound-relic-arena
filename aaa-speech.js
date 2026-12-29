@@ -90,7 +90,7 @@ function poseFromViseme(path,seconds,fallback){
  const m=String(path||'').match(VISEME_FILE);
  if(!m||!Number.isFinite(seconds)||seconds<0)return fallback;
  const entry=cueBuckets.get(m[2][0].toLowerCase())?.[m[1]]||w.TowerboundLiraVisemes?.[m[1]];
- if(!entry||entry[0]!==m[2]||seconds*100>=entry[2])return fallback;
+ if(!Array.isArray(entry)||entry[0]!==m[2]||!Array.isArray(entry[1])||!entry[1].length||!Number.isFinite(entry[2])||seconds*100>=entry[2])return fallback;
  const cues=entry[1],t=seconds*100;
  let lo=0,hi=cues.length-1;while(lo<hi){const mid=(lo+hi+1)>>1;if(cues[mid][0]<=t)lo=mid;else hi=mid-1;}
  const current=cues[lo],next=cues[lo+1],shape=VISEMES[current?.[1]];
