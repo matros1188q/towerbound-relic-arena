@@ -141,7 +141,7 @@ function meeting(a,b,items,turn){
  const [,ask,answer]=options[turn%options.length];
  return a.name+' · '+ask+'\n'+b.name+' · '+answer;
 }
-function stopLife(node){clearTimeout(node.skyTimer);clearInterval(node.lifeTimer);node.lifeTimer=null}
+function stopLife(node){node.hearthDragCleanup?.();clearTimeout(node.skyTimer);clearInterval(node.lifeTimer);node.lifeTimer=null}
 const ui=new WeakMap();
 const positions=[[24,65],[76,65],[50,84],[50,60],[35,76],[65,76],[15,72],[85,72],[50,72]];
 function freeSpot(items){
@@ -708,16 +708,34 @@ function init(node){
   node.onpointerdown=e=>{
    const el=e.target.closest('.hh-move');if(!el||!edit)return;
    const box=el.parentElement.getBoundingClientRect(),a=local.find(i=>i[0]===Number(el.dataset.house.slice(1)));
-   if(e.isPrimary===false)return;const x=e.clientX,y=e.clientY;el.setPointerCapture(e.pointerId);
+   if(e.isPrimary===false||!a)return;const x=e.clientX,y=e.clientY,id=e.pointerId;
+   node.hearthDragCleanup?.();
+   el.setPointerCapture(id);
+   // The game root consumes pointerup in capture. Finish this one local
+   // furniture gesture before the root sees it; never save from a drag.
+   const cleanup=()=>{
+    document.removeEventListener('pointerup',finish,true);
+    document.removeEventListener('pointercancel',cancel,true);
+    el.onpointermove=null;
+    if(node.hearthDragCleanup===cleanup)node.hearthDragCleanup=null;
+   };
+   const cancel=p=>{if(p.pointerId!==id)return;cleanup();if(node.isConnected)draw()};
+   const finish=p=>{
+    if(p.pointerId!==id)return;cleanup();
+    if(!node.isConnected||!el.isConnected)return;
+    const px=parseInt(el.style.left),py=parseInt(el.style.top);
+    if(a[2]===px&&a[3]===py)return;
+    chosen=a[0];preview=a.slice();preview[2]=px;preview[3]=Math.abs(py-wallY(px))<=3?wallY(px):py;message='';draw();
+   };
+   node.hearthDragCleanup=cleanup;
+   document.addEventListener('pointerup',finish,true);
+   document.addEventListener('pointercancel',cancel,true);
    el.onpointermove=p=>{
+    if(p.pointerId!==id)return;
     const dx=Math.round((p.clientX-x)*100/box.width),dy=Math.round((p.clientY-y)*100/box.height);
     if(Math.hypot(p.clientX-x,p.clientY-y)<5){el.style.left=a[2]+'%';el.style.top=a[3]+'%';return}
     el.style.left=Math.min(86,Math.max(14,a[2]+dx))+'%';el.style.top=Math.min(92,Math.max(38,a[3]+dy))+'%';
    };
-   el.onpointercancel=draw;
-   el.onpointerup=()=>{el.onpointermove=null;const x=parseInt(el.style.left),y=parseInt(el.style.top);if(a[2]===x&&a[3]===y)return;
-    chosen=a[0];
-    preview=a.slice();preview[2]=x;preview[3]=Math.abs(y-wallY(x))<=3?wallY(x):y;message='';draw()};
   };
  }
  draw();
