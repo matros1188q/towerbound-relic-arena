@@ -22,3 +22,12 @@ html body #socPanel#socPanel#socPanel#socPanel .soc-window[data-soc-tab="leaderb
 }
 @media(max-width:600px) {html body #socPanel#socPanel#socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-exact-toolbar>button.tb-rank-refresh:not(:disabled) {font-size:10px!important;}}
 }
+
+/* A valid wide 18-character nickname must remain distinguishable in PMs.
+   Wrap the actual nickname only, not the one-line message preview. */
+html body #tbChatPanel .tb-chat-contact-copy>b,
+html body #tbChatPanel .tb-chat-thread-head>div>b {
+  white-space:normal!important;overflow-wrap:anywhere!important;
+  text-overflow:clip!important;overflow:visible!important;
+  line-height:1.15!important;
+}
