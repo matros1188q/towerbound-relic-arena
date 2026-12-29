@@ -306,7 +306,7 @@
     motion.sway=(lag-motion.breath)*1.15+.19*lag;
     // The rib cage cannot follow individual phonemes. A continuous envelope
     // couples phrasing to respiration, while the lips retain exact audio cues.
-    const speechTarget=r.speaking?r.mouth:0;
+    const speechTarget=r.speaking?(Number.isFinite(pose?.intensity)?clamp(pose.intensity):r.mouth):0;
     const tau=speechTarget>r.speechBreath?.17:.25;
     r.speechBreath+=(speechTarget-r.speechBreath)*(1-Math.exp(-clamp(dt,0,100)/1000/tau));
     motion.breath=clamp(motion.breath+r.speechBreath*.04);motion.blink=blink;

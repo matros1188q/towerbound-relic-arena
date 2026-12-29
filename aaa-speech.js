@@ -97,7 +97,7 @@ function poseFromViseme(path,seconds,fallback){
  if(!shape)return fallback;
  // Do not blend through a required bilabial closure: it must be visible
  // at its true audio time. Atlas shapes are pre-calibrated and compact.
- return {speaking:!!fallback.speaking,level:shape[0],spread:shape[1],kind:'phonetic',viseme:current[1],source:entry[3]||'legacy',seconds,previousViseme:lo?cues[lo-1][1]:null,visemeAgeMs:(t-current[0])*10,visemeDurationMs:((next?.[0]??entry[2])-current[0])*10};
+ return {speaking:!!fallback.speaking,level:shape[0],spread:shape[1],kind:'phonetic',viseme:current[1],source:entry[3]||'legacy',seconds,previousViseme:lo?cues[lo-1][1]:null,visemeAgeMs:(t-current[0])*10,visemeDurationMs:((next?.[0]??entry[2])-current[0])*10,intensity:fallback.kind==='pcm'?fallback.level:null};
 }
 function getLiraSpeechPose(panel){
  const a=active;if(!a?.lira||a.panel!==panel||!validLira(a)||!liraEnabled||liraVolume()<=0)return SILENT_POSE;
