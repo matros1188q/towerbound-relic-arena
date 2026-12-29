@@ -104,6 +104,11 @@ function model(s,guest){
 }
 function need(id){return [0,20,60,120,200][Math.floor(id/20)]+Math.max(0,id%20-4)*2}
 function slots(k,r){return [[8],[8,6],[8,7,7],[8,8,8,8],[9,9,9,9,9]][k][r]}
+function roomComfort(items,sets,room){
+ const placed=items.filter(a=>a[1]===room),base=placed.reduce((sum,[id])=>sum+points[quality(id)],0);
+ const extra=sets.rows.filter(e=>e.room===room&&!e.missing.length).reduce((sum,e)=>sum+points[e.tier],0);
+ return {base,extra,total:base+extra,count:placed.length};
+}
 // Home ranks are permanent once a valid furniture commit saves them. Existing
 // eligible layouts are rendered at their effective rank without a write.
 function comfortRank(score){return levels.reduce((rank,threshold,i)=>score>=threshold?i:rank,0)}
@@ -161,12 +166,14 @@ function places(heroes,items,task){
   used.push(pos);return pos;
  });
 }
-function meeting(a,b,items,turn){
+function meeting(a,b,items,turn,room=0){
+ const contextual=globalThis.TBHearthDialogue?.pair(a,b,{room,items,turn,day:Math.floor(Date.now()/86400000)});
+ if(contextual)return contextual;
  const options=meetings.filter(([id])=>id<0||items.some(x=>x[0]<100&&x[0]%20===id));
  const [,ask,answer]=options[turn%options.length];
  return a.name+' · '+ask+'\n'+b.name+' · '+answer;
 }
-function stopLife(node){node.hearthDragCleanup?.();clearTimeout(node.skyTimer);clearInterval(node.lifeTimer);clearInterval(node.residentTimer);node.lifeTimer=null;node.residentTimer=null}
+function stopLife(node){globalThis.TBHearthMotion?.detach(node);node.hearthDragCleanup?.();clearTimeout(node.skyTimer);clearInterval(node.lifeTimer);clearInterval(node.residentTimer);node.lifeTimer=null;node.residentTimer=null}
 const ui=new WeakMap(),homeViewByState=new WeakMap();
 const positions=[[24,65],[76,65],[50,84],[50,60],[35,76],[65,76],[15,72],[85,72],[50,72]];
 function freeSpot(items){
@@ -197,6 +204,41 @@ function init(node){
  if(!valid(room,model(s).rank+1))room=0;
  const defaultRoomZoom=()=>globalThis.matchMedia?.('(orientation: portrait) and (max-width: 700px)').matches?1:0;
  let roomFocus=true,roomZoom=defaultRoomZoom(),roomCenter=true,managementOpen=false;
+ let furnitureFilter='all',pendingWarning=false,revealSelection=false,keyboardInput=false,focusOverride=null;
+ node.addEventListener('keydown',()=>{keyboardInput=true},true);
+ node.addEventListener('pointerdown',()=>{keyboardInput=false},true);
+ const focusScope=el=>el.closest('.hh-stage')?'stage':el.closest('.hh-grid')?'grid':el.closest('.hh-room-management')?'management':'main';
+ function focusToken(){
+  if(focusOverride){const token=focusOverride;focusOverride=null;return token}
+  const active=document.activeElement;
+  if(!keyboardInput||!active||!node.contains(active))return null;
+  if(active.matches('[data-hh-filter]'))return {kind:'filter'};
+  if(active.matches('summary'))return {kind:'summary',text:active.textContent.trim()};
+  const key=active.dataset?.house;if(key)return {kind:'house',key,scope:focusScope(active)};
+  const pick=active.dataset?.pick;if(pick)return {kind:'pick',key:pick};
+  return null;
+ }
+ function restoreKeyboardFocus(token){
+  if(!token||!keyboardInput)return;
+  let target=null;
+  const usable=el=>!el.disabled&&el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0;
+  if(token.kind==='filter')target=node.querySelector('[data-hh-filter]');
+  if(token.kind==='summary')target=[...node.querySelectorAll('summary')].find(el=>el.textContent.trim()===token.text&&usable(el));
+  if(token.kind==='pick')target=[...node.querySelectorAll('[data-pick]')].find(el=>el.dataset.pick===token.key&&usable(el));
+  if(token.kind==='house'){
+   const hits=[...node.querySelectorAll('[data-house]')].filter(el=>el.dataset.house===token.key&&usable(el));
+   target=hits.find(el=>focusScope(el)===token.scope)||hits[0];
+  }
+  if(!target||!usable(target))target=node.querySelector('[data-house="inside-return"]')||[...node.querySelectorAll('nav [data-house]')].find(el=>el.dataset.house===mode&&usable(el));
+  if(target&&usable(target))target.focus({preventScroll:true});
+ }
+ function revealFurniture(){
+  if(!revealSelection)return;revealSelection=false;
+  const stage=node.querySelector('.hh-stage'),item=stage?.querySelector('[data-house="i'+chosen+'"]');if(!item)return;
+  const scroller=node.querySelector('.hh-room-scroll');
+  if(scroller){const v=scroller.getBoundingClientRect(),r=item.getBoundingClientRect();const delta=r.x+r.width/2-(v.x+v.width/2);scroller.scrollLeft=Math.max(0,Math.min(scroller.scrollWidth-scroller.clientWidth,scroller.scrollLeft+delta));}
+  const rect=item.getBoundingClientRect(),clip=node.closest('.tb-v2')?.getBoundingClientRect();if(rect.top<Math.max(0,clip?.top||0)||rect.bottom>Math.min(window.innerHeight-44,clip?.bottom||window.innerHeight))item.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+ }
  const button=(key,label,attr='')=>'<button type="button" data-house="'+key+'" '+attr+'>'+label+'</button>';
  const phrases=['Как уютно у тебя дома!','Хочу такой же камин!','Отличная коллекция трофеев!','Спасибо за тёплый приём!','Заглядывай ко мне в гости!','Удачи в Башне!'];
  const user=()=>globalThis.TowerboundCloud?.session?.user?.id;
@@ -297,6 +339,7 @@ function init(node){
   if(!ok){if(hadOld)s.account.hearth1=old;else delete s.account.hearth1;chosen=-1;message='Не удалось сохранить обстановку';}
   else{undo=remember?{items:before.items,room,people:oldPeople}:null;const afterRank=model(s).rank;if(afterRank>before.rank)message='Дом улучшен · '+houses[afterRank];}
   draw();
+  const afterRank=ok?model(s).rank:before.rank;if(ok&&afterRank>before.rank)globalThis.TBHearthMotion?.celebrate(node,before.rank,afterRank);
  }
  const stories=[
   ['Потайной ящик','Из-под половицы торчит край старой карты. На ней нарисован этот дом.','Поднять половицу','В тайнике лежит ключ от двери, которой пока нет.','Сверить план','На плане есть ещё одна комната. Вход отмечен на потолке.'],
@@ -311,11 +354,12 @@ function init(node){
  const diets={wolf:'мясо',raven:'орехи',owl:'мясо',bat:'ягоды',golem:'кристалл'};
  const moods=['smirk','laugh','flirt'];
  let hall=false;
- let wing='',petIndex=0,reply='',mood=0,editing=false,slot=0;
+ let wing='',petIndex=0,reply='',mood=0,editing=false,slot=0,petTalk=0;
  function bond(){
   try{return Number(globalThis.TowerboundLira?.getBond?.()?.trust)||0}catch{return 0}
  }
  function privatePanel(kind,actor,all,action=''){
+  const retainedFocus=focusToken();
   stopLife(node);
   const day=Math.floor(Date.now()/86400000);
   const state=actor.homeJournal1||{},data={...state};
@@ -342,7 +386,7 @@ function init(node){
     if(action==='feed'&&!(state.meals?.[f.id]>=day)){
      data.meals={...state.meals,[f.id]:day};reply=f.name+' получает угощение · '+diets[f.id];
     }
-    if(action==='touch'||action==='toy')reply=f.name+' '+petLines[f.id][action==='toy'?1:0]+'.';
+    if(action==='touch'||action==='toy')reply=globalThis.TBHearthDialogue?.pet(f,{action,turn:petTalk++,day})||f.name+' '+petLines[f.id][action==='toy'?1:0]+'.';
    }
    if(kind==='lady'&&/^ask[0-2]$/.test(action)){
     mood=Number(action.slice(-1));
@@ -403,7 +447,9 @@ function init(node){
    }
   }
   node.innerHTML=html+'<p role="status">'+esc(reply)+'</p></div>';
-  node.onpointerdown=null;
+  globalThis.TBHearthMotion?.attach(node,{den:kind==='den'&&!editing&&!locked,comfortRatio:inventory.score/goals[inventory.rank]});
+  if(kind==='den'&&!locked&&!editing&&pets[petIndex]&&['touch','toy'].includes(action))globalThis.TBHearthMotion?.react(node,pets[petIndex].id,action);
+  node.onpointerdown=null;node.onchange=null;restoreKeyboardFocus(retainedFocus);
   node.onclick=e=>{
    const key=e.target.closest('[data-house]')?.dataset.house;
    if(!key?.startsWith('inside-'))return;
@@ -413,6 +459,7 @@ function init(node){
   };
  }
  function draw(){
+  const retainedFocus=focusToken();
   stopLife(node);
   const priorManagement=node.querySelector('.hh-room-management');if(priorManagement)managementOpen=priorManagement.open;
   if(owner!==user()){visiting=social=null;guest=null;room=0}
@@ -424,6 +471,8 @@ function init(node){
   if(!guest)homeViewByState.set(s,{room,wing:''});
   const heroes=guest?[]:s.characters.filter(h=>population[h.id]===room);
   const active=i=>{const task=activities[people[i]?.task];return task&&local.some(a=>a[0]<100&&task[1].includes(a[0]%20))?task:null};
+  let projectedHome=null;
+  if(edit&&preview&&validSpot(preview,items))try{const trial=nextHomeRecord(s,displayed,people);projectedHome=model({...s,account:{...s.account,hearth1:trial}})}catch{}
   const v=engine.accountRefugeView(),pets=[]; // Familiars live in their own den, not in the ranked rooms.
   const life=mode==='Жители'&&!guest;
   const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -439,15 +488,19 @@ function init(node){
   const friends=heroes.filter(h=>h!==s.characters[person]);
   const row=(a,key,n)=>a.map((t,i)=>button(key+i,t,'aria-pressed="'+(i===n)+'"')).join('');
   const palette=['#ecc38b','#90dcac','#d4adff','#ffbf63','#9be6ff'];
-  const accent=palette[k];
+  const accent=palette[k],roomStats=roomComfort(items,m.sets,room),nextRank=k<4?k+1:null;
+  const rankHint=guest?'Дом друга':nextRank!==null?'До «'+houses[nextRank]+'» · '+Math.max(0,levels[nextRank]-score):'Высший ранг дома';
   let html='<div class="hh-head" style="--metal:'+accent+'"><div class="hh-heading"><div><small>'+ranks[k]+' · '+rooms[room]+'</small><div class="hh-title">'+houses[k]+'</div></div>'+
    '<div class="hh-heading-actions">'+button('plan','План '+(k+1)+'/5','aria-label="План дома, открыто '+(k+1)+' из 5 комнат"')+
    button('focus',roomFocus?'‹':'⛶','aria-label="'+(roomFocus?'Выйти из увеличенной комнаты':'Войти в увеличенную комнату')+'" aria-pressed="'+roomFocus+'"')+'</div></div>'+
-   '<div class="hh-meter">Уют <progress aria-label="Уют" max="'+goals[k]+'" value="'+Math.min(score,goals[k])+'"></progress><b>'+score+' / '+goals[k]+'</b></div></div>';
-  if(k>=2)html+='<div class="hh-gains">Опыт +'+b[0]+'%'+(k>=3?' · Добыча +'+b[1]+'%':'')+(k===4?' · Серебро +'+b[2]+'%':'')+'</div>';
-  if(k)html+='<div class="hh-room-route"><span><small>КОМНАТА '+(room+1)+' / '+(k+1)+'</small><b>'+rooms[room]+'</b></span>'+
+   '<div class="hh-progress-summary"><div class="hh-total"><b>Уют дома · '+score+'</b><small>'+rankHint+'</small></div>'+
+   (!guest&&nextRank!==null?'<div class="hh-meter hh-rank-meter"><progress aria-label="Уют до следующего ранга" max="'+levels[nextRank]+'" value="'+Math.min(score,levels[nextRank])+'"></progress><b>'+score+' / '+levels[nextRank]+'</b></div>':'')+'</div></div>';
+  if(k>=2)html+='<div class="hh-bonus-summary" style="--metal:'+accent+'"><div class="hh-gains">'+(guest?'Бонусы дома · ':'Бонусы · ')+'Опыт +'+b[0]+'%'+(k>=3?' · Добыча +'+b[1]+'%':'')+(k===4?' · Серебро +'+b[2]+'%':'')+'</div><div class="hh-meter hh-bonus-meter"><span>До максимума</span><progress aria-label="Заполнение бонусов дома" max="'+goals[k]+'" value="'+Math.min(score,goals[k])+'"></progress><b>'+Math.min(score,goals[k])+' / '+goals[k]+'</b></div></div>';
+  const roomComfortMarkup='<span class="hh-room-comfort"><b>Уют комнаты '+roomStats.total+'</b><span>Мебель '+roomStats.count+'/'+slots(k,room)+(roomStats.extra?' · Комплекты +'+roomStats.extra:'')+'</span></span>';if(!k)html+=roomComfortMarkup;
+  if(k)html+='<div class="hh-room-route"><span><small>КОМНАТА '+(room+1)+' / '+(k+1)+'</small><b>'+rooms[room]+'</b>'+roomComfortMarkup+'</span>'+
    button('r'+Math.max(0,room-1),'‹','aria-label="Предыдущая комната" '+(room===0?'disabled':''))+
    button('r'+Math.min(k,room+1),'›','aria-label="Следующая комната" '+(room===k?'disabled':''))+'</div>';
+  if(preview&&pendingWarning)html+='<div class="hh-draft-warning"><b>Сначала поставь предмет или отмени размещение</b><div class="hh-controls">'+button('place','Поставить',projectedHome?'':'disabled')+button('cancelPlace','Отмена')+'</div></div>';
   if(roomFocus)html+='<div class="hh-room-zoom" aria-label="Масштаб комнаты">'+button('zoom0','Весь зал','aria-pressed="'+(roomZoom===0)+'"')+button('zoom1','130%','aria-pressed="'+(roomZoom===1)+'"')+button('zoom2','160%','aria-pressed="'+(roomZoom===2)+'"')+button('panorama','Обзор','aria-label="Обзор комнаты на весь экран"')+'</div><div class="hh-room-scroll" data-zoom="'+roomZoom+'" tabindex="0" aria-label="Интерактивная комната, прокрутите по горизонтали для осмотра">';
 
   const env=skyState(s);
@@ -459,7 +512,7 @@ function init(node){
    const type=id%20,flat=id<100&&type===11;
    const scale=id>=100?17:[18,26,23,23,16,24,17,13,16,17,15,28,12,12,21,15,14,18,21,16][type];
    const lit=id<100&&[5,7,12,14,16,19].includes(type);
-   const attrs='aria-label="'+name(id)+'" class="hh-object '+(edit?'hh-move ':'')+
+   const attrs='aria-label="'+name(id)+'" aria-pressed="'+(chosen===id)+'" class="hh-object '+(edit?'hh-move ':'')+
     (chosen===id?'hh-on ':'')+(mirror?'hh-mirror ':'')+(preview?.[0]===id?'hh-draft ':'')+(flat?'hh-rug ':'')+(lit?'hh-light':'')+
     '" style="left:'+x+'%;top:'+y+'%;--size:'+scale+'%;--tone:'+palette[quality(id)]+';z-index:'+(flat?1:y+2)+'"';
    html+=button('i'+id,icon(id),attrs);
@@ -480,6 +533,16 @@ function init(node){
   }
   html+='</div>';
   if(roomFocus)html+='</div><small class="hh-room-hint">'+(roomZoom?'Сдвигай комнату в стороны · нажимай на жителей и мебель':'Комната целиком · нажимай на жителей и мебель')+'</small>';
+  if(edit&&(preview||chosen>=0&&items.some(a=>a[0]===chosen))){
+   html+='<div class="hh-placement-panel">';
+   if(preview){
+    if(projectedHome){const delta=projectedHome.score-score,change=delta>0?'+'+delta:String(delta),next=projectedHome.rank<4?projectedHome.rank+1:null;
+     html+='<div class="hh-placement-preview"><b>'+title(chosen)+' · Предпросмотр</b><span>Уют после установки '+projectedHome.score+' ('+change+')</span><small>'+(projectedHome.rank>k?'Откроется «'+houses[projectedHome.rank]+'»':next===null?'Высший ранг достигнут':'До «'+houses[next]+'» останется '+Math.max(0,levels[next]-projectedHome.score))+'</small></div>';
+    }else html+='<div class="hh-placement-preview"><b>'+(!validSpot(preview,items)?'Здесь уже стоит мебель':'Проверь место и лимит мебели')+'</b><small>Перемести предмет до подтверждения.</small></div>';
+    html+='<div class="hh-controls">'+button('place','Поставить',projectedHome?'':'disabled')+button('flip','Развернуть')+button('wall','К стене')+button('cancelPlace','Отмена')+'</div>';
+   }
+   html+='<div class="hh-nudge" aria-label="Точное размещение предмета"><small>Точная настройка · шаг 2%</small><div>'+[['left','←','влево'],['up','↑','вверх'],['down','↓','вниз'],['right','→','вправо']].map(([key,icon,label])=>button('nudge-'+key,icon,'aria-label="Переместить '+label+'"')).join('')+'</div></div></div>';
+  }
   if(guest)html+='В гостях · '+button('exit','Домой')+(visiting?socialPanel():'');
   else{
    html+='<nav>'+['Жители','Мебель','Дом','Гости'].map(t=>button(t,t,'aria-pressed="'+(mode===t)+'"')).join('')+'</nav>';
@@ -534,10 +597,7 @@ function init(node){
    }
    if(edit){
     html+='<div>'+rooms[room]+' · '+local.length+'/'+slots(k,room)+' · Перетащи предмет пальцем</div>';
-    if(preview){
-     html+='<div class="hh-controls">'+button('place','Поставить',validSpot(preview,items)?'':'disabled')+button('flip','Развернуть')+button('wall','К стене')+button('cancelPlace','Отмена')+'</div>';
-     html+=validSpot(preview,items)?title(chosen)+' · Предпросмотр':'Здесь уже стоит мебель';
-    }
+
     if(!preview&&undo)html+=button('undo','Отменить');
     if(!preview&&chosen>=0&&items.some(a=>a[0]===chosen)){
      if(k)html+='<div class="hh-row">'+rooms.slice(0,k+1).map((t,i)=>i===room?'':button('move'+i,'В комнату · '+t)).join('')+'</div>';
@@ -556,8 +616,12 @@ function init(node){
      html+='<div>'+name(recipe)+' · +'+points[quality(recipe)]+' уюта</div>'+
        button('make'+recipe,'Изготовить за '+price(recipe)+' ядер',cores(maker)<price(recipe)?'disabled':'')+button('cancelRecipe','Отмена');
     }
-    html+='<div class="hh-grid" data-tier="'+tier+'">';
-    for(let id=tier*20;id<(tier+1)*20;id++){
+    const filterChoices=[['all','Все'],['available','Открыто'],['unplaced','Не расставлено'],['room','В этой комнате']];
+    const visibleIds=Array.from({length:20},(_,i)=>tier*20+i).filter(id=>{const a=items.find(i=>i[0]===id);return furnitureFilter==='all'||furnitureFilter==='available'&&m.unlocked(id)||furnitureFilter==='unplaced'&&m.unlocked(id)&&!a||furnitureFilter==='room'&&a?.[1]===room});
+    html+='<label class="hh-filter"><span>Показывать</span><select data-hh-filter aria-label="Фильтр мебели">'+filterChoices.map(([value,label])=>'<option value="'+value+'" '+(value===furnitureFilter?'selected':'')+'>'+label+'</option>').join('')+'</select><small>'+visibleIds.length+'/20</small></label>';
+    html+='<div class="hh-grid" data-tier="'+tier+'" data-filter="'+furnitureFilter+'">';
+    if(!visibleIds.length)html+='<p class="hh-filter-empty">Нет предметов в этом фильтре.</p>';
+    for(const id of visibleIds){
      const a=items.find(i=>i[0]===id),q=quality(id),open=m.unlocked(id);
      const floor=id<100?need(id):tier===5?bossFloors[id%20]:floors[q];
      const canMake=tier===6&&maker&&m.floor>=floor;
@@ -568,7 +632,7 @@ function init(node){
    }
    if(mode==='Дом'){
     html+='<h3 data-sky-caption>'+skyCaption(env)+'</h3><small>Время телефона · игровая погода каждые 3 часа</small><div class="hh-row">'+row(times,'phase',env.time)+'</div><div class="hh-row">'+row(weather,'sky',env.sky)+'</div>';
-    html+='Лучший этаж аккаунта · '+m.floor+'<br>Уют дают только расставленные предметы. Бонусы с эпического ранга растут до заполнения шкалы.';
+    html+='Лучший этаж аккаунта · '+m.floor+'<br>Уют дают расставленные предметы и завершённые комплекты. Ранг и бонусы показаны отдельными шкалами.';
     if(k<4)html+='<p>Следующий дом · '+houses[k+1]+' · уют '+score+' / '+levels[k+1]+'</p><small>Дом улучшится автоматически, когда наберёшь нужный уют. Ранг не снижается.</small>';else html+='<p>Высший ранг дома достигнут</p>';
    }
    if(mode==='Гости')html+=socialPanel()+'<p>Поделись обстановкой без данных аккаунта. Гости увидят копию дома.</p><textarea aria-label="Код дома" placeholder="Вставь код друга"></textarea>'+button('share','Мой код')+button('visit','В гости');
@@ -579,8 +643,12 @@ function init(node){
   node.innerHTML=html;
   const newRoomScroll=node.querySelector('.hh-room-scroll');
   if(newRoomScroll){newRoomScroll.scrollLeft=roomCenter?(newRoomScroll.scrollWidth-newRoomScroll.clientWidth)/2:roomOffset;roomCenter=false;}
-  const next=node.querySelector?.('.hh-grid');if(next&&grid?.dataset?.tier===String(tier))next.scrollTop=offset;
+  const next=node.querySelector?.('.hh-grid');if(next&&grid?.dataset?.tier===String(tier)&&grid?.dataset?.filter===furnitureFilter)next.scrollTop=offset;
   node.querySelectorAll?.('.hh-row').forEach((el,i)=>{el.scrollLeft=scrolls[i]||0;const on=el.querySelector('[aria-pressed=true]');if(on)el.scrollLeft=on.offsetLeft-el.offsetLeft-(el.clientWidth-on.offsetWidth)/2});
+  const revealNow=revealSelection;revealFurniture();
+  if(revealNow&&keyboardInput)restoreKeyboardFocus({kind:'house',key:'i'+chosen,scope:'stage'});else restoreKeyboardFocus(retainedFocus);
+  node.onchange=e=>{const select=e.target.closest?.('[data-hh-filter]');if(!select||mode!=='Мебель'||guest)return;const value=select.value;if(!['all','available','unplaced','room'].includes(value))return;furnitureFilter=value;draw();};
+  globalThis.TBHearthMotion?.attach(node,{comfortRatio:score/goals[k],rank:k});
   if(node.isConnected&&!edit&&(!env.time||!env.sky)){
    function updateSky(){
     if(!node.isConnected)return;
@@ -604,7 +672,7 @@ function init(node){
    let step=0;
    node.lifeTimer=setInterval(()=>{
     if(!node.isConnected)return stopLife(node);
-    if(document.hidden||node.querySelector('.hh-view,.hh-plan')||node.matches(':active')||node.getBoundingClientRect().bottom<0)return;
+    if(document.hidden||node.querySelector('.hh-view,.hh-plan')||node.matches(':active')||node.getBoundingClientRect().bottom<0||globalThis.TBHearthMotion&&!globalThis.TBHearthMotion.canAnimate(node))return;
     const i=step++%heroes.length,id=s.characters.indexOf(heroes[i]);
     if(i!==selected&&!active(id)){
      const [x,y]=coords[i];
@@ -613,20 +681,22 @@ function init(node){
       !local.some(f=>Math.abs(f[2]-u)<10&&Math.abs(f[3]-v)<9));
      const dest=choices[step%choices.length],el=node.querySelector('.hh-hero[data-house="h'+id+'"]');
      if(dest&&el){
-      if(el.querySelector?.('.hh-frame')){
-       el.classList.toggle('hh-left',dest[0]<x);
-       el.classList.add('hh-moving');
-       setTimeout(()=>el.classList.remove('hh-moving'),2400);
+      const motion=globalThis.TBHearthMotion,go=!motion||motion.prepareWalk(el,[x,y],dest)>0;
+      if(go){
+       if(!motion&&el.querySelector?.('.hh-frame')){
+        el.classList.toggle('hh-left',dest[0]<x);
+        el.classList.add('hh-moving');
+        setTimeout(()=>el.classList.remove('hh-moving'),2400);
+       }
+       el.style.zIndex=String(dest[1]+3);coords[i]=dest;positionsById.set(id,{room,xy:dest});
+       el.style.translate=((dest[0]-parseFloat(el.style.left))*el.parentElement.clientWidth/100)+'px '+((dest[1]-parseFloat(el.style.top))*el.parentElement.clientHeight/100)+'px';
       }
-      el.style.zIndex=String(dest[1]+3);coords[i]=dest;positionsById.set(id,{room,xy:dest});
-      el.style.translate=((dest[0]-parseFloat(el.style.left))*el.parentElement.clientWidth/100)+'px '+((dest[1]-parseFloat(el.style.top))*el.parentElement.clientHeight/100)+'px';
-
      }
     }
     if(!message&&selected<0&&heroes.length>1&&step%3===1){
      const line=node.querySelector('[role=status]');
      const speaker=turn%heroes.length;
-     if(line)line.textContent=meeting(heroes[speaker],heroes[(speaker+1)%heroes.length],local,turn++);
+     if(line)line.textContent=meeting(heroes[speaker],heroes[(speaker+1)%heroes.length],local,turn++,room);
     }
    },6000);
   }
@@ -638,13 +708,13 @@ function init(node){
     const id=Number(key.slice(8));if(!m.unlocked(id))return;
     hall=false;mode='Мебель';tier=5;chosen=id;person=companion=-1;message='';
     const existing=items.find(a=>a[0]===id);
-    if(existing)room=existing[1];
+    if(existing){room=existing[1];revealSelection=true;}
     else{
      const options=Array.from({length:k+1},(_,i)=>i);
      if(k>=3)options.unshift(3);else options.unshift(room);
      const target=options.find(r=>items.filter(a=>a[1]===r).length<slots(k,r));
      if(target===undefined){chosen=-1;message='Все комнаты заполнены. Освободи место для трофея.'}
-     else{room=target;preview=[id,room,...freeSpot(items.filter(a=>a[1]===room))]}
+     else{room=target;preview=[id,room,...freeSpot(items.filter(a=>a[1]===room))];pendingWarning=false;revealSelection=true}
     }
     draw();return;
    }
@@ -655,7 +725,12 @@ function init(node){
     message='';if(!success){s.account.hearthSky=prior;message='Настройки не сохранены'}
     draw();return;
    }
-   if(key==='cancelPlace'){preview=null;chosen=-1;message='';draw();return}
+   if(key==='cancelPlace'){preview=null;pendingWarning=false;chosen=-1;message='';draw();return}
+   if(edit&&/^nudge-(left|right|up|down)$/.test(key)){
+    const current=preview||items.find(a=>a[0]===chosen);if(!current)return;
+    preview=current.slice();const dir=key.slice(6),dx=dir==='left'?-2:dir==='right'?2:0,dy=dir==='up'?-2:dir==='down'?2:0;
+    preview[2]=Math.min(86,Math.max(14,preview[2]+dx));preview[3]=Math.min(92,Math.max(38,preview[3]+dy));message='';draw();return;
+   }
    if(edit&&(key==='flip'||key==='wall')){
     const current=preview||items.find(a=>a[0]===chosen);if(!current)return;
     preview=current.slice();
@@ -663,8 +738,8 @@ function init(node){
     else preview[3]=wallY(preview[2]);
     draw();return;
    }
-   if(key==='place'&&edit&&preview&&validSpot(preview,items)){
-    const ready=displayed;preview=null;message='';return commit(k,ready,null,true);
+   if(key==='place'&&edit&&preview&&projectedHome){
+    const ready=displayed;preview=null;pendingWarning=false;message='';return commit(k,ready,null,true);
    }
    if(key==='focus'||/^zoom[0-2]$/.test(key)){
     if(key==='focus'){roomFocus=!roomFocus;if(roomFocus)roomZoom=defaultRoomZoom();}
@@ -677,8 +752,8 @@ function init(node){
      const unlocked=i<=k,activeRoom=i===room;
      const art=i?'--room-art:url(hearth-wings.webp);--room-size:200% 200%;--room-pos:'+((i-1)%2*100)+'% '+(i>2?100:0)+'%':'--room-art:url(rooms.webp);--room-size:200% 300%;--room-pos:'+(k%2*100)+'% '+(Math.floor(k/2)*50)+'%';
      const inhabitants=guest?0:s.characters.filter(h=>population[h.id]===i).length;
-     const furnishing=items.filter(a=>a[1]===i).length;
-     const detail=unlocked?(guest?'Мебель: '+furnishing+'/'+slots(k,i):'Жители: '+inhabitants+' · Мебель: '+furnishing+'/'+slots(k,i)):'Откроется: '+ranks[i]+' дом';
+     const info=roomComfort(items,m.sets,i),furnishing=info.count;
+     const detail=unlocked?((guest?'':'Жители: '+inhabitants+' · ')+'Мебель: '+furnishing+'/'+slots(k,i)+' · Уют '+info.total+(info.extra?' (комплекты +'+info.extra+')':'')):'Откроется: '+ranks[i]+' дом';
      return '<button type="button" class="hh-plan-card '+(activeRoom?'is-current ':'')+(!unlocked?'is-locked':'')+'" data-hh-room="'+i+'" '+(!unlocked?'disabled':'')+' aria-label="'+esc(label+' · '+detail+(activeRoom?' · текущая комната':''))+'"><span class="hh-plan-art" style="'+art+'" aria-hidden="true"></span><span class="hh-plan-label"><b>'+label+'</b><small>'+detail+'</small><em>'+(activeRoom?'Вы здесь':unlocked?'Войти ›':'Закрыто')+'</em></span></button>';
     };
     const denCard=!guest&&maker?'<button type="button" class="hh-plan-card hh-plan-den" data-hh-room="den" aria-label="Комната фамильяров, открыта всегда"><span class="hh-plan-art" style="--room-art:url(hearth-private.webp);--room-size:200% 100%;--room-pos:100% 0" aria-hidden="true"></span><span class="hh-plan-label"><b>Питомник</b><small>Отдельная комната · '+v.familiars.length+'/5 фамильяров</small><em>Войти ›</em></span></button>':'';
@@ -687,20 +762,15 @@ function init(node){
      const action=e.target.closest('button');if(!action||action.disabled)return;e.stopPropagation();
      if(action.hasAttribute('data-hh-plan-close')){view.close();return;}
      if(!action.hasAttribute('data-hh-room'))return;
-     if(action.dataset.hhRoom==='den'&&!guest&&maker){if(preview){view.close();message='Сначала поставь предмет или отмени размещение';draw();return;}view.close();wing='den';reply='';editing=false;slot=petIndex=mood=0;privatePanel(wing,maker,v.familiars);return;}
+     if(action.dataset.hhRoom==='den'&&!guest&&maker){if(preview){view.close();pendingWarning=true;message='Сначала поставь предмет или отмени размещение';if(e.detail===0&&keyboardInput)focusOverride={kind:'house',key:'plan',scope:'main'};draw();return;}if(e.detail===0&&keyboardInput)focusOverride={kind:'house',key:'inside-return',scope:'main'};view.close();wing='den';reply='';editing=false;slot=petIndex=mood=0;privatePanel(wing,maker,v.familiars);return;}
      const target=Number(action.dataset.hhRoom);if(!valid(target,k+1))return;
-     if(preview&&target!==room){view.close();message='Сначала поставь предмет или отмени размещение';draw();return;}
+     if(preview&&target!==room){view.close();pendingWarning=true;message='Сначала поставь предмет или отмени размещение';if(e.detail===0&&keyboardInput)focusOverride={kind:'house',key:'plan',scope:'main'};draw();return;}
      if(target!==room){room=target;person=chosen=companion=-1;message='';}
-     roomFocus=true;roomZoom=defaultRoomZoom();roomCenter=true;view.close();draw();
+     roomFocus=true;roomZoom=defaultRoomZoom();roomCenter=true;if(e.detail===0&&keyboardInput)focusOverride={kind:'house',key:'plan',scope:'main'};view.close();draw();
     });
     view.onclose=()=>view.remove();node.append(view);view.showModal();return;
    }
-   if(preview&&key!=='panorama'){
-    if(key.startsWith('i')||key.startsWith('a')||key.startsWith('t')||key.startsWith('make')){
-     message='Сначала поставь предмет или отмени размещение';draw();return;
-    }
-    preview=null;chosen=-1;
-   }
+   if(preview&&key!=='panorama'){pendingWarning=true;message='Сначала поставь предмет или отмени размещение';draw();return;}
    if(life&&maker&&['lady','den','story'].includes(key)){
     wing=key;reply='';editing=false;slot=petIndex=mood=0;
     return privatePanel(wing,maker,v.familiars);
@@ -735,7 +805,7 @@ function init(node){
    else if(key==='chat'&&life&&heroes.length>1){
     const first=selected>=0?selected:turn%heroes.length;
     const second=selected>=0?friends[turn%friends.length]:heroes[(first+1)%heroes.length];
-    message=meeting(heroes[first],second,local,turn++);
+    message=meeting(heroes[first],second,local,turn++,room);
    }
    else if(/^call[0-4]$/.test(key)&&life&&selected>=0){
     const i=Number(key.slice(4));if(!pets[i])return;
@@ -744,7 +814,7 @@ function init(node){
    }
    else if((key==='pat'||key==='playpet')&&life&&pets[companion]){
     const f=pets[companion];
-    message=f.name+' '+(petLines[f.id]||['радуется','играет'])[key==='pat'?0:1]+'.';
+    message=globalThis.TBHearthDialogue?.pet(f,{action:key==='pat'?'touch':'toy',turn:petTalk++,day:Math.floor(Date.now()/86400000)})||f.name+' '+(petLines[f.id]||['радуется','играет'])[key==='pat'?0:1]+'.';
    }
    else if(key==='exit'){guest=null;room=0;mode='Гости';if(online())return network('net-list')}
    else if(/^r\d/.test(key)){if(!valid(n,k+1))return;room=n;person=chosen=-1;roomCenter=true;}
@@ -775,7 +845,7 @@ function init(node){
      guest=g;room=0;chosen=-1;
     }catch{message='Проверь код дома'}
    }else if(key==='l'){person=-1;message=['Лира · Даже Башня не посмеет войти сюда без стука.','Лира · Я бы поставила кресло у окна. Для себя, конечно.','Лира · Сегодня я останусь у огня. Расскажешь о походе?'][talk++%3]}
-   else if(key==='say'){const h=s.characters[person];message=[voices[h.classId]||'«Как хорошо вернуться.»','«Помню наш лучший этаж — '+(h.progress?.highestEver||0)+'. Дойдём ещё выше?»','«За дверью Башня, а здесь можно выдохнуть.»','«Давай соберём всех у камина.»'][talk++%4]}
+   else if(key==='say'){const h=s.characters[person];if(!h||!heroes.includes(h))return;const sequence=talk++,sky=skyState(s);message=globalThis.TBHearthDialogue?.solo(h,{room,items:local,turn:sequence,day:Math.floor(Date.now()/86400000),phase:sky.phase,effect:sky.effect,activity:active(person)?people[person]?.task:-1})||[voices[h.classId]||'«Как хорошо вернуться.»','«Помню наш лучший этаж — '+(h.progress?.highestEver||0)+'. Дойдём ещё выше?»','«За дверью Башня, а здесь можно выдохнуть.»','«Давай соберём всех у камина.»'][sequence%4]}
    else if(/^h\d/.test(key)){person=n;message=active(n)?.[2]||job[s.characters[n].classId]||'Отдыхает у окна'}
    else if(/^p\d/.test(key)){
     mode='Жители';companion=n;
@@ -789,12 +859,12 @@ function init(node){
    else if(/^[ia]\d/.test(key)){
     const a=items.find(i=>i[0]===n);
     if(!edit)message=name(n)+' · +'+points[quality(n)]+' уюта';
-    else if(a){chosen=n;room=a[1]}
+    else if(a){chosen=n;room=a[1];if(key.startsWith('a'))revealSelection=true}
     else if(tier===6&&n>=120&&n<140&&!m.unlocked(n)&&m.floor>=floors[quality(n)])recipe=n;
     else if(local.length>=slots(k,room))message='Комната заполнена. Убери предмет или выбери другую комнату.';
     else if(m.unlocked(n)){
      const pos=freeSpot(local);
-     chosen=n;preview=[n,room,...pos];
+     chosen=n;preview=[n,room,...pos];pendingWarning=false;if(key.startsWith('a'))revealSelection=true;
     }
    }
    draw();
@@ -819,7 +889,7 @@ function init(node){
     if(!node.isConnected||!el.isConnected)return;
     const px=parseInt(el.style.left),py=parseInt(el.style.top);
     if(a[2]===px&&a[3]===py)return;
-    chosen=a[0];preview=a.slice();preview[2]=px;preview[3]=Math.abs(py-wallY(px))<=3?wallY(px):py;message='';draw();
+    chosen=a[0];preview=a.slice();preview[2]=px;preview[3]=Math.abs(py-wallY(px))<=3?wallY(px):py;pendingWarning=false;message='';draw();
    };
    node.hearthDragCleanup=cleanup;
    document.addEventListener('pointerup',finish,true);
