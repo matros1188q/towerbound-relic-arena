@@ -164,7 +164,27 @@ function add(kind,p,options={}){if(!d||d.hidden||(!options.static&&blocked())||!
  const node=d.createElement(options.src?'img':'span');node.className='tb-cine-fx tb-cine-'+kind;node.setAttribute('aria-hidden','true');if(options.src){node.src=options.src;node.alt='';}else if(options.text)node.textContent=String(options.text).slice(0,125);
  node.style.left=p.x+'px';node.style.top=p.y+'px';if(options.width)node.style.width=options.width+'px';if(options.height)node.style.height=options.height+'px';node.style.setProperty('--cine-color',options.color||'#f1c985');node.style.setProperty('--cine-ms',(options.ms||650)+'ms');if(options.to){node.style.setProperty('--cine-dx',(options.to.x-p.x)+'px');node.style.setProperty('--cine-dy',(options.to.y-p.y)+'px');}
  if(options.static)node.classList.add('tb-cine-static');
- d.body.append(node);live.set(node,w.setTimeout(()=>remove(node),(options.ms||650)+100));stats.peak=Math.max(stats.peak,live.size);return node;
+ // Keep the specialization receipt bounded, but don't spend its visual
+ // lifetime inside the synchronous hit/rebuild. Wait for the browser's real
+ // animationstart event; a watchdog also handles hidden/slow/detached views.
+ const paintTicket=kind==='finisher'&&typeof w.requestAnimationFrame==='function',lifetime=(options.ms||650)+100,issued=Date.now();
+ if(paintTicket){let started=false;node.dataset.cinePending='true';node.addEventListener('animationstart',event=>{
+  if(started||event.target!==node||event.animationName!=='tbCineFinisher'||event.pseudoElement||!live.has(node))return;
+  started=true;if(!node.isConnected||blocked()||Date.now()-issued>=2000){remove(node);return;}
+  // In a late first frame the CSS clock can already be fading the effect.
+  // Rebase that clock once to an early authored pose, including its pseudos.
+  // Normal frame timing is untouched; no synthetic event or extra node.
+  const animation=node.getAnimations?.().find(a=>a.animationName==='tbCineFinisher'),elapsed=Number(animation?.currentTime);
+  if(Number.isFinite(elapsed)&&elapsed>180)node.style.setProperty('--cine-finisher-delay',Math.min(1200,Math.max(0,elapsed-100))+'ms');
+  w.clearTimeout(live.get(node));live.set(node,w.setTimeout(()=>remove(node),lifetime));
+ });}
+ d.body.append(node);live.set(node,w.setTimeout(()=>remove(node),paintTicket?2000:lifetime));stats.peak=Math.max(stats.peak,live.size);
+ if(paintTicket)w.requestAnimationFrame(()=>{
+  if(!live.has(node))return;
+  if(!node.isConnected||blocked()||Date.now()-issued>=2000){remove(node);return;}
+  delete node.dataset.cinePending;
+ });
+ return node;
 }
 
 // Presentation tickets hold live object references and screen coordinates, never
