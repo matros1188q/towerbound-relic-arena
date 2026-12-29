@@ -1,0 +1,29 @@
+/* Scoped visual audit: mobile shop filter readability, unchanged purchase handlers. */
+@media (max-width: 480px) {
+  html body #tbRpg#tbRpg .tb-shop-overlay .tb-shop-tabs:not(:has(>button:only-child)) {
+    grid-template-columns: repeat(3,minmax(0,1fr)) !important;
+    gap: 5px !important;
+  }
+  html body #tbRpg#tbRpg .tb-shop-overlay .tb-shop-tabs:not(:has(>button:only-child)) > button {
+    flex-direction: row !important;
+    min-height: 44px !important;
+    height: auto !important;
+    padding: 5px 3px !important;
+    gap: 2px !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  html body #tbRpg#tbRpg .tb-shop-overlay .tb-shop-tabs:not(:has(>button:only-child)) > button > img {
+    width: 20px !important;
+    height: 20px !important;
+    flex: 0 0 20px !important;
+  }
+  html body #tbRpg#tbRpg .tb-shop-overlay .tb-shop-tabs:not(:has(>button:only-child)) > button > span {
+    font: 700 clamp(11.5px,2.75vw,12px)/1.15 Georgia,serif !important;
+    text-align: center !important;
+    overflow: visible !important;
+    white-space: normal !important;
+    min-width: 0 !important;
+    overflow-wrap: anywhere !important;
+  }
+}
