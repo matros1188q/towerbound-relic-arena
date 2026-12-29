@@ -1,0 +1,3139 @@
+{
+  "decision": "Reject the immediate variant; keep exact c64 2-second bounded first-paint gate. Controlled 900ms real receipt stall favors published opacity .933 vs immediate .106. Under pathological multi-second stalls the bounded watchdog can intentionally suppress rather than leave stale effects. Normal Chromium and actual WebKit visible frames, ordinary/reduced suppression verified.",
+  "runs": {
+    "cinema-webkit-1-1421-execution-pass2-reduced.json": {
+      "seed": 1421,
+      "kind": "execution",
+      "rate": 1,
+      "reduced": true,
+      "seen": 0,
+      "stall": null,
+      "firstVisibleFrame": null,
+      "frames": [],
+      "events": [],
+      "mutations": [],
+      "stats": {
+        "classFx": 0,
+        "bossCinematic": 0,
+        "victoryReveal": 0,
+        "peak": 2,
+        "hit": 1,
+        "cast": 0,
+        "ghost": 0,
+        "card": 0,
+        "draw": 0,
+        "summon": 0,
+        "intro": 0,
+        "phase": 0,
+        "combo": 1,
+        "critical": 0,
+        "armorBreak": 0,
+        "evade": 0,
+        "execution": 1,
+        "fusion": 0,
+        "revive": 0,
+        "impact": 1,
+        "impactDuplicates": 0,
+        "blockImpact": 0,
+        "active": 0,
+        "canvas": 0,
+        "maxNodes": 5
+      },
+      "enemies": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          1,
+          84,
+          true
+        ],
+        [
+          2,
+          62,
+          true
+        ],
+        [
+          3,
+          62,
+          true
+        ],
+        [
+          4,
+          62,
+          true
+        ]
+      ],
+      "errors": []
+    },
+    "cinema-chromium-4-1421-execution-pass2-sequential.json": {
+      "seed": 1421,
+      "kind": "execution",
+      "rate": 4,
+      "reduced": false,
+      "seen": 1,
+      "stall": null,
+      "firstVisibleFrame": null,
+      "frames": [
+        {
+          "t": 6663.299999999988,
+          "opacity": "0",
+          "anim": "none",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [],
+          "transform": "matrix(1, 0, 0, 1, -78, -78)"
+        }
+      ],
+      "events": [],
+      "mutations": [
+        {
+          "type": "add",
+          "t": 6549.700000000012,
+          "connected": true
+        },
+        {
+          "type": "remove",
+          "t": 6681,
+          "connected": false
+        }
+      ],
+      "stats": {
+        "classFx": 1,
+        "bossCinematic": 0,
+        "victoryReveal": 0,
+        "peak": 5,
+        "hit": 1,
+        "cast": 0,
+        "ghost": 1,
+        "card": 1,
+        "draw": 0,
+        "summon": 0,
+        "intro": 0,
+        "phase": 0,
+        "combo": 1,
+        "critical": 0,
+        "armorBreak": 0,
+        "evade": 0,
+        "execution": 1,
+        "fusion": 0,
+        "revive": 0,
+        "impact": 1,
+        "impactDuplicates": 0,
+        "blockImpact": 0,
+        "active": 4,
+        "canvas": 0,
+        "maxNodes": 5
+      },
+      "enemies": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          1,
+          62,
+          true
+        ],
+        [
+          2,
+          62,
+          true
+        ]
+      ],
+      "errors": []
+    },
+    "cinema-webkit-1-1421-execution-pass2-stall-before.json": {
+      "seed": 1421,
+      "kind": "execution",
+      "rate": 1,
+      "reduced": false,
+      "seen": 1,
+      "stall": {
+        "requested": 900,
+        "actual": 900
+      },
+      "firstVisibleFrame": {
+        "t": 3836,
+        "opacity": "0.932914",
+        "anim": "tbCineFinisher",
+        "duration": "0.74s",
+        "delay": "0.395s",
+        "display": "block",
+        "visibility": "visible",
+        "rect": [
+          167.9619903564453,
+          365.85260009765625,
+          155.38853454589844,
+          155.3885498046875
+        ],
+        "transform": "matrix(0.99608, 0, 0, 0.99608, -78, -78)",
+        "animations": [
+          {
+            "state": "running",
+            "time": 495,
+            "frames": 4
+          }
+        ],
+        "dataset": {
+          "cineFinisherReceipt": "2",
+          "cineFinisher": "assassin.bleed",
+          "cineFinisherClass": "assassin",
+          "cineFinisherBranch": "bleed",
+          "cineFinisherShape": "blood-rend",
+          "cineFinisherMotion": "cleave",
+          "cineImpact": "1",
+          "cineImpactKind": "finisher",
+          "cineImpactAt": "6436"
+        }
+      },
+      "frames": [
+        {
+          "t": 3341,
+          "opacity": "0",
+          "anim": "none",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [],
+          "transform": "matrix(1, 0, 0, 1, -78, -78)"
+        },
+        {
+          "t": 3836,
+          "opacity": "0.932914",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0.395s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 495,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(0.99608, 0, 0, 0.99608, -78, -78)"
+        },
+        {
+          "t": 4106,
+          "opacity": "0.349965",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0.395s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 768,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.188309, 0, 0, 1.188309, -78, -78)"
+        },
+        {
+          "t": 4333,
+          "opacity": "0.018353",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0.395s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 995,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.294143, 0, 0, 1.294143, -78, -78)"
+        },
+        {
+          "t": 4555,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0.395s",
+          "animations": [
+            {
+              "state": "finished",
+              "time": 1135,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)"
+        }
+      ],
+      "events": [
+        {
+          "type": "animationstart",
+          "t": 3830,
+          "animation": "tbCineFinisher",
+          "pseudo": ""
+        },
+        {
+          "type": "animationstart",
+          "t": 3835,
+          "animation": "tbCineFinisherCleave",
+          "pseudo": "::before"
+        },
+        {
+          "type": "animationstart",
+          "t": 3835,
+          "animation": "tbCineFinisherGlyph",
+          "pseudo": "::after"
+        },
+        {
+          "type": "animationend",
+          "t": 4551,
+          "animation": "tbCineFinisher",
+          "pseudo": ""
+        },
+        {
+          "type": "animationend",
+          "t": 4551,
+          "animation": "tbCineFinisherCleave",
+          "pseudo": "::before"
+        },
+        {
+          "type": "animationend",
+          "t": 4551,
+          "animation": "tbCineFinisherGlyph",
+          "pseudo": "::after"
+        }
+      ],
+      "mutations": [
+        {
+          "type": "add",
+          "t": 2431,
+          "connected": true
+        },
+        {
+          "type": "remove",
+          "t": 4679,
+          "connected": false
+        }
+      ],
+      "stats": {
+        "classFx": 1,
+        "bossCinematic": 0,
+        "victoryReveal": 0,
+        "peak": 5,
+        "hit": 1,
+        "cast": 0,
+        "ghost": 1,
+        "card": 1,
+        "draw": 0,
+        "summon": 0,
+        "intro": 0,
+        "phase": 0,
+        "combo": 1,
+        "critical": 0,
+        "armorBreak": 0,
+        "evade": 0,
+        "execution": 1,
+        "fusion": 0,
+        "revive": 0,
+        "impact": 1,
+        "impactDuplicates": 0,
+        "blockImpact": 0,
+        "active": 0,
+        "canvas": 0,
+        "maxNodes": 5
+      },
+      "enemies": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          1,
+          62,
+          true
+        ],
+        [
+          2,
+          62,
+          true
+        ]
+      ],
+      "errors": []
+    },
+    "cinema-webkit-1-1421-ordinary-pass2-immediate.json": {
+      "seed": 1421,
+      "kind": "ordinary",
+      "rate": 1,
+      "reduced": false,
+      "seen": 0,
+      "stall": null,
+      "firstVisibleFrame": null,
+      "frames": [],
+      "events": [],
+      "mutations": [],
+      "stats": {
+        "classFx": 1,
+        "bossCinematic": 0,
+        "victoryReveal": 0,
+        "peak": 5,
+        "hit": 1,
+        "cast": 0,
+        "ghost": 1,
+        "card": 1,
+        "draw": 0,
+        "summon": 0,
+        "intro": 0,
+        "phase": 0,
+        "combo": 0,
+        "critical": 0,
+        "armorBreak": 0,
+        "evade": 0,
+        "execution": 0,
+        "fusion": 0,
+        "revive": 0,
+        "impact": 1,
+        "impactDuplicates": 0,
+        "blockImpact": 0,
+        "active": 0,
+        "canvas": 0,
+        "maxNodes": 5
+      },
+      "enemies": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          1,
+          62,
+          true
+        ],
+        [
+          2,
+          62,
+          true
+        ]
+      ],
+      "errors": []
+    },
+    "cinema-webkit-1-77-execution-pass2-immediate.json": {
+      "seed": 77,
+      "kind": "execution",
+      "rate": 1,
+      "reduced": false,
+      "seen": 1,
+      "stall": null,
+      "firstVisibleFrame": {
+        "t": 2355,
+        "opacity": "0.933482",
+        "anim": "tbCineFinisher",
+        "duration": "0.74s",
+        "delay": "0.207s",
+        "display": "block",
+        "visibility": "visible",
+        "rect": [
+          155.71694946289062,
+          142.68569946289062,
+          128.53485107421875,
+          128.53485107421875
+        ],
+        "transform": "matrix(0.996394, 0, 0, 0.996394, -64.5, -64.5)",
+        "animations": [
+          {
+            "state": "running",
+            "time": 307,
+            "frames": 4
+          }
+        ],
+        "dataset": {
+          "cineFinisherReceipt": "2",
+          "cineFinisher": "assassin.bleed",
+          "cineFinisherClass": "assassin",
+          "cineFinisherBranch": "bleed",
+          "cineFinisherShape": "blood-rend",
+          "cineFinisherMotion": "cleave",
+          "cineImpact": "1",
+          "cineImpactKind": "finisher",
+          "cineImpactAt": "6744"
+        }
+      },
+      "frames": [
+        {
+          "t": 2355,
+          "opacity": "0.933482",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0.207s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 307,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(0.996394, 0, 0, 0.996394, -64.5, -64.5)"
+        },
+        {
+          "t": 2885,
+          "opacity": "0.009444",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0.207s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 837,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.296986, 0, 0, 1.296986, -64.5, -64.5)"
+        }
+      ],
+      "events": [
+        {
+          "type": "animationstart",
+          "t": 2348,
+          "animation": "tbCineFinisher",
+          "pseudo": ""
+        },
+        {
+          "type": "animationstart",
+          "t": 2351,
+          "animation": "tbCineFinisherCleave",
+          "pseudo": "::before"
+        },
+        {
+          "type": "animationstart",
+          "t": 2352,
+          "animation": "tbCineFinisherGlyph",
+          "pseudo": "::after"
+        }
+      ],
+      "mutations": [
+        {
+          "type": "add",
+          "t": 2342,
+          "connected": true
+        },
+        {
+          "type": "remove",
+          "t": 3193,
+          "connected": false
+        }
+      ],
+      "stats": {
+        "classFx": 1,
+        "bossCinematic": 0,
+        "victoryReveal": 0,
+        "peak": 5,
+        "hit": 1,
+        "cast": 0,
+        "ghost": 1,
+        "card": 1,
+        "draw": 1,
+        "summon": 0,
+        "intro": 0,
+        "phase": 0,
+        "combo": 1,
+        "critical": 0,
+        "armorBreak": 0,
+        "evade": 0,
+        "execution": 1,
+        "fusion": 0,
+        "revive": 0,
+        "impact": 1,
+        "impactDuplicates": 0,
+        "blockImpact": 0,
+        "active": 0,
+        "canvas": 0,
+        "maxNodes": 5
+      },
+      "enemies": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          1,
+          62,
+          true
+        ],
+        [
+          2,
+          84,
+          true
+        ],
+        [
+          3,
+          62,
+          true
+        ],
+        [
+          4,
+          62,
+          true
+        ]
+      ],
+      "errors": []
+    },
+    "cinema-webkit-1-1421-execution-pass2-immediate.json": {
+      "seed": 1421,
+      "kind": "execution",
+      "rate": 1,
+      "reduced": false,
+      "seen": 1,
+      "stall": null,
+      "firstVisibleFrame": {
+        "t": 2365,
+        "opacity": "0.932914",
+        "anim": "tbCineFinisher",
+        "duration": "0.74s",
+        "delay": "0.141s",
+        "display": "block",
+        "visibility": "visible",
+        "rect": [
+          167.9619903564453,
+          365.85260009765625,
+          155.38853454589844,
+          155.3885498046875
+        ],
+        "transform": "matrix(0.99608, 0, 0, 0.99608, -78, -78)",
+        "animations": [
+          {
+            "state": "running",
+            "time": 241,
+            "frames": 4
+          }
+        ],
+        "dataset": {
+          "cineFinisherReceipt": "2",
+          "cineFinisher": "assassin.bleed",
+          "cineFinisherClass": "assassin",
+          "cineFinisherBranch": "bleed",
+          "cineFinisherShape": "blood-rend",
+          "cineFinisherMotion": "cleave",
+          "cineImpact": "1",
+          "cineImpactKind": "finisher",
+          "cineImpactAt": "6126"
+        }
+      },
+      "frames": [
+        {
+          "t": 2365,
+          "opacity": "0.932914",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0.141s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 241,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(0.99608, 0, 0, 0.99608, -78, -78)"
+        },
+        {
+          "t": 2936,
+          "opacity": "0.003192",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0.141s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 814,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.298981, 0, 0, 1.298981, -78, -78)"
+        },
+        {
+          "t": 3120,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0.141s",
+          "animations": [
+            {
+              "state": "finished",
+              "time": 881,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)"
+        }
+      ],
+      "events": [
+        {
+          "type": "animationstart",
+          "t": 2359,
+          "animation": "tbCineFinisher",
+          "pseudo": ""
+        },
+        {
+          "type": "animationstart",
+          "t": 2362,
+          "animation": "tbCineFinisherCleave",
+          "pseudo": "::before"
+        },
+        {
+          "type": "animationstart",
+          "t": 2362,
+          "animation": "tbCineFinisherGlyph",
+          "pseudo": "::after"
+        },
+        {
+          "type": "animationend",
+          "t": 3117,
+          "animation": "tbCineFinisher",
+          "pseudo": ""
+        },
+        {
+          "type": "animationend",
+          "t": 3117,
+          "animation": "tbCineFinisherCleave",
+          "pseudo": "::before"
+        },
+        {
+          "type": "animationend",
+          "t": 3117,
+          "animation": "tbCineFinisherGlyph",
+          "pseudo": "::after"
+        }
+      ],
+      "mutations": [
+        {
+          "type": "add",
+          "t": 2353,
+          "connected": true
+        },
+        {
+          "type": "remove",
+          "t": 3203,
+          "connected": false
+        }
+      ],
+      "stats": {
+        "classFx": 1,
+        "bossCinematic": 0,
+        "victoryReveal": 0,
+        "peak": 5,
+        "hit": 1,
+        "cast": 0,
+        "ghost": 1,
+        "card": 1,
+        "draw": 0,
+        "summon": 0,
+        "intro": 0,
+        "phase": 0,
+        "combo": 1,
+        "critical": 0,
+        "armorBreak": 0,
+        "evade": 0,
+        "execution": 1,
+        "fusion": 0,
+        "revive": 0,
+        "impact": 1,
+        "impactDuplicates": 0,
+        "blockImpact": 0,
+        "active": 0,
+        "canvas": 0,
+        "maxNodes": 5
+      },
+      "enemies": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          1,
+          62,
+          true
+        ],
+        [
+          2,
+          62,
+          true
+        ]
+      ],
+      "errors": []
+    },
+    "cinema-chromium-1-9021-execution-pass2-sequential.json": {
+      "seed": 9021,
+      "kind": "execution",
+      "rate": 1,
+      "reduced": false,
+      "seen": 1,
+      "stall": null,
+      "firstVisibleFrame": {
+        "t": 2847,
+        "opacity": "0.815553",
+        "anim": "tbCineFinisher",
+        "duration": "0.74s",
+        "delay": "0s",
+        "display": "block",
+        "visibility": "visible",
+        "rect": [
+          140.7508544921875,
+          138.9852294921875,
+          142.467041015625,
+          142.467041015625
+        ],
+        "transform": "matrix(0.931157, 0, 0, 0.931157, -76.5, -76.5)",
+        "animations": [
+          {
+            "state": "running",
+            "time": 50.010000000042965,
+            "frames": 4
+          }
+        ],
+        "dataset": {
+          "cineFinisherReceipt": "2",
+          "cineFinisher": "assassin.bleed",
+          "cineFinisherClass": "assassin",
+          "cineFinisherBranch": "bleed",
+          "cineFinisherShape": "blood-rend",
+          "cineFinisherMotion": "cleave",
+          "cineImpact": "1",
+          "cineImpactKind": "finisher",
+          "cineImpactAt": "8905.700000000012"
+        }
+      },
+      "frames": [
+        {
+          "t": 2615,
+          "opacity": "0",
+          "anim": "none",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [],
+          "transform": "matrix(1, 0, 0, 1, -76.5, -76.5)"
+        },
+        {
+          "t": 2713.7000000000116,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 0,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(0.48, 0, 0, 0.48, -76.5, -76.5)"
+        },
+        {
+          "t": 2807.0999999999767,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 0,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(0.48, 0, 0, 0.48, -76.5, -76.5)"
+        },
+        {
+          "t": 2847,
+          "opacity": "0.815553",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 50.010000000042965,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(0.931157, 0, 0, 0.931157, -76.5, -76.5)"
+        },
+        {
+          "t": 2918.4000000000233,
+          "opacity": "0.928802",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 99.91000000004391,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(0.993806, 0, 0, 0.993806, -76.5, -76.5)"
+        },
+        {
+          "t": 2945.7000000000116,
+          "opacity": "0.94",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 166.71000000004454,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1, 0, 0, 1, -76.5, -76.5)"
+        },
+        {
+          "t": 2977.5,
+          "opacity": "0.94",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 200.0100000000433,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1, 0, 0, 1, -76.5, -76.5)"
+        },
+        {
+          "t": 3043.5999999999767,
+          "opacity": "0.94",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 250.01000000004404,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1, 0, 0, 1, -76.5, -76.5)"
+        },
+        {
+          "t": 3095.0999999999767,
+          "opacity": "0.741103",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 316.7100000000431,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.06348, 0, 0, 1.06348, -76.5, -76.5)"
+        },
+        {
+          "t": 3137.4000000000233,
+          "opacity": "0.486291",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 350.01000000004365,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.1448, 0, 0, 1.1448, -76.5, -76.5)"
+        },
+        {
+          "t": 3150.7000000000116,
+          "opacity": "0.393168",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 366.7100000000438,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.17452, 0, 0, 1.17452, -76.5, -76.5)"
+        },
+        {
+          "t": 3179.2000000000116,
+          "opacity": "0.261174",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 399.91000000004465,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.21665, 0, 0, 1.21665, -76.5, -76.5)"
+        },
+        {
+          "t": 3213.0999999999767,
+          "opacity": "0.175724",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 433.31000000004315,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.24392, 0, 0, 1.24392, -76.5, -76.5)"
+        },
+        {
+          "t": 3282.9000000000233,
+          "opacity": "0.0795577",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 500.01000000004404,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.27461, 0, 0, 1.27461, -76.5, -76.5)"
+        },
+        {
+          "t": 3325.2999999999884,
+          "opacity": "0.0415935",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 550.010000000043,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.28673, 0, 0, 1.28673, -76.5, -76.5)"
+        },
+        {
+          "t": 3358.0999999999767,
+          "opacity": "0.0254467",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 583.3100000000435,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.29188, 0, 0, 1.29188, -76.5, -76.5)"
+        },
+        {
+          "t": 3395.2999999999884,
+          "opacity": "0.0142979",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 616.7100000000438,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.29544, 0, 0, 1.29544, -76.5, -76.5)"
+        },
+        {
+          "t": 3405.9000000000233,
+          "opacity": "0.0102329",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 633.3100000000443,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.29673, 0, 0, 1.29673, -76.5, -76.5)"
+        },
+        {
+          "t": 3440.7000000000116,
+          "opacity": "0.00444409",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 666.610000000043,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.29858, 0, 0, 1.29858, -76.5, -76.5)"
+        },
+        {
+          "t": 3482.0999999999767,
+          "opacity": "0.000401195",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 716.6100000000437,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.29987, 0, 0, 1.29987, -76.5, -76.5)"
+        },
+        {
+          "t": 3547.5999999999767,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "finished",
+              "time": 740,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.3, 0, 0, 1.3, -76.5, -76.5)"
+        },
+        {
+          "t": 3557.2000000000116,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "finished",
+              "time": 740,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.3, 0, 0, 1.3, -76.5, -76.5)"
+        },
+        {
+          "t": 3602.2000000000116,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "finished",
+              "time": 740,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.3, 0, 0, 1.3, -76.5, -76.5)"
+        },
+        {
+          "t": 3638.2000000000116,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "finished",
+              "time": 740,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.3, 0, 0, 1.3, -76.5, -76.5)"
+        },
+        {
+          "t": 3670.5999999999767,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "finished",
+              "time": 740,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.3, 0, 0, 1.3, -76.5, -76.5)"
+        }
+      ],
+      "events": [
+        {
+          "type": "animationstart",
+          "t": 2843.7000000000116,
+          "animation": "tbCineFinisher",
+          "pseudo": ""
+        },
+        {
+          "type": "animationstart",
+          "t": 2846.7000000000116,
+          "animation": "tbCineFinisherCleave",
+          "pseudo": "::before"
+        },
+        {
+          "type": "animationstart",
+          "t": 2846.7000000000116,
+          "animation": "tbCineFinisherGlyph",
+          "pseudo": "::after"
+        },
+        {
+          "type": "animationend",
+          "t": 3546.0999999999767,
+          "animation": "tbCineFinisher",
+          "pseudo": ""
+        },
+        {
+          "type": "animationend",
+          "t": 3546.0999999999767,
+          "animation": "tbCineFinisherCleave",
+          "pseudo": "::before"
+        },
+        {
+          "type": "animationend",
+          "t": 3546.0999999999767,
+          "animation": "tbCineFinisherGlyph",
+          "pseudo": "::after"
+        }
+      ],
+      "mutations": [
+        {
+          "type": "add",
+          "t": 2586.7000000000116,
+          "connected": true
+        },
+        {
+          "type": "remove",
+          "t": 3691.2000000000116,
+          "connected": false
+        }
+      ],
+      "stats": {
+        "classFx": 1,
+        "bossCinematic": 0,
+        "victoryReveal": 0,
+        "peak": 5,
+        "hit": 1,
+        "cast": 0,
+        "ghost": 1,
+        "card": 1,
+        "draw": 0,
+        "summon": 0,
+        "intro": 0,
+        "phase": 0,
+        "combo": 1,
+        "critical": 0,
+        "armorBreak": 0,
+        "evade": 0,
+        "execution": 1,
+        "fusion": 0,
+        "revive": 0,
+        "impact": 1,
+        "impactDuplicates": 0,
+        "blockImpact": 0,
+        "active": 0,
+        "canvas": 0,
+        "maxNodes": 5
+      },
+      "enemies": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          1,
+          62,
+          true
+        ],
+        [
+          2,
+          62,
+          true
+        ],
+        [
+          3,
+          62,
+          true
+        ]
+      ],
+      "errors": []
+    },
+    "cinema-chromium-4-1421-execution-pass2-immediate.json": {
+      "seed": 1421,
+      "kind": "execution",
+      "rate": 4,
+      "reduced": false,
+      "seen": 1,
+      "stall": null,
+      "firstVisibleFrame": null,
+      "frames": [
+        {
+          "t": 4533.29999999993,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 0,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(0.48, 0, 0, 0.48, -78, -78)"
+        },
+        {
+          "t": 4785.29999999993,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 0,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(0.48, 0, 0, 0.48, -78, -78)"
+        }
+      ],
+      "events": [],
+      "mutations": [
+        {
+          "type": "add",
+          "t": 4019.79999999993,
+          "connected": true
+        },
+        {
+          "type": "remove",
+          "t": 4812.599999999977,
+          "connected": false
+        }
+      ],
+      "stats": {
+        "classFx": 1,
+        "bossCinematic": 0,
+        "victoryReveal": 0,
+        "peak": 5,
+        "hit": 1,
+        "cast": 0,
+        "ghost": 1,
+        "card": 1,
+        "draw": 0,
+        "summon": 0,
+        "intro": 0,
+        "phase": 0,
+        "combo": 1,
+        "critical": 0,
+        "armorBreak": 0,
+        "evade": 0,
+        "execution": 1,
+        "fusion": 0,
+        "revive": 0,
+        "impact": 1,
+        "impactDuplicates": 0,
+        "blockImpact": 0,
+        "active": 0,
+        "canvas": 0,
+        "maxNodes": 5
+      },
+      "enemies": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          1,
+          62,
+          true
+        ],
+        [
+          2,
+          62,
+          true
+        ]
+      ],
+      "errors": []
+    },
+    "cinema-webkit-1-1421-execution-pass2-stall-after.json": {
+      "seed": 1421,
+      "kind": "execution",
+      "rate": 1,
+      "reduced": false,
+      "seen": 1,
+      "stall": {
+        "requested": 900,
+        "actual": 900
+      },
+      "firstVisibleFrame": {
+        "t": 2516,
+        "opacity": "0.106314",
+        "anim": "tbCineFinisher",
+        "duration": "0.74s",
+        "delay": "0.64s",
+        "display": "block",
+        "visibility": "visible",
+        "rect": [
+          146.90280151367188,
+          344.7934265136719,
+          197.50689697265625,
+          197.50692749023438
+        ],
+        "transform": "matrix(1.26607, 0, 0, 1.26607, -78, -78)",
+        "animations": [
+          {
+            "state": "running",
+            "time": 1116,
+            "frames": 4
+          }
+        ],
+        "dataset": {
+          "cineFinisherReceipt": "2",
+          "cineFinisher": "assassin.bleed",
+          "cineFinisherClass": "assassin",
+          "cineFinisherBranch": "bleed",
+          "cineFinisherShape": "blood-rend",
+          "cineFinisherMotion": "cleave",
+          "cineImpact": "1",
+          "cineImpactKind": "finisher",
+          "cineImpactAt": "5030"
+        }
+      },
+      "frames": [
+        {
+          "t": 2516,
+          "opacity": "0.106314",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0.64s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 1116,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.26607, 0, 0, 1.26607, -78, -78)"
+        },
+        {
+          "t": 2862,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0.64s",
+          "animations": [
+            {
+              "state": "finished",
+              "time": 1380,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)"
+        },
+        {
+          "t": 3020,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0.64s",
+          "animations": [
+            {
+              "state": "finished",
+              "time": 1380,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)"
+        },
+        {
+          "t": 3144,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0.64s",
+          "animations": [
+            {
+              "state": "finished",
+              "time": 1380,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)"
+        },
+        {
+          "t": 3258,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0.64s",
+          "animations": [
+            {
+              "state": "finished",
+              "time": 1380,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)"
+        },
+        {
+          "t": 3329,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0.64s",
+          "animations": [
+            {
+              "state": "finished",
+              "time": 1380,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)"
+        }
+      ],
+      "events": [
+        {
+          "type": "animationstart",
+          "t": 2510,
+          "animation": "tbCineFinisher",
+          "pseudo": ""
+        },
+        {
+          "type": "animationstart",
+          "t": 2513,
+          "animation": "tbCineFinisherCleave",
+          "pseudo": "::before"
+        },
+        {
+          "type": "animationstart",
+          "t": 2513,
+          "animation": "tbCineFinisherGlyph",
+          "pseudo": "::after"
+        },
+        {
+          "type": "animationend",
+          "t": 2514,
+          "animation": "tbCineFinisher",
+          "pseudo": ""
+        },
+        {
+          "type": "animationend",
+          "t": 2514,
+          "animation": "tbCineFinisherCleave",
+          "pseudo": "::before"
+        },
+        {
+          "type": "animationend",
+          "t": 2514,
+          "animation": "tbCineFinisherGlyph",
+          "pseudo": "::after"
+        }
+      ],
+      "mutations": [
+        {
+          "type": "add",
+          "t": 1604,
+          "connected": true
+        },
+        {
+          "type": "remove",
+          "t": 3355,
+          "connected": false
+        }
+      ],
+      "stats": {
+        "classFx": 1,
+        "bossCinematic": 0,
+        "victoryReveal": 0,
+        "peak": 5,
+        "hit": 1,
+        "cast": 0,
+        "ghost": 1,
+        "card": 1,
+        "draw": 0,
+        "summon": 0,
+        "intro": 0,
+        "phase": 0,
+        "combo": 1,
+        "critical": 0,
+        "armorBreak": 0,
+        "evade": 0,
+        "execution": 1,
+        "fusion": 0,
+        "revive": 0,
+        "impact": 1,
+        "impactDuplicates": 0,
+        "blockImpact": 0,
+        "active": 0,
+        "canvas": 0,
+        "maxNodes": 5
+      },
+      "enemies": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          1,
+          62,
+          true
+        ],
+        [
+          2,
+          62,
+          true
+        ]
+      ],
+      "errors": []
+    },
+    "cinema-webkit-1-1421-ordinary-pass2.json": {
+      "seed": 1421,
+      "kind": "ordinary",
+      "rate": 1,
+      "reduced": false,
+      "seen": 0,
+      "stall": null,
+      "firstVisibleFrame": null,
+      "frames": [],
+      "events": [],
+      "mutations": [],
+      "stats": {
+        "classFx": 1,
+        "bossCinematic": 0,
+        "victoryReveal": 0,
+        "peak": 5,
+        "hit": 1,
+        "cast": 0,
+        "ghost": 1,
+        "card": 1,
+        "draw": 0,
+        "summon": 0,
+        "intro": 0,
+        "phase": 0,
+        "combo": 0,
+        "critical": 0,
+        "armorBreak": 0,
+        "evade": 0,
+        "execution": 0,
+        "fusion": 0,
+        "revive": 0,
+        "impact": 1,
+        "impactDuplicates": 0,
+        "blockImpact": 0,
+        "active": 0,
+        "canvas": 0,
+        "maxNodes": 5
+      },
+      "enemies": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          1,
+          62,
+          true
+        ],
+        [
+          2,
+          62,
+          true
+        ]
+      ],
+      "errors": []
+    },
+    "cinema-chromium-4-1421-execution-pass2-finalcontrolled.json": {
+      "seed": 1421,
+      "kind": "execution",
+      "rate": 4,
+      "reduced": false,
+      "seen": 1,
+      "stall": null,
+      "firstVisibleFrame": {
+        "t": 3630,
+        "opacity": "0.94",
+        "anim": "tbCineFinisher",
+        "duration": "0.74s",
+        "delay": "0s",
+        "display": "block",
+        "visibility": "visible",
+        "rect": [
+          167.65625,
+          365.546875,
+          156,
+          156
+        ],
+        "transform": "matrix(1, 0, 0, 1, -78, -78)",
+        "animations": [
+          {
+            "state": "running",
+            "time": 166.6640000000905,
+            "frames": 4
+          }
+        ],
+        "dataset": {
+          "cineFinisherReceipt": "2",
+          "cineFinisher": "assassin.bleed",
+          "cineFinisherClass": "assassin",
+          "cineFinisherBranch": "bleed",
+          "cineFinisherShape": "blood-rend",
+          "cineFinisherMotion": "cleave",
+          "cineImpact": "1",
+          "cineImpactKind": "finisher",
+          "cineImpactAt": "4217.699999999953"
+        }
+      },
+      "frames": [
+        {
+          "t": 3208.6999999999534,
+          "opacity": "0",
+          "anim": "none",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [],
+          "transform": "matrix(1, 0, 0, 1, -78, -78)"
+        },
+        {
+          "t": 3451.6999999999534,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 0,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(0.48, 0, 0, 0.48, -78, -78)"
+        },
+        {
+          "t": 3630,
+          "opacity": "0.94",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 166.6640000000905,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1, 0, 0, 1, -78, -78)"
+        },
+        {
+          "t": 3761.3000000000466,
+          "opacity": "0.602658",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 333.26400000009124,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.10766, 0, 0, 1.10766, -78, -78)"
+        },
+        {
+          "t": 3779.5,
+          "opacity": "0.144543",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 449.96400000009106,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.25387, 0, 0, 1.25387, -78, -78)"
+        },
+        {
+          "t": 3826,
+          "opacity": "0.0796027",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 499.9640000000909,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.27459, 0, 0, 1.27459, -78, -78)"
+        },
+        {
+          "t": 3972.9000000000233,
+          "opacity": "0.0520902",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 533.3640000000912,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.28338, 0, 0, 1.28338, -78, -78)"
+        },
+        {
+          "t": 4013.8000000000466,
+          "opacity": "0.00255029",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 683.264000000091,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.29919, 0, 0, 1.29919, -78, -78)"
+        },
+        {
+          "t": 4041,
+          "opacity": "0.000402817",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 716.5640000000906,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.29987, 0, 0, 1.29987, -78, -78)"
+        },
+        {
+          "t": 4075.8000000000466,
+          "opacity": "3.20715e-05",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 733.2640000000907,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.29999, 0, 0, 1.29999, -78, -78)"
+        },
+        {
+          "t": 4099.300000000047,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "finished",
+              "time": 740,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)"
+        },
+        {
+          "t": 4118.099999999977,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "finished",
+              "time": 740,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)"
+        },
+        {
+          "t": 4137.699999999953,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "finished",
+              "time": 740,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)"
+        },
+        {
+          "t": 4159.099999999977,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "finished",
+              "time": 740,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)"
+        },
+        {
+          "t": 4178.199999999953,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "finished",
+              "time": 740,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)"
+        },
+        {
+          "t": 4201.599999999977,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "finished",
+              "time": 740,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)"
+        },
+        {
+          "t": 4311.800000000047,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "finished",
+              "time": 740,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)"
+        },
+        {
+          "t": 4320.800000000047,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "finished",
+              "time": 740,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)"
+        },
+        {
+          "t": 4353,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "finished",
+              "time": 740,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)"
+        },
+        {
+          "t": 4373.300000000047,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "finished",
+              "time": 740,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)"
+        },
+        {
+          "t": 4394.5,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "finished",
+              "time": 740,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)"
+        },
+        {
+          "t": 4412.599999999977,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "finished",
+              "time": 740,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)"
+        },
+        {
+          "t": 4434.599999999977,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "finished",
+              "time": 740,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)"
+        },
+        {
+          "t": 4453.300000000047,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "finished",
+              "time": 740,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)"
+        },
+        {
+          "t": 4475.400000000023,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "finished",
+              "time": 740,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)"
+        }
+      ],
+      "events": [
+        {
+          "type": "animationstart",
+          "t": 3618.4000000000233,
+          "animation": "tbCineFinisher",
+          "pseudo": ""
+        },
+        {
+          "type": "animationstart",
+          "t": 3628.3000000000466,
+          "animation": "tbCineFinisherCleave",
+          "pseudo": "::before"
+        },
+        {
+          "type": "animationstart",
+          "t": 3628.4000000000233,
+          "animation": "tbCineFinisherGlyph",
+          "pseudo": "::after"
+        },
+        {
+          "type": "animationend",
+          "t": 4084.0999999999767,
+          "animation": "tbCineFinisher",
+          "pseudo": ""
+        },
+        {
+          "type": "animationend",
+          "t": 4084.0999999999767,
+          "animation": "tbCineFinisherCleave",
+          "pseudo": "::before"
+        },
+        {
+          "type": "animationend",
+          "t": 4084.0999999999767,
+          "animation": "tbCineFinisherGlyph",
+          "pseudo": "::after"
+        }
+      ],
+      "mutations": [
+        {
+          "type": "add",
+          "t": 3087.1999999999534,
+          "connected": true
+        },
+        {
+          "type": "remove",
+          "t": 4485.5,
+          "connected": false
+        }
+      ],
+      "stats": {
+        "classFx": 1,
+        "bossCinematic": 0,
+        "victoryReveal": 0,
+        "peak": 5,
+        "hit": 1,
+        "cast": 0,
+        "ghost": 1,
+        "card": 1,
+        "draw": 0,
+        "summon": 0,
+        "intro": 0,
+        "phase": 0,
+        "combo": 1,
+        "critical": 0,
+        "armorBreak": 0,
+        "evade": 0,
+        "execution": 1,
+        "fusion": 0,
+        "revive": 0,
+        "impact": 1,
+        "impactDuplicates": 0,
+        "blockImpact": 0,
+        "active": 0,
+        "canvas": 0,
+        "maxNodes": 5
+      },
+      "enemies": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          1,
+          62,
+          true
+        ],
+        [
+          2,
+          62,
+          true
+        ]
+      ],
+      "errors": []
+    },
+    "cinema-chromium-1-9021-execution-pass2-immediate.json": {
+      "seed": 9021,
+      "kind": "execution",
+      "rate": 1,
+      "reduced": false,
+      "seen": 1,
+      "stall": null,
+      "firstVisibleFrame": {
+        "t": 2096.70000000007,
+        "opacity": "0.700564",
+        "anim": "tbCineFinisher",
+        "duration": "0.74s",
+        "delay": "0s",
+        "display": "block",
+        "visibility": "visible",
+        "rect": [
+          153.61709594726562,
+          160.85147094726562,
+          132.73452758789062,
+          132.73452758789062
+        ],
+        "transform": "matrix(0.867546, 0, 0, 0.867546, -76.5, -76.5)",
+        "animations": [
+          {
+            "state": "running",
+            "time": 33.34599999997412,
+            "frames": 4
+          }
+        ],
+        "dataset": {
+          "cineFinisherReceipt": "2",
+          "cineFinisher": "assassin.bleed",
+          "cineFinisherClass": "assassin",
+          "cineFinisherBranch": "bleed",
+          "cineFinisherShape": "blood-rend",
+          "cineFinisherMotion": "cleave",
+          "cineImpact": "1",
+          "cineImpactKind": "finisher",
+          "cineImpactAt": "4424.900000000023"
+        }
+      },
+      "frames": [
+        {
+          "t": 1985,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 0,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(0.48, 0, 0, 0.48, -76.5, -76.5)"
+        },
+        {
+          "t": 2068,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 0,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(0.48, 0, 0, 0.48, -76.5, -76.5)"
+        },
+        {
+          "t": 2096.70000000007,
+          "opacity": "0.700564",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 33.34599999997412,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(0.867546, 0, 0, 0.867546, -76.5, -76.5)"
+        },
+        {
+          "t": 2131.70000000007,
+          "opacity": "0.876571",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 66.64599999997378,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(0.964912, 0, 0, 0.964912, -76.5, -76.5)"
+        },
+        {
+          "t": 2154.100000000093,
+          "opacity": "0.91053",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 83.34599999997394,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(0.983698, 0, 0, 0.983698, -76.5, -76.5)"
+        },
+        {
+          "t": 2177.70000000007,
+          "opacity": "0.92883",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 99.94599999997345,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(0.993821, 0, 0, 0.993821, -76.5, -76.5)"
+        },
+        {
+          "t": 2201.20000000007,
+          "opacity": "0.94",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 133.34599999997377,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1, 0, 0, 1, -76.5, -76.5)"
+        },
+        {
+          "t": 2239.4000000000233,
+          "opacity": "0.94",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 149.94599999997416,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1, 0, 0, 1, -76.5, -76.5)"
+        },
+        {
+          "t": 2252.3000000000466,
+          "opacity": "0.94",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 183.34599999997357,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1, 0, 0, 1, -76.5, -76.5)"
+        },
+        {
+          "t": 2274.3000000000466,
+          "opacity": "0.94",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 199.945999999974,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1, 0, 0, 1, -76.5, -76.5)"
+        },
+        {
+          "t": 2307.5,
+          "opacity": "0.94",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 233.24599999997363,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1, 0, 0, 1, -76.5, -76.5)"
+        },
+        {
+          "t": 2317.3000000000466,
+          "opacity": "0.94",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 250.04599999997356,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1, 0, 0, 1, -76.5, -76.5)"
+        },
+        {
+          "t": 2340.3000000000466,
+          "opacity": "0.94",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 266.645999999974,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1, 0, 0, 1, -76.5, -76.5)"
+        },
+        {
+          "t": 2359.9000000000233,
+          "opacity": "0.94",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 283.34599999997414,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1, 0, 0, 1, -76.5, -76.5)"
+        },
+        {
+          "t": 2380.4000000000233,
+          "opacity": "0.74168",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 316.6459999999738,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.06329, 0, 0, 1.06329, -76.5, -76.5)"
+        },
+        {
+          "t": 2401.9000000000233,
+          "opacity": "0.602796",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 333.24599999997326,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.10762, 0, 0, 1.10762, -76.5, -76.5)"
+        },
+        {
+          "t": 2425.4000000000233,
+          "opacity": "0.486067",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 350.04599999997413,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.14487, 0, 0, 1.14487, -76.5, -76.5)"
+        },
+        {
+          "t": 2445.20000000007,
+          "opacity": "0.393485",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 366.6459999999736,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.17442, 0, 0, 1.17442, -76.5, -76.5)"
+        },
+        {
+          "t": 2450.100000000093,
+          "opacity": "0.319932",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 383.245999999974,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.19789, 0, 0, 1.19789, -76.5, -76.5)"
+        },
+        {
+          "t": 2465.600000000093,
+          "opacity": "0.260747",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 400.0459999999739,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.21678, 0, 0, 1.21678, -76.5, -76.5)"
+        },
+        {
+          "t": 2531,
+          "opacity": "0.144404",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 450.04599999997373,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.25391, 0, 0, 1.25391, -76.5, -76.5)"
+        },
+        {
+          "t": 2552.9000000000233,
+          "opacity": "0.118785",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 466.64599999997415,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.26209, 0, 0, 1.26209, -76.5, -76.5)"
+        },
+        {
+          "t": 2571.9000000000233,
+          "opacity": "0.0973799",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 483.3459999999734,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.26892, 0, 0, 1.26892, -76.5, -76.5)"
+        },
+        {
+          "t": 2580,
+          "opacity": "0.0646546",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 516.6459999999739,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.27937, 0, 0, 1.27937, -76.5, -76.5)"
+        },
+        {
+          "t": 2600.70000000007,
+          "opacity": "0.0521026",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 533.3459999999741,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.28337, 0, 0, 1.28337, -76.5, -76.5)"
+        },
+        {
+          "t": 2619.8000000000466,
+          "opacity": "0.0416304",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 549.9459999999737,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.28671, 0, 0, 1.28671, -76.5, -76.5)"
+        },
+        {
+          "t": 2639.100000000093,
+          "opacity": "0.0328014",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 566.6459999999738,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.28953, 0, 0, 1.28953, -76.5, -76.5)"
+        },
+        {
+          "t": 2659.600000000093,
+          "opacity": "0.0254322",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 583.345999999974,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.29188, 0, 0, 1.29188, -76.5, -76.5)"
+        },
+        {
+          "t": 2679.8000000000466,
+          "opacity": "0.0143153",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 616.6459999999736,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.29543, 0, 0, 1.29543, -76.5, -76.5)"
+        },
+        {
+          "t": 2701.8000000000466,
+          "opacity": "0.010225",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 633.3459999999737,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.29674, 0, 0, 1.29674, -76.5, -76.5)"
+        },
+        {
+          "t": 2729.100000000093,
+          "opacity": "0.00696191",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 650.0459999999739,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.29778, 0, 0, 1.29778, -76.5, -76.5)"
+        },
+        {
+          "t": 2765.3000000000466,
+          "opacity": "0.00255202",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 683.2459999999738,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.29919, 0, 0, 1.29919, -76.5, -76.5)"
+        },
+        {
+          "t": 2775.100000000093,
+          "opacity": "0.00122205",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 699.945999999974,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.29961, 0, 0, 1.29961, -76.5, -76.5)"
+        },
+        {
+          "t": 2796.5,
+          "opacity": "3.22444e-05",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "running",
+              "time": 733.2459999999736,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.29999, 0, 0, 1.29999, -76.5, -76.5)"
+        },
+        {
+          "t": 2819.4000000000233,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "finished",
+              "time": 740,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.3, 0, 0, 1.3, -76.5, -76.5)"
+        },
+        {
+          "t": 2839.8000000000466,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "finished",
+              "time": 740,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.3, 0, 0, 1.3, -76.5, -76.5)"
+        },
+        {
+          "t": 2869.70000000007,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "finished",
+              "time": 740,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.3, 0, 0, 1.3, -76.5, -76.5)"
+        },
+        {
+          "t": 2878.9000000000233,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "finished",
+              "time": 740,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.3, 0, 0, 1.3, -76.5, -76.5)"
+        },
+        {
+          "t": 2898,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "finished",
+              "time": 740,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.3, 0, 0, 1.3, -76.5, -76.5)"
+        },
+        {
+          "t": 2919.70000000007,
+          "opacity": "0",
+          "anim": "tbCineFinisher",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [
+            {
+              "state": "finished",
+              "time": 740,
+              "frames": 4
+            }
+          ],
+          "transform": "matrix(1.3, 0, 0, 1.3, -76.5, -76.5)"
+        }
+      ],
+      "events": [
+        {
+          "type": "animationstart",
+          "t": 2092.9000000000233,
+          "animation": "tbCineFinisher",
+          "pseudo": ""
+        },
+        {
+          "type": "animationstart",
+          "t": 2096.3000000000466,
+          "animation": "tbCineFinisherCleave",
+          "pseudo": "::before"
+        },
+        {
+          "type": "animationstart",
+          "t": 2096.4000000000233,
+          "animation": "tbCineFinisherGlyph",
+          "pseudo": "::after"
+        },
+        {
+          "type": "animationend",
+          "t": 2817,
+          "animation": "tbCineFinisher",
+          "pseudo": ""
+        },
+        {
+          "type": "animationend",
+          "t": 2817,
+          "animation": "tbCineFinisherCleave",
+          "pseudo": "::before"
+        },
+        {
+          "type": "animationend",
+          "t": 2817,
+          "animation": "tbCineFinisherGlyph",
+          "pseudo": "::after"
+        }
+      ],
+      "mutations": [
+        {
+          "type": "add",
+          "t": 1961.2000000000698,
+          "connected": true
+        },
+        {
+          "type": "remove",
+          "t": 2937.3000000000466,
+          "connected": false
+        }
+      ],
+      "stats": {
+        "classFx": 1,
+        "bossCinematic": 0,
+        "victoryReveal": 0,
+        "peak": 5,
+        "hit": 1,
+        "cast": 0,
+        "ghost": 1,
+        "card": 1,
+        "draw": 0,
+        "summon": 0,
+        "intro": 0,
+        "phase": 0,
+        "combo": 1,
+        "critical": 0,
+        "armorBreak": 0,
+        "evade": 0,
+        "execution": 1,
+        "fusion": 0,
+        "revive": 0,
+        "impact": 1,
+        "impactDuplicates": 0,
+        "blockImpact": 0,
+        "active": 0,
+        "canvas": 0,
+        "maxNodes": 5
+      },
+      "enemies": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          1,
+          62,
+          true
+        ],
+        [
+          2,
+          62,
+          true
+        ],
+        [
+          3,
+          62,
+          true
+        ]
+      ],
+      "errors": []
+    },
+    "cinema-chromium-4-1421-execution-pass2.json": {
+      "seed": 1421,
+      "kind": "execution",
+      "rate": 4,
+      "reduced": false,
+      "seen": 1,
+      "stall": null,
+      "firstVisibleFrame": null,
+      "frames": [
+        {
+          "t": 8711,
+          "opacity": "0",
+          "anim": "none",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [],
+          "transform": "matrix(1, 0, 0, 1, -78, -78)"
+        }
+      ],
+      "events": [],
+      "mutations": [
+        {
+          "type": "add",
+          "t": 8482.799999999988,
+          "connected": true
+        },
+        {
+          "type": "remove",
+          "t": 8723.400000000023,
+          "connected": false
+        }
+      ],
+      "stats": {
+        "classFx": 1,
+        "bossCinematic": 0,
+        "victoryReveal": 0,
+        "peak": 5,
+        "hit": 1,
+        "cast": 0,
+        "ghost": 1,
+        "card": 1,
+        "draw": 0,
+        "summon": 0,
+        "intro": 0,
+        "phase": 0,
+        "combo": 1,
+        "critical": 0,
+        "armorBreak": 0,
+        "evade": 0,
+        "execution": 1,
+        "fusion": 0,
+        "revive": 0,
+        "impact": 1,
+        "impactDuplicates": 0,
+        "blockImpact": 0,
+        "active": 0,
+        "canvas": 0,
+        "maxNodes": 5
+      },
+      "enemies": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          1,
+          62,
+          true
+        ],
+        [
+          2,
+          62,
+          true
+        ]
+      ],
+      "errors": []
+    },
+    "cinema-webkit-1-1421-execution-pass2-immediate-reduced.json": {
+      "seed": 1421,
+      "kind": "execution",
+      "rate": 1,
+      "reduced": true,
+      "seen": 0,
+      "stall": null,
+      "firstVisibleFrame": null,
+      "frames": [],
+      "events": [],
+      "mutations": [],
+      "stats": {
+        "classFx": 0,
+        "bossCinematic": 0,
+        "victoryReveal": 0,
+        "peak": 2,
+        "hit": 1,
+        "cast": 0,
+        "ghost": 0,
+        "card": 0,
+        "draw": 0,
+        "summon": 0,
+        "intro": 0,
+        "phase": 0,
+        "combo": 1,
+        "critical": 0,
+        "armorBreak": 0,
+        "evade": 0,
+        "execution": 1,
+        "fusion": 0,
+        "revive": 0,
+        "impact": 1,
+        "impactDuplicates": 0,
+        "blockImpact": 0,
+        "active": 0,
+        "canvas": 0,
+        "maxNodes": 5
+      },
+      "enemies": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          1,
+          84,
+          true
+        ],
+        [
+          2,
+          62,
+          true
+        ],
+        [
+          3,
+          62,
+          true
+        ],
+        [
+          4,
+          62,
+          true
+        ]
+      ],
+      "errors": []
+    },
+    "cinema-webkit-1-1421-execution-pass2-sequential.json": {
+      "seed": 1421,
+      "kind": "execution",
+      "rate": 1,
+      "reduced": false,
+      "seen": 1,
+      "stall": null,
+      "firstVisibleFrame": null,
+      "frames": [
+        {
+          "t": 9047,
+          "opacity": "0",
+          "anim": "none",
+          "duration": "0.74s",
+          "delay": "0s",
+          "animations": [],
+          "transform": "matrix(1, 0, 0, 1, -78, -78)"
+        }
+      ],
+      "events": [],
+      "mutations": [
+        {
+          "type": "add",
+          "t": 9018,
+          "connected": true
+        },
+        {
+          "type": "remove",
+          "t": 9890,
+          "connected": false
+        }
+      ],
+      "stats": {
+        "classFx": 1,
+        "bossCinematic": 0,
+        "victoryReveal": 0,
+        "peak": 5,
+        "hit": 1,
+        "cast": 0,
+        "ghost": 1,
+        "card": 1,
+        "draw": 0,
+        "summon": 0,
+        "intro": 0,
+        "phase": 0,
+        "combo": 1,
+        "critical": 0,
+        "armorBreak": 0,
+        "evade": 0,
+        "execution": 1,
+        "fusion": 0,
+        "revive": 0,
+        "impact": 1,
+        "impactDuplicates": 0,
+        "blockImpact": 0,
+        "active": 0,
+        "canvas": 0,
+        "maxNodes": 5
+      },
+      "enemies": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          1,
+          62,
+          true
+        ],
+        [
+          2,
+          62,
+          true
+        ]
+      ],
+      "errors": []
+    }
+  }
+}
