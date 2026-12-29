@@ -73,3 +73,22 @@ html body>.tb-quick-deck-overlay>.tb-quick-deck-modal :is([data-quick-deck-confi
     font:600 12px/1.18 system-ui,sans-serif!important;overflow-wrap:normal;hyphens:auto;
   }
 }
+/* The oath choices are long conditions, not abbreviated badges. The Living
+   Tower information subpage already scrolls; use its full width on phones. */
+@media(max-width:600px){
+ html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference .tb-lt-reference-subpage .tb-lt-oath-options {
+   grid-template-columns:1fr!important;gap:6px!important;
+ }
+ html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference .tb-lt-reference-subpage .tb-lt-oath-options>button {
+   grid-template-columns:minmax(0,1fr) minmax(0,1.55fr)!important;
+   align-items:center;
+   gap:10px!important;
+   min-height:54px!important;padding:8px 9px!important;
+ }
+ html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference .tb-lt-reference-subpage .tb-lt-oath-options>button>b {
+   font:700 13px/1.23 Georgia,serif!important;overflow-wrap:break-word;
+ }
+ html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference .tb-lt-reference-subpage .tb-lt-oath-options>button>small {
+   font:400 12px/1.25 system-ui,sans-serif!important;color:#e3d3bd!important;overflow-wrap:break-word;
+ }
+}
