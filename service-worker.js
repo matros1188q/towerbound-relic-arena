@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1909';
+const CACHE = 'towerbound-v1910';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -365,12 +365,12 @@ const SHELL = [
   './lira-companion.css?v=26',
   './sheet-assets-v4.css?v=6',
   './animations-v1.css?v=13',
-  './animations-v1.js?v=1689',
+  './animations-v1.js?v=1910',
   './lira-name.js?v=1857',
   './wayfinder.css?v=1797',
   './alert-badges.js?v=1839',
   './lira-live-portrait.js?v=1907',
-  './lira-companion.js?v=1909',
+  './lira-companion.js?v=1910',
   './assets/companions/lira/lira-main.svg',
   './assets/companions/lira/lira-smirk.svg',
   './assets/companions/lira/lira-laugh.svg',
@@ -416,11 +416,12 @@ const SHELL = [
   './towerbound-engine.js?v=1647',
   './aaa-onboarding.js?v=1772',
   './locale-core.js?v=1707',
-  './locale-flow.js?v=1826',
+  './locale-cycle2-shop-account.js?v=1910',
+  './locale-flow.js?v=1910',
   './locale-canon.js?v=1768',
   './locale-flow.css?v=1707',
   './aaa-card-locale-en.js?v=1766',
-  './locale-social.js?v=1790',
+  './locale-social.js?v=1910',
   './aaa-menu-standard.js?v=1707',
   './aaa-menu-standard.css?v=1707',
 
@@ -827,6 +828,12 @@ const SHELL = [
   './visual-audit-cycle1-shop-account.css?v=1909',
   './visual-cycle1-community.css?v=1909',
   './visual-audit-cycle1-map-world.css?v=1909',
+  './visual-audit-cycle2-character.css?v=1910',
+  './visual-audit-cycle2-combat.css?v=1910',
+  './visual-cycle2-community.css?v=1910',
+  './visual-audit-cycle2-lira.css?v=1910',
+  './visual-audit-cycle2-map-world.css?v=1910',
+  './visual-audit-cycle2-shop-account.css?v=1910',
   './aaa-beta.js?v=1704',
   './aaa-quality.js?v=1704',
   './aaa-quality.css?v=1704',

@@ -1,0 +1,17 @@
+/* Cycle 2: honor the existing large-text preference in the two social views
+   whose detailed reading text previously stayed at 11–12px. Standard mode
+   and ornamental headings remain completely unchanged. */
+@layer citadel {
+html body.tb-aaa-large-text #socPanel#socPanel#socPanel .soc-window[data-soc-tab="pass"] .tb-pass-quest-copy>small {
+  font:500 15px/1.4 system-ui,sans-serif!important;overflow-wrap:anywhere!important;
+}
+html body.tb-aaa-large-text #socPanel#socPanel#socPanel .soc-window[data-soc-tab="pass"] .tb-pass-quest-copy>span {
+  font:600 14px/1.25 system-ui,sans-serif!important;
+}
+html body.tb-aaa-large-text #socPanel#socPanel#socPanel .soc-window[data-soc-tab="pass"] .tb-pass-quest-copy>b {
+  font-size:17px!important;line-height:1.25!important;overflow-wrap:anywhere!important;
+}
+html body.tb-aaa-large-text #socPanel#socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-footnote {
+  font:400 14px/1.45 system-ui,sans-serif!important;overflow-wrap:anywhere!important;
+}
+}

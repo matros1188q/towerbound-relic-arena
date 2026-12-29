@@ -1,0 +1,31 @@
+/* Desktop arena: the 115px legacy top track truncates the actual 50px
+   target receipt and 44px disclosure. Give its existing three rows room.
+   Touch/mobile sizes and the objective's taller existing track stay exact. */
+@media (min-width:900px) and (hover:hover) and (pointer:fine) {
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap.tb-reference-combat:not(.tb-world-has-objective){
+  --rear-top:131px;
+ }
+}
+/* Compact resource receipt: use the same value, label, explanation and meter
+   in a bounded slot. Nothing is hidden or replaced; longer class hints wrap
+   on whole words instead of forcing the resource outside the fixed HUD. */
+@media(max-width:899px){
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .new-battle-bottom>.new-hero-side:has(>.new-hero-resource-text.tb-aaa-resource){
+  grid-template-columns:minmax(0,1fr) 44px clamp(92px,24vw,108px) 54px!important;
+ }
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .new-hero-side>.new-hero-resource-text.tb-aaa-resource{
+ box-sizing:border-box!important;height:100%!important;max-height:100%!important;min-height:0!important;padding:2px!important;margin:0!important;align-self:stretch!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .new-hero-side>.new-hero-resource-text.tb-aaa-resource .tb-aaa-resource-copy{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:2px!important;align-items:center!important;justify-items:center!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .new-hero-side>.new-hero-resource-text.tb-aaa-resource .tb-aaa-resource-copy>span:first-child{
+ display:flex!important;flex-direction:row!important;justify-content:center!important;align-items:center!important;gap:3px!important;max-width:100%!important;white-space:nowrap!important;font-size:10px!important;line-height:11px!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .new-hero-side>.new-hero-resource-text.tb-aaa-resource .tb-aaa-resource-copy>span:first-child>*{
+ font-size:10px!important;line-height:11px!important;white-space:nowrap!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .new-hero-side>.new-hero-resource-text.tb-aaa-resource .tb-aaa-resource-copy>small{
+ font:600 9px/1.05 system-ui,sans-serif!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;text-align:center!important;max-width:100%!important;
+}
+}
