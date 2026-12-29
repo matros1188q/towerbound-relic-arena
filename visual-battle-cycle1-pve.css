@@ -14,3 +14,39 @@
   flex:0 0 118px!important;aspect-ratio:auto!important;
  }
 }
+/* The portrait stack leaves virtually no battlefield at short touch-landscape
+   heights. Keep the existing top controls and split the remaining real space
+   into battlefield and combat console; no DOM/handler changes. */
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap.tb-reference-combat{
+  grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)!important;
+  grid-template-rows:var(--rear-top) minmax(0,1fr)!important;
+  grid-template-areas:"top top" "scene console"!important;
+ }
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat>.new-battle-top{
+  grid-area:top!important;min-width:0!important;
+ }
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat>.new-battle-middle{
+  grid-area:scene!important;min-width:0!important;min-height:0!important;width:100%!important;height:100%!important;
+ }
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat>.new-battle-bottom{
+  grid-area:console!important;min-width:0!important;min-height:0!important;width:100%!important;height:100%!important;
+ }
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .tb-perspective-footer #endturn{
+  font-size:clamp(12px,1.7vw,15px)!important;line-height:1.15!important;white-space:normal!important;overflow-wrap:normal!important;padding:2px!important;
+ }
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat>.new-battle-bottom>.new-hero-side:has(>.new-hero-resource-text.tb-aaa-resource){
+  grid-template-columns:minmax(0,1fr) 34px 92px 50px!important;gap:4px!important;
+ }
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .new-hero-side .new-hero-hp-text{
+  font-size:11px!important;
+ }
+}
+@layer mobileReview {
+ @media (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+  html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .tb-perspective-footer #endturn,
+  html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .tb-perspective-footer #endturn span{
+   min-width:0!important;white-space:normal!important;overflow-wrap:normal!important;text-align:center!important;font:700 clamp(12px,1.7vw,14px)/1.15 system-ui!important;
+  }
+ }
+}
