@@ -1,0 +1,30 @@
+[
+  {
+    "old": "function meeting(a,b,items,turn){\n const options=",
+    "new": "function meeting(a,b,items,turn,room=0){\n const contextual=globalThis.TBHearthDialogue?.pair(a,b,{room,items,turn,day:Math.floor(Date.now()/86400000)});\n if(contextual)return contextual;\n const options="
+  },
+  {
+    "old": "meeting(heroes[speaker],heroes[(speaker+1)%heroes.length],local,turn++)",
+    "new": "meeting(heroes[speaker],heroes[(speaker+1)%heroes.length],local,turn++,room)"
+  },
+  {
+    "old": "meeting(heroes[first],second,local,turn++)",
+    "new": "meeting(heroes[first],second,local,turn++,room)"
+  },
+  {
+    "old": "let wing='',petIndex=0,reply='',mood=0,editing=false,slot=0;",
+    "new": "let wing='',petIndex=0,reply='',mood=0,editing=false,slot=0,petTalk=0;"
+  },
+  {
+    "old": "if(action==='touch'||action==='toy')reply=f.name+' '+petLines[f.id][action==='toy'?1:0]+'.';",
+    "new": "if(action==='touch'||action==='toy')reply=globalThis.TBHearthDialogue?.pet(f,{action,turn:petTalk++,day})||f.name+' '+petLines[f.id][action==='toy'?1:0]+'.';"
+  },
+  {
+    "old": "message=f.name+' '+(petLines[f.id]||['радуется','играет'])[key==='pat'?0:1]+'.';",
+    "new": "message=globalThis.TBHearthDialogue?.pet(f,{action:key==='pat'?'touch':'toy',turn:petTalk++,day:Math.floor(Date.now()/86400000)})||f.name+' '+(petLines[f.id]||['радуется','играет'])[key==='pat'?0:1]+'.';"
+  },
+  {
+    "old": "else if(key==='say'){const h=s.characters[person];message=[voices[h.classId]||'«Как хорошо вернуться.»','«Помню наш лучший этаж — '+(h.progress?.highestEver||0)+'. Дойдём ещё выше?»','«За дверью Башня, а здесь можно выдохнуть.»','«Давай соберём всех у камина.»'][talk++%4]}",
+    "new": "else if(key==='say'){const h=s.characters[person];if(!h||!heroes.includes(h))return;const sequence=talk++,sky=skyState(s);message=globalThis.TBHearthDialogue?.solo(h,{room,items:local,turn:sequence,day:Math.floor(Date.now()/86400000),phase:sky.phase,effect:sky.effect,activity:active(person)?people[person]?.task:-1})||[voices[h.classId]||'«Как хорошо вернуться.»','«Помню наш лучший этаж — '+(h.progress?.highestEver||0)+'. Дойдём ещё выше?»','«За дверью Башня, а здесь можно выдохнуть.»','«Давай соберём всех у камина.»'][sequence%4]}"
+  }
+]
