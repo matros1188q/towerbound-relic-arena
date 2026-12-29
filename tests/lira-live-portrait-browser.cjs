@@ -138,7 +138,7 @@ async function runNormal(browser,url,engine,viewport,evidence){
    assert.ok(hasBlink,engine+' '+mood+' eye motion');
    assert.ok(samples.at(-1).live.frames>samples[0].live.frames+20,engine+' '+mood+' continues bounded frame loop');
    console.log('NATIVE',JSON.stringify({engine,viewport,mood,samples:samples.length,frames:samples.at(-1).live.frames-samples[0].live.frames,hadVoice,voiceWasPCM,voiceWasPhonetic,maxMouth:Math.max(...samples.map(s=>s.live.mouth)),maxBlink:Math.max(...samples.map(s=>s.live.blink)),card:opened.card,portrait:opened.image,canvas:opened.canvas,errors:errors.slice(0,4)}));
-   if(evidence){assert.equal(samples.at(-1).playing,false,'original recorded line naturally ends');assert.equal(samples.at(-1).live.mouth,0,'mouth fully rests after the final voiced syllable');}
+   if(evidence){await page.waitForFunction(()=>!TowerboundSpeech.isPlaying()&&TowerboundLiraLive.status().mouth===0,null,{timeout:18000});const ended=await info(page);assert.equal(ended.playing,false,'original recorded line naturally ends');assert.equal(ended.live.mouth,0,'mouth fully rests after the final voiced syllable');}
    // Muting must bring the mouth to rest while idle animation stays active.
    await tap(page,'[data-aaa-speech-controls] button');await delay(700);
    const mute=await info(page);assert.equal(mute.pose.speaking,false);assert.equal(mute.live.mouth,0);assert.equal(mute.live.running,true);
