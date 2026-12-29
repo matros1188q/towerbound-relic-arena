@@ -30,6 +30,19 @@
   const lag=.5-.5*Math.cos(phase-.39);
   return {breath,sway:(lag-breath)*1.15+.19*lag};
  }
+ // Secondary garment motion obeys a damped spring coupled to the rib cage.
+ // Semi-implicit substeps are capped to keep the response stable on slow phones.
+ function stepSpring(state,target,seconds){
+  let remaining=clamp(seconds,0,.1);
+  const omega=5.6,damping=.86;
+  while(remaining>0){
+   const dt=Math.min(remaining,1/120);remaining-=dt;
+   state.v+=(omega*omega*(target-state.x)-2*damping*omega*state.v)*dt;
+   state.x+=state.v*dt;
+  }
+  state.x=clamp(state.x,-.04,1.04);
+  return state.x;
+ }
  function blinkAmount(ms){
   if(ms<0||ms>=210)return 0;
   if(ms<88){const t=ms/88;return t*t*(3-2*t);}
@@ -232,6 +245,8 @@
   if(ms>=r.nextPaint){
    r.nextPaint=Math.max(ms-42,r.nextPaint+1000/24);
    const motion=idleMotion(ms-r.started);
+   const lag=stepSpring(r.fabric,motion.breath,Math.min(100,Math.max(0,dt))/1000);
+   motion.sway=(lag-motion.breath)*1.15+.19*lag;
    if(ms>=r.nextBlink){
     r.blinkElapsed=0;r.blinks++;r.nextBlink=ms+2400+Math.random()*3200;
    }else if(r.blinkElapsed<210){
@@ -263,7 +278,7 @@
   if(!build(r))return;
   saveStyle(r);layout(r);
   if(!r.raf){
-   r.started=null;r.last=0;r.nextPaint=0;r.nextBlink=0;r.blinkElapsed=210;r.blink=0;r.mouth=0;r.speaking=false;r.spread=0;
+   r.started=null;r.fabric={x:0,v:0};r.last=0;r.nextPaint=0;r.nextBlink=0;r.blinkElapsed=210;r.blink=0;r.mouth=0;r.speaking=false;r.spread=0;
    // Repaint at neutral on each reactivation, so no frozen mid-blink frame.
    for(const p of r.rig.patches)paint(r,p,{breath:0,sway:0,blink:0,mouth:0,spread:0,speaking:false});
    r.canvas.hidden=false;r.canvas.style.visibility='visible';
@@ -298,5 +313,5 @@
   sync(r);return true;
  }
  function status(){const r=current;return {mounted:!!r,running:!!r?.raf,mood:r?.mood||null,frames:r?.frames||0,blinks:r?.blinks||0,blink:r?.blink||0,mouth:r?.mouth||0,speaking:!!r?.speaking,viseme:r?.viseme||null,breath:r?.breath||0};}
- return Object.freeze({PROFILES,moodFromSource,idleMotion,blinkAmount,makeRig,renderPatch,mount,unmount,status});
+ return Object.freeze({PROFILES,moodFromSource,idleMotion,stepSpring,blinkAmount,makeRig,renderPatch,mount,unmount,status});
 });
