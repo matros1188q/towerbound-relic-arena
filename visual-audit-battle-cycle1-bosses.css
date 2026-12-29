@@ -1,0 +1,27 @@
+/* World Siege is a server-authoritative single-strike dialog, not the card
+   arena. Reduce empty space and finish its existing HP/status/close affordances
+   without changing the hourly cooldown, reward or any action semantics. */
+html body dialog.tb-siege.tb-events[open] {
+  gap:6px!important;
+  padding:12px!important;
+  max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;
+  scroll-padding-block:10px 12px!important;
+}
+html body dialog.tb-siege.tb-events[open] > p {margin:0!important;line-height:1.35!important;}
+html body dialog.tb-siege.tb-events[open] > img {height:clamp(112px,20dvh,200px)!important;}
+html body dialog.tb-siege.tb-events[open] > progress {
+  appearance:none;-webkit-appearance:none;
+  height:12px;border:1px solid #93683e;border-radius:6px;background:#1a1016;overflow:hidden;
+}
+html body dialog.tb-siege.tb-events[open] > progress::-webkit-progress-bar {background:#1a1016;}
+html body dialog.tb-siege.tb-events[open] > progress::-webkit-progress-value {background:linear-gradient(180deg,#f07158,#932726);}
+html body dialog.tb-siege.tb-events[open] > progress::-moz-progress-bar {background:linear-gradient(180deg,#f07158,#932726);}
+html body dialog.tb-siege.tb-events[open] > details > summary {padding:7px 0!important;}
+html body dialog.tb-siege.tb-events[open] button {min-height:44px!important;margin:0!important;}
+html body dialog.tb-siege.tb-events[open] > button[data-x] {
+  background:linear-gradient(#553b28,#251a17)!important;color:#ffe9ba!important;border-color:#c49b58!important;
+}
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse) {
+  html body dialog.tb-siege.tb-events[open] {width:min(92vw,580px)!important;}
+  html body dialog.tb-siege.tb-events[open] > img {height:100px!important;}
+}
