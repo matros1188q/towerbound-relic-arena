@@ -9,7 +9,7 @@
   const positionsById=new Map();
   function commit(rank,items,people,remember=false){
  
-@@ -341,6 +341,100 @@
+@@ -341,6 +341,111 @@
    draw();
    const afterRank=ok?model(s).rank:before.rank;if(ok&&afterRank>before.rank)globalThis.TBHearthMotion?.celebrate(node,before.rank,afterRank);
   }
@@ -44,17 +44,20 @@
 +    }).join(''))+(preview?'<small>Сначала завершите текущую расстановку предмета.</small>':'')+'</details>';
 + }
 + function layoutRoomArt(rank,r){
-+  // When the new art runtime owns room geometry, don't render an obsolete
-+  // miniature. The exact room counts and item list remain available.
-+  if(globalThis.TBHearthRoomArt||globalThis.TBHearthRankArt||globalThis.TBHearthArt)return '';
-+  return r?'background-image:url(hearth-wings.webp);background-size:200% 200%;background-position:'+((r-1)%2*100)+'% '+(r>2?100:0)+'%':
-+   'background-image:url(rooms.webp);background-size:200% 300%;background-position:'+(rank%2*100)+'% '+(Math.floor(rank/2)*50)+'%';
++  // The actual room art owns the precise natural aspect and coordinate map.
++  // Never substitute the legacy atlas when the new room isn't decoded yet.
++  const runtime=globalThis.TBHearthRoomArt;
++  if(runtime){const entry=runtime.ready?.(rank,r);return entry?{style:runtime.stageStyle(entry),entry,runtime}:null;}
++  if(globalThis.TBHearthRankArt||globalThis.TBHearthArt)return null;
++  return {style:r?'background-image:url(hearth-wings.webp);background-size:200% 200%;background-position:'+((r-1)%2*100)+'% '+(r>2?100:0)+'%':
++   'background-image:url(rooms.webp);background-size:200% 300%;background-position:'+(rank%2*100)+'% '+(Math.floor(rank/2)*50)+'%',entry:null,runtime:null};
 + }
 + function layoutPreviewRoom(result,r){
 +  const art=layoutRoomArt(result.proposed.rank,r),placed=result.items.filter(a=>a[1]===r);
-+  const miniature=art?'<div class="hh-layout-mini" style="'+art+'" role="img" aria-label="'+esc(rooms[r]+' · схема сохранённой расстановки')+'">'+placed.map(([id,,x,y,mirror])=>{
++  const miniature=art?'<div class="hh-layout-mini" style="'+art.style+'" role="img" aria-label="'+esc(rooms[r]+' · схема сохранённой расстановки')+'">'+placed.map(([id,,x,y,mirror])=>{
 +   const type=id%20,flat=id<100&&type===11,scale=id>=100?17:[18,26,23,23,16,24,17,13,16,17,15,28,12,12,21,15,14,18,21,16][type];
-+   return '<span class="hh-layout-mini-item '+(flat?'is-flat ':'')+(mirror?'is-mirror':'')+'" style="left:'+x+'%;top:'+y+'%;width:'+scale+'%;z-index:'+(flat?1:y+2)+'">'+icon(id)+'</span>';
++   const [px,py]=art.runtime?.display(art.entry,x,y)||[x,y];
++   return '<span data-hh-layout-item="'+id+'" class="hh-layout-mini-item '+(flat?'is-flat ':'')+(mirror?'is-mirror':'')+'" style="left:'+px+'%;top:'+py+'%;width:'+scale+'%;z-index:'+(flat?1:Math.round(py)+2)+'">'+icon(id)+'</span>';
 +  }).join('')+'</div>':'';
 +  return miniature+'<p class="hh-layout-items">'+(placed.length?placed.map(a=>esc(title(a[0]))).join(' · '):'Комната пуста')+'</p>';
 + }
@@ -74,7 +77,7 @@
 +     if(!valid(previewRoom,result.proposed.rooms.length))previewRoom=0;
 +     interior='<h3>'+esc(result.name)+'</h3><div class="hh-layout-delta"><span>Уют<b>'+result.current.score+' → '+result.proposed.score+'</b></span><span>Мебель<b>'+result.current.count+' → '+result.proposed.count+'</b></span><span>Ранг<b>'+ranks[result.current.rank]+' → '+ranks[result.proposed.rank]+'</b></span></div><p>Предметов с изменениями: '+result.changes+'. Ранг не снижается.</p>'+
 +      '<div class="hh-layout-room-tabs">'+result.proposed.rooms.map((n,r)=>'<button type="button" data-hh-layout-room="'+r+'" aria-pressed="'+(r===previewRoom)+'">'+rooms[r]+' · '+n+'</button>').join('')+'</div>'+
-+      layoutPreviewRoom(result,previewRoom)+(result.same?'<p>Эта расстановка уже используется.</p>':'');
++      '<div class="hh-layout-room-preview">'+layoutPreviewRoom(result,previewRoom)+'</div>'+(result.same?'<p>Эта расстановка уже используется.</p>':'');
 +    }
 +   }else if(action==='Delete')interior='<p>Удалить «'+esc(slot.name||'Повреждённый план')+'»? Мебель в доме останется на месте.</p>';
 +   else interior='<p>'+(slot.kind==='empty'?'Сохранить текущую мебель во всех комнатах.':'Сохранённый план будет заменён текущей расстановкой. Дом не изменится.')+'</p><label>Название плана<input data-hh-layout-name maxlength="24" value="'+esc(slot.name||('План '+(index+1)))+'" autocomplete="off"></label>';
@@ -82,7 +85,15 @@
 +    (action==='View'?'<button type="button" data-hh-layout-confirm '+(!result.ok||result.same?'disabled':'')+'>Применить план</button>':action==='Delete'?'<button type="button" data-hh-layout-confirm>Удалить план</button>':'<button type="button" data-hh-layout-confirm>'+(slot.kind==='empty'?'Сохранить':'Заменить план')+'</button>')+
 +    '<button type="button" data-hh-layout-close>Отмена</button></footer>';
 +  };
-+  const paint=()=>{const offset=view.querySelector('main')?.scrollTop||0;view.innerHTML=body();view.querySelector('main').scrollTop=offset};
++  const loadMini=()=>{
++   const runtime=globalThis.TBHearthRoomArt;if(action!=='View'||!result?.ok||!runtime?.ensure||runtime.ready?.(result.proposed.rank,previewRoom))return;
++   const rank=result.proposed.rank,r=previewRoom,token=result.token;
++   runtime.ensure(rank,r).then(entry=>{
++    if(!entry||!view.isConnected||!view.open||result?.token!==token||previewRoom!==r)return;
++    const target=view.querySelector('.hh-layout-room-preview');if(target)target.innerHTML=layoutPreviewRoom(result,r);
++   }).catch(()=>{});
++  };
++  const paint=()=>{const offset=view.querySelector('main')?.scrollTop||0;view.innerHTML=body();view.querySelector('main').scrollTop=offset;loadMini()};
 +  const inform=value=>{alert=value;const out=view.querySelector('.hh-layout-alert');if(out)out.textContent=value};
 +  view.addEventListener('click',e=>{
 +   const b=e.target.closest('button');if(!b||b.disabled)return;e.stopPropagation();
@@ -110,7 +121,7 @@
   const stories=[
    ['Потайной ящик','Из-под половицы торчит край старой карты. На ней нарисован этот дом.','Поднять половицу','В тайнике лежит ключ от двери, которой пока нет.','Сверить план','На плане есть ещё одна комната. Вход отмечен на потолке.'],
    ['Ночной стук','В дверь трижды стучат. На пороге пусто, но на снегу видны крошечные следы.','Оставить хлеб','К утру вместо хлеба на блюдце остаётся медная пуговица.','Пойти по следам','Следы заканчиваются у окна. Изнутри кто-то машет тебе лапой.'],
-@@ -462,6 +556,7 @@
+@@ -462,6 +567,7 @@
    const retainedFocus=focusToken();
    stopLife(node);
    const priorManagement=node.querySelector('.hh-room-management');if(priorManagement)managementOpen=priorManagement.open;
@@ -118,7 +129,7 @@
    if(owner!==user()){visiting=social=null;guest=null;room=0}
    const m=model(s,guest),{rank:k,items,score,bonus:b}=m;
    const maker=s.characters.find(h=>h.id===s.activeCharacterId);
-@@ -596,6 +691,7 @@
+@@ -596,6 +702,7 @@
      html+='<details><summary>Все комплекты</summary>'+suites.map(([label,ids])=>'<p>'+label+' · '+ids.map(title).join(', ')+'</p>').join('')+'</details></details>';
     }
     if(edit){
@@ -126,7 +137,7 @@
      html+='<div>'+rooms[room]+' · '+local.length+'/'+slots(k,room)+' · Перетащи предмет пальцем</div>';
  
      if(!preview&&undo)html+=button('undo','Отменить');
-@@ -703,6 +799,7 @@
+@@ -703,6 +810,7 @@
    node.onclick=e=>{
     const key=e.target.closest('[data-house]')?.dataset.house;if(!key)return;
     e.stopPropagation(); // house state-changing actions commit explicitly; data-pick still bubbles
