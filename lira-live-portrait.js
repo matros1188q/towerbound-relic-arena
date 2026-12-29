@@ -167,6 +167,37 @@
   return dest;
  }
 
+ // Each row is authored from the exact original mouth textures. The
+ // source portraits still provide the closed/idle fallback and all layout.
+ const ATLAS_COLS='XABCDEFGHI',ATLAS_W=96,ATLAS_H=76;
+ const ATLAS_POS=Object.freeze({smirk:[0,248,216],laugh:[1,238,220],annoyed:[2,266,250],flirt:[3,275,171]});
+ let atlas=null,atlasPending=null;
+ function ready(){
+  if(atlas)return Promise.resolve(true);
+  if(atlasPending)return atlasPending;
+  if(typeof w.Image!=='function')return Promise.resolve(false);
+  atlasPending=new Promise(resolve=>{
+   const image=new w.Image();image.onload=()=>{if(image.naturalWidth===ATLAS_W*ATLAS_COLS.length&&image.naturalHeight===ATLAS_H*4){atlas=image;resolve(true);}else resolve(false);};
+   image.onerror=()=>resolve(false);image.src='./assets/lira/mouth-rig-v2.webp?v=1';
+  }).finally(()=>atlasPending=null);
+  return atlasPending;
+ }
+ function atlasRegion(r){
+  const p=ATLAS_POS[r.mood],sx=r.canvas.width/576,sy=r.canvas.height/768;
+  const x=p[1]*sx,y=p[2]*sy,w0=ATLAS_W*sx,h0=ATLAS_H*sy;
+  const b={x:Math.floor(x),y:Math.floor(y),w:Math.ceil(x+w0)-Math.floor(x),h:Math.ceil(y+h0)-Math.floor(y)};
+  return {p,x,y,w:w0,h:h0,...b,drawX:x,drawY:y,drawW:w0,drawH:h0,base:r.ctx.getImageData(b.x,b.y,b.w,b.h)};
+ }
+ function fallbackViseme(p){if(!p?.speaking)return null;if(p.kind!=='pcm')return 'X';return p.level>.64?'D':p.level>.32?'C':p.level>.08?'B':'X';}
+ function paintAtlas(r,pose){
+  if(!atlas||!r.atlasRegion)return false;
+  const sh=pose?.speaking&&(ATLAS_COLS.includes(pose.viseme||'?')?pose.viseme:fallbackViseme(pose));
+  const key=sh||null;
+  if(r.lastAtlasShape===key)return false;
+  const b=r.atlasRegion;r.ctx.putImageData(b.base,b.x,b.y);
+  if(key){const col=ATLAS_COLS.indexOf(key);if(col>=0)r.ctx.drawImage(atlas,col*ATLAS_W,b.p[0]*ATLAS_H,ATLAS_W,ATLAS_H,b.drawX,b.drawY,b.drawW,b.drawH);}
+  r.lastAtlasShape=key;r.mouthPaints++;return true;
+ }
  let current=null;
  const isOpen=r=>r.panel.isConnected&&!r.panel.hidden&&r.panel.getAttribute('aria-hidden')!=='true'&&!r.panel.classList.contains('is-hidden')&&!r.panel.classList.contains('tb-aaa-campaign-open')&&!r.panel.classList.contains('is-leaving');
  function disabled(r){return !isOpen(r)||r.doc.hidden||r.media?.matches||r.doc.body?.classList.contains('tbp-low-effects');}
@@ -198,7 +229,7 @@
  function release(r){
   pause(r);restoreStyle(r);r.resize?.disconnect();r.resize=null;
   if(r.canvas){r.canvas.width=0;r.canvas.height=0;r.canvas.remove();}
-  r.canvas=null;r.ctx=null;r.rig=null;r.mood=null;
+  r.canvas=null;r.ctx=null;r.rig=null;r.mood=null;r.atlasRegion=null;r.lastAtlasShape=null;
  }
  function build(r){
   if(r!==current||disabled(r)||!r.img.complete||!r.img.naturalWidth)return false;
@@ -219,7 +250,7 @@
    ctx.drawImage(r.img,0,0,canvas.width,canvas.height);
    const original=ctx.getImageData(0,0,canvas.width,canvas.height);
    const rig=makeRig(mood,canvas.width,canvas.height,original.data);if(!rig)return false;
-   r.canvas=canvas;r.ctx=ctx;r.rig=rig;r.mood=mood;
+   r.canvas=canvas;r.ctx=ctx;r.rig=rig;r.mood=mood;r.atlasRegion=atlasRegion(r);r.lastAtlasShape=null;ready();
    for(const p of rig.patches){p.frame=ctx.createImageData(p.w,p.h);}
    r.holder.insertBefore(canvas,r.img.nextSibling);
    saveStyle(r);if(!layout(r)){release(r);return false;}
@@ -242,34 +273,32 @@
   // need not share performance.now()'s time origin with RAF timestamps.
   if(r.started==null){r.started=ms;r.nextPaint=ms;r.nextBlink=ms+1400+Math.random()*1400;}
   const dt=ms-(r.last||ms-42);
-  if(ms>=r.nextPaint){
-   r.nextPaint=Math.max(ms-42,r.nextPaint+1000/24);
-   const motion=idleMotion(ms-r.started);
-   const lag=stepSpring(r.fabric,motion.breath,Math.min(100,Math.max(0,dt))/1000);
-   motion.sway=(lag-motion.breath)*1.15+.19*lag;
-   if(ms>=r.nextBlink){
-    r.blinkElapsed=0;r.blinks++;r.nextBlink=ms+2400+Math.random()*3200;
-   }else if(r.blinkElapsed<210){
-    // Preserve at least a visible closing/opening phase on slow devices
-    // instead of jumping across the entire blink in a single delayed frame.
-    r.blinkElapsed+=Math.min(74,Math.max(0,dt));
-   }
-   const blink=blinkAmount(r.blinkElapsed);
-   let pose;try{pose=w.TowerboundSpeech?.getLiraSpeechPose?.(r.panel);}catch(_){}
-   const target=pose?.speaking?clamp(pose.level||0):0;
-   const smooth=1-Math.exp(-Math.min(120,dt)/(target>r.mouth?30:45));
-   r.mouth+=(target-r.mouth)*smooth;
-   r.spread+=((pose?.speaking?clamp(pose.spread||0,-1,1):0)-r.spread)*.62;
-   if(!pose?.speaking&&r.mouth<.015)r.mouth=0;
-   const speaking=!!pose?.speaking||r.mouth>.015;
-   motion.breath=clamp(motion.breath+r.mouth*.04);motion.blink=blink;motion.mouth=r.mouth;motion.spread=r.spread;motion.speaking=speaking;
-   try{
+  let pose;try{pose=w.TowerboundSpeech?.getLiraSpeechPose?.(r.panel);}catch(_){}
+  // Exact viseme cue boundaries use the audio clock directly on every RAF.
+  // The larger torso surface still paints at 24 fps; a small mouth patch can
+  // catch brief bilabial closures rather than a low-pass filter swallowing them.
+  r.mouth=pose?.speaking?clamp(pose.level||0):0;
+  r.spread=pose?.speaking?clamp(pose.spread||0,-1,1):0;
+  r.speaking=!!pose?.speaking;r.viseme=pose?.viseme||null;
+  try{
+   const mouthChanged=paintAtlas(r,pose);
+   if(ms>=r.nextPaint){
+    r.nextPaint=Math.max(ms-42,r.nextPaint+1000/24);
+    const motion=idleMotion(ms-r.started);
+    const lag=stepSpring(r.fabric,motion.breath,Math.min(100,Math.max(0,dt))/1000);
+    motion.sway=(lag-motion.breath)*1.15+.19*lag;
+    if(ms>=r.nextBlink){r.blinkElapsed=0;r.blinks++;r.nextBlink=ms+2400+Math.random()*3200;}
+    else if(r.blinkElapsed<210)r.blinkElapsed+=Math.min(74,Math.max(0,dt));
+    const blink=blinkAmount(r.blinkElapsed);
+    motion.breath=clamp(motion.breath+r.mouth*.04);motion.blink=blink;
     paint(r,r.rig.patches[0],motion);
     if(blink>0||r.blink>0){paint(r,r.rig.patches[1],motion);paint(r,r.rig.patches[2],motion);}
-    if(speaking||r.speaking){paint(r,r.rig.patches[3],motion);}
-   }catch(_){release(r);return;}
-   r.blink=blink;r.speaking=speaking;r.viseme=pose?.viseme||null;r.breath=motion.breath;r.last=ms;r.frames++;
-  }
+    r.blink=blink;r.breath=motion.breath;r.last=ms;r.frames++;
+   }else if(mouthChanged&&r.blink>0){
+    const motion={blink:r.blink};
+    paint(r,r.rig.patches[1],motion);paint(r,r.rig.patches[2],motion);
+   }
+  }catch(_){release(r);return;}
   r.raf=w.requestAnimationFrame(t=>frame(r,t));
  }
  function sync(r){
@@ -280,6 +309,7 @@
   if(!r.raf){
    r.started=null;r.fabric={x:0,v:0};r.last=0;r.nextPaint=0;r.nextBlink=0;r.blinkElapsed=210;r.blink=0;r.mouth=0;r.speaking=false;r.spread=0;
    // Repaint at neutral on each reactivation, so no frozen mid-blink frame.
+   r.ctx.drawImage(r.img,0,0,r.canvas.width,r.canvas.height);r.lastAtlasShape=null;
    for(const p of r.rig.patches)paint(r,p,{breath:0,sway:0,blink:0,mouth:0,spread:0,speaking:false});
    r.canvas.hidden=false;r.canvas.style.visibility='visible';
    r.raf=w.requestAnimationFrame(t=>frame(r,t));
@@ -299,7 +329,7 @@
   if(!panel?.matches?.('.tb-lira-pop')||!panel.isConnected||!w.requestAnimationFrame)return false;
   const img=panel.querySelector('.tb-lira-portrait img'),holder=img?.parentElement;
   if(!img||!holder)return false;
-  const r={panel,img,holder,doc:panel.ownerDocument,media:w.matchMedia?.('(prefers-reduced-motion: reduce)'),frames:0,blinks:0,raf:0,last:0,canvas:null,rig:null};
+  const r={panel,img,holder,doc:panel.ownerDocument,media:w.matchMedia?.('(prefers-reduced-motion: reduce)'),frames:0,blinks:0,mouthPaints:0,raf:0,last:0,canvas:null,rig:null};
   current=r;r.changed=()=>sync(r);r.failed=()=>release(r);r.hide=()=>unmount();
   img.addEventListener('load',r.changed);img.addEventListener('error',r.failed);
   r.doc.addEventListener('visibilitychange',r.changed);w.addEventListener?.('pagehide',r.hide);
@@ -312,6 +342,6 @@
   }
   sync(r);return true;
  }
- function status(){const r=current;return {mounted:!!r,running:!!r?.raf,mood:r?.mood||null,frames:r?.frames||0,blinks:r?.blinks||0,blink:r?.blink||0,mouth:r?.mouth||0,speaking:!!r?.speaking,viseme:r?.viseme||null,breath:r?.breath||0};}
- return Object.freeze({PROFILES,moodFromSource,idleMotion,stepSpring,blinkAmount,makeRig,renderPatch,mount,unmount,status});
+ function status(){const r=current;return {mounted:!!r,running:!!r?.raf,mood:r?.mood||null,frames:r?.frames||0,blinks:r?.blinks||0,blink:r?.blink||0,mouth:r?.mouth||0,speaking:!!r?.speaking,viseme:r?.viseme||null,breath:r?.breath||0,atlasReady:!!atlas,mouthPaints:r?.mouthPaints||0,mouthShape:r?.lastAtlasShape||null};}
+ return Object.freeze({PROFILES,moodFromSource,idleMotion,stepSpring,blinkAmount,makeRig,renderPatch,mount,unmount,status,ready});
 });
