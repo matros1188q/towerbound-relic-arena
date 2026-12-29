@@ -84,7 +84,10 @@ function finishChallengeAttempt(won,hpLeft,attempt,abort=false){
  }else closeChallengeRun(t);
  saveChallenge();if(title){window.saveTowerboundRework?.();notify('Получен титул: '+title);}else notify(won&&!abort?'Испытание: этаж пройден · только рекорд':'Испытание завершено · рекорд сохранён');
  // Existing community renderer, no standard Tower rewards/record callbacks.
- if(!abort){if(window.TowerboundSocial?.openTab)window.TowerboundSocial.openTab('tower');else render();}return true;
+ if(!abort){if(window.TowerboundSocial?.openTab)window.TowerboundSocial.openTab('tower');else render();
+  const trials=document.querySelector('#egc-trials'),spec=challengeMode(attempt.challenge),target=won?trials?.querySelector('.egc-trial-active'):trials?.querySelector('[data-eg-trial="'+attempt.challenge+'"] .egc-trial-copy');
+  if(trials&&spec){const result=document.createElement('p');result.className='egc-trials-rules';result.setAttribute('role','status');result.dataset.egChallengeResult='true';result.style.scrollMarginTop='20px';result.textContent=spec.name+' · '+(won?'Этаж '+attempt.floor+' пройден':'Испытание завершено на этаже '+attempt.floor)+' · Рекорд '+fmtN(t.records[attempt.challenge]);if(title)result.textContent+=' · Титул: '+title;(target||trials).prepend(result);result.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});}
+ }return true;
 }
 function challengePanel(){
  const c=player(),t=challengeState(),active=challengeMode(t.mode),titles=challengeTitles(c);
