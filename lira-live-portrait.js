@@ -136,7 +136,13 @@
       // Real eyelids converge: the actual painted eye opening compresses
       // while nearby cheek and brow pixels follow the outer fixed boundary.
       const t=clamp((1-Math.abs(X)/p.rx)/.47),lid=t*t*(3-2*t);
-      Y2=mapAxis(Y,p.inner,p.ry,p.inner*(1-.94*blink*lid));
+      // The upper eyelid travels farther than the lower one. Shift the
+      // closed seam downward while keeping the outer eye field fixed.
+      const closing=blink*lid,dest=clamp(p.inner*(1-.94*closing),.15,p.ry-.15),offset=.34*p.inner*closing;
+      const upper=offset-dest,lower=offset+dest;
+      if(Y<upper)Y2=-p.ry+(Y+p.ry)*(p.ry-p.inner)/(upper+p.ry);
+      else if(Y>lower)Y2=p.inner+(Y-lower)*(p.ry-p.inner)/(p.ry-lower);
+      else Y2=-p.inner+(Y-upper)*p.inner/dest;
      }else if(p.kind==='mouth'&&speaking){
       const around=(1-(Y/p.ry)**2)**2;
       X2=X-X*.25*spread*edge*around;
