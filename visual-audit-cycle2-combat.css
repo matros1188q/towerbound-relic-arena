@@ -1,0 +1,8 @@
+/* Desktop arena: the 115px legacy top track truncates the actual 50px
+   target receipt and 44px disclosure. Give its existing three rows room.
+   Touch/mobile sizes and the objective's taller existing track stay exact. */
+@media (min-width:900px) and (hover:hover) and (pointer:fine) {
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap.tb-reference-combat:not(.tb-world-has-objective){
+  --rear-top:131px;
+ }
+}
