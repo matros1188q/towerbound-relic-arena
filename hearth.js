@@ -806,7 +806,7 @@ function init(node){
      const {tier:t,room:r,group:g,missing}=entry;
      html+='<p><b>'+rooms[r]+' · '+suites[g][0]+' · '+ranks[t]+' · '+(4-missing.length)+'/4</b><br>'+(missing.length?'Не хватает · '+missing.map(title).join(', '):'Собран · +'+points[t])+'</p>';
     }
-    html+='<details><summary>Все комплекты</summary>'+suites.map(([label,ids])=>'<p>'+label+' · '+ids.map(title).join(', ')+'</p>').join('')+'</details></details>';
+    html+='<details><summary>Все комплекты</summary>'+suites.map(([label,ids])=>'<p>'+label+' · '+ids.map(id=>id===10?'Растение':title(id)).join(', ')+'</p>').join('')+'</details></details>';
    }
    if(edit){
     html+=layoutPresetsMarkup();
@@ -840,8 +840,9 @@ function init(node){
      const floor=id<100?need(id):tier===5?bossFloors[id%20]:floors[q];
      const canMake=tier===6&&maker&&m.floor>=floor;
      const hint=a?rooms[a[1]]:open?'+'+points[q]+' уюта':canMake?price(id)+' ядер':tier===5?'Босс '+floor:tier===7?'С этажа '+Math.max(1,floor):'Этаж '+floor;
-     const label=title(id),plant=id<100&&id%20===10&&label==='Папоротник';
-     html+=button('a'+id,icon(id)+(plant?'<span style="display:block;overflow-wrap:normal!important;word-break:normal!important;hyphens:manual!important">Па&shy;по&shy;рот&shy;ник</span>':label)+'<small>'+hint+'</small>','style="--metal:'+palette[q]+'" '+(plant?'aria-label="'+esc(label+' '+hint)+'" ':'')+(!a&&!open&&!canMake?'disabled':chosen===id||recipe===id?'aria-pressed=true':''));
+     const label=title(id),plant=id<100&&id%20===10;
+     const plantLabel=id===50?'Ко&shy;ло&shy;коль&shy;чи&shy;ки':id===70||id===90?label:'Па&shy;по&shy;рот&shy;ник';
+     html+=button('a'+id,icon(id)+(plant?'<span style="display:block;overflow-wrap:normal!important;word-break:normal!important;hyphens:manual!important">'+plantLabel+'</span>':label)+'<small>'+hint+'</small>','style="--metal:'+palette[q]+'" '+(plant?'aria-label="'+esc(label+' '+hint)+'" ':'')+(!a&&!open&&!canMake?'disabled':chosen===id||recipe===id?'aria-pressed=true':''));
     }
     html+='</div>';
    }
@@ -1145,7 +1146,8 @@ function init(node){
  if(priorHomeView?.wing==='den'&&rememberedActor){wing='den';privatePanel('den',rememberedActor,engine.accountRefugeView().familiars)}else draw();
 }
 const names='Кресло Кровать Стол Шкаф Сундук Камин Зеркало Свечи Статуя Часы Папоротник Ковёр Фонарь Ваза Фонтан Глобус Кристалл Арфа Трон Котёл'.split(' ');
-const title=i=>i<100?names[i%20]:labels[Math.floor(i/20)-5][i%20];
+const plantTitles={50:'Колокольчики',70:'Алые лилии',90:'Лунные цветы'};
+const title=i=>i<100?(plantTitles[i]||names[i%20]):labels[Math.floor(i/20)-5][i%20];
 const name=i=>title(i)+' · '+ranks[quality(i)];
 const voices={
  assassin:'«У этого дома хорошая крыша. С неё видно оба входа.»',
