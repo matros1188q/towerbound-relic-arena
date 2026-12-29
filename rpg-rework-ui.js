@@ -1560,11 +1560,26 @@ function captureTemporaryCombat(c){
    }
    if(challenge){const enemy=battle.enemies[0];enemy.maxHp=enemy.hp=challenge.hp;battle.enemyMax=battle.enemyHp=challenge.hp;enemy.trialHpMultiplier=1;const base=engine.getEnemyStats(c.id,floor,enemy);enemy.trialDamageMultiplier=challenge.enemyDamage/Math.max(1,Number(base.damage)||1);c.run.stage.mobs[0].trialDamageMultiplier=enemy.trialDamageMultiplier;battle.enemyStats=engine.getEnemyStats(c.id,floor,enemy);planEnemyIntents();}
    if(!battle?.enemies?.length)throw new Error("Не удалось создать тренировочного противника");
-   screen="battle";if(!challenge)applyRelicOpening(c);render();notify(challenge?challenge.title+" · победа за "+challenge.roundLimit+" ходов":session.short?"Экспедиция · бой "+session.short.round+" / "+session.short.total:rematch?"Реванш · +15% ОЗ и +10% урона босса":portal?"ЭХО РАЗЛОМА · 3 раунда, без наград и изменений героя":"Тренировка · без наград и изменений героя");if(compare&&trainingSession===session)queueBuildCompareStep(session);return true;
+   screen="battle";if(!challenge)applyRelicOpening(c);render();notify(challenge?challenge.title+" · победа за "+challenge.roundLimit+" ходов":session.short?(session.short.vault?"Подземелье":"Экспедиция")+" · бой "+session.short.round+" / "+session.short.total:rematch?"Реванш · +15% ОЗ и +10% урона босса":portal?"ЭХО РАЗЛОМА · 3 раунда, без наград и изменений героя":"Тренировка · без наград и изменений героя");if(compare&&trainingSession===session)queueBuildCompareStep(session);return true;
   }catch(error){
    if(trainingSession===session)finishTraining("abort");
    notify(error.message||"Не удалось начать тренировку");return false;
   }
+ }
+ // A portal trial returns to its unresolved event. Present the existing outcome
+ // in that exact offer, rather than beneath its modal; no receipt or state is changed.
+ function showPortalEchoOutcome(portal,message){
+  const c=live(),map=c?.run?.expeditionMap,node=map&&window.TowerboundExpeditionMap?.getNode(map,map.currentNodeId);
+  if(!portalPlanMatches(portal,portalChallengePlan(c,map,node)))return false;
+  const overlay=document.querySelector(".tb-map-event-overlay");
+  if(!overlay||overlay.dataset.expeditionNodeId!==String(portal.nodeId)||overlay.dataset.expeditionNodeState!=="offer"||overlay._eventCharacter!==c||overlay._eventMap!==map||overlay._eventRun!==c.run)return false;
+  const panel=overlay.querySelector(".tb-map-event-modal"),anchor=panel?.querySelector(":scope>.tb-eyebrow");
+  if(!anchor)return false;
+  const status=panel.querySelector(":scope>.tb-portal-echo-result")||document.createElement("p");
+  status.className="tb-portal-echo-result";status.setAttribute("role","status");
+  status.textContent=window.TowerboundLocale?.text(message)||message;
+  if(!status.isConnected)anchor.after(status);
+  return true;
  }
  function finishTraining(result,options={}){
   const session=trainingSession;if(!session||session.finishing)return false;session.finishing=true;const challengeRound=Math.max(1,Number(battle?.round)||1),challengeHp=Number(live()?.run?.playerHp)||0,challengeMaxHp=session.challenge?engine.maxHp(live()):0;
@@ -1588,12 +1603,12 @@ function captureTemporaryCombat(c){
    if(session.short.vault){
     const v=session.short.vault,won=result==="win"&&session.short.round===3;
     if(won)window.TowerEvents.unlock(engine.state.account,v.key,save);
-    renderTrainingReturn();notify(won?"Подземелье пройдено · "+window.TowerEvents.skins[v.key]:"Подземелье покинуто · герой восстановлен");return true;
+    renderTrainingReturn();notify(won?"Подземелье пройдено · "+window.TowerEvents.skins[v.key]:result==="loss"?"Подземелье · поражение в бою "+session.short.round+"/"+session.short.total+" · герой восстановлен":result==="abort"?"Подземелье покинуто · герой восстановлен":"Подземелье прервано · герой восстановлен");return true;
    }
-   renderTrainingReturn();notify(result==="win"&&session.short.round===session.short.total?"Экспедиция завершена · 5 побед, герой не изменён":"Экспедиция завершена · прогресс героя не изменён");return true;
+   renderTrainingReturn();notify(result==="win"&&session.short.round===session.short.total?"Экспедиция завершена · 5 побед, герой не изменён":result==="loss"?"Экспедиция · поражение в бою "+session.short.round+"/"+session.short.total+" · герой не изменён":"Экспедиция прервана · герой не изменён");return true;
   }
   const rematchResult=session.rematch&&result==="win"&&!options.silent?commitBossRematchVictory(session):"none";const tacticalResult=session.challenge&&!options.silent?tacticalRecord(session,result,challengeHp,challengeMaxHp,challengeRound):null;
-  if(!options.silent){renderTrainingReturn(session.portal);if(session.challenge){showTacticalResult(session,result,tacticalResult,challengeRound,challengeHp,challengeMaxHp);notify(result==="win"?"Победа · "+(session.challenge.weekly?tacticalResult.score+" очков":"головоломка решена")+(tacticalResult.saved?" · отметка сохранена":" · запись не сохранена"):result==="timeout"?"Не хватило ходов · попробуй снова":result==="loss"?"Поражение · попробуй снова":"Испытание прервано · герой не изменён");return true;}if(session.rematch){notify(rematchResult==="recorded"?"Реванш завершён · отметка о победе сохранена":rematchResult==="already"?"Реванш завершён · победа уже отмечена":rematchResult==="failed"?"Победа в реванше · не удалось сохранить отметку":result==="loss"?"Реванш завершён · поражение, герой не изменён":"Реванш прерван · герой не изменён");return true;}notify(session.portal?(result==="win"?"Эхо Разлома побеждено · настоящий портал ждёт решения":result==="timeout"?"Эхо рассеялось · три раунда истекли":result==="loss"?"Эхо оказалось сильнее · герой не изменён":"Испытание прервано · герой не изменён"):(result==="win"?"Тренировка завершена · победа, герой не изменён":result==="loss"?"Тренировка завершена · поражение, герой не изменён":"Тренировка прервана · герой не изменён"));}
+  if(!options.silent){renderTrainingReturn(session.portal);if(session.challenge){showTacticalResult(session,result,tacticalResult,challengeRound,challengeHp,challengeMaxHp);notify(result==="win"?"Победа · "+(session.challenge.weekly?tacticalResult.score+" очков":"головоломка решена")+(tacticalResult.saved?" · отметка сохранена":" · запись не сохранена"):result==="timeout"?"Не хватило ходов · попробуй снова":result==="loss"?"Поражение · попробуй снова":"Испытание прервано · герой не изменён");return true;}if(session.rematch){notify(rematchResult==="recorded"?"Реванш завершён · отметка о победе сохранена":rematchResult==="already"?"Реванш завершён · победа уже отмечена":rematchResult==="failed"?"Победа в реванше · не удалось сохранить отметку":result==="loss"?"Реванш завершён · поражение, герой не изменён":"Реванш прерван · герой не изменён");return true;}if(session.portal){const message=result==="win"?"Эхо Разлома побеждено · настоящий портал ждёт решения":result==="timeout"?"Эхо рассеялось · три раунда истекли":result==="loss"?"Эхо оказалось сильнее · герой не изменён":"Испытание прервано · герой не изменён";if(!showPortalEchoOutcome(session.portal,message))notify(message);}else notify(result==="win"?"Тренировка завершена · победа, герой не изменён":result==="loss"?"Тренировка завершена · поражение, герой не изменён":"Тренировка прервана · герой не изменён");}
   return true;
  }
  function setupTemporaryBossBattle(c,plan,o){
