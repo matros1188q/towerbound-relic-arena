@@ -14,10 +14,13 @@ def manifest(path):
  s=urllib.request.urlopen(root+path,timeout=30).read().decode()
  return json.loads(s[s.index('{'):s.rindex('}')+1])['lines']
 entries={**manifest('lira-voice-manifest.js'),**manifest('lira-chat-voice-manifest.js')}
-output=Path('lira-visemes.js')
-prefix='/* Rhubarb 1.14 phonetic cues, source SHA, centiseconds. */\nwindow.TowerboundLiraVisemes='
+output=cache/'checkpoint.json'
 results={}
-if output.exists():results=json.loads(output.read_text().split('window.TowerboundLiraVisemes=',1)[1].strip().rstrip(';'))
+# Reuse any shipped, hash-matched buckets and an optional private local checkpoint.
+for key in '0123456789abcdef':
+ bucket=Path('assets/voice/lira')/('visemes-'+key+'.json')
+ if bucket.exists():results.update(json.loads(bucket.read_text()))
+if output.exists():results.update(json.loads(output.read_text()))
 results={i:v for i,v in results.items() if i in entries and v[0]==entries[i]['sha256'][:12]}
 def run(item):
  i,v=item;f=cache/v['file'];wav=cache/(i+'.wav');out=cache/(i+'.json')
@@ -36,7 +39,7 @@ if a.limit:items=items[:a.limit]
 with concurrent.futures.ThreadPoolExecutor(max_workers=max(1,min(4,a.workers))) as ex:
  for i,r in ex.map(run,items):
   if isinstance(r,list):
-   results[i]=r;output.write_text(prefix+json.dumps(results,separators=(',',':'))+';\n')
+   results[i]=r;output.write_text(json.dumps(results,separators=(',',':'))+'\n')
   else: print('FAIL',i,r,flush=True)
   print(len(results),'/',len(entries),flush=True)
 
