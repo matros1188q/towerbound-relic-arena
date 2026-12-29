@@ -1,0 +1,8 @@
+ACTUAL PLAN PAUSE/RESUME { motion: false, sources: 0 } { motion: true, sources: 1 }
+ACTUAL SCROLL visibility {
+  off: true,
+  rect: [ -417.84375, -102.890625, 956 ],
+  sources: 0,
+  motion: false
+} { motion: true, sources: 1 }
+PASS actual modal/offscreen preflight { offscreenBursts: 1, modalBursts: 1, tabBursts: 0 }
