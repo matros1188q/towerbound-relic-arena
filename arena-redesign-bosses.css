@@ -1,0 +1,66 @@
+/* The World Siege is a server-authoritative single-strike encounter, not a
+   card battle. Apply the same rendered ornaments and dark gothic palette;
+   leave its native dialog, existing art, HP, actions and cooldown unchanged. */
+html body dialog.tb-events.tb-siege[open]{
+  box-sizing:border-box!important;
+  color:#f3e5c7!important;
+  border:1px solid #a47738!important;border-radius:9px!important;
+  background:radial-gradient(ellipse at 50% 30%,#27232d 0,#11131d 42%,#0d0b10 78%)!important;
+  box-shadow:inset 0 0 0 3px #110c11,inset 0 0 0 4px #a77c4a60,0 16px 48px #000b!important;
+  gap:6px!important;padding:12px 14px!important;
+  scroll-padding:10px 12px!important;
+}
+html body dialog.tb-events.tb-siege[open] > small{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  justify-self:center!important;width:min(100%,290px)!important;box-sizing:border-box!important;
+  min-height:27px!important;padding:3px 22px!important;
+  color:#ffe4ad!important;font-weight:700!important;letter-spacing:.05em!important;
+  background:transparent url('./assets/ui/arena-redesign/objective-plaque.webp') center/100% 100% no-repeat!important;
+}
+html body dialog.tb-events.tb-siege[open] > h2{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;min-height:58px!important;margin:0!important;padding:7px 40px!important;box-sizing:border-box!important;
+  background:transparent url('./assets/ui/arena-redesign/floor-plaque.webp') center/100% 100% no-repeat!important;
+  color:#fff0c8!important;text-shadow:0 2px 3px #000!important;
+  font-size:clamp(17px,4.55vw,20px)!important;line-height:1.15!important;
+}
+html body dialog.tb-events.tb-siege[open] > img{
+  background:radial-gradient(ellipse at 50% 55%,#5f83b12a,transparent 72%)!important;
+  filter:drop-shadow(0 5px 8px #0008)!important;
+}
+html body dialog.tb-events.tb-siege[open] > progress{
+  border-color:#c49a58!important;box-shadow:inset 0 1px 2px #000,0 0 8px #a62b2b26!important;
+}
+html body dialog.tb-events.tb-siege[open] > progress + b{
+  color:#ffe1ad!important;font-variant-numeric:tabular-nums!important;
+}
+html body dialog.tb-events.tb-siege[open] > p + b{
+  background:linear-gradient(90deg,transparent,#56262180,transparent)!important;
+  color:#ffd887!important;padding:3px 6px!important;border-block:1px solid #a87b464d!important;
+}
+html body dialog.tb-events.tb-siege[open] button[data-hit]{
+  min-height:46px!important;box-sizing:border-box!important;padding:4px 5px!important;
+  border:8px solid transparent!important;
+  border-image:url('./assets/ui/arena-redesign/icon-frame.webp') 48 / 8px stretch!important;
+  background:linear-gradient(180deg,var(--tb-siege-element,#2f2526),#100e17)!important;
+  color:#fff0d0!important;box-shadow:0 2px 6px #0008!important;
+  font-weight:700!important;text-shadow:0 1px 2px #000!important;
+}
+html body dialog.tb-events.tb-siege[open] button[data-hit="ice"]{--tb-siege-element:#174a76;}
+html body dialog.tb-events.tb-siege[open] button[data-hit="shadow"]{--tb-siege-element:#44326f;}
+html body dialog.tb-events.tb-siege[open] button[data-hit="fire"]{--tb-siege-element:#7c2d22;}
+html body dialog.tb-events.tb-siege[open] button[data-refresh],html body dialog.tb-events.tb-siege[open] button[data-x]{
+  min-height:44px!important;height:auto!important;border:0!important;margin:0!important;
+  padding:7px 17px!important;color:#ffe9bb!important;font-weight:700!important;
+  background:transparent url('./assets/ui/arena-redesign/objective-plaque.webp') center/100% 100% no-repeat!important;
+  text-shadow:0 2px 3px #000!important;
+}
+html body dialog.tb-events.tb-siege[open] button:focus-visible{outline:2px solid #ffe4a8!important;outline-offset:2px!important;}
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+ html body dialog.tb-events.tb-siege[open]>h2{min-height:44px!important;}
+ html body dialog.tb-events.tb-siege[open]>small{min-height:23px!important;}
+}
+
+@media (orientation:portrait) and (min-height:880px){
+ html body dialog.tb-events.tb-siege[open] > img{height:clamp(205px,27dvh,258px)!important;}
+}

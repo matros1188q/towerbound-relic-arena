@@ -65,4 +65,8 @@
  html body.rpg-open.tb-battle-lock>.tb-card-inspect-overlay[data-tb-hand-docked][data-tb-hand-docked][data-tb-hand-docked]>.tb-card-inspect-modal>div:not(.tb-eyebrow){grid-column:1/-1!important}
  html body.rpg-open.tb-battle-lock>.tb-card-inspect-overlay[data-tb-hand-docked][data-tb-hand-docked][data-tb-hand-docked]>.tb-card-inspect-modal>button:not([data-card-inspect-close]){grid-column:1/-1!important;min-height:44px!important;height:auto!important;font:700 13px/1.2 system-ui,sans-serif!important;padding:4px!important}
  html body.tb-aaa-large-text.rpg-open.tb-battle-lock>.tb-card-inspect-overlay[data-tb-hand-docked][data-tb-hand-docked][data-tb-hand-docked]>.tb-card-inspect-modal :is(.card-name,.card-desc,p){font-size:15px!important;line-height:1.25!important}
+ /* On genuinely narrow free arena space, use a single readable detail column. */
+ html body.rpg-open.tb-battle-lock>.tb-card-inspect-overlay[data-tb-hand-docked][data-tb-hand-docked][data-tb-hand-docked][data-tb-hand-placement="field-narrow"]>.tb-card-inspect-modal{grid-template-columns:minmax(0,1fr)!important}
+ html body.rpg-open.tb-battle-lock>.tb-card-inspect-overlay[data-tb-hand-docked][data-tb-hand-docked][data-tb-hand-docked][data-tb-hand-placement="field-narrow"]>.tb-card-inspect-modal>.v2-card{grid-column:1!important;grid-row:auto!important}
+ html body.rpg-open.tb-battle-lock>.tb-card-inspect-overlay[data-tb-hand-docked][data-tb-hand-docked][data-tb-hand-docked][data-tb-hand-placement="field-narrow"]>.tb-card-inspect-modal>p{grid-column:1!important}
 }

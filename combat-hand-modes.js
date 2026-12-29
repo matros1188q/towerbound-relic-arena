@@ -46,6 +46,7 @@ doc.addEventListener('keydown',event=>{
  }
 },true);
 function clearDock(overlay){
+ const lead=overlay._tbOriginalLead;if(lead){lead.node.nodeValue=lead.value;delete overlay._tbOriginalLead;}
  delete overlay.dataset.tbHandDocked;delete overlay.dataset.tbHandPlacement;
  for(const p of ['x','y','w','h'])overlay.style.removeProperty('--tb-inspect-'+p);
 }
@@ -63,6 +64,9 @@ function dockInspector(overlay){
  const r=hand.getBoundingClientRect(),modal=overlay.querySelector('.tb-card-inspect-modal');
  if(!modal||r.width<260||r.height<100){clearDock(overlay);return;}
  place(overlay,r.left,r.top,r.width,r.height);overlay.dataset.tbHandPlacement='hand';
+ // A live attack forecast already says "damage now"; don't repeat "now" in this new dock.
+ const live=modal.querySelector('.tb-card-inspect-live'),lead=live?.firstChild,primary=live?.querySelector('b')?.textContent;
+ if(lead?.nodeType===3&&/^Сейчас:\s*$/.test(lead.nodeValue)&&/^Урон сейчас:/.test(primary||'')){overlay._tbOriginalLead={node:lead,value:lead.nodeValue};lead.nodeValue='';}
  // Persistent inspect keeps the real retain button and allows ordinary scrolling.
  const close=modal.querySelector('[data-card-inspect-close]');
  if(close)modal.prepend(close);
@@ -72,12 +76,12 @@ function dockInspector(overlay){
  const field=arena.querySelector('.new-battle-middle'),f=field?.getBoundingClientRect();
  if(!f||f.height<155){clearDock(overlay);return;}
  const visible=selector=>[...field.querySelectorAll(selector)].map(e=>e.getBoundingClientRect()).filter(b=>b.width>1&&b.height>1&&b.right>f.left&&b.left<f.right&&b.bottom>f.top&&b.top<f.bottom);
- const enemies=visible('.new-enemy-item[data-target],.tb-perspective-enemy-plate,.tb-reference-target-detail,[data-arena-object],.tb-status-tooltip-overlay,.new-hero-side');
- const heroes=visible('.new-hero-stage,.tb-reference-familiar');
+ const enemies=visible('.new-enemy-img,.tb-perspective-enemy-plate,.new-enemy-hp-bar,.new-enemy-hp-text,.new-enemy-intent,.new-enemy-statuses,.tb-boss-break-meter,.tb-reference-target-detail,[data-arena-object],.tb-status-tooltip-overlay,.new-hero-side');
+ const heroes=visible('.new-hero-stage-img,.tb-reference-familiar');
  const occupied=[...enemies,...heroes],intersects=(a,b)=>a.x<b.right+4&&a.x+a.width>b.left-4&&a.y<b.bottom+4&&a.y+a.height>b.top-4;
- const widths=[Math.floor(f.width-8),Math.min(Math.floor(f.width-8),Math.max(248,Math.floor(f.width*.70)))];
+ const widths=[Math.floor(f.width-8),Math.min(Math.floor(f.width-8),Math.max(230,Math.floor(f.width*.66))),Math.max(160,Math.floor(f.width*.47))];
  for(const allowHero of [false,true])for(const width of [...new Set(widths)]){
-  place(overlay,f.left+4,f.top+4,width,f.height-8);
+  place(overlay,f.left+4,f.top+4,width,f.height-8);overlay.dataset.tbHandPlacement=width<245?'field-narrow':'field';
   const height=Math.ceil(modal.scrollHeight+2);
   if(height>f.height-8)continue;
   const obstacles=allowHero?enemies:occupied;
@@ -85,7 +89,7 @@ function dockInspector(overlay){
    for(let x=Math.ceil(f.left+4);x+width<=f.right-3;x+=8){
     const candidate={x,y,width,height};
     if(obstacles.some(o=>intersects(candidate,o)))continue;
-    place(overlay,x,y,width,height);overlay.dataset.tbHandPlacement='field';return;
+    place(overlay,x,y,width,height);return;
    }
   }
  }
