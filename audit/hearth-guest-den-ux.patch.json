@@ -1,0 +1,57 @@
+{
+  "base": "8fc414d9e6d472d6256f08a8f97a94b6dcce5d4d",
+  "files": {
+    "hearth.js": {
+      "base_sha": "c756af81437ecd1d3217703baacbd647e4a47864",
+      "candidate_sha": "9971bbd95ad706903d2d0578c0d39931e9cd0d87",
+      "replacements": [
+        {
+          "old": "let furnitureFilter='all',pendingWarning=false,revealSelection=false,keyboardInput=false,focusOverride=null;",
+          "new": "let furnitureFilter='all',pendingWarning=false,revealSelection=false,keyboardInput=false,focusOverride=null;\n let guestCode='',guestCodeError=false,revealGuestRoom=false;"
+        },
+        {
+          "old": "guest=g;if(action==='open')room=0;",
+          "new": "guest=g;if(action==='open'){room=0;roomCenter=true;revealGuestRoom=true;if(keyboardInput)focusOverride={kind:'house',key:'plan',scope:'main'};}"
+        },
+        {
+          "old": "html+='<div class=\"hh-row\">'+pets.map((p,i)=>btn('pet'+i,esc(p.name),'aria-pressed=\"'+(i===petIndex)+'\"')).join('')",
+          "new": "html+='<div class=\"hh-row hh-den-roster\" aria-label=\"Фамильяры в питомнике\">'+pets.map((p,i)=>btn('pet'+i,esc(p.name),'aria-pressed=\"'+(i===petIndex)+'\"')).join('')"
+        },
+        {
+          "old": "  const retainedFocus=focusToken();\n  stopLife(node);\n  const priorManagement",
+          "new": "  const retainedFocus=focusToken();\n  const oldCode=node.querySelector('textarea[data-hh-guest-code]');if(oldCode)guestCode=oldCode.value;\n  stopLife(node);\n  const priorManagement"
+        },
+        {
+          "old": "<textarea aria-label=\"Код дома\" placeholder=\"Вставь код друга\"></textarea>'+button('share','Мой код')+button('visit','В гости');",
+          "new": "<textarea data-hh-guest-code aria-label=\"Код дома\" placeholder=\"Вставь код друга\"'+(guestCodeError?' aria-invalid=\"true\" aria-describedby=\"hh-code-error\"':'')+'></textarea>'+(guestCodeError?'<p class=\"hh-code-error\" id=\"hh-code-error\" role=\"alert\">Проверь код дома и попробуй снова.</p>':'')+button('share','Мой код')+button('visit','В гости');"
+        },
+        {
+          "old": "  const newRoomScroll=node.querySelector('.hh-room-scroll');",
+          "new": "  const codeBox=node.querySelector('textarea[data-hh-guest-code]');if(codeBox)codeBox.value=guestCode;\n  const newRoomScroll=node.querySelector('.hh-room-scroll');"
+        },
+        {
+          "old": "  if(revealNow&&keyboardInput)restoreKeyboardFocus({kind:'house',key:'i'+chosen,scope:'stage'});else restoreKeyboardFocus(retainedFocus);",
+          "new": "  if(revealNow&&keyboardInput)restoreKeyboardFocus({kind:'house',key:'i'+chosen,scope:'stage'});else restoreKeyboardFocus(retainedFocus);\n  if(revealGuestRoom){revealGuestRoom=false;node.querySelector('.hh-head')?.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});}"
+        },
+        {
+          "old": "else if(key==='exit'){guest=null;room=0;mode='Гости';if(online())return network('net-list')}",
+          "new": "else if(key==='exit'){guest=null;room=0;mode='Гости';roomCenter=true;revealGuestRoom=true;if(keyboardInput)focusOverride={kind:'house',key:'plan',scope:'main'};if(online())return network('net-list')}"
+        },
+        {
+          "old": "const box=node.querySelector('textarea');box.value='TBH1-'+btoa(JSON.stringify({rank:k,items}));box.select();navigator.clipboard?.writeText(box.value).catch(()=>{});return;",
+          "new": "const box=node.querySelector('textarea');box.value='TBH1-'+btoa(JSON.stringify({rank:k,items}));guestCodeError=false;box.removeAttribute('aria-invalid');box.removeAttribute('aria-describedby');node.querySelector('.hh-code-error')?.remove();box.select();navigator.clipboard?.writeText(box.value).catch(()=>{});return;"
+        },
+        {
+          "old": "guest=g;room=0;chosen=-1;\n    }catch{message='Проверь код дома'}",
+          "new": "guest=g;room=0;chosen=-1;guestCodeError=false;roomCenter=true;revealGuestRoom=true;if(keyboardInput)focusOverride={kind:'house',key:'plan',scope:'main'};\n    }catch{guestCodeError=true;message='';}"
+        }
+      ]
+    },
+    "hearth-ux-polish.css": {
+      "base_sha": "ddfea6f869c8e372279217545f3b0363cc59db9f",
+      "candidate_sha": "cd8b39031e2ed9b763bc86dc358f17b1f71f586d",
+      "append": "\n/* Den roster: all names are immediately available, no horizontal roster swipe. */\n#tbRpg .tb-v2 tb-hearth .hh-den-roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;overflow:visible}\n#tbRpg .tb-v2 tb-hearth .hh-den-roster button{min-width:0;min-height:44px;white-space:normal;overflow-wrap:anywhere;line-height:1.2;padding:6px 4px}\n#tbRpg .tb-v2 tb-hearth .hh-code-error{margin:4px 8px;color:#ffca9f;font-size:13px;font-weight:600}\n#tbRpg .tb-v2 tb-hearth textarea[data-hh-guest-code][aria-invalid=true]{border-color:#e49b65}\n"
+    }
+  },
+  "scope": "den roster and local guest transition/input UX only"
+}
