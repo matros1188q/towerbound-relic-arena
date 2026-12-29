@@ -46,9 +46,10 @@
  }
  function blinkAmount(ms){
   if(ms<0||ms>=210)return 0;
-  if(ms<88){const t=ms/88;return t*t*(3-2*t);}
-  if(ms<108)return 1;
-  const t=(ms-108)/102;return 1-t*t*(3-2*t);
+  // The closing reflex is quick; opening is slower and controlled.
+  if(ms<65){const t=ms/65;return t*t*(3-2*t);}
+  if(ms<87)return 1;
+  const t=(ms-87)/123;return 1-t*t*(3-2*t);
  }
  function soft(x,y,rx,ry){
   const d=(x/rx)**2+(y/ry)**2;
