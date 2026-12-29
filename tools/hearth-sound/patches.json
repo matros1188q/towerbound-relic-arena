@@ -1,0 +1,36 @@
+{
+  "hearth.js": [
+    {
+      "old": "globalThis.TBHearthMotion?.detach(node);node.hearthDragCleanup?.();",
+      "new": "globalThis.TBHearthMotion?.detach(node);globalThis.TBHearthSound?.detach(node);node.hearthDragCleanup?.();"
+    },
+    {
+      "old": "globalThis.TBHearthMotion?.attach(node,{den:kind==='den'&&!editing&&!locked,comfortRatio:inventory.score/goals[inventory.rank]});",
+      "new": "globalThis.TBHearthMotion?.attach(node,{den:kind==='den'&&!editing&&!locked,comfortRatio:inventory.score/goals[inventory.rank]});\n  globalThis.TBHearthSound?.attach(node,{den:kind==='den',fire:kind==='den',weather:1,disabled:kind!=='den'||editing||locked});"
+    },
+    {
+      "old": "if(kind==='den'&&!locked&&!editing&&pets[petIndex]&&['touch','toy'].includes(action))globalThis.TBHearthMotion?.react(node,pets[petIndex].id,action);",
+      "new": "if(kind==='den'&&!locked&&!editing&&pets[petIndex]&&['touch','toy'].includes(action)){globalThis.TBHearthMotion?.react(node,pets[petIndex].id,action);globalThis.TBHearthSound?.react(node,action);}"
+    },
+    {
+      "old": "globalThis.TBHearthMotion?.attach(node,{comfortRatio:score/goals[k],rank:k});",
+      "new": "globalThis.TBHearthMotion?.attach(node,{comfortRatio:score/goals[k],rank:k});\n  globalThis.TBHearthSound?.attach(node,{fire:room===0,weather:env.effect,disabled:!!guest||edit||paused||mode==='Гости'});"
+    },
+    {
+      "old": "node.querySelectorAll?.('.hh-weather').forEach(el=>{el.dataset.phase=e.phase;el.dataset.weather=e.effect});",
+      "new": "node.querySelectorAll?.('.hh-weather').forEach(el=>{el.dataset.phase=e.phase;el.dataset.weather=e.effect});\n    globalThis.TBHearthSound?.weather(node,e.effect);"
+    }
+  ],
+  "rpg-rework-ui.js": [
+    {
+      "old": "  try{const scope=effectiveAmbientScreen(mode);if(!ambienceNodes&&scope&&window.TowerboundTowerAmbience)",
+      "new": "  try{window.TBHearthSound?.sync(audioContext,{prefs,voiceFactor,hidden:document.hidden});}catch(_){}\n  try{const scope=effectiveAmbientScreen(mode);if(!ambienceNodes&&scope&&window.TowerboundTowerAmbience)"
+    }
+  ],
+  "index.html": [
+    {
+      "old": "<script src=\"./hearth-motion.js?v=1923\"></script>",
+      "new": "<script src=\"./hearth-motion.js?v=1923\"></script>\n<script src=\"./hearth-sound.js?v=1\"></script>"
+    }
+  ]
+}

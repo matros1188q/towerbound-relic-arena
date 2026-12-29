@@ -1,0 +1,38 @@
+{
+  "fire": {
+    "decodedSeconds": 19.0,
+    "decodedPeak": 0.598552,
+    "decodedRms": 0.052434,
+    "runtimeSeamSampleDelta": 0.0019035115838050842,
+    "adjacentP95": 0.01423545554280281,
+    "runtimeMaxGainPeak": 0.057461
+  },
+  "rain": {
+    "decodedSeconds": 19.0,
+    "decodedPeak": 0.588043,
+    "decodedRms": 0.134766,
+    "runtimeSeamSampleDelta": 0.022942766547203064,
+    "adjacentP95": 0.0544595792889595,
+    "runtimeMaxGainPeak": 0.047043
+  },
+  "fire-rain": {
+    "decodedSeconds": 19.0,
+    "decodedPeak": 0.62097,
+    "decodedRms": 0.12621,
+    "runtimeSeamSampleDelta": 0.03164443373680115,
+    "adjacentP95": 0.049479953944683075,
+    "runtimeMaxGainPeak": 0.059613
+  },
+  "touch": {
+    "decodedSeconds": 0.4,
+    "decodedPeak": 0.512962,
+    "decodedRms": 0.076232,
+    "runtimeMaxGainPeak": 0.065659
+  },
+  "toy": {
+    "decodedSeconds": 0.5,
+    "decodedPeak": 0.581291,
+    "decodedRms": 0.09105,
+    "runtimeMaxGainPeak": 0.074405
+  }
+}

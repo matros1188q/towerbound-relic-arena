@@ -1,0 +1,42 @@
+{
+  "fire": {
+    "seconds": 18.0,
+    "encodedSeconds": 19.0,
+    "peak": 0.63,
+    "rms": 0.05524917238055674,
+    "sha256": "090101ece89315bb615c0f5742ef7998f120fb6695fa0b5512598361cbbcbe4e",
+    "bytes": 190844
+  },
+  "rain": {
+    "seconds": 18.0,
+    "encodedSeconds": 19.0,
+    "peak": 0.6,
+    "rms": 0.14148742885031845,
+    "sha256": "f7a78dae4d1256a0080443772b6389b8df6c085a9313e3226b258ba0628796f4",
+    "bytes": 190844
+  },
+  "fire-rain": {
+    "seconds": 18.0,
+    "encodedSeconds": 19.0,
+    "peak": 0.63,
+    "rms": 0.1325257320699619,
+    "sha256": "80efe4b67d02f599e45e133a6afa545807142bfbb34acc54c056262cc038ff23",
+    "bytes": 190844
+  },
+  "touch": {
+    "seconds": 0.4,
+    "encodedSeconds": 0.4,
+    "peak": 0.54,
+    "rms": 0.07986495086476587,
+    "sha256": "40fc34e005e4b87c02474d16b588c1c2723c5b8638b50d7c923797c67a33c953",
+    "bytes": 4076
+  },
+  "toy": {
+    "seconds": 0.5,
+    "encodedSeconds": 0.5,
+    "peak": 0.54,
+    "rms": 0.093384370253327,
+    "sha256": "adab66f27909117c7c897baa3297ad1a8b59df19f6d1b7d8da68e1926efb6a67",
+    "bytes": 4652
+  }
+}

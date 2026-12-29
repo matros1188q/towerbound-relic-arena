@@ -1,0 +1,1459 @@
+{
+  "base": "1635e671cb5434b5421e06c43463060f9b24f6e7",
+  "source": {
+    "hearth-sound.js": "cb34f0e037225b5d6fcf1e6faebf44464b930921",
+    "hearth.js": "fe508f17f2618b4854d72cf11d81d279b7256fb2",
+    "rpg-rework-ui.js": "a94ccaa610e9bd56f51308096eb3f8135054142c",
+    "index.html": "e5a60fab847b941b414e6796b96806e3e37dda49"
+  },
+  "games": {
+    "chromium": {
+      "viewport": [
+        440,
+        956
+      ],
+      "reduced": false,
+      "proof": {
+        "map": {
+          "house": {
+            "attached": false,
+            "visible": false,
+            "desired": null,
+            "playing": null,
+            "action": null,
+            "pending": null,
+            "sourceCount": 0,
+            "gain": 0,
+            "actualGain": 0,
+            "actionGain": 0,
+            "cached": [],
+            "cueCache": []
+          },
+          "contexts": 1,
+          "resumes": 0,
+          "nativeSourceStarts": 2,
+          "context": "running",
+          "originalAmbiencePlaying": true,
+          "originalAmbienceChapter": 1
+        },
+        "entry": {
+          "house": {
+            "attached": true,
+            "visible": true,
+            "desired": "fire",
+            "playing": "fire",
+            "action": null,
+            "pending": null,
+            "sourceCount": 1,
+            "gain": 0.096,
+            "actualGain": 0.09600000083446503,
+            "actionGain": 0,
+            "cached": [
+              "fire"
+            ],
+            "cueCache": []
+          },
+          "contexts": 1,
+          "resumes": 0,
+          "nativeSourceStarts": 5,
+          "context": "running",
+          "originalAmbiencePlaying": false,
+          "originalAmbienceChapter": null
+        },
+        "redraw": {
+          "house": {
+            "attached": true,
+            "visible": true,
+            "desired": "fire",
+            "playing": "fire",
+            "action": null,
+            "pending": null,
+            "sourceCount": 1,
+            "gain": 0.096,
+            "actualGain": 0.09600000083446503,
+            "actionGain": 0,
+            "cached": [
+              "fire"
+            ],
+            "cueCache": []
+          },
+          "contexts": 1,
+          "resumes": 0,
+          "nativeSourceStarts": 6,
+          "context": "running",
+          "originalAmbiencePlaying": false,
+          "originalAmbienceChapter": null
+        },
+        "effects-quarter": {
+          "house": {
+            "attached": true,
+            "visible": true,
+            "desired": "fire",
+            "playing": "fire",
+            "action": null,
+            "pending": null,
+            "sourceCount": 1,
+            "gain": 0.024,
+            "actualGain": 0.024071060121059418,
+            "actionGain": 0,
+            "cached": [
+              "fire"
+            ],
+            "cueCache": []
+          },
+          "contexts": 1,
+          "resumes": 0,
+          "nativeSourceStarts": 6,
+          "context": "running",
+          "originalAmbiencePlaying": false,
+          "originalAmbienceChapter": null
+        },
+        "master-zero": {
+          "house": {
+            "attached": true,
+            "visible": true,
+            "desired": null,
+            "playing": null,
+            "action": null,
+            "pending": null,
+            "sourceCount": 0,
+            "gain": 0,
+            "actualGain": 0,
+            "actionGain": 0,
+            "cached": [
+              "fire"
+            ],
+            "cueCache": []
+          },
+          "contexts": 1,
+          "resumes": 0,
+          "nativeSourceStarts": 6,
+          "context": "running",
+          "originalAmbiencePlaying": false,
+          "originalAmbienceChapter": null
+        },
+        "muted": {
+          "house": {
+            "attached": true,
+            "visible": true,
+            "desired": null,
+            "playing": null,
+            "action": null,
+            "pending": null,
+            "sourceCount": 0,
+            "gain": 0,
+            "actualGain": 0,
+            "actionGain": 0,
+            "cached": [
+              "fire"
+            ],
+            "cueCache": []
+          },
+          "contexts": 1,
+          "resumes": 0,
+          "nativeSourceStarts": 6,
+          "context": "running",
+          "originalAmbiencePlaying": false,
+          "originalAmbienceChapter": null
+        },
+        "real-rain": {
+          "house": {
+            "attached": true,
+            "visible": true,
+            "desired": "fire-rain",
+            "playing": "fire-rain",
+            "action": null,
+            "pending": null,
+            "sourceCount": 1,
+            "gain": 0.096,
+            "actualGain": 0.09600000083446503,
+            "actionGain": 0,
+            "cached": [
+              "fire",
+              "fire-rain"
+            ],
+            "cueCache": []
+          },
+          "contexts": 1,
+          "resumes": 0,
+          "nativeSourceStarts": 10,
+          "context": "running",
+          "originalAmbiencePlaying": false,
+          "originalAmbienceChapter": null
+        },
+        "life-paused": {
+          "house": {
+            "attached": true,
+            "visible": true,
+            "desired": null,
+            "playing": null,
+            "action": null,
+            "pending": null,
+            "sourceCount": 0,
+            "gain": 0,
+            "actualGain": 0,
+            "actionGain": 0,
+            "cached": [
+              "fire",
+              "fire-rain"
+            ],
+            "cueCache": []
+          },
+          "contexts": 1,
+          "resumes": 0,
+          "nativeSourceStarts": 13,
+          "context": "running",
+          "originalAmbiencePlaying": false,
+          "originalAmbienceChapter": null
+        },
+        "editing": {
+          "house": {
+            "attached": true,
+            "visible": true,
+            "desired": null,
+            "playing": null,
+            "action": null,
+            "pending": null,
+            "sourceCount": 0,
+            "gain": 0,
+            "actualGain": 0,
+            "actionGain": 0,
+            "cached": [
+              "fire",
+              "fire-rain"
+            ],
+            "cueCache": []
+          },
+          "contexts": 1,
+          "resumes": 0,
+          "nativeSourceStarts": 16,
+          "context": "running",
+          "originalAmbiencePlaying": false,
+          "originalAmbienceChapter": null
+        },
+        "plan": {
+          "house": {
+            "attached": true,
+            "visible": true,
+            "desired": null,
+            "playing": null,
+            "action": null,
+            "pending": null,
+            "sourceCount": 0,
+            "gain": 0,
+            "actualGain": 0,
+            "actionGain": 0,
+            "cached": [
+              "fire",
+              "fire-rain"
+            ],
+            "cueCache": []
+          },
+          "contexts": 1,
+          "resumes": 0,
+          "nativeSourceStarts": 19,
+          "context": "running",
+          "originalAmbiencePlaying": false,
+          "originalAmbienceChapter": null
+        },
+        "den": {
+          "house": {
+            "attached": true,
+            "visible": true,
+            "desired": "fire",
+            "playing": "fire",
+            "action": null,
+            "pending": null,
+            "sourceCount": 1,
+            "gain": 0.096,
+            "actualGain": 0.09563552588224411,
+            "actionGain": 0,
+            "cached": [
+              "fire-rain",
+              "fire"
+            ],
+            "cueCache": []
+          },
+          "contexts": 1,
+          "resumes": 0,
+          "nativeSourceStarts": 21,
+          "context": "running",
+          "originalAmbiencePlaying": false,
+          "originalAmbienceChapter": null
+        },
+        "pet-touch": {
+          "house": {
+            "attached": true,
+            "visible": true,
+            "desired": "fire",
+            "playing": "fire",
+            "action": "touch",
+            "pending": null,
+            "sourceCount": 2,
+            "gain": 0.096,
+            "actualGain": 0.09598912298679352,
+            "actionGain": 0.12800000607967377,
+            "cached": [
+              "fire-rain",
+              "fire"
+            ],
+            "cueCache": [
+              "touch"
+            ]
+          },
+          "contexts": 1,
+          "resumes": 0,
+          "nativeSourceStarts": 23,
+          "context": "running",
+          "originalAmbiencePlaying": false,
+          "originalAmbienceChapter": null
+        },
+        "pet-touch-audible": {
+          "house": {
+            "attached": true,
+            "visible": true,
+            "desired": "fire",
+            "playing": "fire",
+            "action": "touch",
+            "pending": null,
+            "sourceCount": 2,
+            "gain": 0.096,
+            "actualGain": 0.09599100798368454,
+            "actionGain": 0.12800000607967377,
+            "cached": [
+              "fire-rain",
+              "fire"
+            ],
+            "cueCache": [
+              "touch"
+            ]
+          },
+          "contexts": 1,
+          "resumes": 0,
+          "nativeSourceStarts": 23,
+          "context": "running",
+          "originalAmbiencePlaying": false,
+          "originalAmbienceChapter": null
+        },
+        "pet-clean": {
+          "house": {
+            "attached": true,
+            "visible": true,
+            "desired": "fire",
+            "playing": "fire",
+            "action": null,
+            "pending": null,
+            "sourceCount": 1,
+            "gain": 0.096,
+            "actualGain": 0.09600000083446503,
+            "actionGain": 0,
+            "cached": [
+              "fire-rain",
+              "fire"
+            ],
+            "cueCache": [
+              "touch"
+            ]
+          },
+          "contexts": 1,
+          "resumes": 0,
+          "nativeSourceStarts": 23,
+          "context": "running",
+          "originalAmbiencePlaying": false,
+          "originalAmbienceChapter": null
+        },
+        "toy-audible": {
+          "house": {
+            "attached": true,
+            "visible": true,
+            "desired": "fire",
+            "playing": "fire",
+            "action": "toy",
+            "pending": null,
+            "sourceCount": 2,
+            "gain": 0.096,
+            "actualGain": 0.09600000083446503,
+            "actionGain": 0.12800000607967377,
+            "cached": [
+              "fire-rain",
+              "fire"
+            ],
+            "cueCache": [
+              "touch",
+              "toy"
+            ]
+          },
+          "contexts": 1,
+          "resumes": 0,
+          "nativeSourceStarts": 25,
+          "context": "running",
+          "originalAmbiencePlaying": false,
+          "originalAmbienceChapter": null
+        },
+        "context-suspended": {
+          "house": {
+            "attached": true,
+            "visible": true,
+            "desired": null,
+            "playing": null,
+            "action": null,
+            "pending": null,
+            "sourceCount": 0,
+            "gain": 0,
+            "actualGain": 0,
+            "actionGain": 0,
+            "cached": [
+              "fire-rain",
+              "fire"
+            ],
+            "cueCache": [
+              "touch",
+              "toy"
+            ]
+          },
+          "contexts": 1,
+          "resumes": 0,
+          "nativeSourceStarts": 25,
+          "context": "suspended",
+          "originalAmbiencePlaying": false,
+          "originalAmbienceChapter": null
+        },
+        "guest-mode": {
+          "house": {
+            "attached": true,
+            "visible": true,
+            "desired": null,
+            "playing": null,
+            "action": null,
+            "pending": null,
+            "sourceCount": 0,
+            "gain": 0,
+            "actualGain": 0,
+            "actionGain": 0,
+            "cached": [
+              "fire",
+              "fire-rain"
+            ],
+            "cueCache": [
+              "touch",
+              "toy"
+            ]
+          },
+          "contexts": 1,
+          "resumes": 9,
+          "nativeSourceStarts": 27,
+          "context": "running",
+          "originalAmbiencePlaying": false,
+          "originalAmbienceChapter": null
+        },
+        "actual-guest-room": {
+          "house": {
+            "attached": true,
+            "visible": true,
+            "desired": null,
+            "playing": null,
+            "action": null,
+            "pending": null,
+            "sourceCount": 0,
+            "gain": 0,
+            "actualGain": 0,
+            "actionGain": 0,
+            "cached": [
+              "fire",
+              "fire-rain"
+            ],
+            "cueCache": [
+              "touch",
+              "toy"
+            ]
+          },
+          "contexts": 1,
+          "resumes": 9,
+          "nativeSourceStarts": 28,
+          "context": "running",
+          "originalAmbiencePlaying": false,
+          "originalAmbienceChapter": null
+        },
+        "map-exit": {
+          "house": {
+            "attached": false,
+            "visible": false,
+            "desired": null,
+            "playing": null,
+            "action": null,
+            "pending": null,
+            "sourceCount": 0,
+            "gain": 0,
+            "actualGain": 0,
+            "actionGain": 0,
+            "cached": [],
+            "cueCache": []
+          },
+          "contexts": 1,
+          "resumes": 9,
+          "nativeSourceStarts": 30,
+          "context": "running",
+          "originalAmbiencePlaying": true,
+          "originalAmbienceChapter": 1
+        },
+        "outside-click": {
+          "house": {
+            "attached": false,
+            "visible": false,
+            "desired": null,
+            "playing": null,
+            "action": null,
+            "pending": null,
+            "sourceCount": 0,
+            "gain": 0,
+            "actualGain": 0,
+            "actionGain": 0,
+            "cached": [],
+            "cueCache": []
+          },
+          "contexts": 1,
+          "resumes": 9,
+          "nativeSourceStarts": 31,
+          "context": "running",
+          "originalAmbiencePlaying": true,
+          "originalAmbienceChapter": 1
+        }
+      },
+      "requestedAudioPaths": [
+        "assets/audio/ambience/threshold.mp3",
+        "assets/audio/hearth/fire-rain.mp3",
+        "assets/audio/hearth/fire.mp3",
+        "assets/audio/hearth/touch.mp3",
+        "assets/audio/hearth/toy.mp3"
+      ],
+      "errors": []
+    },
+    "webkit": {
+      "viewport": [
+        375,
+        812
+      ],
+      "reduced": true,
+      "proof": {
+        "map": {
+          "house": {
+            "attached": false,
+            "visible": false,
+            "desired": null,
+            "playing": null,
+            "action": null,
+            "pending": null,
+            "sourceCount": 0,
+            "gain": 0,
+            "actualGain": 0,
+            "actionGain": 0,
+            "cached": [],
+            "cueCache": []
+          },
+          "contexts": 1,
+          "resumes": 1,
+          "nativeSourceStarts": 2,
+          "context": "running",
+          "originalAmbiencePlaying": true,
+          "originalAmbienceChapter": 1
+        },
+        "entry": {
+          "house": {
+            "attached": true,
+            "visible": true,
+            "desired": "fire",
+            "playing": "fire",
+            "action": null,
+            "pending": null,
+            "sourceCount": 1,
+            "gain": 0.096,
+            "actualGain": 0.09600000083446503,
+            "actionGain": 0,
+            "cached": [
+              "fire"
+            ],
+            "cueCache": []
+          },
+          "contexts": 1,
+          "resumes": 1,
+          "nativeSourceStarts": 5,
+          "context": "running",
+          "originalAmbiencePlaying": false,
+          "originalAmbienceChapter": null
+        },
+        "redraw": {
+          "house": {
+            "attached": true,
+            "visible": true,
+            "desired": "fire",
+            "playing": "fire",
+            "action": null,
+            "pending": null,
+            "sourceCount": 1,
+            "gain": 0.096,
+            "actualGain": 0.09600000083446503,
+            "actionGain": 0,
+            "cached": [
+              "fire"
+            ],
+            "cueCache": []
+          },
+          "contexts": 1,
+          "resumes": 1,
+          "nativeSourceStarts": 6,
+          "context": "running",
+          "originalAmbiencePlaying": false,
+          "originalAmbienceChapter": null
+        },
+        "effects-quarter": {
+          "house": {
+            "attached": true,
+            "visible": true,
+            "desired": "fire",
+            "playing": "fire",
+            "action": null,
+            "pending": null,
+            "sourceCount": 1,
+            "gain": 0.024,
+            "actualGain": 0.024064987897872925,
+            "actionGain": 0,
+            "cached": [
+              "fire"
+            ],
+            "cueCache": []
+          },
+          "contexts": 1,
+          "resumes": 1,
+          "nativeSourceStarts": 6,
+          "context": "running",
+          "originalAmbiencePlaying": false,
+          "originalAmbienceChapter": null
+        },
+        "master-zero": {
+          "house": {
+            "attached": true,
+            "visible": true,
+            "desired": null,
+            "playing": null,
+            "action": null,
+            "pending": null,
+            "sourceCount": 0,
+            "gain": 0,
+            "actualGain": 0,
+            "actionGain": 0,
+            "cached": [
+              "fire"
+            ],
+            "cueCache": []
+          },
+          "contexts": 1,
+          "resumes": 1,
+          "nativeSourceStarts": 6,
+          "context": "running",
+          "originalAmbiencePlaying": false,
+          "originalAmbienceChapter": null
+        },
+        "muted": {
+          "house": {
+            "attached": true,
+            "visible": true,
+            "desired": null,
+            "playing": null,
+            "action": null,
+            "pending": null,
+            "sourceCount": 0,
+            "gain": 0,
+            "actualGain": 0,
+            "actionGain": 0,
+            "cached": [
+              "fire"
+            ],
+            "cueCache": []
+          },
+          "contexts": 1,
+          "resumes": 1,
+          "nativeSourceStarts": 6,
+          "context": "running",
+          "originalAmbiencePlaying": false,
+          "originalAmbienceChapter": null
+        },
+        "real-rain": {
+          "house": {
+            "attached": true,
+            "visible": true,
+            "desired": "fire-rain",
+            "playing": "fire-rain",
+            "action": null,
+            "pending": null,
+            "sourceCount": 1,
+            "gain": 0.096,
+            "actualGain": 0.07777786999940872,
+            "actionGain": 0,
+            "cached": [
+              "fire",
+              "fire-rain"
+            ],
+            "cueCache": []
+          },
+          "contexts": 1,
+          "resumes": 1,
+          "nativeSourceStarts": 10,
+          "context": "running",
+          "originalAmbiencePlaying": false,
+          "originalAmbienceChapter": null
+        },
+        "editing": {
+          "house": {
+            "attached": true,
+            "visible": true,
+            "desired": null,
+            "playing": null,
+            "action": null,
+            "pending": null,
+            "sourceCount": 0,
+            "gain": 0,
+            "actualGain": 0,
+            "actionGain": 0,
+            "cached": [
+              "fire",
+              "fire-rain"
+            ],
+            "cueCache": []
+          },
+          "contexts": 1,
+          "resumes": 1,
+          "nativeSourceStarts": 11,
+          "context": "running",
+          "originalAmbiencePlaying": false,
+          "originalAmbienceChapter": null
+        },
+        "plan": {
+          "house": {
+            "attached": true,
+            "visible": true,
+            "desired": null,
+            "playing": null,
+            "action": null,
+            "pending": null,
+            "sourceCount": 0,
+            "gain": 0,
+            "actualGain": 0,
+            "actionGain": 0,
+            "cached": [
+              "fire",
+              "fire-rain"
+            ],
+            "cueCache": []
+          },
+          "contexts": 1,
+          "resumes": 1,
+          "nativeSourceStarts": 14,
+          "context": "running",
+          "originalAmbiencePlaying": false,
+          "originalAmbienceChapter": null
+        },
+        "den": {
+          "house": {
+            "attached": true,
+            "visible": true,
+            "desired": "fire",
+            "playing": "fire",
+            "action": null,
+            "pending": null,
+            "sourceCount": 1,
+            "gain": 0.096,
+            "actualGain": 0.09595147520303726,
+            "actionGain": 0,
+            "cached": [
+              "fire-rain",
+              "fire"
+            ],
+            "cueCache": []
+          },
+          "contexts": 1,
+          "resumes": 1,
+          "nativeSourceStarts": 16,
+          "context": "running",
+          "originalAmbiencePlaying": false,
+          "originalAmbienceChapter": null
+        },
+        "pet-touch": {
+          "house": {
+            "attached": true,
+            "visible": true,
+            "desired": "fire",
+            "playing": "fire",
+            "action": "touch",
+            "pending": null,
+            "sourceCount": 2,
+            "gain": 0.096,
+            "actualGain": 0.09600000083446503,
+            "actionGain": 0.12800000607967377,
+            "cached": [
+              "fire-rain",
+              "fire"
+            ],
+            "cueCache": [
+              "touch"
+            ]
+          },
+          "contexts": 1,
+          "resumes": 1,
+          "nativeSourceStarts": 18,
+          "context": "running",
+          "originalAmbiencePlaying": false,
+          "originalAmbienceChapter": null
+        },
+        "pet-touch-audible": {
+          "house": {
+            "attached": true,
+            "visible": true,
+            "desired": "fire",
+            "playing": "fire",
+            "action": "touch",
+            "pending": null,
+            "sourceCount": 2,
+            "gain": 0.096,
+            "actualGain": 0.09600000083446503,
+            "actionGain": 0.12800000607967377,
+            "cached": [
+              "fire-rain",
+              "fire"
+            ],
+            "cueCache": [
+              "touch"
+            ]
+          },
+          "contexts": 1,
+          "resumes": 1,
+          "nativeSourceStarts": 18,
+          "context": "running",
+          "originalAmbiencePlaying": false,
+          "originalAmbienceChapter": null
+        },
+        "pet-clean": {
+          "house": {
+            "attached": true,
+            "visible": true,
+            "desired": "fire",
+            "playing": "fire",
+            "action": null,
+            "pending": null,
+            "sourceCount": 1,
+            "gain": 0.096,
+            "actualGain": 0.09600000083446503,
+            "actionGain": 0,
+            "cached": [
+              "fire-rain",
+              "fire"
+            ],
+            "cueCache": [
+              "touch"
+            ]
+          },
+          "contexts": 1,
+          "resumes": 1,
+          "nativeSourceStarts": 18,
+          "context": "running",
+          "originalAmbiencePlaying": false,
+          "originalAmbienceChapter": null
+        },
+        "toy-audible": {
+          "house": {
+            "attached": true,
+            "visible": true,
+            "desired": "fire",
+            "playing": "fire",
+            "action": "toy",
+            "pending": null,
+            "sourceCount": 2,
+            "gain": 0.096,
+            "actualGain": 0.09600000083446503,
+            "actionGain": 0.12800000607967377,
+            "cached": [
+              "fire-rain",
+              "fire"
+            ],
+            "cueCache": [
+              "touch",
+              "toy"
+            ]
+          },
+          "contexts": 1,
+          "resumes": 1,
+          "nativeSourceStarts": 20,
+          "context": "running",
+          "originalAmbiencePlaying": false,
+          "originalAmbienceChapter": null
+        },
+        "context-suspended": {
+          "house": {
+            "attached": true,
+            "visible": true,
+            "desired": null,
+            "playing": null,
+            "action": null,
+            "pending": null,
+            "sourceCount": 0,
+            "gain": 0,
+            "actualGain": 0,
+            "actionGain": 0,
+            "cached": [
+              "fire-rain",
+              "fire"
+            ],
+            "cueCache": [
+              "touch",
+              "toy"
+            ]
+          },
+          "contexts": 1,
+          "resumes": 1,
+          "nativeSourceStarts": 20,
+          "context": "suspended",
+          "originalAmbiencePlaying": false,
+          "originalAmbienceChapter": null
+        },
+        "guest-mode": {
+          "house": {
+            "attached": true,
+            "visible": true,
+            "desired": null,
+            "playing": null,
+            "action": null,
+            "pending": null,
+            "sourceCount": 0,
+            "gain": 0,
+            "actualGain": 0,
+            "actionGain": 0,
+            "cached": [
+              "fire",
+              "fire-rain"
+            ],
+            "cueCache": [
+              "touch",
+              "toy"
+            ]
+          },
+          "contexts": 1,
+          "resumes": 2,
+          "nativeSourceStarts": 24,
+          "context": "running",
+          "originalAmbiencePlaying": false,
+          "originalAmbienceChapter": null
+        },
+        "actual-guest-room": {
+          "house": {
+            "attached": true,
+            "visible": true,
+            "desired": null,
+            "playing": null,
+            "action": null,
+            "pending": null,
+            "sourceCount": 0,
+            "gain": 0,
+            "actualGain": 0,
+            "actionGain": 0,
+            "cached": [
+              "fire",
+              "fire-rain"
+            ],
+            "cueCache": [
+              "touch",
+              "toy"
+            ]
+          },
+          "contexts": 1,
+          "resumes": 2,
+          "nativeSourceStarts": 25,
+          "context": "running",
+          "originalAmbiencePlaying": false,
+          "originalAmbienceChapter": null
+        },
+        "map-exit": {
+          "house": {
+            "attached": false,
+            "visible": false,
+            "desired": null,
+            "playing": null,
+            "action": null,
+            "pending": null,
+            "sourceCount": 0,
+            "gain": 0,
+            "actualGain": 0,
+            "actionGain": 0,
+            "cached": [],
+            "cueCache": []
+          },
+          "contexts": 1,
+          "resumes": 2,
+          "nativeSourceStarts": 27,
+          "context": "running",
+          "originalAmbiencePlaying": true,
+          "originalAmbienceChapter": 1
+        },
+        "outside-click": {
+          "house": {
+            "attached": false,
+            "visible": false,
+            "desired": null,
+            "playing": null,
+            "action": null,
+            "pending": null,
+            "sourceCount": 0,
+            "gain": 0,
+            "actualGain": 0,
+            "actionGain": 0,
+            "cached": [],
+            "cueCache": []
+          },
+          "contexts": 1,
+          "resumes": 2,
+          "nativeSourceStarts": 28,
+          "context": "running",
+          "originalAmbiencePlaying": true,
+          "originalAmbienceChapter": 1
+        }
+      },
+      "requestedAudioPaths": [
+        "assets/audio/ambience/threshold.mp3",
+        "assets/audio/hearth/fire-rain.mp3",
+        "assets/audio/hearth/fire.mp3",
+        "assets/audio/hearth/touch.mp3",
+        "assets/audio/hearth/toy.mp3"
+      ],
+      "errors": []
+    }
+  },
+  "standalone": {
+    "lifecycle-chromium.json": {
+      "a": {
+        "status": {
+          "attached": true,
+          "visible": true,
+          "desired": "fire",
+          "playing": "fire",
+          "action": null,
+          "pending": null,
+          "sourceCount": 1,
+          "gain": 0.096,
+          "actualGain": 0.003473919117823243,
+          "actionGain": 0,
+          "cached": [
+            "fire"
+          ],
+          "cueCache": []
+        },
+        "calls": {
+          "starts": 1,
+          "stops": 0,
+          "loops": 1
+        },
+        "context": "running"
+      },
+      "same": {
+        "status": {
+          "attached": true,
+          "visible": true,
+          "desired": "fire",
+          "playing": "fire",
+          "action": null,
+          "pending": null,
+          "sourceCount": 1,
+          "gain": 0.096,
+          "actualGain": 0.09595564007759094,
+          "actionGain": 0,
+          "cached": [
+            "fire"
+          ],
+          "cueCache": []
+        },
+        "calls": {
+          "starts": 1,
+          "stops": 0,
+          "loops": 1
+        },
+        "context": "running"
+      },
+      "duck": {
+        "status": {
+          "attached": true,
+          "visible": true,
+          "desired": "fire",
+          "playing": "fire",
+          "action": null,
+          "pending": null,
+          "sourceCount": 1,
+          "gain": 0.01728,
+          "actualGain": 0.01731039583683014,
+          "actionGain": 0,
+          "cached": [
+            "fire"
+          ],
+          "cueCache": []
+        },
+        "calls": {
+          "starts": 1,
+          "stops": 0,
+          "loops": 1
+        },
+        "context": "running"
+      },
+      "rain": {
+        "status": {
+          "attached": true,
+          "visible": true,
+          "desired": "fire-rain",
+          "playing": "fire-rain",
+          "action": null,
+          "pending": null,
+          "sourceCount": 1,
+          "gain": 0.096,
+          "actualGain": 0.003473919117823243,
+          "actionGain": 0,
+          "cached": [
+            "fire",
+            "fire-rain"
+          ],
+          "cueCache": []
+        },
+        "calls": {
+          "starts": 3,
+          "stops": 2,
+          "loops": 3
+        },
+        "context": "running"
+      },
+      "off": {
+        "status": {
+          "attached": true,
+          "visible": false,
+          "desired": null,
+          "playing": null,
+          "action": null,
+          "pending": null,
+          "sourceCount": 0,
+          "gain": 0,
+          "actualGain": 0,
+          "actionGain": 0,
+          "cached": [
+            "fire",
+            "fire-rain"
+          ],
+          "cueCache": []
+        },
+        "calls": {
+          "starts": 3,
+          "stops": 3,
+          "loops": 3
+        },
+        "context": "running"
+      },
+      "hidden": {
+        "status": {
+          "attached": true,
+          "visible": true,
+          "desired": null,
+          "playing": null,
+          "action": null,
+          "pending": null,
+          "sourceCount": 0,
+          "gain": 0,
+          "actualGain": 0,
+          "actionGain": 0,
+          "cached": [
+            "fire",
+            "fire-rain"
+          ],
+          "cueCache": []
+        },
+        "calls": {
+          "starts": 4,
+          "stops": 4,
+          "loops": 4
+        },
+        "context": "running"
+      },
+      "end": {
+        "status": {
+          "attached": false,
+          "visible": false,
+          "desired": null,
+          "playing": null,
+          "action": null,
+          "pending": null,
+          "sourceCount": 0,
+          "gain": 0,
+          "actualGain": 0,
+          "actionGain": 0,
+          "cached": [],
+          "cueCache": []
+        },
+        "calls": {
+          "starts": 5,
+          "stops": 5,
+          "loops": 5
+        },
+        "context": "running"
+      }
+    },
+    "lifecycle-webkit.json": {
+      "a": {
+        "status": {
+          "attached": true,
+          "visible": true,
+          "desired": "fire",
+          "playing": "fire",
+          "action": null,
+          "pending": null,
+          "sourceCount": 1,
+          "gain": 0.096,
+          "actualGain": 0.005795914679765701,
+          "actionGain": 0,
+          "cached": [
+            "fire"
+          ],
+          "cueCache": []
+        },
+        "calls": {
+          "starts": 1,
+          "stops": 0,
+          "loops": 1
+        },
+        "context": "running"
+      },
+      "same": {
+        "status": {
+          "attached": true,
+          "visible": true,
+          "desired": "fire",
+          "playing": "fire",
+          "action": null,
+          "pending": null,
+          "sourceCount": 1,
+          "gain": 0.096,
+          "actualGain": 0.09595945477485657,
+          "actionGain": 0,
+          "cached": [
+            "fire"
+          ],
+          "cueCache": []
+        },
+        "calls": {
+          "starts": 1,
+          "stops": 0,
+          "loops": 1
+        },
+        "context": "running"
+      },
+      "duck": {
+        "status": {
+          "attached": true,
+          "visible": true,
+          "desired": "fire",
+          "playing": "fire",
+          "action": null,
+          "pending": null,
+          "sourceCount": 1,
+          "gain": 0.01728,
+          "actualGain": 0.017313247546553612,
+          "actionGain": 0,
+          "cached": [
+            "fire"
+          ],
+          "cueCache": []
+        },
+        "calls": {
+          "starts": 1,
+          "stops": 0,
+          "loops": 1
+        },
+        "context": "running"
+      },
+      "rain": {
+        "status": {
+          "attached": true,
+          "visible": true,
+          "desired": "fire-rain",
+          "playing": "fire-rain",
+          "action": null,
+          "pending": null,
+          "sourceCount": 1,
+          "gain": 0.096,
+          "actualGain": 0.004634917248040438,
+          "actionGain": 0,
+          "cached": [
+            "fire",
+            "fire-rain"
+          ],
+          "cueCache": []
+        },
+        "calls": {
+          "starts": 3,
+          "stops": 2,
+          "loops": 3
+        },
+        "context": "running"
+      },
+      "off": {
+        "status": {
+          "attached": true,
+          "visible": false,
+          "desired": null,
+          "playing": null,
+          "action": null,
+          "pending": null,
+          "sourceCount": 0,
+          "gain": 0,
+          "actualGain": 0,
+          "actionGain": 0,
+          "cached": [
+            "fire",
+            "fire-rain"
+          ],
+          "cueCache": []
+        },
+        "calls": {
+          "starts": 3,
+          "stops": 3,
+          "loops": 3
+        },
+        "context": "running"
+      },
+      "hidden": {
+        "status": {
+          "attached": true,
+          "visible": true,
+          "desired": null,
+          "playing": null,
+          "action": null,
+          "pending": null,
+          "sourceCount": 0,
+          "gain": 0,
+          "actualGain": 0,
+          "actionGain": 0,
+          "cached": [
+            "fire",
+            "fire-rain"
+          ],
+          "cueCache": []
+        },
+        "calls": {
+          "starts": 4,
+          "stops": 4,
+          "loops": 4
+        },
+        "context": "running"
+      },
+      "end": {
+        "status": {
+          "attached": false,
+          "visible": false,
+          "desired": null,
+          "playing": null,
+          "action": null,
+          "pending": null,
+          "sourceCount": 0,
+          "gain": 0,
+          "actualGain": 0,
+          "actionGain": 0,
+          "cached": [],
+          "cueCache": []
+        },
+        "calls": {
+          "starts": 5,
+          "stops": 5,
+          "loops": 5
+        },
+        "context": "running"
+      }
+    },
+    "stale-chromium.json": {
+      "stale": {
+        "status": {
+          "attached": false,
+          "visible": false,
+          "desired": null,
+          "playing": null,
+          "action": null,
+          "pending": null,
+          "sourceCount": 0,
+          "gain": 0,
+          "actualGain": 0,
+          "actionGain": 0,
+          "cached": [],
+          "cueCache": []
+        },
+        "loopStarts": 0
+      },
+      "reopen": {
+        "status": {
+          "attached": true,
+          "visible": true,
+          "desired": "fire-rain",
+          "playing": "fire-rain",
+          "action": null,
+          "pending": null,
+          "sourceCount": 1,
+          "gain": 0.096,
+          "actualGain": 0,
+          "actionGain": 0,
+          "cached": [
+            "fire-rain"
+          ],
+          "cueCache": []
+        },
+        "loopStarts": 1
+      }
+    },
+    "stale-webkit.json": {
+      "stale": {
+        "status": {
+          "attached": false,
+          "visible": false,
+          "desired": null,
+          "playing": null,
+          "action": null,
+          "pending": null,
+          "sourceCount": 0,
+          "gain": 0,
+          "actualGain": 0,
+          "actionGain": 0,
+          "cached": [],
+          "cueCache": []
+        },
+        "loopStarts": 0
+      },
+      "reopen": {
+        "status": {
+          "attached": true,
+          "visible": true,
+          "desired": "fire-rain",
+          "playing": "fire-rain",
+          "action": null,
+          "pending": null,
+          "sourceCount": 1,
+          "gain": 0.096,
+          "actualGain": 0.004634917248040438,
+          "actionGain": 0,
+          "cached": [
+            "fire-rain"
+          ],
+          "cueCache": []
+        },
+        "loopStarts": 1
+      }
+    }
+  },
+  "runtimeRecording": {
+    "libraryFileId": "libfile_887a3ad35f2c81919440a7bd3fa214a8",
+    "seconds": 13.536,
+    "bytes": 217004,
+    "sha256": "dec294a19cb071ec45817893b0782b931f113eee7cfd6a47f05787a461b110c5",
+    "peakDbFS": -19.695384,
+    "rmsDbFS": -40.428284,
+    "note": "Real Chromium v1924 WebAudio destination tee in isolated QA, music off, actual touch/rain/den actions, no amplification"
+  },
+  "audition": "libfile_98033c3060f08191a230c4739425877b",
+  "limitations": "Native browser viewports, not physical iPhone, music disabled in test to isolate Foley; no soundtrack implementation changed. Controlled sync hidden flag tested, actual context suspension and native IO tested."
+}
