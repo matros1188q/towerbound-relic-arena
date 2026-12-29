@@ -154,3 +154,68 @@ tb-hearth .hh-result{display:grid;grid-template-columns:58px 1fr auto;gap:8px;al
 tb-hearth .hh-result b{color:#ffd47b}
 tb-hearth .hh-gifting{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:6px}
 tb-hearth .hh-gifting i{max-width:70px;margin:auto}
+
+/* The diorama uses artwork as the control, not standard interface chrome. */
+#tbRpg .tb-v2 tb-hearth .hh-stage > button{
+ background:transparent!important;border:0!important;border-radius:0!important;
+ box-shadow:none!important;padding:0!important;min-height:0!important;
+ min-width:0!important;max-width:none!important;line-height:0!important;
+ transform:translate(-50%,-88%)!important;
+}
+#tbRpg .tb-v2 tb-hearth .hh-stage > button.hh-rug{transform:translate(-50%,-65%)!important}
+#tbRpg .tb-v2 tb-hearth .hh-stage > button.hh-on{outline:1px solid var(--tone)!important;outline-offset:0!important}
+#tbRpg .tb-v2 tb-hearth .hh-stage > button:focus-visible{outline:2px solid #ffdf97!important;outline-offset:1px}
+#tbRpg .tb-v2 tb-hearth .hh-view .hh-stage > button:disabled{opacity:1!important;filter:none!important}
+/* Grounded depth and silhouettes leave room for the original furniture. */
+#tbRpg .tb-v2 tb-hearth .hh-stage:not(.hh-private-scene) > .hh-hero {
+ width:20%;height:34%;transform:translate(-50%,-100%)!important;
+}
+#tbRpg .tb-v2 tb-hearth .hh-stage:not(.hh-private-scene) > .hh-hero:before {
+ inset:auto 14% 0;height:11%;background:radial-gradient(ellipse,#000b,transparent 68%);
+}
+#tbRpg .tb-v2 tb-hearth .hh-stage:not(.hh-private-scene) > .hh-pet{
+ width:13%;min-width:44px!important;transform:translate(-50%,-92%)!important;
+}
+#tbRpg .tb-v2 tb-hearth .hh-stage:not(.hh-private-scene) > .hh-pet img{
+ transform:scale(1.13);transform-origin:50% 81%;filter:drop-shadow(0 3px 2px #080506b0);
+}
+#tbRpg .tb-v2 tb-hearth .hh-stage:not(.hh-private-scene) > .hh-pet:before{
+ inset:auto 18% 6%;height:12%;
+}
+#tbRpg .tb-v2 tb-hearth .hh-stage .hh-weather[data-phase="4"]{
+ background:linear-gradient(145deg,#17255528,#0b0c2b26 60%,#475ba220);
+}
+#tbRpg .tb-v2 tb-hearth .hh-stage:after{
+ background:radial-gradient(ellipse at 50% 62%,transparent 65%,#05030750 99%);
+}
+#tbRpg .tb-v2 tb-hearth .hh-resident-picker{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;
+ padding:6px;overflow:visible;
+}
+#tbRpg .tb-v2 tb-hearth .hh-resident-picker button{
+ min-width:0;min-height:44px!important;white-space:normal;overflow-wrap:anywhere;
+}
+/* A compact set of existing room actions, independent of the diorama. */
+#tbRpg .tb-v2 tb-hearth .hh-resident-picker{
+ grid-template-columns:repeat(4,minmax(0,1fr));
+}
+#tbRpg .tb-v2 tb-hearth .hh-resident-tools,#tbRpg .tb-v2 tb-hearth .hh-living-controls{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px 6px;overflow:visible;
+}
+#tbRpg .tb-v2 tb-hearth .hh-living-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+#tbRpg .tb-v2 tb-hearth :is(.hh-resident-picker,.hh-resident-tools,.hh-living-controls) button{
+ min-width:0;min-height:44px!important;padding:4px 2px!important;font-size:clamp(11px,3vw,13px);
+ line-height:1.2;white-space:normal;overflow-wrap:anywhere;
+}
+#tbRpg .tb-v2 tb-hearth .hh-stage:not(.hh-private-scene):before{
+ background:radial-gradient(ellipse at 40% 56%,var(--metal),transparent 63%);opacity:.19;
+}
+#tbRpg .tb-v2 .tb-account-refuge:has(tb-hearth){
+ padding-bottom:max(84px,env(safe-area-inset-bottom))!important;
+}
+/* A short landscape room must fit within its scroll viewport above the dock. */
+@media(max-height:500px) and (orientation:landscape) and (pointer:coarse){
+ #tbRpg .tb-v2 tb-hearth > .hh-stage{
+  width:min(100%,calc((100dvh - 106px)*1.369863));margin-inline:auto;
+ }
+}

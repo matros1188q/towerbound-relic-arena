@@ -123,7 +123,7 @@ const petLines={
  bat:['укутывается в крылья','делает круг над головой'],
  golem:['тихонько гудит','складывает из камней маленькую башню']
 };
-const spots=[[32,70],[66,69],[49,59],[18,74],[81,75],[50,88],[40,79],[60,80],[49,70],[28,59],[72,59]];
+const spots=[[32,66],[66,66],[49,59],[18,70],[81,70],[50,77],[36,77],[64,77],[49,70],[28,59],[72,59]];
 function places(heroes,items,task){
  const used=[];
  return heroes.map((h,i)=>{
@@ -141,7 +141,7 @@ function meeting(a,b,items,turn){
  const [,ask,answer]=options[turn%options.length];
  return a.name+' · '+ask+'\n'+b.name+' · '+answer;
 }
-function stopLife(node){clearTimeout(node.skyTimer);clearInterval(node.lifeTimer);node.lifeTimer=null}
+function stopLife(node){node.hearthDragCleanup?.();clearTimeout(node.skyTimer);clearInterval(node.lifeTimer);node.lifeTimer=null}
 const ui=new WeakMap();
 const positions=[[24,65],[76,65],[50,84],[50,60],[35,76],[65,76],[15,72],[85,72],[50,72]];
 function freeSpot(items){
@@ -425,8 +425,8 @@ function init(node){
     html+=button('h'+id,'<img src="'+esc(hero(h))+'" alt="'+esc(h.name)+'">'+(sprite>=0?'<span class="hh-frame" aria-hidden="true"></span>':''),attr);
    });
    pets.forEach((f,i)=>{
-    const called=i===companion&&selected>=0, [x,y]=called?coords[selected]:[22+i*14,71+i%2*4];
-    html+=button('p'+i,'<img alt="'+esc(f.name)+'" src="'+esc(pet(f))+'">','class="hh-pet '+(called?'hh-called':'')+'" style="left:'+(called?x+(x>50?-11:11):x)+'%;top:'+Math.min(94,y+9)+'%;animation-delay:-'+i+'s"');
+    const called=i===companion&&selected>=0, [x,y]=called?coords[selected]:[[22,74],[36,82],[50,88],[64,82],[78,74]][i%5];
+    html+=button('p'+i,'<img alt="'+esc(f.name)+'" src="'+esc(pet(f))+'">','class="hh-pet '+(called?'hh-called':'')+'" style="left:'+(called?x+(x>50?-11:11):x)+'%;top:'+Math.min(94,y+(called?7:0))+'%;z-index:'+(Math.min(94,y+(called?7:0))+4)+';animation-delay:-'+i+'s"');
    });
   }
   html+='</div>';
@@ -435,7 +435,7 @@ function init(node){
    html+='<nav>'+['Жители','Мебель','Дом','Гости'].map(t=>button(t,t,'aria-pressed="'+(mode===t)+'"')).join('')+'</nav>';
    html+='<div role="status">'+esc(message)+'</div>';
    if(mode==='Жители'){
-    html+=button('hall',hall?'К жителям':'Зал славы','aria-expanded="'+hall+'"');
+    if(hall)html+=button('hall','К жителям','aria-expanded="true"');
     if(hall){
      const relics=Array.from({length:20},(_,i)=>100+i).filter(m.unlocked);
      const wins=history(s),medals=v.medals||[],hunts=v.trophies||[];
@@ -451,12 +451,11 @@ function init(node){
      }
      html+='</div>';
     }else{
-    if(maker)html+='<div class="hh-row">'+button('lady','Комната Лиры')+button('den','Фамильяры')+button('story',maker.homeJournal1?.day>=Math.floor(Date.now()/86400000)?'История дня':'Событие дня')+'</div>';
-    if(heroes.length>1)html+=button('chat','Послушать разговор');
-    if(!reduced&&(heroes.length||pets.length))html+=button('quiet',paused?'Оживить дом':'Пауза');
+    html+='<div class="hh-row hh-resident-tools">'+button('hall','Зал славы','aria-expanded="false"')+(maker?button('lady','Комната Лиры')+button('den','Фамильяры')+button('story',maker.homeJournal1?.day>=Math.floor(Date.now()/86400000)?'История дня':'Событие дня'):'')+'</div>';
+    if(heroes.length>1||(!reduced&&(heroes.length||pets.length)))html+='<div class="hh-row hh-living-controls">'+(heroes.length>1?button('chat','Послушать разговор'):'')+(!reduced&&(heroes.length||pets.length)?button('quiet',paused?'Оживить дом':'Пауза'):'')+'</div>';
     if(person>=0&&pets.length)html+='<div class="hh-row">'+pets.map((f,i)=>button('call'+i,(companion===i?'Отпустить · ':'Позвать · ')+esc(f.name))).join('')+'</div>';
     if(companion>=0&&pets[companion])html+=button('pat','Погладить')+button('playpet','Поиграть');
-    html+='<div class="hh-row">'+heroes.map(h=>button('h'+s.characters.indexOf(h),esc(h.name),'aria-pressed="'+(s.characters[person]===h)+'"')).join('')+button('l' ,'Лира')+'</div>';
+    html+='<div class="hh-row hh-resident-picker" aria-label="Жители комнаты">'+heroes.map(h=>button('h'+s.characters.indexOf(h),esc(h.name),'aria-pressed="'+(s.characters[person]===h)+'"')).join('')+button('l' ,'Лира')+'</div>';
     const h=s.characters[person];
     if(h)html+='<div>'+esc(h.name)+' · Ур. '+Number(h.level)+'</div>'+button('say','Поговорить')+' <button type="button" data-pick="'+esc(h.id)+'">Выбрать героя</button>';
     else if(!message)html+=heroes.length?'Коснись героя или фамильяра':'Назначь героя сюда из другой комнаты';
@@ -709,16 +708,34 @@ function init(node){
   node.onpointerdown=e=>{
    const el=e.target.closest('.hh-move');if(!el||!edit)return;
    const box=el.parentElement.getBoundingClientRect(),a=local.find(i=>i[0]===Number(el.dataset.house.slice(1)));
-   if(e.isPrimary===false)return;const x=e.clientX,y=e.clientY;el.setPointerCapture(e.pointerId);
+   if(e.isPrimary===false||!a)return;const x=e.clientX,y=e.clientY,id=e.pointerId;
+   node.hearthDragCleanup?.();
+   el.setPointerCapture(id);
+   // The game root consumes pointerup in capture. Finish this one local
+   // furniture gesture before the root sees it; never save from a drag.
+   const cleanup=()=>{
+    document.removeEventListener('pointerup',finish,true);
+    document.removeEventListener('pointercancel',cancel,true);
+    el.onpointermove=null;
+    if(node.hearthDragCleanup===cleanup)node.hearthDragCleanup=null;
+   };
+   const cancel=p=>{if(p.pointerId!==id)return;cleanup();if(node.isConnected)draw()};
+   const finish=p=>{
+    if(p.pointerId!==id)return;cleanup();
+    if(!node.isConnected||!el.isConnected)return;
+    const px=parseInt(el.style.left),py=parseInt(el.style.top);
+    if(a[2]===px&&a[3]===py)return;
+    chosen=a[0];preview=a.slice();preview[2]=px;preview[3]=Math.abs(py-wallY(px))<=3?wallY(px):py;message='';draw();
+   };
+   node.hearthDragCleanup=cleanup;
+   document.addEventListener('pointerup',finish,true);
+   document.addEventListener('pointercancel',cancel,true);
    el.onpointermove=p=>{
+    if(p.pointerId!==id)return;
     const dx=Math.round((p.clientX-x)*100/box.width),dy=Math.round((p.clientY-y)*100/box.height);
     if(Math.hypot(p.clientX-x,p.clientY-y)<5){el.style.left=a[2]+'%';el.style.top=a[3]+'%';return}
     el.style.left=Math.min(86,Math.max(14,a[2]+dx))+'%';el.style.top=Math.min(92,Math.max(38,a[3]+dy))+'%';
    };
-   el.onpointercancel=draw;
-   el.onpointerup=()=>{el.onpointermove=null;const x=parseInt(el.style.left),y=parseInt(el.style.top);if(a[2]===x&&a[3]===y)return;
-    chosen=a[0];
-    preview=a.slice();preview[2]=x;preview[3]=Math.abs(y-wallY(x))<=3?wallY(x):y;message='';draw()};
   };
  }
  draw();
