@@ -1,0 +1,1867 @@
+{
+  "blood-1-440x770-en-large-abort-baseline.json": {
+    "mode": {
+      "mode": "blood",
+      "floor": 1,
+      "outcome": "abort",
+      "width": 440,
+      "height": 770,
+      "lang": "en",
+      "large": true,
+      "gesture": true
+    },
+    "pre": {
+      "round": 1,
+      "enemyHp": 2025,
+      "energy": 3,
+      "heroHp": 36892,
+      "hand": [
+        "defend",
+        "dash",
+        "dash",
+        "strike",
+        "strike"
+      ]
+    },
+    "incoming": "Direct damage after block ≈650 HP",
+    "paused": null,
+    "restore": {
+      "sameEngine": true,
+      "sameState": true,
+      "sameSave": true,
+      "trial": {
+        "active": false,
+        "mode": null,
+        "floor": 1,
+        "hp": 0,
+        "records": {
+          "iron": 0,
+          "fury": 0,
+          "hollow": 0,
+          "blood": 0
+        },
+        "pending": null,
+        "seasonId": null,
+        "seasonModifier": null
+      },
+      "tower": {
+        "record": 0,
+        "floor": 1,
+        "active": false,
+        "rewards": {
+          "diamonds": 0,
+          "xp": 0,
+          "silver": 0
+        },
+        "hp": 0,
+        "seasonId": null,
+        "seasonModifier": null
+      },
+      "callbacks": [
+        {
+          "k": "towerFloorAbort",
+          "args": [
+            36254,
+            {
+              "characterId": "tb-my7wgphc-c3x4hd",
+              "floor": 1,
+              "challenge": "blood",
+              "author": "local"
+            }
+          ]
+        }
+      ],
+      "hearth": [
+        0,
+        0,
+        0
+      ]
+    },
+    "errors": [],
+    "missingArt": [],
+    "gesture": {
+      "list": {
+        "round": 1,
+        "enemyHp": 2025,
+        "energy": 3,
+        "heroHp": 36892,
+        "hand": [
+          "defend",
+          "dash",
+          "dash",
+          "strike",
+          "strike"
+        ],
+        "projection": "",
+        "aim": 0,
+        "display": {
+          "forecast": [
+            [
+              "title",
+              "TARGET"
+            ],
+            [
+              "card",
+              "Bone Executioner"
+            ],
+            [
+              "value",
+              "2025 / 2025 HP"
+            ],
+            [
+              "detail",
+              " 650"
+            ]
+          ]
+        }
+      },
+      "row": {
+        "round": 1,
+        "enemyHp": 2025,
+        "energy": 3,
+        "heroHp": 36892,
+        "hand": [
+          "defend",
+          "dash",
+          "dash",
+          "strike",
+          "strike"
+        ],
+        "projection": "",
+        "aim": 0,
+        "display": {
+          "forecast": [
+            [
+              "title",
+              "TARGET"
+            ],
+            [
+              "card",
+              "Bone Executioner"
+            ],
+            [
+              "value",
+              "2025 / 2025 HP"
+            ],
+            [
+              "detail",
+              " 650"
+            ]
+          ]
+        }
+      },
+      "before": {
+        "round": 1,
+        "enemyHp": 2025,
+        "energy": 3,
+        "heroHp": 36892,
+        "hand": [
+          "defend",
+          "dash",
+          "dash",
+          "strike",
+          "strike"
+        ],
+        "projection": "",
+        "aim": 0,
+        "display": {
+          "forecast": [
+            [
+              "title",
+              "TARGET"
+            ],
+            [
+              "card",
+              "Bone Executioner"
+            ],
+            [
+              "value",
+              "2025 / 2025 HP"
+            ],
+            [
+              "detail",
+              " 650"
+            ]
+          ]
+        }
+      },
+      "hold": {
+        "round": 1,
+        "enemyHp": 2025,
+        "energy": 3,
+        "heroHp": 36892,
+        "hand": [
+          "defend",
+          "dash",
+          "dash",
+          "strike",
+          "strike"
+        ],
+        "projection": "Direct hit: 2025 → 554–1184",
+        "aim": 1,
+        "display": {
+          "forecast": [
+            [
+              "title",
+              "ПРОГНОЗ"
+            ],
+            [
+              "card",
+              "Удар"
+            ],
+            [
+              "value",
+              "−841–1471 (крит) ОЗ"
+            ],
+            [
+              "detail",
+              "ОЗ цели после удара 1184 · при крите 554"
+            ]
+          ],
+          "inspector": "HOLD · RELEASE TO CLOSE\n1\nStrike\nCOMMON\n\nDeal 6 damage\n\nNow: Damage: 841–1471 (crit) · ОЗ цели после удара 1184 · при крите 554\n\nDamage to selected target: 841–1471 (крит) · шанс случайного крита 8%"
+        }
+      },
+      "release": {
+        "round": 1,
+        "enemyHp": 2025,
+        "energy": 3,
+        "heroHp": 36892,
+        "hand": [
+          "defend",
+          "dash",
+          "dash",
+          "strike",
+          "strike"
+        ],
+        "projection": "",
+        "aim": 0,
+        "display": {
+          "forecast": [
+            [
+              "title",
+              "ЦЕЛЬ"
+            ],
+            [
+              "card",
+              "Костяной палач"
+            ],
+            [
+              "value",
+              "2025 / 2025 ОЗ"
+            ],
+            [
+              "detail",
+              " 650"
+            ]
+          ]
+        }
+      },
+      "drag": {
+        "round": 1,
+        "enemyHp": 2025,
+        "energy": 3,
+        "heroHp": 36892,
+        "hand": [
+          "defend",
+          "dash",
+          "dash",
+          "strike",
+          "strike"
+        ],
+        "projection": "Direct hit: 2025 → 554–1184",
+        "aim": 1,
+        "display": {
+          "forecast": [
+            [
+              "title",
+              "ПРОГНОЗ"
+            ],
+            [
+              "card",
+              "Удар"
+            ],
+            [
+              "value",
+              "−841–1471 (крит) ОЗ"
+            ],
+            [
+              "detail",
+              "ОЗ цели после удара 1184 · при крите 554"
+            ]
+          ],
+          "ghost": "Удар\nDamage: 841–1471 (crit)"
+        }
+      },
+      "dragRelease": {
+        "round": 1,
+        "enemyHp": 1184,
+        "energy": 2,
+        "heroHp": 36904,
+        "hand": [
+          "defend",
+          "dash",
+          "dash",
+          "strike"
+        ],
+        "projection": "",
+        "aim": 0,
+        "display": {
+          "forecast": [
+            [
+              "title",
+              "TARGET"
+            ],
+            [
+              "card",
+              "Bone Executioner"
+            ],
+            [
+              "value",
+              "1184 / 2025 HP"
+            ],
+            [
+              "detail",
+              " 650"
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "tower-5-375x812-en-large-abort-baseline.json": {
+    "mode": {
+      "mode": "tower",
+      "floor": 5,
+      "outcome": "abort",
+      "width": 375,
+      "height": 812,
+      "lang": "en",
+      "large": true
+    },
+    "pre": {
+      "round": 1,
+      "enemyHp": 2724,
+      "energy": 3,
+      "heroHp": 56757,
+      "hand": [
+        "defend",
+        "dash",
+        "strike",
+        "dash",
+        "strike"
+      ]
+    },
+    "incoming": "Direct damage after block ≈818 HP",
+    "paused": true,
+    "restore": {
+      "sameEngine": true,
+      "sameState": false,
+      "sameSave": true,
+      "trial": {
+        "active": false,
+        "mode": null,
+        "floor": 1,
+        "hp": 0,
+        "records": {
+          "iron": 0,
+          "fury": 0,
+          "hollow": 0,
+          "blood": 0
+        },
+        "pending": null,
+        "seasonId": null,
+        "seasonModifier": null
+      },
+      "tower": {
+        "record": 4,
+        "floor": 5,
+        "active": true,
+        "rewards": {
+          "diamonds": 0,
+          "xp": 0,
+          "silver": 0
+        },
+        "hp": 56757,
+        "seasonId": null,
+        "seasonModifier": null,
+        "battle": null
+      },
+      "callbacks": [],
+      "hearth": [
+        0,
+        0,
+        0
+      ]
+    },
+    "errors": [],
+    "missingArt": []
+  },
+  "blood-1-440x770-en-large-abort-final.json": {
+    "mode": {
+      "mode": "blood",
+      "floor": 1,
+      "outcome": "abort",
+      "width": 440,
+      "height": 770,
+      "lang": "en",
+      "large": true,
+      "gesture": true
+    },
+    "pre": {
+      "round": 1,
+      "enemyHp": 2025,
+      "energy": 3,
+      "heroHp": 36892,
+      "hand": [
+        "defend",
+        "dash",
+        "dash",
+        "strike",
+        "strike"
+      ]
+    },
+    "incoming": "Direct damage after block ≈650 HP",
+    "paused": null,
+    "restore": {
+      "sameEngine": true,
+      "sameState": true,
+      "sameSave": true,
+      "trial": {
+        "active": false,
+        "mode": null,
+        "floor": 1,
+        "hp": 0,
+        "records": {
+          "iron": 0,
+          "fury": 0,
+          "hollow": 0,
+          "blood": 0
+        },
+        "pending": null,
+        "seasonId": null,
+        "seasonModifier": null
+      },
+      "tower": {
+        "record": 0,
+        "floor": 1,
+        "active": false,
+        "rewards": {
+          "diamonds": 0,
+          "xp": 0,
+          "silver": 0
+        },
+        "hp": 0,
+        "seasonId": null,
+        "seasonModifier": null
+      },
+      "callbacks": [
+        {
+          "k": "towerFloorAbort",
+          "args": [
+            36263,
+            {
+              "characterId": "tb-my7wgphc-c3x4hd",
+              "floor": 1,
+              "challenge": "blood",
+              "author": "local"
+            }
+          ]
+        }
+      ],
+      "hearth": [
+        0,
+        0,
+        0
+      ]
+    },
+    "errors": [],
+    "missingArt": [],
+    "gesture": {
+      "list": {
+        "round": 1,
+        "enemyHp": 2025,
+        "energy": 3,
+        "heroHp": 36892,
+        "hand": [
+          "defend",
+          "dash",
+          "dash",
+          "strike",
+          "strike"
+        ],
+        "projection": "",
+        "aim": 0,
+        "display": {
+          "forecast": [
+            [
+              "title",
+              "TARGET"
+            ],
+            [
+              "card",
+              "Bone Executioner"
+            ],
+            [
+              "value",
+              "2025 / 2025 HP"
+            ],
+            [
+              "detail",
+              " 650"
+            ]
+          ],
+          "potion": "No potions"
+        }
+      },
+      "row": {
+        "round": 1,
+        "enemyHp": 2025,
+        "energy": 3,
+        "heroHp": 36892,
+        "hand": [
+          "defend",
+          "dash",
+          "dash",
+          "strike",
+          "strike"
+        ],
+        "projection": "",
+        "aim": 0,
+        "display": {
+          "forecast": [
+            [
+              "title",
+              "TARGET"
+            ],
+            [
+              "card",
+              "Bone Executioner"
+            ],
+            [
+              "value",
+              "2025 / 2025 HP"
+            ],
+            [
+              "detail",
+              " 650"
+            ]
+          ],
+          "potion": "No potions"
+        }
+      },
+      "before": {
+        "round": 1,
+        "enemyHp": 2025,
+        "energy": 3,
+        "heroHp": 36892,
+        "hand": [
+          "defend",
+          "dash",
+          "dash",
+          "strike",
+          "strike"
+        ],
+        "projection": "",
+        "aim": 0,
+        "display": {
+          "forecast": [
+            [
+              "title",
+              "TARGET"
+            ],
+            [
+              "card",
+              "Bone Executioner"
+            ],
+            [
+              "value",
+              "2025 / 2025 HP"
+            ],
+            [
+              "detail",
+              " 650"
+            ]
+          ],
+          "potion": "No potions"
+        }
+      },
+      "hold": {
+        "round": 1,
+        "enemyHp": 2025,
+        "energy": 3,
+        "heroHp": 36892,
+        "hand": [
+          "defend",
+          "dash",
+          "dash",
+          "strike",
+          "strike"
+        ],
+        "projection": "Direct hit: 2025 → 554–1184",
+        "aim": 1,
+        "display": {
+          "forecast": [
+            [
+              "title",
+              "FORECAST"
+            ],
+            [
+              "card",
+              "Strike"
+            ],
+            [
+              "value",
+              "−841–1471 (crit) HP"
+            ],
+            [
+              "detail",
+              "Target HP after hit 1184 · on crit 554"
+            ]
+          ],
+          "potion": "No potions",
+          "damageBadge": "−841–1471 (crit) HP",
+          "inspector": "HOLD · RELEASE TO CLOSE\n1\nStrike\nCOMMON\n\nDeal 6 damage\n\nNow: Damage: 841–1471 (crit) · Target HP after hit 1184 · on crit 554\n\nDamage to selected target: 841–1471 (crit) · crit chance 8%"
+        }
+      },
+      "release": {
+        "round": 1,
+        "enemyHp": 2025,
+        "energy": 3,
+        "heroHp": 36892,
+        "hand": [
+          "defend",
+          "dash",
+          "dash",
+          "strike",
+          "strike"
+        ],
+        "projection": "",
+        "aim": 0,
+        "display": {
+          "forecast": [
+            [
+              "title",
+              "TARGET"
+            ],
+            [
+              "card",
+              "Bone Executioner"
+            ],
+            [
+              "value",
+              "2025 / 2025 HP"
+            ],
+            [
+              "detail",
+              " 650"
+            ]
+          ],
+          "potion": "No potions"
+        }
+      },
+      "drag": {
+        "round": 1,
+        "enemyHp": 2025,
+        "energy": 3,
+        "heroHp": 36892,
+        "hand": [
+          "defend",
+          "dash",
+          "dash",
+          "strike",
+          "strike"
+        ],
+        "projection": "Direct hit: 2025 → 554–1184",
+        "aim": 1,
+        "display": {
+          "forecast": [
+            [
+              "title",
+              "FORECAST"
+            ],
+            [
+              "card",
+              "Strike"
+            ],
+            [
+              "value",
+              "−841–1471 (crit) HP"
+            ],
+            [
+              "detail",
+              "Target HP after hit 1184 · on crit 554"
+            ]
+          ],
+          "potion": "No potions",
+          "damageBadge": "−841–1471 (crit) HP",
+          "ghost": "Strike\nDamage: 841–1471 (crit)"
+        }
+      },
+      "dragRelease": {
+        "round": 1,
+        "enemyHp": 554,
+        "energy": 2,
+        "heroHp": 36913,
+        "hand": [
+          "defend",
+          "dash",
+          "dash",
+          "strike"
+        ],
+        "projection": "",
+        "aim": 0,
+        "display": {
+          "forecast": [
+            [
+              "title",
+              "TARGET"
+            ],
+            [
+              "card",
+              "Bone Executioner"
+            ],
+            [
+              "value",
+              "554 / 2025 HP"
+            ],
+            [
+              "detail",
+              " 650"
+            ]
+          ],
+          "potion": "No potions"
+        }
+      }
+    }
+  },
+  "tower-1-440x956-ru-normal-win-candidate.json": {
+    "mode": {
+      "mode": "tower",
+      "floor": 1,
+      "outcome": "win",
+      "width": 440,
+      "height": 956
+    },
+    "pre": {
+      "round": 1,
+      "enemyHp": 2025,
+      "energy": 3,
+      "heroHp": 56757,
+      "hand": [
+        "dash",
+        "strike",
+        "defend",
+        "defend",
+        "strike"
+      ]
+    },
+    "incoming": "Прямой урон после блока ≈564 ОЗ",
+    "paused": null,
+    "restore": {
+      "sameEngine": true,
+      "sameState": false,
+      "sameSave": false,
+      "trial": {
+        "active": false,
+        "mode": null,
+        "floor": 1,
+        "hp": 0,
+        "records": {
+          "iron": 0,
+          "fury": 0,
+          "hollow": 0,
+          "blood": 0
+        },
+        "pending": null,
+        "seasonId": null,
+        "seasonModifier": null
+      },
+      "tower": {
+        "record": 1,
+        "floor": 2,
+        "active": true,
+        "rewards": {
+          "diamonds": 0,
+          "xp": 39,
+          "silver": 125
+        },
+        "hp": 56757,
+        "seasonId": 693,
+        "seasonModifier": null,
+        "battle": null
+      },
+      "callbacks": [
+        {
+          "k": "towerFloorResult",
+          "args": [
+            true,
+            56203,
+            {
+              "characterId": "tb-my7wgphc-c3x4hd",
+              "floor": 1,
+              "author": "local"
+            }
+          ]
+        }
+      ],
+      "hearth": [
+        0,
+        0,
+        0
+      ]
+    },
+    "errors": [],
+    "missingArt": []
+  },
+  "iron-1-375x812-ru-normal-win-candidate.json": {
+    "mode": {
+      "mode": "iron",
+      "floor": 1,
+      "outcome": "win",
+      "width": 375,
+      "height": 812
+    },
+    "pre": {
+      "round": 1,
+      "enemyHp": 2228,
+      "energy": 3,
+      "heroHp": 56757,
+      "hand": [
+        "defend",
+        "defend",
+        "dash",
+        "strike",
+        "strike"
+      ]
+    },
+    "incoming": "Прямой урон после блока ≈564 ОЗ",
+    "paused": null,
+    "restore": {
+      "sameEngine": true,
+      "sameState": true,
+      "sameSave": true,
+      "trial": {
+        "active": true,
+        "mode": "iron",
+        "floor": 2,
+        "hp": 56757,
+        "records": {
+          "iron": 1,
+          "fury": 0,
+          "hollow": 0,
+          "blood": 0
+        },
+        "pending": null,
+        "seasonId": 693,
+        "seasonModifier": null
+      },
+      "tower": {
+        "record": 0,
+        "floor": 1,
+        "active": false,
+        "rewards": {
+          "diamonds": 0,
+          "xp": 0,
+          "silver": 0
+        },
+        "hp": 0,
+        "seasonId": null,
+        "seasonModifier": null
+      },
+      "callbacks": [
+        {
+          "k": "towerFloorResult",
+          "args": [
+            true,
+            56201,
+            {
+              "characterId": "tb-my7wgphc-c3x4hd",
+              "floor": 1,
+              "challenge": "iron",
+              "author": "local"
+            }
+          ]
+        }
+      ],
+      "hearth": [
+        0,
+        0,
+        0
+      ]
+    },
+    "errors": [],
+    "missingArt": []
+  },
+  "blood-2-568x320-ru-large-loss-candidate.json": {
+    "mode": {
+      "mode": "blood",
+      "floor": 2,
+      "outcome": "loss",
+      "width": 568,
+      "height": 320,
+      "large": true
+    },
+    "pre": {
+      "round": 1,
+      "enemyHp": 2106,
+      "energy": 3,
+      "heroHp": 1,
+      "hand": [
+        "defend",
+        "defend",
+        "dash",
+        "dash",
+        "strike"
+      ]
+    },
+    "incoming": "Прямой урон после блока ≈675 ОЗ",
+    "paused": null,
+    "restore": {
+      "sameEngine": true,
+      "sameState": true,
+      "sameSave": true,
+      "trial": {
+        "active": false,
+        "mode": null,
+        "floor": 1,
+        "hp": 0,
+        "records": {
+          "iron": 0,
+          "fury": 0,
+          "hollow": 0,
+          "blood": 0
+        },
+        "pending": null,
+        "seasonId": null,
+        "seasonModifier": null
+      },
+      "tower": {
+        "record": 0,
+        "floor": 1,
+        "active": false,
+        "rewards": {
+          "diamonds": 0,
+          "xp": 0,
+          "silver": 0
+        },
+        "hp": 0,
+        "seasonId": null,
+        "seasonModifier": null
+      },
+      "callbacks": [
+        {
+          "k": "towerFloorResult",
+          "args": [
+            false,
+            0,
+            {
+              "characterId": "tb-my7wgphc-c3x4hd",
+              "floor": 2,
+              "challenge": "blood",
+              "author": "local"
+            }
+          ]
+        }
+      ],
+      "hearth": [
+        0,
+        0,
+        0
+      ]
+    },
+    "errors": [],
+    "missingArt": []
+  },
+  "tower-10-440x770-ru-normal-abort-baseline.json": {
+    "mode": {
+      "mode": "tower",
+      "floor": 10,
+      "outcome": "abort",
+      "width": 440,
+      "height": 770
+    },
+    "pre": {
+      "round": 1,
+      "enemyHp": 3747,
+      "energy": 3,
+      "heroHp": 56757,
+      "hand": [
+        "dash",
+        "dash",
+        "strike",
+        "defend",
+        "dash"
+      ]
+    },
+    "incoming": "Прямой урон после блока ≈1928 ОЗ",
+    "paused": true,
+    "restore": {
+      "sameEngine": true,
+      "sameState": false,
+      "sameSave": true,
+      "trial": {
+        "active": false,
+        "mode": null,
+        "floor": 1,
+        "hp": 0,
+        "records": {
+          "iron": 0,
+          "fury": 0,
+          "hollow": 0,
+          "blood": 0
+        },
+        "pending": null,
+        "seasonId": null,
+        "seasonModifier": null
+      },
+      "tower": {
+        "record": 9,
+        "floor": 10,
+        "active": true,
+        "rewards": {
+          "diamonds": 0,
+          "xp": 0,
+          "silver": 0
+        },
+        "hp": 56757,
+        "seasonId": null,
+        "seasonModifier": null,
+        "battle": null
+      },
+      "callbacks": [],
+      "hearth": [
+        0,
+        0,
+        0
+      ]
+    },
+    "errors": [],
+    "missingArt": []
+  },
+  "blood-1-440x770-ru-large-abort-final.json": {
+    "mode": {
+      "mode": "blood",
+      "floor": 1,
+      "outcome": "abort",
+      "width": 440,
+      "height": 770,
+      "lang": "ru",
+      "large": true,
+      "gesture": true
+    },
+    "pre": {
+      "round": 1,
+      "enemyHp": 2025,
+      "energy": 3,
+      "heroHp": 36892,
+      "hand": [
+        "defend",
+        "dash",
+        "dash",
+        "strike",
+        "strike"
+      ]
+    },
+    "incoming": "Прямой урон после блока ≈650 ОЗ",
+    "paused": null,
+    "restore": {
+      "sameEngine": true,
+      "sameState": true,
+      "sameSave": true,
+      "trial": {
+        "active": false,
+        "mode": null,
+        "floor": 1,
+        "hp": 0,
+        "records": {
+          "iron": 0,
+          "fury": 0,
+          "hollow": 0,
+          "blood": 0
+        },
+        "pending": null,
+        "seasonId": null,
+        "seasonModifier": null
+      },
+      "tower": {
+        "record": 0,
+        "floor": 1,
+        "active": false,
+        "rewards": {
+          "diamonds": 0,
+          "xp": 0,
+          "silver": 0
+        },
+        "hp": 0,
+        "seasonId": null,
+        "seasonModifier": null
+      },
+      "callbacks": [
+        {
+          "k": "towerFloorAbort",
+          "args": [
+            36263,
+            {
+              "characterId": "tb-my7wgphc-c3x4hd",
+              "floor": 1,
+              "challenge": "blood",
+              "author": "local"
+            }
+          ]
+        }
+      ],
+      "hearth": [
+        0,
+        0,
+        0
+      ]
+    },
+    "errors": [],
+    "missingArt": [],
+    "gesture": {
+      "list": {
+        "round": 1,
+        "enemyHp": 2025,
+        "energy": 3,
+        "heroHp": 36892,
+        "hand": [
+          "defend",
+          "dash",
+          "dash",
+          "strike",
+          "strike"
+        ],
+        "projection": "",
+        "aim": 0,
+        "display": {
+          "forecast": [
+            [
+              "title",
+              "ЦЕЛЬ"
+            ],
+            [
+              "card",
+              "Костяной палач"
+            ],
+            [
+              "value",
+              "2025 / 2025 ОЗ"
+            ],
+            [
+              "detail",
+              " 650"
+            ]
+          ],
+          "potion": "Без зелий"
+        }
+      },
+      "row": {
+        "round": 1,
+        "enemyHp": 2025,
+        "energy": 3,
+        "heroHp": 36892,
+        "hand": [
+          "defend",
+          "dash",
+          "dash",
+          "strike",
+          "strike"
+        ],
+        "projection": "",
+        "aim": 0,
+        "display": {
+          "forecast": [
+            [
+              "title",
+              "ЦЕЛЬ"
+            ],
+            [
+              "card",
+              "Костяной палач"
+            ],
+            [
+              "value",
+              "2025 / 2025 ОЗ"
+            ],
+            [
+              "detail",
+              " 650"
+            ]
+          ],
+          "potion": "Без зелий"
+        }
+      },
+      "before": {
+        "round": 1,
+        "enemyHp": 2025,
+        "energy": 3,
+        "heroHp": 36892,
+        "hand": [
+          "defend",
+          "dash",
+          "dash",
+          "strike",
+          "strike"
+        ],
+        "projection": "",
+        "aim": 0,
+        "display": {
+          "forecast": [
+            [
+              "title",
+              "ЦЕЛЬ"
+            ],
+            [
+              "card",
+              "Костяной палач"
+            ],
+            [
+              "value",
+              "2025 / 2025 ОЗ"
+            ],
+            [
+              "detail",
+              " 650"
+            ]
+          ],
+          "potion": "Без зелий"
+        }
+      },
+      "hold": {
+        "round": 1,
+        "enemyHp": 2025,
+        "energy": 3,
+        "heroHp": 36892,
+        "hand": [
+          "defend",
+          "dash",
+          "dash",
+          "strike",
+          "strike"
+        ],
+        "projection": "Прямой удар: 2025 → 554–1184",
+        "aim": 1,
+        "display": {
+          "forecast": [
+            [
+              "title",
+              "ПРОГНОЗ"
+            ],
+            [
+              "card",
+              "Удар"
+            ],
+            [
+              "value",
+              "−841–1471 (крит) ОЗ"
+            ],
+            [
+              "detail",
+              "ОЗ цели после удара 1184 · при крите 554"
+            ]
+          ],
+          "potion": "Без зелий",
+          "damageBadge": "−841–1471 (крит) ОЗ",
+          "inspector": "УДЕРЖИВАЙ · ОТПУСТИ, ЧТОБЫ ЗАКРЫТЬ\n1\nУдар\nОБЫЧНАЯ\n\nНаносит 6 урона\n\nУрон сейчас: 841–1471 (крит) · ОЗ цели после удара 1184 · при крите 554\n\nУрон по выбранной цели: 841–1471 (крит) · шанс случайного крита 8%"
+        }
+      },
+      "release": {
+        "round": 1,
+        "enemyHp": 2025,
+        "energy": 3,
+        "heroHp": 36892,
+        "hand": [
+          "defend",
+          "dash",
+          "dash",
+          "strike",
+          "strike"
+        ],
+        "projection": "",
+        "aim": 0,
+        "display": {
+          "forecast": [
+            [
+              "title",
+              "ЦЕЛЬ"
+            ],
+            [
+              "card",
+              "Костяной палач"
+            ],
+            [
+              "value",
+              "2025 / 2025 ОЗ"
+            ],
+            [
+              "detail",
+              " 650"
+            ]
+          ],
+          "potion": "Без зелий"
+        }
+      },
+      "drag": {
+        "round": 1,
+        "enemyHp": 2025,
+        "energy": 3,
+        "heroHp": 36892,
+        "hand": [
+          "defend",
+          "dash",
+          "dash",
+          "strike",
+          "strike"
+        ],
+        "projection": "Прямой удар: 2025 → 554–1184",
+        "aim": 1,
+        "display": {
+          "forecast": [
+            [
+              "title",
+              "ПРОГНОЗ"
+            ],
+            [
+              "card",
+              "Удар"
+            ],
+            [
+              "value",
+              "−841–1471 (крит) ОЗ"
+            ],
+            [
+              "detail",
+              "ОЗ цели после удара 1184 · при крите 554"
+            ]
+          ],
+          "potion": "Без зелий",
+          "damageBadge": "−841–1471 (крит) ОЗ",
+          "ghost": "Удар\nУрон: 841–1471 (крит)"
+        }
+      },
+      "dragRelease": {
+        "round": 1,
+        "enemyHp": 554,
+        "energy": 2,
+        "heroHp": 36913,
+        "hand": [
+          "defend",
+          "dash",
+          "dash",
+          "strike"
+        ],
+        "projection": "",
+        "aim": 0,
+        "display": {
+          "forecast": [
+            [
+              "title",
+              "ЦЕЛЬ"
+            ],
+            [
+              "card",
+              "Костяной палач"
+            ],
+            [
+              "value",
+              "554 / 2025 ОЗ"
+            ],
+            [
+              "detail",
+              " 650"
+            ]
+          ],
+          "potion": "Без зелий"
+        }
+      }
+    }
+  },
+  "blood-1-440x770-en-large-abort-candidate.json": {
+    "mode": {
+      "mode": "blood",
+      "floor": 1,
+      "outcome": "abort",
+      "width": 440,
+      "height": 770,
+      "lang": "en",
+      "large": true,
+      "gesture": true
+    },
+    "pre": {
+      "round": 1,
+      "enemyHp": 2025,
+      "energy": 3,
+      "heroHp": 36892,
+      "hand": [
+        "defend",
+        "dash",
+        "dash",
+        "strike",
+        "strike"
+      ]
+    },
+    "incoming": "Direct damage after block ≈650 HP",
+    "paused": null,
+    "restore": {
+      "sameEngine": true,
+      "sameState": true,
+      "sameSave": true,
+      "trial": {
+        "active": false,
+        "mode": null,
+        "floor": 1,
+        "hp": 0,
+        "records": {
+          "iron": 0,
+          "fury": 0,
+          "hollow": 0,
+          "blood": 0
+        },
+        "pending": null,
+        "seasonId": null,
+        "seasonModifier": null
+      },
+      "tower": {
+        "record": 0,
+        "floor": 1,
+        "active": false,
+        "rewards": {
+          "diamonds": 0,
+          "xp": 0,
+          "silver": 0
+        },
+        "hp": 0,
+        "seasonId": null,
+        "seasonModifier": null
+      },
+      "callbacks": [
+        {
+          "k": "towerFloorAbort",
+          "args": [
+            36254,
+            {
+              "characterId": "tb-my7wgphc-c3x4hd",
+              "floor": 1,
+              "challenge": "blood",
+              "author": "local"
+            }
+          ]
+        }
+      ],
+      "hearth": [
+        0,
+        0,
+        0
+      ]
+    },
+    "errors": [],
+    "missingArt": [],
+    "gesture": {
+      "list": {
+        "round": 1,
+        "enemyHp": 2025,
+        "energy": 3,
+        "heroHp": 36892,
+        "hand": [
+          "defend",
+          "dash",
+          "dash",
+          "strike",
+          "strike"
+        ],
+        "projection": "",
+        "aim": 0,
+        "display": {
+          "forecast": [
+            [
+              "title",
+              "TARGET"
+            ],
+            [
+              "card",
+              "Bone Executioner"
+            ],
+            [
+              "value",
+              "2025 / 2025 HP"
+            ],
+            [
+              "detail",
+              " 650"
+            ]
+          ]
+        }
+      },
+      "row": {
+        "round": 1,
+        "enemyHp": 2025,
+        "energy": 3,
+        "heroHp": 36892,
+        "hand": [
+          "defend",
+          "dash",
+          "dash",
+          "strike",
+          "strike"
+        ],
+        "projection": "",
+        "aim": 0,
+        "display": {
+          "forecast": [
+            [
+              "title",
+              "TARGET"
+            ],
+            [
+              "card",
+              "Bone Executioner"
+            ],
+            [
+              "value",
+              "2025 / 2025 HP"
+            ],
+            [
+              "detail",
+              " 650"
+            ]
+          ]
+        }
+      },
+      "before": {
+        "round": 1,
+        "enemyHp": 2025,
+        "energy": 3,
+        "heroHp": 36892,
+        "hand": [
+          "defend",
+          "dash",
+          "dash",
+          "strike",
+          "strike"
+        ],
+        "projection": "",
+        "aim": 0,
+        "display": {
+          "forecast": [
+            [
+              "title",
+              "TARGET"
+            ],
+            [
+              "card",
+              "Bone Executioner"
+            ],
+            [
+              "value",
+              "2025 / 2025 HP"
+            ],
+            [
+              "detail",
+              " 650"
+            ]
+          ]
+        }
+      },
+      "hold": {
+        "round": 1,
+        "enemyHp": 2025,
+        "energy": 3,
+        "heroHp": 36892,
+        "hand": [
+          "defend",
+          "dash",
+          "dash",
+          "strike",
+          "strike"
+        ],
+        "projection": "Direct hit: 2025 → 554–1184",
+        "aim": 1,
+        "display": {
+          "forecast": [
+            [
+              "title",
+              "FORECAST"
+            ],
+            [
+              "card",
+              "Strike"
+            ],
+            [
+              "value",
+              "−841–1471 (crit) HP"
+            ],
+            [
+              "detail",
+              "Target HP after hit 1184 · on crit 554"
+            ]
+          ],
+          "inspector": "HOLD · RELEASE TO CLOSE\n1\nStrike\nCOMMON\n\nDeal 6 damage\n\nNow: Damage: 841–1471 (crit) · Target HP after hit 1184 · on crit 554\n\nDamage to selected target: 841–1471 (crit) · crit chance 8%"
+        }
+      },
+      "release": {
+        "round": 1,
+        "enemyHp": 2025,
+        "energy": 3,
+        "heroHp": 36892,
+        "hand": [
+          "defend",
+          "dash",
+          "dash",
+          "strike",
+          "strike"
+        ],
+        "projection": "",
+        "aim": 0,
+        "display": {
+          "forecast": [
+            [
+              "title",
+              "TARGET"
+            ],
+            [
+              "card",
+              "Bone Executioner"
+            ],
+            [
+              "value",
+              "2025 / 2025 HP"
+            ],
+            [
+              "detail",
+              " 650"
+            ]
+          ]
+        }
+      },
+      "drag": {
+        "round": 1,
+        "enemyHp": 2025,
+        "energy": 3,
+        "heroHp": 36892,
+        "hand": [
+          "defend",
+          "dash",
+          "dash",
+          "strike",
+          "strike"
+        ],
+        "projection": "Direct hit: 2025 → 554–1184",
+        "aim": 1,
+        "display": {
+          "forecast": [
+            [
+              "title",
+              "FORECAST"
+            ],
+            [
+              "card",
+              "Strike"
+            ],
+            [
+              "value",
+              "−841–1471 (crit) HP"
+            ],
+            [
+              "detail",
+              "Target HP after hit 1184 · on crit 554"
+            ]
+          ],
+          "ghost": "Strike\nDamage: 841–1471 (crit)"
+        }
+      },
+      "dragRelease": {
+        "round": 1,
+        "enemyHp": 1184,
+        "energy": 2,
+        "heroHp": 36904,
+        "hand": [
+          "defend",
+          "dash",
+          "dash",
+          "strike"
+        ],
+        "projection": "",
+        "aim": 0,
+        "display": {
+          "forecast": [
+            [
+              "title",
+              "TARGET"
+            ],
+            [
+              "card",
+              "Bone Executioner"
+            ],
+            [
+              "value",
+              "1184 / 2025 HP"
+            ],
+            [
+              "detail",
+              " 650"
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "fury-1-440x956-en-normal-abort-baseline.json": {
+    "mode": {
+      "mode": "fury",
+      "floor": 1,
+      "outcome": "abort",
+      "width": 440,
+      "height": 956,
+      "lang": "en"
+    },
+    "pre": {
+      "round": 1,
+      "enemyHp": 2025,
+      "energy": 3,
+      "heroHp": 56757,
+      "hand": [
+        "dash",
+        "defend",
+        "dash",
+        "defend",
+        "defend"
+      ]
+    },
+    "incoming": "Direct damage after block ≈621 HP",
+    "paused": null,
+    "restore": {
+      "sameEngine": true,
+      "sameState": true,
+      "sameSave": true,
+      "trial": {
+        "active": false,
+        "mode": null,
+        "floor": 1,
+        "hp": 0,
+        "records": {
+          "iron": 0,
+          "fury": 0,
+          "hollow": 0,
+          "blood": 0
+        },
+        "pending": null,
+        "seasonId": null,
+        "seasonModifier": null
+      },
+      "tower": {
+        "record": 0,
+        "floor": 1,
+        "active": false,
+        "rewards": {
+          "diamonds": 0,
+          "xp": 0,
+          "silver": 0
+        },
+        "hp": 0,
+        "seasonId": null,
+        "seasonModifier": null
+      },
+      "callbacks": [
+        {
+          "k": "towerFloorAbort",
+          "args": [
+            56149,
+            {
+              "characterId": "tb-my7wgphc-c3x4hd",
+              "floor": 1,
+              "challenge": "fury",
+              "author": "local"
+            }
+          ]
+        }
+      ],
+      "hearth": [
+        0,
+        0,
+        0
+      ]
+    },
+    "errors": [],
+    "missingArt": []
+  },
+  "hollow-10-440x770-en-large-abort-baseline.json": {
+    "mode": {
+      "mode": "hollow",
+      "floor": 10,
+      "outcome": "abort",
+      "width": 440,
+      "height": 770,
+      "lang": "en",
+      "large": true
+    },
+    "pre": {
+      "round": 1,
+      "enemyHp": 4122,
+      "energy": 3,
+      "heroHp": 56757,
+      "hand": [
+        "dash",
+        "defend",
+        "dash",
+        "defend",
+        "defend"
+      ]
+    },
+    "incoming": "Direct damage after block ≈2218 HP",
+    "paused": null,
+    "restore": {
+      "sameEngine": true,
+      "sameState": true,
+      "sameSave": true,
+      "trial": {
+        "active": false,
+        "mode": null,
+        "floor": 1,
+        "hp": 0,
+        "records": {
+          "iron": 0,
+          "fury": 0,
+          "hollow": 0,
+          "blood": 0
+        },
+        "pending": null,
+        "seasonId": null,
+        "seasonModifier": null
+      },
+      "tower": {
+        "record": 0,
+        "floor": 1,
+        "active": false,
+        "rewards": {
+          "diamonds": 0,
+          "xp": 0,
+          "silver": 0
+        },
+        "hp": 0,
+        "seasonId": null,
+        "seasonModifier": null
+      },
+      "callbacks": [
+        {
+          "k": "towerFloorAbort",
+          "args": [
+            54552,
+            {
+              "characterId": "tb-my7wgphc-c3x4hd",
+              "floor": 10,
+              "challenge": "hollow",
+              "author": "local"
+            }
+          ]
+        }
+      ],
+      "hearth": [
+        0,
+        0,
+        0
+      ]
+    },
+    "errors": [],
+    "missingArt": []
+  }
+}
