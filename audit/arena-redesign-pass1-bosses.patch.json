@@ -1,0 +1,98 @@
+{
+  "base_commit": "a1fb4386e7d5e03290c57c5b95f960e763308d4d",
+  "files": {
+    "rpg-rework-ui.js": {
+      "base_sha": "0091540b4172ef7ed04295a8eceab13ffd1d8317",
+      "candidate_sha": "7b9de9c1db0af9946ea46f2138b62d07866b2433",
+      "replacements": [
+        {
+          "old": "   const intent=target.intent?.label||target.telegraph?.label||(battle.telegraph&&targetIndex===battle.targetIndex?battle.telegraph.label:enemyIntentText(target));",
+          "new": "   const raidDisplay=!!battle.guildRaid,raidEnglish=window.TowerboundLocale?.getLanguage()===\"en\",raidIntent=raidEnglish?\"No attack\":\"Не атакует\",raidRule=raidEnglish?\"The boss does not attack in a guild raid. Play exactly 3 cards without spending energy.\":\"Босс не атакует в рейде гильдии. Разыграй ровно 3 карты без затрат энергии.\";\n   const intent=raidDisplay?raidIntent:(target.intent?.label||target.telegraph?.label||(battle.telegraph&&targetIndex===battle.targetIndex?battle.telegraph.label:enemyIntentText(target)));"
+        },
+        {
+          "old": "const countdownMarkup=(target.type===\"boss\"||target.type===\"elite\")?",
+          "new": "const countdownMarkup=!raidDisplay&&(target.type===\"boss\"||target.type===\"elite\")?"
+        },
+        {
+          "old": "phaseMarkup=bossIdentity?bossPhaseMarkup(target):\"\"",
+          "new": "phaseMarkup=bossIdentity&&!raidDisplay?bossPhaseMarkup(target):\"\""
+        },
+        {
+          "old": "intentDetails=intent+(TRANSFORM_ACTIONS.has(target.intent?.type)",
+          "new": "intentDetails=raidDisplay?raidRule:intent+(TRANSFORM_ACTIONS.has(target.intent?.type)"
+        },
+        {
+          "old": "intentUrgent=!!target.intent?.bossFatal||!!target.intent?.eliteTactic||TRANSFORM_ACTIONS.has(target.intent?.type)||target.intent?.type===\"card_theft\";",
+          "new": "intentUrgent=!raidDisplay&&(!!target.intent?.bossFatal||!!target.intent?.eliteTactic||TRANSFORM_ACTIONS.has(target.intent?.type)||target.intent?.type===\"card_theft\");"
+        },
+        {
+          "old": "const breakMarkup=target.type===\"boss\"?",
+          "new": "const breakMarkup=target.type===\"boss\"&&!raidDisplay?"
+        },
+        {
+          "old": "const threatMarkup=target.type===\"boss\"?",
+          "new": "const threatMarkup=raidDisplay?'<div class=\"new-enemy-threat boss\">'+(raidEnglish?\"RAID BOSS\":\"БОСС РЕЙДА\")+'</div>':target.type===\"boss\"?"
+        },
+        {
+          "old": "tacticMarkup=tactic||link||theftHeld?",
+          "new": "tacticMarkup=!raidDisplay&&(tactic||link||theftHeld)?"
+        },
+        {
+          "old": "const compactIntent=window.TowerboundCombatForecastDisplay?.intent({enemy:target",
+          "new": "const compactIntent=raidDisplay?{kind:\"status\",label:raidIntent}:window.TowerboundCombatForecastDisplay?.intent({enemy:target"
+        },
+        {
+          "old": "((target.pendingAttack||attackCountdown===1)?\" tb-telegraph\":\"\")+'\" data-boss-phase=\"'",
+          "new": "((!raidDisplay&&(target.pendingAttack||attackCountdown===1))?\" tb-telegraph\":\"\")+'\" data-guild-raid=\"'+String(raidDisplay)+'\" data-boss-phase=\"'"
+        },
+        {
+          "old": "+(perspective?announcedEnemyCardMarkup(target):\"\")+",
+          "new": "+(perspective&&!raidDisplay?announcedEnemyCardMarkup(target):\"\")+"
+        },
+        {
+          "old": "const initiativeMarkup=initiativeActors.map(actor=>",
+          "new": "const initiativeMarkup=initiativeActors.filter(actor=>!battle.guildRaid||actor.type===\"player\").map(actor=>"
+        },
+        {
+          "old": "aria-label=\"Энергия '+c.currentEnergy+' из '+currentEnergyLimit(c)+'\"",
+          "new": "aria-label=\"'+esc(battle.guildRaid?(window.TowerboundLocale?.getLanguage()===\"en\"?\"Raid cards \":\"Карты рейда \")+Number(battle.cardsPlayedThisTurn||0)+\" / 3\":\"Энергия \"+c.currentEnergy+\" из \"+currentEnergyLimit(c))+'\""
+        }
+      ]
+    },
+    "pve-cinema.js": {
+      "base_sha": "e6c67e5dfffb5fdb42c94dd73386a7332cfe2099",
+      "candidate_sha": "7237c3ec967931c307c791827c4b31a706c51553",
+      "replacements": [
+        {
+          "old": "const title=d.createElement('h2');title.textContent=actor.querySelector('.new-enemy-name')?.textContent||enemy.name||'Враг';",
+          "new": "const raid=actor.dataset.guildRaid==='true',title=d.createElement('h2');title.textContent=raid?(w.TowerboundLocale?.text?.(enemy.name)||enemy.name||'Враг'):(actor.querySelector('.new-enemy-name')?.textContent||enemy.name||'Враг');"
+        },
+        {
+          "old": "intent.textContent='Следующее действие: '+(node?.title||node?.innerText||enemy.intent?.label||'Не объявлено');",
+          "new": "intent.textContent=raid?(node?.title||node?.innerText||'Босс не атакует в рейде гильдии.'):'Следующее действие: '+(node?.title||node?.innerText||enemy.intent?.label||'Не объявлено');"
+        }
+      ]
+    },
+    "pve-perspective.js": {
+      "base_sha": "28e6c8f93cb8550b917038e55b029c4124c49e62",
+      "candidate_sha": "e5dc5cba3ea2107881114ce3afcb51d2de9d9af0",
+      "replacements": [
+        {
+          "old": "   polishIntent(intent.querySelector('.new-enemy-intent'),enemy);",
+          "new": "   if(b.guildRaid){const node=intent.querySelector('.new-enemy-intent');if(node&&!node.querySelector('.tb-perspective-intent-copy')){const copy=el(node.ownerDocument,'tb-perspective-intent-copy','span');for(const child of [...node.childNodes])copy.append(child);node.append(copy);}}else polishIntent(intent.querySelector('.new-enemy-intent'),enemy);"
+        }
+      ]
+    },
+    "pve-cinema.css": {
+      "base_sha": "c9808c323e64abd0fe822dc0a05a4212f9647ac6",
+      "candidate_sha": "c45c1862084e6e0c8b87ec954abafb53b4e48a2d",
+      "replacements": [
+        {
+          "old": "ranslateY(0)}to{transform:skewX(-9deg) translateY(146px)}}\n@keyframes tbAirBank{0%,100%{transform:translateX(-7%);opacity:.12}50%{transform:translateX(7%);opacity:.24}}\n.tb-perspective-pve[data-cine-lowfx=\"true\"] .tb-cine-atmosphere,\nbody:is(.tbp-low-effects,.tbv2199-low) .tb-cine-atmosphere{display:none!important}\n@media(prefers-reduced-motion:reduce){.tb-cine-atmosphere{display:none!important}}\n",
+          "new": "ranslateY(0)}to{transform:skewX(-9deg) translateY(146px)}}\n@keyframes tbAirBank{0%,100%{transform:translateX(-7%);opacity:.12}50%{transform:translateX(7%);opacity:.24}}\n.tb-perspective-pve[data-cine-lowfx=\"true\"] .tb-cine-atmosphere,\nbody:is(.tbp-low-effects,.tbv2199-low) .tb-cine-atmosphere{display:none!important}\n@media(prefers-reduced-motion:reduce){.tb-cine-atmosphere{display:none!important}}\n\n/* The target-dialog button inherits full width. Stack its speech status\n   beneath it instead of letting the flex row clip off the modal edge. */\nhtml body .tb-cine-target-dialog > section > .tb-aaa-speech-controls{\n  display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-items:stretch!important;\n  width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;\n  flex:0 0 auto!important;height:auto!important;min-height:0!important;\n  padding:5px!important;gap:4px!important;\n}\nhtml body .tb-cine-target-dialog > section > .tb-aaa-speech-controls > button{\n  width:100%!important;max-width:100%!important;min-width:0!important;min-height:44px!important;height:auto!important;\n  box-sizing:border-box!important;white-space:normal!important;\n}\nhtml body .tb-cine-target-dialog > section > .tb-aaa-speech-controls > small{\n  width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;\n  white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.35!important;text-align:center!important;\n}\n"
+        }
+      ]
+    }
+  },
+  "scope": "Guild raid truthful UI only; target dialog speech row fit. No engine, save, receipt or audio behavior changes."
+}
