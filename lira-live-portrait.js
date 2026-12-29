@@ -193,20 +193,29 @@
  // source portraits still provide the closed/idle fallback and all layout.
  const ATLAS_COLS='XABCDEFGHI',ATLAS_W=96,ATLAS_H=76;
  const ATLAS_POS=Object.freeze({smirk:[0,248,216],laugh:[1,238,220],annoyed:[2,266,250],flirt:[3,275,171]});
- let atlas=null,atlasPending=null,transitions=null,transitionsRequested=false;
+ let atlas=null,previewAtlas=null,atlasPending=null,fullPending=null,previewPending=null,transitions=null,transitionsRequested=false;
  const TRANSITIONS=[..."CDEFGHI"].map(k=>"B"+k).concat(["DG","GI","CG","CH","HI","DH","EG","EH"]);
  function loadTransitions(){if(transitionsRequested||typeof w.Image!=="function")return;transitionsRequested=true;const i=new w.Image();i.onload=()=>{if(i.naturalWidth===ATLAS_W*TRANSITIONS.length&&i.naturalHeight===ATLAS_H*4)transitions=i;};i.onerror=()=>{transitionsRequested=false;};i.src="./assets/lira/mouth-transitions-v2.webp?v=1";}
+ function startFull(){
+  if(atlas)return Promise.resolve(true);if(fullPending)return fullPending;
+  fullPending=new Promise(resolve=>{const i=new w.Image();i.onload=()=>{if(i.naturalWidth===ATLAS_W*ATLAS_COLS.length&&i.naturalHeight===ATLAS_H*4){atlas=i;if(current&&!disabled(current))loadTransitions();resolve(true);}else resolve(false);};i.onerror=()=>resolve(false);i.src='./assets/lira/mouth-rig-v2.webp?v=1';}).finally(()=>fullPending=null);return fullPending;
+ }
+ function startPreview(){
+  if(previewAtlas)return Promise.resolve(true);if(previewPending)return previewPending;
+  previewPending=new Promise(resolve=>{const i=new w.Image();i.fetchPriority='high';i.onload=()=>{if(i.naturalWidth===ATLAS_W*ATLAS_COLS.length/2&&i.naturalHeight===ATLAS_H*2){previewAtlas=i;resolve(true);}else resolve(false);};i.onerror=()=>resolve(false);i.src='./assets/lira/mouth-rig-preview-v1.webp?v=1';}).finally(()=>previewPending=null);return previewPending;
+ }
  function ready(){
   if(current&&disabled(current))return Promise.resolve(false);
-  loadTransitions();
-  if(atlas)return Promise.resolve(true);
-  if(atlasPending)return atlasPending;
-  if(typeof w.Image!=='function')return Promise.resolve(false);
-  atlasPending=new Promise(resolve=>{
-   const image=new w.Image();image.onload=()=>{if(image.naturalWidth===ATLAS_W*ATLAS_COLS.length&&image.naturalHeight===ATLAS_H*4){atlas=image;resolve(true);}else resolve(false);};
-   image.onerror=()=>resolve(false);image.src='./assets/lira/mouth-rig-v2.webp?v=1';
-  }).finally(()=>atlasPending=null);
-  return atlasPending;
+  if(atlas){loadTransitions();return Promise.resolve(true);}
+  if(atlasPending)return atlasPending;if(typeof w.Image!=='function')return Promise.resolve(false);
+  const full=startFull();if(previewAtlas)return Promise.resolve(true);
+  // The compact atlas is requested only if the detailed original is slow.
+  // It uses the same authored pixels and all ten exact lip shapes.
+  atlasPending=new Promise(resolve=>{let settled=false,timer;
+   const finish=ok=>{if(settled)return;settled=true;w.clearTimeout(timer);resolve(ok);};
+   const preview=()=>startPreview().then(ok=>ok?finish(true):full.then(finish));
+   timer=w.setTimeout(preview,100);full.then(ok=>ok?finish(true):(w.clearTimeout(timer),preview()));
+  }).finally(()=>atlasPending=null);return atlasPending;
  }
  function atlasRegion(r){
   const p=ATLAS_POS[r.mood],sx=r.canvas.width/576,sy=r.canvas.height/768;
@@ -216,18 +225,20 @@
  }
  function fallbackViseme(p){if(!p?.speaking)return null;if(p.kind!=='pcm')return 'X';return p.level>.64?'D':p.level>.32?'C':p.level>.08?'B':'X';}
  function paintAtlas(r,pose,blink,gaze,jaw,cheek,forceFace){
-  if(!atlas||!r.atlasRegion)return false;
+  const activeAtlas=atlas||previewAtlas;if(!activeAtlas||!r.atlasRegion)return false;
   const sh=pose?.speaking&&(ATLAS_COLS.includes(pose.viseme||'?')?pose.viseme:fallbackViseme(pose));
   const mid=sh&&pose?.kind==='phonetic'&&pose.visemeAgeMs>=0&&pose.visemeAgeMs<18&&pose.visemeDurationMs>=60&&transitions?TRANSITIONS.indexOf([pose.previousViseme,sh].sort().join('')):-1;
   const key=mid>=0?TRANSITIONS[mid]:sh||null;
-  if(r.lastAtlasShape===key&&blink===r.blink&&gaze===r.gaze&&jaw===r.lastJaw&&cheek===r.lastCheek&&!forceFace)return false;
+  const sheet=mid>=0?transitions:activeAtlas;
+  if(r.lastAtlasImage===sheet&&r.lastAtlasShape===key&&blink===r.blink&&gaze===r.gaze&&jaw===r.lastJaw&&cheek===r.lastCheek&&!forceFace)return false;
   const b=r.atlasRegion;r.ctx.putImageData(b.base,b.x,b.y);
   if(cheek||r.lastCheek)paint(r,r.rig.cheek,{cheek});r.lastCheek=cheek;
   if(jaw||r.lastJaw)paint(r,r.rig.jaw,{jaw});r.lastJaw=jaw;
   // Recompose the overlapping face rectangles in layer order. The atlas has
   // transparent edges; painting whole eye ImageData last erases live lips.
   if(blink>0||r.blink>0||gaze||r.gaze){const motion={blink,gaze};paint(r,r.rig.patches[1],motion);paint(r,r.rig.patches[2],motion);}
-  if(key){const sheet=mid>=0?transitions:atlas,col=mid>=0?mid:ATLAS_COLS.indexOf(key);if(col>=0)r.ctx.drawImage(sheet,col*ATLAS_W,b.p[0]*ATLAS_H,ATLAS_W,ATLAS_H,b.drawX,b.drawY,b.drawW,b.drawH);}
+  if(key){const col=mid>=0?mid:ATLAS_COLS.indexOf(key),w0=sheet===previewAtlas?ATLAS_W/2:ATLAS_W,h0=sheet===previewAtlas?ATLAS_H/2:ATLAS_H;if(col>=0)r.ctx.drawImage(sheet,col*w0,b.p[0]*h0,w0,h0,b.drawX,b.drawY,b.drawW,b.drawH);}
+  r.lastAtlasImage=sheet;
   if(r.lastAtlasShape!==key)r.mouthPaints++;r.lastAtlasShape=key;return true;
  }
  let current=null;
@@ -261,7 +272,7 @@
  function release(r){
   pause(r);restoreStyle(r);r.resize?.disconnect();r.resize=null;
   if(r.canvas){r.canvas.width=0;r.canvas.height=0;r.canvas.remove();}
-  r.canvas=null;r.ctx=null;r.rig=null;r.mood=null;r.atlasRegion=null;r.lastAtlasShape=null;
+  r.canvas=null;r.ctx=null;r.rig=null;r.mood=null;r.atlasRegion=null;r.lastAtlasShape=null;r.lastAtlasImage=null;
  }
  function build(r){
   if(r!==current||disabled(r)||!r.img.complete||!r.img.naturalWidth)return false;
@@ -282,7 +293,7 @@
    ctx.drawImage(r.img,0,0,canvas.width,canvas.height);
    const original=ctx.getImageData(0,0,canvas.width,canvas.height);
    const rig=makeRig(mood,canvas.width,canvas.height,original.data);if(!rig)return false;
-   r.canvas=canvas;r.ctx=ctx;r.rig=rig;r.mood=mood;r.atlasRegion=atlasRegion(r);r.lastAtlasShape=null;ready();
+   r.canvas=canvas;r.ctx=ctx;r.rig=rig;r.mood=mood;r.atlasRegion=atlasRegion(r);r.lastAtlasShape=null;r.lastAtlasImage=null;ready();
    for(const p of [...rig.patches,rig.jaw,rig.cheek]){p.frame=ctx.createImageData(p.w,p.h);}
    r.holder.insertBefore(canvas,r.img.nextSibling);
    saveStyle(r);if(!layout(r)){release(r);return false;}
@@ -377,7 +388,7 @@
   if(!r.raf){
    r.started=null;r.fabric={x:0,v:0};r.last=0;r.nextPaint=0;r.nextBlink=0;r.blinkStart=null;r.doubleBlink=false;r.gaze=0;r.jaw=0;r.lastJaw=0;r.cheek=0;r.lastCheek=0;r.lastFace=0;r.speechBreath=0;r.respPhase=null;r.speechGate=0;r.shoulder=0;r.hair=0;r.blink=0;r.mouth=0;r.speaking=false;r.spread=0;
    // Repaint at neutral on each reactivation, so no frozen mid-blink frame.
-   r.ctx.drawImage(r.img,0,0,r.canvas.width,r.canvas.height);r.lastAtlasShape=null;
+   r.ctx.drawImage(r.img,0,0,r.canvas.width,r.canvas.height);r.lastAtlasShape=null;r.lastAtlasImage=null;
    for(const p of r.rig.patches)paint(r,p,{breath:0,sway:0,blink:0,mouth:0,spread:0,speaking:false});
    r.canvas.hidden=false;r.canvas.style.visibility='visible';
    r.raf=w.requestAnimationFrame(t=>frame(r,t));
@@ -410,6 +421,6 @@
   }
   sync(r);return true;
  }
- function status(){const r=current;return {mounted:!!r,running:!!r?.raf,mood:r?.mood||null,frames:r?.frames||0,blinks:r?.blinks||0,blink:r?.blink||0,gaze:r?.gaze||0,mouth:r?.mouth||0,speaking:!!r?.speaking,viseme:r?.viseme||null,breath:r?.breath||0,shoulder:r?.shoulder||0,jaw:r?.jaw||0,cheek:r?.cheek||0,atlasReady:!!atlas,mouthPaints:r?.mouthPaints||0,mouthShape:r?.lastAtlasShape||null};}
+ function status(){const r=current;return {mounted:!!r,running:!!r?.raf,mood:r?.mood||null,frames:r?.frames||0,blinks:r?.blinks||0,blink:r?.blink||0,gaze:r?.gaze||0,mouth:r?.mouth||0,speaking:!!r?.speaking,viseme:r?.viseme||null,breath:r?.breath||0,shoulder:r?.shoulder||0,jaw:r?.jaw||0,cheek:r?.cheek||0,atlasReady:!!(atlas||previewAtlas),atlasQuality:atlas?"full":previewAtlas?"preview":null,mouthPaints:r?.mouthPaints||0,mouthShape:r?.lastAtlasShape||null};}
  return Object.freeze({PROFILES,moodFromSource,idleMotion,stepSpring,blinkAmount,makeRig,renderPatch,mount,unmount,status,ready});
 });

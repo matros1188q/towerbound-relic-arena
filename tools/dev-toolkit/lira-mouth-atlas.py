@@ -3,7 +3,16 @@ import numpy as np
 from scipy.ndimage import map_coordinates
 from pathlib import Path
 import argparse,hashlib
-parser=argparse.ArgumentParser();parser.add_argument('--out',default='assets/lira/mouth-rig-v2.webp');parser.add_argument('--preview');parser.add_argument('--transitions',action='store_true');args=parser.parse_args()
+parser=argparse.ArgumentParser();parser.add_argument('--out',default='assets/lira/mouth-rig-v2.webp');parser.add_argument('--preview');parser.add_argument('--transitions',action='store_true');parser.add_argument('--compact',action='store_true');args=parser.parse_args()
+if args.compact:
+    original=Image.open('assets/lira/mouth-rig-v2.webp').convert('RGBA');assert original.size==(960,304)
+    compact=Image.new('RGBA',(480,152))
+    for row in range(4):
+        for col in range(10):
+            tile=original.crop((col*96,row*76,(col+1)*96,(row+1)*76)).resize((48,38),Image.Resampling.LANCZOS)
+            compact.paste(tile,(col*48,row*38))
+    compact.save(args.out,lossless=True,method=6)
+    print('compact atlas',compact.size,Path(args.out).stat().st_size,hashlib.sha256(Path(args.out).read_bytes()).hexdigest());raise SystemExit(0)
 SOURCE_SHA={'smirk':'6b3b809be67712df3c20fbd06740d3bd382f0aefb86b3f95c73ff90cc60dada5','laugh':'a454a331eee464beaa895a2d013b33dc62f39a75001448b65a7d30d68c029185','annoyed':'193e78545853ae1880236b79b7bc7a6967c039f6cbded79119ac2515d0456121','flirt':'acd037e441c6984b5faee982c9eace6c664e08f2ec2bc6ff84f48124ec58988d'}
 for mood,sha in SOURCE_SHA.items():assert hashlib.sha256(Path('assets/lira',mood+'.jpg').read_bytes()).hexdigest()==sha,'changed original portrait '+mood
 # center coordinates align painted mouth seam (not lip center), angle of corners.
