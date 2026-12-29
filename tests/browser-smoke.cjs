@@ -179,8 +179,19 @@ async function auditLiraInteractionState(page,name){
  process.stdout.write('LIRA INTERACTION STATE '+name+' '+JSON.stringify(result)+'\\n');
 }
 async function waitForLiraClosed(page){await page.waitForFunction(()=>{const node=document.querySelector('.tb-lira-pop');return !node||node.getAttribute('aria-hidden')==='true'||getComputedStyle(node).visibility==='hidden';},null,{timeout:5000});}
+async function revealNativeBattleAction(page,target){
+ if(!await target.count())return;
+ const hiddenInMenu=await target.first().evaluate(el=>!!el.closest('.tb-redesign-more:not([open])'));
+ if(hiddenInMenu){
+  const summary=page.locator('.tb-redesign-more>summary');
+  if((page.viewportSize()?.width||999)<500)await summary.tap({timeout:5000});
+  else await summary.click({timeout:5000});
+  assert.equal(await summary.evaluate(el=>el.parentElement.open),true,'battle More opens through its real summary');
+ }
+}
 async function openNativeCardHistory(page,name){
  const disclosure=page.locator('.tb-reference-history');
+ if(await disclosure.count())await revealNativeBattleAction(page,disclosure);
  if(await disclosure.count() && !await disclosure.evaluate(el=>el.open)){
   const trigger=disclosure.locator('summary');
   if((page.viewportSize()?.width||999)<500)await trigger.tap({timeout:5000});
@@ -192,9 +203,21 @@ async function closeNativeCardHistory(page){
  const disclosure=page.locator('.tb-reference-history[open]');
  if(await disclosure.count()){
   const trigger=disclosure.locator('summary');
+  await revealNativeBattleAction(page,trigger);
   if((page.viewportSize()?.width||999)<500)await trigger.tap({timeout:5000});
   else await trigger.click({timeout:5000});
  }
+ const menu=page.locator('.tb-redesign-more[open]>summary');
+ if(await menu.count()){
+  if((page.viewportSize()?.width||999)<500)await menu.tap({timeout:5000});
+  else await menu.click({timeout:5000});
+  assert.equal(await page.locator('.tb-redesign-more[open]').count(),0,'More closes after reading the receipt');
+ }
+}
+function nativeHistoryFits(rail,{width,height}){
+ const r=rail.getBoundingClientRect(),panel=rail.closest('.tb-redesign-more-panel'),p=panel?.getBoundingClientRect(),disclosure=rail.closest('.tb-reference-history'),d=disclosure?.getBoundingClientRect();
+ return r.left>=0&&r.right<=width+2&&r.top>=0&&r.bottom<=height+2&&r.width>0&&r.height>0&&
+  (p?r.left>=p.left-1&&r.right<=p.right+1&&d&&r.left>=d.left-1&&r.right<=d.right+1&&r.width>=d.width*.75&&panel.closest('details').open&&disclosure.open:r.right>=width*.75);
 }
 async function activateTouchAwareControl(page,selector,name){const target=page.locator(selector),webkit=String(name).startsWith('WebKit'),mobile=(page.viewportSize()?.width||999)<500;if(webkit&&mobile){const box=await target.boundingBox();assert.ok(box&&box.width>0&&box.height>0,name+' Lira control has a touchable hit box');await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);}else if(webkit)await target.evaluate(element=>element.click());else await target.click();}
 async function auditLiraCloseHit(page,name){
@@ -837,8 +860,8 @@ await page.locator('[data-action="bottom-progress"]').click();
   await heroReceipt.waitFor({state:'attached',timeout:5000});
   await openNativeCardHistory(page,name);
   await heroReceipt.waitFor({state:'visible',timeout:5000});
-  const railRect=await historyRail.boundingBox(),screenRect=page.viewportSize();
-  assert.ok(railRect.x>=0&&railRect.x+railRect.width>=screenRect.width*.75&&railRect.x+railRect.width<=screenRect.width+2&&railRect.y>=0&&railRect.y+railRect.height<=screenRect.height+2,name+' history fits right edge and viewport');
+  const screenRect=page.viewportSize(),historyFits=await historyRail.evaluate(nativeHistoryFits,screenRect);
+  assert.ok(historyFits,name+' history fits its actual disclosure and viewport');
   await activateTouchAwareControl(page,'.tb-card-history-mini.is-hero',name);
   await page.locator('.tb-card-history-dialog').waitFor({state:'visible',timeout:5000});
   assert.match(await page.locator('.tb-card-history-dialog').innerText(),/Урон.*?\d+/s,name+' receipt reports actual damage');
@@ -983,6 +1006,7 @@ async function advancedCombatJourney(browser,name,url){
    };
    if(kind==='fusion'){
     const openPair=async()=>{
+     await revealNativeBattleAction(page,page.locator('[data-action="open-tactics"]'));
      await realMobileTap(page.locator('[data-action="open-tactics"]'));
      const council=page.locator('#tbTactics');await council.waitFor({state:'visible',timeout:3000});
      await realMobileTap(council.locator('[data-view="3"]'));
@@ -1284,12 +1308,32 @@ async function specialBattleJourney(browser,name,url){
    assert.equal(result.legacy,mode==='guildRaid');assert.equal(result.planning,mode!=='guildRaid');assert.equal(result.moves,mode!=='guildRaid');
    if(mode==='portal')assert.equal(result.limit,3);else assert.equal(result.hp,2400);
    await page.waitForFunction(()=>[...document.querySelectorAll('.tb-reference-combat .new-hero-stage-img,.tb-reference-combat .new-enemy-img')].filter(i=>i.complete&&i.naturalWidth>0).length>=2,null,{timeout:10000});
-   const geometry=await page.evaluate(()=>Object.fromEntries(['.new-hero-stage-img','.new-enemy-img','.tb-perspective-forecast','#cardHand','.tb-perspective-footer .new-hero-potions','.tb-perspective-footer .new-end-turn'].map(sel=>{
-    const el=document.querySelector('.tb-reference-combat '+sel),r=el?.getBoundingClientRect();return [sel,r&&[r.top,r.bottom,r.width]];
-   })));
-   console.log('SPECIAL_BATTLE',name,mode,JSON.stringify(geometry));
+   const layout=await page.evaluate(()=>{
+    const arena=document.querySelector('.tb-reference-combat'),redesigned=arena.classList.contains('tb-redesign-combat');
+    const selectors=['.new-hero-stage-img','.new-enemy-img','#cardHand','.tb-perspective-footer .new-end-turn'];
+    if(redesigned){
+     selectors.push('.tb-redesign-commandbar','.tb-redesign-incoming','.tb-redesign-commandbar .tb-energy-orb','.tb-redesign-enemy-vitals .new-enemy-hp-text');
+     if(arena.querySelector('.new-hero-potions'))selectors.push('.new-battle-top>.new-hero-potions');
+    }else selectors.push('.tb-perspective-forecast','.tb-perspective-footer .new-hero-potions');
+    return {redesigned,geometry:Object.fromEntries(selectors.map(sel=>{
+     const el=arena.querySelector(sel),r=el?.getBoundingClientRect();return [sel,r&&[r.top,r.bottom,r.width]];
+    })),incoming:arena.querySelector('.tb-redesign-incoming')?.textContent,
+     expectedIncoming:arena.dataset.pveIncomingLabel,energy:arena.querySelector('.tb-energy-orb-value')?.textContent,
+     enemyHP:arena.querySelector('.tb-redesign-enemy-vitals .new-enemy-hp-text')?.textContent,
+     target:arena.querySelector('.new-enemy-item.selected')?.dataset.target,
+     visibleEnemies:[...arena.querySelectorAll('.new-enemy-item')].map(e=>{const img=e.querySelector('.new-enemy-img'),r=img.getBoundingClientRect();return {loaded:img.complete&&img.naturalWidth>0,hit:e.contains(document.elementFromPoint(r.x+r.width*.5,r.y+r.height*.42))};})};
+   });
+   const {geometry}=layout;
+   console.log('SPECIAL_BATTLE',name,mode,JSON.stringify(layout));
    for(const [sel,r] of Object.entries(geometry))assert(r&&r[0]>=-1&&r[1]<=845&&r[1]>r[0]&&r[2]>0,mode+' '+sel);
    assert(geometry['#cardHand'][1]<=geometry['.tb-perspective-footer .new-end-turn'][0]+2);
+   if(layout.redesigned){
+    assert.ok(layout.expectedIncoming&&layout.incoming===layout.expectedIncoming,mode+' shows the real direct incoming forecast');
+    assert.match(layout.energy,/\d+/,mode+' shows actual energy');
+    assert.match(layout.enemyHP,/\d+\s*\/\s*\d+/,mode+' shows live numeric enemy HP');
+    assert.ok(layout.target!==undefined&&layout.visibleEnemies.every(e=>e.loaded&&e.hit),mode+' every loaded enemy is a genuine touch target');
+    assert(geometry['.tb-redesign-commandbar'][1]<=geometry['#cardHand'][0]+2,mode+' command strip above hand');
+   }
    if(mode==='guildRaid'){assert.equal(await page.locator('#endturn').count(),0);assert.match(await page.locator('.tb-perspective-footer .tb-raid-card-count').innerText(),/0\s*\/\s*3/);}
    if(mode==='portal'){
     await page.locator('[data-action="training-exit"]').click({timeout:5000});
@@ -1355,6 +1399,7 @@ async function councilJourney(type,name,url){
     return{screen:document.querySelector('#tbRpg .tb-v2')?.dataset.screen,body:document.body.className,viewport:[innerWidth,innerHeight],settings:info(b),icon:info(svg),parents,matching,hit:hit?.outerHTML.slice(0,400),canTap:!!b&&!!hit&&b.contains(hit),cloud:!!window.__TB_AUDIT_LOCAL_CLOUD};
    });
    try{
+    await revealNativeBattleAction(page,settings);
     await settings.waitFor({state:'visible',timeout:3000});
     await icon.waitFor({state:'visible',timeout:3000});
     const actual=await report();console.log('COUNCIL_SETTINGS',name,width,height,JSON.stringify(actual));
@@ -1367,6 +1412,7 @@ async function councilJourney(type,name,url){
     await dialog.waitFor({state:'detached',timeout:10000});
    }catch(err){console.error('COUNCIL_SETTINGS_FAILURE',name,width,height,JSON.stringify(await report()));await page.screenshot({path:path.join(root,'artifacts','council-'+name+'-'+width+'-settings-failure.png')}).catch(()=>{});throw err;}
    if(width===390)await page.screenshot({path:path.join(root,"artifacts","council-"+name+"-arena.png")});
+   await revealNativeBattleAction(page,page.locator('[data-action="open-tactics"]'));
    await page.locator('[data-action="open-tactics"]').tap({timeout:6000});
    await council.waitFor({state:'visible',timeout:3000});
    const round=await page.evaluate(()=>window.TowerboundBalanceQA.snapshot().battle.round);
@@ -1394,7 +1440,8 @@ async function councilJourney(type,name,url){
   for(const [width,height] of [[440,956],[375,812],[440,770]]){
    await page.setViewportSize({width,height});
    await openNativeCardHistory(page,name);
-   await page.waitForFunction(({width,height})=>{const rail=document.querySelector('.tb-card-history-rail'),pic=rail?.querySelector('img');if(!rail||!pic)return false;const r=rail.getBoundingClientRect();return innerWidth===width&&innerHeight===height&&r.left>=0&&r.right>=width*.75&&r.right<=width+2&&r.top>=0&&r.bottom<=height+2&&r.height>0&&pic.complete&&pic.naturalWidth>0;},{width,height},{timeout:8000});
+   await page.waitForFunction(({width,height})=>{const rail=document.querySelector('.tb-card-history-rail'),pic=rail?.querySelector('img');return !!(rail&&pic&&innerWidth===width&&innerHeight===height&&pic.complete&&pic.naturalWidth>0);},{width,height},{timeout:8000});
+   assert.ok(await page.locator('.tb-card-history-rail').evaluate(nativeHistoryFits,{width,height}),name+' history fits its actual disclosure at '+width+'x'+height);
    await receipt.tap({timeout:5000});
    const info=page.locator('.tb-card-history-dialog');await info.waitFor({state:'visible',timeout:3000});
    assert.match(await info.innerText(),/Урон.*?\d+/s,name+' played-card receipt contains damage at '+width+'x'+height);
