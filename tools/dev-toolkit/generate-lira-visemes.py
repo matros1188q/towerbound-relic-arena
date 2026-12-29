@@ -26,7 +26,7 @@ def run(item):
    f.write_bytes(urllib.request.urlopen(root+'assets/voice/lira/'+v['file'],timeout=30).read())
   if hashlib.sha256(f.read_bytes()).hexdigest()!=v['sha256']:raise ValueError('SHA mismatch')
   subprocess.run(['ffmpeg','-v','error','-y','-i',str(f),'-ar','16000','-ac','1',str(wav)],check=True)
-  subprocess.run([a.rhubarb,'-r','phonetic','-f','json','-o',str(out),str(wav)],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+  subprocess.run([a.rhubarb,'--threads','1','-r','phonetic','-f','json','-o',str(out),str(wav)],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
   j=json.loads(out.read_text());wav.unlink()
   return i,[v['sha256'][:12],[[round(c['start']*100),c['value']] for c in j['mouthCues']],round(j['metadata']['duration']*100)]
  except Exception as exc:return i,str(exc)
@@ -39,3 +39,9 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=max(1,min(4,a.workers))) 
    results[i]=r;output.write_text(prefix+json.dumps(results,separators=(',',':'))+';\n')
   else: print('FAIL',i,r,flush=True)
   print(len(results),'/',len(entries),flush=True)
+
+# Build small lazy hash buckets; no full-corpus manifest is imported at startup.
+for key in '0123456789abcdef':
+ dest=Path('assets/voice/lira')/('visemes-'+key+'.json')
+ dest.parent.mkdir(exist_ok=True,parents=True)
+ dest.write_text(json.dumps({i:v for i,v in results.items() if v[0][0]==key},separators=(',',':'))+'\n')
