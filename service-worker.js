@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1910';
+const CACHE = 'towerbound-v1911';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -365,7 +365,7 @@ const SHELL = [
   './lira-companion.css?v=26',
   './sheet-assets-v4.css?v=6',
   './animations-v1.css?v=13',
-  './animations-v1.js?v=1910',
+  './animations-v1.js?v=1911',
   './lira-name.js?v=1857',
   './wayfinder.css?v=1797',
   './alert-badges.js?v=1839',
@@ -417,7 +417,7 @@ const SHELL = [
   './aaa-onboarding.js?v=1772',
   './locale-core.js?v=1707',
   './locale-cycle2-shop-account.js?v=1910',
-  './locale-flow.js?v=1910',
+  './locale-flow.js?v=1911',
   './locale-canon.js?v=1768',
   './locale-flow.css?v=1707',
   './aaa-card-locale-en.js?v=1766',
@@ -778,7 +778,7 @@ const SHELL = [
   './pve-world-art.js?v=1881',
   './pve-world-art.css?v=1755',
   './chronicle-shop-art.css?v=1757',
-  './pve-perspective.js?v=1908',
+  './pve-perspective.js?v=1911',
   './mob-motion.js?v=1880',
   './mob-motion.css?v=1812',
   './boss-motion.js?v=1880',
@@ -834,6 +834,10 @@ const SHELL = [
   './visual-audit-cycle2-lira.css?v=1910',
   './visual-audit-cycle2-map-world.css?v=1910',
   './visual-audit-cycle2-shop-account.css?v=1910',
+  './visual-audit-cycle3-character.css?v=1911',
+  './visual-cycle3-community.css?v=1911',
+  './visual-audit-cycle3-map-world.css?v=1911',
+  './visual-audit-cycle3-shop-account.css?v=1911',
   './aaa-beta.js?v=1704',
   './aaa-quality.js?v=1704',
   './aaa-quality.css?v=1704',
@@ -908,13 +912,13 @@ const SHELL = [
   './fortress.css?v=1',
   './towerbound-guild.js?v=1908', './guild-league-season-vote.js?v=1893', './guild-league-season-vote.css?v=1874',
   './towerbound-chat.css?v=1882',
-  './towerbound-chat.js?v=1882',
+  './towerbound-chat.js?v=1911',
   './configs/talents_tree.json',
   './configs/balance/paragon.json',
   './configs/balance/bundle.json?v=1888',
   './manifest.json',
   './tower-dialog.css?v=1882',
-  './tower-dialog.js?v=1882',
+  './tower-dialog.js?v=1911',
   './tome-shop.css?v=1818',
   './tome-shop.js?v=1859',
   './rebirth.css?v=1',

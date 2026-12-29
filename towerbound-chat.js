@@ -8,6 +8,66 @@
 if(window.__TB_CHAT_HUB_V1__)return;window.__TB_CHAT_HUB_V1__=true;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s);
+const CHAT_EN=Object.freeze({
+ "Мир": "World",
+ "Общий": "General",
+ "Гильдия": "Guild",
+ "Личные": "Private",
+ "Ты": "You",
+ "Чат Башни": "Tower chat",
+ "TOWERBOUND · ОБЩЕНИЕ": "TOWERBOUND · CHAT",
+ "Закрыть чат": "Close chat",
+ "Каналы чата": "Chat channels",
+ "К списку диалогов": "Back to conversations",
+ "Личный диалог": "Private chat",
+ "Обновить": "Refresh",
+ "Отправить": "Send",
+ "Написать в чат гильдии…": "Write to guild…",
+ "Написать сообщение…": "Write a message…",
+ "Написать сообщение": "Write a message",
+ "Пока нет собеседников. Добавь друзей или зайди в общий чат — там появятся ники игроков.": "No conversations yet. Add friends or visit general chat to find other players.",
+ "В чате гильдии пока тихо.": "Guild chat is quiet for now.",
+ "Войди в игровой аккаунт, чтобы видеть сообщения других игроков.": "Sign in to see messages from other players.",
+ "Серверный чат ещё не настроен — сообщения видны только на этом устройстве.": "Server chat is not set up yet. Messages are only visible on this device.",
+ "Пока сообщений нет. Напиши первым!": "No messages yet. Be the first to write!",
+ "Выбери собеседника, чтобы открыть диалог.": "Choose a player to open a conversation.",
+ "Войди в игровой аккаунт, чтобы писать другим игрокам. Пока доступны только диалоги на этом устройстве.": "Sign in to message other players. Only local conversations are available for now.",
+ "Нужен рупор для сообщения в мир": "Megaphone required",
+ "Для мирового чата нужен рупор: 1 рупор = 1 сообщение. Рупор продаётся в магазине алмазов за 20 алмазов.": "World chat requires a megaphone: 1 megaphone = 1 message. Available in the diamond shop for 20 diamonds.",
+ "В МАГАЗИН": "SHOP",
+ "Рупоров: ": "Megaphones: ",
+ " · одно сообщение в мир тратит 1 рупор.": " · Each world message costs 1 megaphone.",
+ "Без аккаунта сообщение увидят только на этом устройстве.": "Without an account, messages are visible only on this device.",
+ "Сервер чата недоступен — сообщение сохранится локально.": "Chat server unavailable. The message will be saved locally.",
+ "Можно писать через ": "You can write in ",
+ " с. Ограничение — одно сообщение раз в 10 секунд.": " s. Limit: one message every 10 seconds.",
+ "Общий чат · одно сообщение раз в 10 секунд.": "General chat · one message every 10 seconds.",
+ "Нужен игровой аккаунт": "A game account is required",
+ "Войди в игровой аккаунт, чтобы читать и писать в чат гильдии.": "Sign in to read and write in guild chat.",
+ "Чат гильдии недоступен": "Guild chat unavailable",
+ "Ты не в гильдии": "Not in a guild",
+ "Ты не состоишь в гильдии. Вступи в гильдию в разделе «Гильдия», чтобы открыть чат.": "Join a guild in the Guild section to unlock chat.",
+ " · одно сообщение раз в 5 секунд.": " · one message every 5 seconds.",
+ "Без аккаунта диалог сохраняется только на этом устройстве.": "Without an account, conversations are saved only on this device.",
+ "Отправка…": "Sending…",
+ "Открыть чат": "Open chat",
+ "Чат": "Chat",
+ "Написать ": "Write to ",
+ "Начни диалог с ": "Start a conversation with ",
+ "Личный диалог с ": "Private chat with ",
+ "Сначала войди в игровой аккаунт.": "Sign in to your game account first.",
+ "Слишком часто. Подожди немного перед следующим сообщением.": "Too many messages. Wait before sending another.",
+ "Сообщение должно содержать от 1 до 500 символов.": "Messages must be 1–500 characters.",
+ "Неизвестный канал чата.": "Unknown chat channel.",
+ "Нельзя отправить сообщение самому себе.": "You cannot message yourself.",
+ "Ты не состоишь в гильдии.": "You are not in a guild.",
+ "Чат гильдии недоступен: сервер не обновлён.": "Guild chat unavailable: the server has not been updated.",
+ "Введи текст сообщения.": "Enter a message.",
+ "Для мирового чата нужен рупор.": "World chat requires a megaphone.",
+ "Ошибка": "Error",
+ "Открой магазин из нижнего меню и выбери «VIP магазин».": "Open the shop from the bottom menu and choose VIP Shop."
+});
+const ui=s=>window.TowerboundLocale?.getLanguage?.()==='en'?(Object.prototype.hasOwnProperty.call(CHAT_EN,s)?CHAT_EN[s]:s):s;
 const STORE_KEY='tb-chat-v1';
 const COOLDOWN_MS=10000;
 const TABS=[['world','Мир'],['general','Общий'],['guild','Гильдия'],['pm','Личные']];
@@ -193,19 +253,19 @@ function peerName(peer){const c=contacts().find(x=>x.id===peer);return c?.name||
 
 function messageRows(list,emptyText,selfNote){
  if(!list.length)return '<p class="tb-chat-empty">'+esc(emptyText)+'</p>';
- return (selfNote?'<p class="tb-chat-empty">'+esc(selfNote)+'</p>':'')+list.map(m=>'<div class="tb-chat-msg '+(m.mine?'is-mine':'')+'"><div class="tb-chat-msg-head"><b>'+esc(m.mine?'Ты':m.nickname)+'</b><time>'+timeLabel(m.at)+'</time></div><p>'+esc(m.body)+'</p></div>').join('');
+ return (selfNote?'<p class="tb-chat-empty">'+esc(selfNote)+'</p>':'')+list.map(m=>'<div class="tb-chat-msg '+(m.mine?'is-mine':'')+'"><div class="tb-chat-msg-head"><b>'+esc(m.mine?ui("Ты"):m.nickname)+'</b><time>'+timeLabel(m.at)+'</time></div><p>'+esc(m.body)+'</p></div>').join('');
 }
 
 /* --- rendering --- */
 function tabButton(id,label){
- return '<button type="button" role="tab" class="tb-chat-tab '+(state.tab===id?'is-active':'')+'" data-chat-tab="'+id+'" aria-selected="'+(state.tab===id)+'">'+label+'</button>';
+ return '<button type="button" role="tab" class="tb-chat-tab '+(state.tab===id?'is-active':'')+'" data-chat-tab="'+id+'" aria-selected="'+(state.tab===id)+'">'+ui(label)+'</button>';
 }
 function render(){
  if(!panel)return;
  const tabs=TABS.map(([id,label])=>tabButton(id,label)).join('');
- panel.innerHTML='<div class="tb-chat-shade" data-chat-close></div><section class="tb-chat-card" role="dialog" aria-modal="true" aria-label="Чат Башни">'+
-  '<header class="tb-chat-head"><div><small>TOWERBOUND · ОБЩЕНИЕ</small><h3>Чат Башни</h3></div><button type="button" class="tb-chat-close" data-chat-close aria-label="Закрыть чат">×</button></header>'+
-  '<nav class="tb-chat-tabs" role="tablist" aria-label="Каналы чата">'+tabs+'</nav>'+
+ panel.innerHTML='<div class="tb-chat-shade" data-chat-close></div><section class="tb-chat-card" role="dialog" aria-modal="true" aria-label="'+ui("Чат Башни")+'">'+
+  '<header class="tb-chat-head"><div><small>'+ui("TOWERBOUND · ОБЩЕНИЕ")+'</small><h3>'+ui("Чат Башни")+'</h3></div><button type="button" class="tb-chat-close" data-chat-close aria-label="'+ui("Закрыть чат")+'">×</button></header>'+
+  '<nav class="tb-chat-tabs" role="tablist" aria-label="'+ui("Каналы чата")+'">'+tabs+'</nav>'+
   '<div class="tb-chat-stage" id="tbChatStage"></div></section>';
  renderStage();
 }
@@ -213,15 +273,15 @@ function renderStage(){
  const stage=$('#tbChatStage');if(!stage)return;
  if(state.tab==='pm'){
   if(state.peer){
-   stage.innerHTML='<div class="tb-chat-thread-head"><button type="button" class="tb-chat-back" data-chat-back aria-label="К списку диалогов">←</button><div><b>'+esc(peerName(state.peer))+'</b><small>Личный диалог</small></div><button type="button" class="tb-chat-refresh" data-chat-refresh aria-label="Обновить">⟳</button></div>'+
+   stage.innerHTML='<div class="tb-chat-thread-head"><button type="button" class="tb-chat-back" data-chat-back aria-label="'+ui("К списку диалогов")+'">←</button><div><b>'+esc(peerName(state.peer))+'</b><small>'+ui("Личный диалог")+'</small></div><button type="button" class="tb-chat-refresh" data-chat-refresh aria-label="'+ui("Обновить")+'">⟳</button></div>'+
     '<div class="tb-chat-log" id="tbChatLog"></div><div class="tb-chat-hint" id="tbChatHint"></div>'+
-    '<form class="tb-chat-form" data-chat-form="pm"><input class="tb-chat-input" maxlength="500" autocomplete="off" placeholder="Написать '+esc(peerName(state.peer))+'…"><button type="submit" class="tb-chat-send">Отправить</button></form>';
+    '<form class="tb-chat-form" data-chat-form="pm"><input class="tb-chat-input" maxlength="500" autocomplete="off" placeholder="'+ui("Написать ")+esc(peerName(state.peer))+'…"><button type="submit" class="tb-chat-send">'+ui("Отправить")+'</button></form>';
   }else{
    stage.innerHTML='<div class="tb-chat-scroll" id="tbChatScroll"></div><div class="tb-chat-hint" id="tbChatHint"></div>';
   }
  }else{
   stage.innerHTML='<div class="tb-chat-log" id="tbChatLog"></div><div class="tb-chat-hint" id="tbChatHint"></div>'+
-   '<form class="tb-chat-form" data-chat-form="'+state.tab+'"><input class="tb-chat-input" maxlength="500" autocomplete="off" placeholder="'+(state.tab==='guild'?'Написать в чат гильдии…':'Написать сообщение…')+'"><button type="submit" class="tb-chat-send">Отправить</button></form>';
+   '<form class="tb-chat-form" data-chat-form="'+state.tab+'"><input class="tb-chat-input" maxlength="500" autocomplete="off" placeholder="'+(state.tab==='guild'?ui("Написать в чат гильдии…"):ui("Написать сообщение…"))+'"><button type="submit" class="tb-chat-send">'+ui("Отправить")+'</button></form>';
  }
  const input=stage.querySelector('.tb-chat-input');
  if(input){
@@ -237,18 +297,18 @@ function paintLog(){
  if(state.tab==='pm'&&!state.peer){
   const box=$('#tbChatScroll');if(!box)return;
   const list=contacts();
-  box.innerHTML=list.length?list.map(c=>'<button type="button" class="tb-chat-contact" data-chat-peer="'+esc(c.id)+'"><span class="tb-chat-avatar">'+esc(String(c.name||'И').trim().slice(0,1).toUpperCase()||'И')+'</span><span class="tb-chat-contact-copy"><b>'+esc(c.name)+'</b><small>'+esc(c.lastBody||'Написать сообщение')+'</small></span>'+(c.unread?'<i class="tb-chat-unread">'+c.unread+'</i>':'')+'</button>').join(''):'<p class="tb-chat-empty">Пока нет собеседников. Добавь друзей или зайди в общий чат — там появятся ники игроков.</p>';
+  box.innerHTML=list.length?list.map(c=>'<button type="button" class="tb-chat-contact" data-chat-peer="'+esc(c.id)+'"><span class="tb-chat-avatar">'+esc(String(c.name||'И').trim().slice(0,1).toUpperCase()||'И')+'</span><span class="tb-chat-contact-copy"><b>'+esc(c.name)+'</b><small>'+esc(c.lastBody||ui("Написать сообщение"))+'</small></span>'+(c.unread?'<i class="tb-chat-unread">'+c.unread+'</i>':'')+'</button>').join(''):'<p class="tb-chat-empty">'+ui("Пока нет собеседников. Добавь друзей или зайди в общий чат — там появятся ники игроков.")+'</p>';
   return;
  }
  const log=$('#tbChatLog');if(!log)return;
  const nearBottom=log.scrollHeight-log.scrollTop-log.clientHeight<90;
- if(state.tab==='guild')log.innerHTML=messageRows(guildMessages(),'В чате гильдии пока тихо.','');
- else if(state.tab==='pm')log.innerHTML=messageRows(threadMessages(state.peer),'Начни диалог с '+peerName(state.peer)+'.','');
+ if(state.tab==='guild')log.innerHTML=messageRows(guildMessages(),ui("В чате гильдии пока тихо."),'');
+ else if(state.tab==='pm')log.innerHTML=messageRows(threadMessages(state.peer),ui("Начни диалог с ")+peerName(state.peer)+'.','');
  else{
   let note='';
-  if(state.net[state.tab]==='offline')note='Войди в игровой аккаунт, чтобы видеть сообщения других игроков.';
-  else if(state.net[state.tab]==='missing')note='Серверный чат ещё не настроен — сообщения видны только на этом устройстве.';
-  log.innerHTML=messageRows(channelMessages(state.tab),'Пока сообщений нет. Напиши первым!',note);
+  if(state.net[state.tab]==='offline')note=ui("Войди в игровой аккаунт, чтобы видеть сообщения других игроков.");
+  else if(state.net[state.tab]==='missing')note=ui("Серверный чат ещё не настроен — сообщения видны только на этом устройстве.");
+  log.innerHTML=messageRows(channelMessages(state.tab),ui("Пока сообщений нет. Напиши первым!"),note);
  }
  if(state.scrollNext||nearBottom){log.scrollTop=log.scrollHeight;state.scrollNext=false;}
 }
@@ -257,40 +317,40 @@ function paintHint(){
  const form=panel?.querySelector('.tb-chat-form');
  const input=form?.querySelector('.tb-chat-input');
  const sendBtn=form?.querySelector('.tb-chat-send');
- let html='',canSend=true,placeholder=input?.getAttribute('placeholder')||'Написать сообщение…';
+ let html='',canSend=true,placeholder=input?.getAttribute('placeholder')||ui("Написать сообщение…");
  if(state.tab==='pm'&&!state.peer){
-  html=signedIn()?'Выбери собеседника, чтобы открыть диалог.':'Войди в игровой аккаунт, чтобы писать другим игрокам. Пока доступны только диалоги на этом устройстве.';
-  if(state.notice)html='<span class="is-error">'+esc(state.notice)+'</span>';
+  html=signedIn()?ui("Выбери собеседника, чтобы открыть диалог."):ui("Войди в игровой аккаунт, чтобы писать другим игрокам. Пока доступны только диалоги на этом устройстве.");
+  if(state.notice)html='<span class="is-error">'+esc(ui(state.notice))+'</span>';
   hint.innerHTML=html;return;
  }
  if(state.tab==='world'){
   const horns=hornCount();
   if(horns<=0){
-   canSend=false;placeholder='Нужен рупор для сообщения в мир';
-   html='<span class="tb-chat-lock">Для мирового чата нужен рупор: 1 рупор = 1 сообщение. Рупор продаётся в магазине алмазов за 20 алмазов.</span> <button type="button" class="tb-chat-shop-link" data-chat-shop>В МАГАЗИН</button>';
+   canSend=false;placeholder=ui("Нужен рупор для сообщения в мир");
+   html='<span class="tb-chat-lock">'+ui("Для мирового чата нужен рупор: 1 рупор = 1 сообщение. Рупор продаётся в магазине алмазов за 20 алмазов.")+'</span> <button type="button" class="tb-chat-shop-link" data-chat-shop>'+ui("В МАГАЗИН")+'</button>';
   }else{
-   html='Рупоров: <b>'+horns+'</b> · одно сообщение в мир тратит 1 рупор.';
+   html=ui("Рупоров: ")+'<b>'+horns+'</b>'+ui(" · одно сообщение в мир тратит 1 рупор.");
   }
-  if(state.net.world==='offline'&&horns>0)html+=' <span class="tb-chat-net">Без аккаунта сообщение увидят только на этом устройстве.</span>';
-  if(state.net.world==='missing'&&horns>0)html+=' <span class="tb-chat-net">Сервер чата недоступен — сообщение сохранится локально.</span>';
+  if(state.net.world==='offline'&&horns>0)html+=' <span class="tb-chat-net">'+ui("Без аккаунта сообщение увидят только на этом устройстве.")+'</span>';
+  if(state.net.world==='missing'&&horns>0)html+=' <span class="tb-chat-net">'+ui("Сервер чата недоступен — сообщение сохранится локально.")+'</span>';
  }else if(state.tab==='general'){
   const remain=cooldownRemain();
-  if(remain>0){canSend=false;html='Можно писать через <b>'+Math.ceil(remain/1000)+'</b> с. Ограничение — одно сообщение раз в 10 секунд.';}
-  else html='Общий чат · одно сообщение раз в 10 секунд.';
-  if(state.net.general==='offline')html+=' <span class="tb-chat-net">Без аккаунта сообщение увидят только на этом устройстве.</span>';
-  if(state.net.general==='missing')html+=' <span class="tb-chat-net">Сервер чата недоступен — сообщение сохранится локально.</span>';
+  if(remain>0){canSend=false;html=ui("Можно писать через ")+'<b>'+Math.ceil(remain/1000)+'</b>'+ui(" с. Ограничение — одно сообщение раз в 10 секунд.");}
+  else html=ui("Общий чат · одно сообщение раз в 10 секунд.");
+  if(state.net.general==='offline')html+=' <span class="tb-chat-net">'+ui("Без аккаунта сообщение увидят только на этом устройстве.")+'</span>';
+  if(state.net.general==='missing')html+=' <span class="tb-chat-net">'+ui("Сервер чата недоступен — сообщение сохранится локально.")+'</span>';
  }else if(state.tab==='guild'){
-  if(!state.guild.signedIn){canSend=false;placeholder='Нужен игровой аккаунт';html='Войди в игровой аккаунт, чтобы читать и писать в чат гильдии.';}
-  else if(state.guild.error){canSend=false;placeholder='Чат гильдии недоступен';html='<span class="is-error">'+esc(state.guild.error)+'</span>';}
-  else if(!state.guild.member){canSend=false;placeholder='Ты не в гильдии';html='Ты не состоишь в гильдии. Вступи в гильдию в разделе «Гильдия», чтобы открыть чат.';}
-  else html='Гильдия'+(state.guild.guildName?' «'+esc(state.guild.guildName)+'»':'')+' · одно сообщение раз в 5 секунд.';
+  if(!state.guild.signedIn){canSend=false;placeholder=ui("Нужен игровой аккаунт");html=ui("Войди в игровой аккаунт, чтобы читать и писать в чат гильдии.");}
+  else if(state.guild.error){canSend=false;placeholder=ui("Чат гильдии недоступен");html='<span class="is-error">'+esc(ui(state.guild.error))+'</span>';}
+  else if(!state.guild.member){canSend=false;placeholder=ui("Ты не в гильдии");html=ui("Ты не состоишь в гильдии. Вступи в гильдию в разделе «Гильдия», чтобы открыть чат.");}
+  else html=ui("Гильдия")+(state.guild.guildName?' «'+esc(state.guild.guildName)+'»':'')+ui(" · одно сообщение раз в 5 секунд.");
  }else{
-  if(!signedIn())html='<span class="tb-chat-net">Без аккаунта диалог сохраняется только на этом устройстве.</span>';
-  else html='Личный диалог с '+esc(peerName(state.peer))+'.';
+  if(!signedIn())html='<span class="tb-chat-net">'+ui("Без аккаунта диалог сохраняется только на этом устройстве.")+'</span>';
+  else html=ui("Личный диалог с ")+esc(peerName(state.peer))+'.';
  }
- if(state.notice)html='<span class="is-error">'+esc(state.notice)+'</span> '+html;
+ if(state.notice)html='<span class="is-error">'+esc(ui(state.notice))+'</span> '+html;
  hint.innerHTML=html;
- if(form){if(input&&!input.value)input.placeholder=placeholder;else if(input&&placeholder==='Написать сообщение…'&&!input.placeholder)input.placeholder=placeholder;if(sendBtn){const busy=pending.has(draftKey());sendBtn.disabled=!canSend||busy;sendBtn.textContent=busy?'Отправка…':'Отправить';}}
+ if(form){if(input&&!input.value)input.placeholder=placeholder;else if(input&&placeholder===ui("Написать сообщение…")&&!input.placeholder)input.placeholder=placeholder;if(window.TowerboundLocale?.getLanguage?.()==='en'&&input&&input.getAttribute('aria-label')!==input.placeholder)input.setAttribute('aria-label',input.placeholder);if(sendBtn){const busy=pending.has(draftKey());sendBtn.disabled=!canSend||busy;sendBtn.textContent=busy?ui("Отправка…"):ui("Отправить");}}
 }
 function updateOrb(){
  if(!orb)return;
@@ -301,7 +361,8 @@ function updateOrb(){
 }
 function ensureOrb(){
  if(!document.body)return;
- if(!orb){orb=document.createElement('button');orb.type='button';orb.className='tb-chat-orb';orb.setAttribute('aria-label','Открыть чат');orb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16A1.5 1.5 0 0 1 21.5 6v9.5A1.5 1.5 0 0 1 20 17h-6.2L9 21v-4H4a1.5 1.5 0 0 1-1.5-1.5V6A1.5 1.5 0 0 1 4 4.5Z" fill="currentColor"/><circle cx="8" cy="10.5" r="1.35" fill="#1a1017"/><circle cx="12" cy="10.5" r="1.35" fill="#1a1017"/><circle cx="16" cy="10.5" r="1.35" fill="#1a1017"/></svg><small>Чат</small>';orb.addEventListener('click',openChat);document.body.appendChild(orb);}
+ if(!orb){orb=document.createElement('button');orb.type='button';orb.className='tb-chat-orb';orb.setAttribute('aria-label',ui("Открыть чат"));orb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16A1.5 1.5 0 0 1 21.5 6v9.5A1.5 1.5 0 0 1 20 17h-6.2L9 21v-4H4a1.5 1.5 0 0 1-1.5-1.5V6A1.5 1.5 0 0 1 4 4.5Z" fill="currentColor"/><circle cx="8" cy="10.5" r="1.35" fill="#1a1017"/><circle cx="12" cy="10.5" r="1.35" fill="#1a1017"/><circle cx="16" cy="10.5" r="1.35" fill="#1a1017"/></svg><small>'+ui("Чат")+'</small>';orb.addEventListener('click',openChat);document.body.appendChild(orb);}
+ const orbLabel=ui('Открыть чат'),orbText=ui('Чат');if(orb.getAttribute('aria-label')!==orbLabel)orb.setAttribute('aria-label',orbLabel);const orbSmall=orb.querySelector('small');if(orbSmall&&orbSmall.textContent!==orbText)orbSmall.textContent=orbText;
  orb.style.setProperty('position','fixed','important');orb.style.setProperty('left','12px','important');orb.style.setProperty('right','auto','important');orb.style.setProperty('bottom','calc(var(--tb-home-orb-offset, 152px) + env(safe-area-inset-bottom, 0px))','important');orb.style.setProperty('width','var(--tb-map-utility-size, 58px)','important');orb.style.setProperty('height','var(--tb-map-utility-size, 58px)','important');orb.style.setProperty('z-index','2147483645','important');orb.style.setProperty('pointer-events','auto','important');orb.style.setProperty('visibility','visible','important');orb.style.setProperty('opacity','1','important');
  updateOrb();
 }
@@ -332,7 +393,7 @@ function openShopDiamond(){
  closeChat();
  setTimeout(()=>{
   const btn=document.querySelector('[data-action="bottom-shop"],[data-action="shop"],[data-shop-open]');
-  if(!btn){toast('Открой магазин из нижнего меню и выбери «VIP магазин».');return;}
+  if(!btn){toast(ui("Открой магазин из нижнего меню и выбери «VIP магазин»."));return;}
   btn.click();
   setTimeout(()=>{document.querySelector('.tb-shop-overlay [data-shop-currency="diamond"]')?.click();},90);
  },70);
@@ -383,3 +444,4 @@ function init(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
+
