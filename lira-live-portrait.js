@@ -283,22 +283,22 @@
   r.speaking=!!pose?.speaking;r.viseme=pose?.viseme||null;
   try{
    const mouthChanged=paintAtlas(r,pose);
+   if(ms>=r.nextBlink){r.blinkStart=ms;r.blinks++;r.nextBlink=ms+2400+Math.random()*3200;}
+   const blink=blinkAmount(r.blinkStart==null?210:ms-r.blinkStart);
    if(ms>=r.nextPaint){
     r.nextPaint=Math.max(ms-42,r.nextPaint+1000/24);
     const motion=idleMotion(ms-r.started);
     const lag=stepSpring(r.fabric,motion.breath,Math.min(100,Math.max(0,dt))/1000);
     motion.sway=(lag-motion.breath)*1.15+.19*lag;
-    if(ms>=r.nextBlink){r.blinkElapsed=0;r.blinks++;r.nextBlink=ms+2400+Math.random()*3200;}
-    else if(r.blinkElapsed<210)r.blinkElapsed+=Math.min(74,Math.max(0,dt));
-    const blink=blinkAmount(r.blinkElapsed);
     motion.breath=clamp(motion.breath+r.mouth*.04);motion.blink=blink;
     paint(r,r.rig.patches[0],motion);
-    if(blink>0||r.blink>0){paint(r,r.rig.patches[1],motion);paint(r,r.rig.patches[2],motion);}
-    r.blink=blink;r.breath=motion.breath;r.last=ms;r.frames++;
-   }else if(mouthChanged&&r.blink>0){
-    const motion={blink:r.blink};
+    r.breath=motion.breath;r.last=ms;r.frames++;
+   }
+   if(blink!==r.blink||(mouthChanged&&blink>0)){
+    const motion={blink};
     paint(r,r.rig.patches[1],motion);paint(r,r.rig.patches[2],motion);
    }
+   r.blink=blink;
   }catch(_){release(r);return;}
   r.raf=w.requestAnimationFrame(t=>frame(r,t));
  }
@@ -308,7 +308,7 @@
   if(!build(r))return;
   saveStyle(r);layout(r);
   if(!r.raf){
-   r.started=null;r.fabric={x:0,v:0};r.last=0;r.nextPaint=0;r.nextBlink=0;r.blinkElapsed=210;r.blink=0;r.mouth=0;r.speaking=false;r.spread=0;
+   r.started=null;r.fabric={x:0,v:0};r.last=0;r.nextPaint=0;r.nextBlink=0;r.blinkStart=null;r.blink=0;r.mouth=0;r.speaking=false;r.spread=0;
    // Repaint at neutral on each reactivation, so no frozen mid-blink frame.
    r.ctx.drawImage(r.img,0,0,r.canvas.width,r.canvas.height);r.lastAtlasShape=null;
    for(const p of r.rig.patches)paint(r,p,{breath:0,sway:0,blink:0,mouth:0,spread:0,speaking:false});
