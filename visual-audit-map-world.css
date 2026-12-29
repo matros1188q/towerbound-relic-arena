@@ -92,3 +92,13 @@ html body>.tb-quick-deck-overlay>.tb-quick-deck-modal :is([data-quick-deck-confi
    font:400 12px/1.25 system-ui,sans-serif!important;color:#e3d3bd!important;overflow-wrap:break-word;
  }
 }
+/* Expedition event actions contain consequences and purchase prices.
+   Keep the real decisions readable without affecting combat or other dialogs. */
+html body.rpg-open>.tb-map-event-overlay[data-expedition-node-type]>.tb-map-event-modal>button.tb-event-choice[data-expedition-node-action] {
+  font:600 13px/1.35 system-ui,sans-serif!important;
+  letter-spacing:0!important;
+  min-height:44px!important;height:auto!important;
+  padding:10px 12px!important;
+  white-space:normal!important;text-align:left!important;
+  overflow-wrap:break-word!important;
+}
