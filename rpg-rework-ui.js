@@ -1573,7 +1573,7 @@ function captureTemporaryCombat(c){
   if(!portalPlanMatches(portal,portalChallengePlan(c,map,node)))return false;
   const overlay=document.querySelector(".tb-map-event-overlay");
   if(!overlay||overlay.dataset.expeditionNodeId!==String(portal.nodeId)||overlay.dataset.expeditionNodeState!=="offer"||overlay._eventCharacter!==c||overlay._eventMap!==map||overlay._eventRun!==c.run)return false;
-  const panel=overlay.querySelector(".tb-map-event-modal"),anchor=panel?.querySelector(":scope>.tb-eyebrow");
+  const panel=overlay.querySelector(".tb-map-event-modal"),anchor=panel?.querySelector(":scope>h2");
   if(!anchor)return false;
   const status=panel.querySelector(":scope>.tb-portal-echo-result")||document.createElement("p");
   status.className="tb-portal-echo-result";status.setAttribute("role","status");
