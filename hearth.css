@@ -22,3 +22,15 @@ tb-hearth .hh-stage .hh-lit{animation:hh-fire 1.8s alternate infinite}
 @keyframes hh-fire{to{opacity:.82}}
 @keyframes hh-walk{from{translate:-18% 0}to{translate:42% -6%}}
 @media(prefers-reduced-motion:reduce){tb-hearth *{animation:none!important}}
+tb-hearth .hh-row{position:relative;scrollbar-width:thin}
+tb-hearth .hh-grid{max-height:clamp(210px,35dvh,410px);overflow-y:auto;overscroll-behavior:contain}
+tb-hearth .hh-stage .hh-busy::after{content:"";position:absolute;inset:auto 10% 1%;height:10%;border-radius:50%;box-shadow:0 0 9px #fbbf61,inset 0 0 6px #fc6;border:1px solid #ffd798;pointer-events:none}
+tb-hearth .hh-hero img{transform-origin:50% 92%;animation:hh-breathe 4s ease-in-out infinite alternate}
+tb-hearth .hh-busy img{animation:hh-work 2.8s ease-in-out infinite alternate}
+tb-hearth .hh-hero:nth-child(odd) img{animation-delay:-1.7s}
+tb-hearth .hh-grid button[aria-pressed=true]{border:1px solid #f4cb70}
+tb-hearth .hh-grid button:not(:disabled):active{transform:scale(.97)}
+tb-hearth .hh-stage .hh-move:active{z-index:120!important;filter:drop-shadow(0 1px 5px #edb65f)}
+@keyframes hh-breathe{to{transform:scaleY(1.015)}}
+@keyframes hh-work{to{transform:rotate(2deg) translateY(-1%)}}
+@media(prefers-reduced-motion:reduce){tb-hearth .hh-hero img{animation:none}}
