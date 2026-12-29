@@ -1,0 +1,26 @@
+[
+  {
+    "old": "function stopLife(node){node.hearthDragCleanup?.();",
+    "new": "function stopLife(node){globalThis.TBHearthMotion?.detach(node);node.hearthDragCleanup?.();"
+  },
+  {
+    "old": "node.innerHTML=html+'<p role=\"status\">'+esc(reply)+'</p></div>';",
+    "new": "node.innerHTML=html+'<p role=\"status\">'+esc(reply)+'</p></div>';\n  globalThis.TBHearthMotion?.attach(node,{den:kind==='den'&&!editing&&!locked,comfortRatio:inventory.score/goals[inventory.rank]});\n  if(kind==='den'&&!locked&&!editing&&pets[petIndex]&&['touch','toy'].includes(action))globalThis.TBHearthMotion?.react(node,pets[petIndex].id,action);"
+  },
+  {
+    "old": "  if(node.isConnected&&!edit&&(!env.time||!env.sky)){",
+    "new": "  globalThis.TBHearthMotion?.attach(node,{comfortRatio:score/goals[k],rank:k});\n  if(node.isConnected&&!edit&&(!env.time||!env.sky)){"
+  },
+  {
+    "old": "if(document.hidden||node.querySelector('.hh-view,.hh-plan')||node.matches(':active')||node.getBoundingClientRect().bottom<0)return;",
+    "new": "if(document.hidden||node.querySelector('.hh-view,.hh-plan')||node.matches(':active')||node.getBoundingClientRect().bottom<0||globalThis.TBHearthMotion&&!globalThis.TBHearthMotion.canAnimate(node))return;"
+  },
+  {
+    "old": "     if(dest&&el){\n      if(el.querySelector?.('.hh-frame')){\n       el.classList.toggle('hh-left',dest[0]<x);\n       el.classList.add('hh-moving');\n       setTimeout(()=>el.classList.remove('hh-moving'),2400);\n      }\n      el.style.zIndex=String(dest[1]+3);coords[i]=dest;positionsById.set(id,{room,xy:dest});\n      el.style.translate=((dest[0]-parseFloat(el.style.left))*el.parentElement.clientWidth/100)+'px '+((dest[1]-parseFloat(el.style.top))*el.parentElement.clientHeight/100)+'px';\n\n     }",
+    "new": "     if(dest&&el){\n      const motion=globalThis.TBHearthMotion,go=!motion||motion.prepareWalk(el,[x,y],dest)>0;\n      if(go){\n       if(!motion&&el.querySelector?.('.hh-frame')){\n        el.classList.toggle('hh-left',dest[0]<x);\n        el.classList.add('hh-moving');\n        setTimeout(()=>el.classList.remove('hh-moving'),2400);\n       }\n       el.style.zIndex=String(dest[1]+3);coords[i]=dest;positionsById.set(id,{room,xy:dest});\n       el.style.translate=((dest[0]-parseFloat(el.style.left))*el.parentElement.clientWidth/100)+'px '+((dest[1]-parseFloat(el.style.top))*el.parentElement.clientHeight/100)+'px';\n      }\n     }"
+  },
+  {
+    "old": "else{undo=remember?{items:before.items,room,people:oldPeople}:null;const afterRank=model(s).rank;if(afterRank>before.rank)message='Дом улучшен · '+houses[afterRank];}\n  draw();",
+    "new": "else{undo=remember?{items:before.items,room,people:oldPeople}:null;const afterRank=model(s).rank;if(afterRank>before.rank)message='Дом улучшен · '+houses[afterRank];}\n  draw();\n  const afterRank=ok?model(s).rank:before.rank;if(ok&&afterRank>before.rank)globalThis.TBHearthMotion?.celebrate(node,before.rank,afterRank);"
+  }
+]
