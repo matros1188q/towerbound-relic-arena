@@ -28,5 +28,10 @@
     "file": "rpg-rework-ui.js",
     "old": "const row=plan.byTarget[target.index],choices=cardChoiceOptions(card,c,target,battle);if(choices.length>1)",
     "new": "const row=plan.byTarget[target.index],choices=cardChoiceOptions(card,c,target,battle),targetProjection=projectTarget(target);if(targetProjection){preview.dataset.pveProjection=targetProjection.label;preview.dataset.pveProjectionKind=targetProjection.kind;preview.dataset.pveProjectionDetail=targetProjection.detail||\"\";}if(choices.length>1)"
+  },
+  {
+    "file": "rpg-rework-ui.js",
+    "old": "  const projection=projectTarget(selected);",
+    "new": "  const selectedProjection=projectTarget(selected),projection=selectedProjection&&selected?{...selectedProjection,sourceIndex:Number(index),targetIndex:selected.index,multipleTargets:Number(plan.effects?.damageAll)>0,hasDirectDamage:!!(isAttackCard(card,plan.effects)&&!plan.lock&&!plan.deadFromCost&&!['choice','unknown','unavailable','no-direct'].includes(selectedProjection.kind)&&(Number(row?.damage)>0||Number(row?.critical)>0||Number(row?.shieldDamage)>0||Number(row?.shieldCritical)>0))}:selectedProjection;"
   }
 ]
