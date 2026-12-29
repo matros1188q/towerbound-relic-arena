@@ -2423,6 +2423,10 @@
      character.campaignFirstGateReward={version:1,stage:5,claimedAt:now()};
     }
     if(summitMaxHp)summitNotices=refugeNG?.recordSummit?.(character,stageData,flags.bossArchiveEvidence,summitMaxHp)||[];
+    if(!quickExpedition&&!flags.bossArchiveEvidence?.training&&!flags.training){
+     const decorNotices=globalThis.TBHearth?.awardDecor?.(state,character,stageData);
+     if(decorNotices?.length)summitNotices=[...summitNotices,...decorNotices];
+    }
     if(ngRun)refugeNG.advance(character,stageData);
     else{recordClassMastery(character,stageData,flags.bossArchiveEvidence);refugeNG?.recordTowerClear(character,stageData);}
     if(use2x)character.stats.speed_runs=(character.stats.speed_runs||0)+1;

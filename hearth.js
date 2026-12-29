@@ -6,23 +6,70 @@ points=[5,12,25,50,100],caps=[8,14,22,32,45],goals=[40,120,300,700,1500],
 floors=[0,20,60,120,200],levels=[0,30,100,260,650],max=[[0,0,0],[0,0,0],[3,0,0],[5,3,0],[8,5,5]];
 const valid=(x,n)=>Number.isInteger(x)&&x>=0&&x<n;
 const peak=s=>Math.max(0,...s.characters.map(h=>Number(h.progress?.highestEver)||0));
+const collections=[...ranks,'Трофеи','Мастерская','Добыча'];
+const bossFloors=Array.from({length:20},(_,i)=>10*(1+i+Math.floor((i+1)/4)));
+const labels=[
+ 'Волчья кость|Горгулья|Ночной страж|Паук|Змей|Рога охоты|Ворон|Колосс|Венец|Дракон|Аметист|Бездна|Часы рока|Призрак|Лич|Лев|Феникс|Клинок|Око|Башня',
+ 'Верстак|Станок|Наковальня|Прялка|Горн|Песочные часы|Лютня|Свитки|Зелья|Печь|Скамья|Качалка|Чаша|Вешалка|Кафедра|Стол мастера|Колокольцы|Мольберт|Телескоп|Аквариум',
+ 'Знамя|Череп|Канделябр|Барабан|Курильница|Обелиск|Луна|Гонг|Маска|Щит|Часы|Яйцо дракона|Жаровня|Корона|Меч|Портал|Гримуар|Роза|Звезда|Древо'
+].map(x=>x.split('|'));
+const quality=i=>i<100?Math.floor(i/20):Math.floor(i%20/4);
+const price=i=>[5,12,25,50,100][quality(i)];
+const owned=s=>new Set(Array.isArray(s.account.refugeDecor1)?s.account.refugeDecor1.filter(i=>valid(i,160)&&i>=100):[]);
+function awardDecor(s,c,stage,roll=Math.random){
+ const r=c?.run,f=stage?.stage;
+ if(!r?.active||r.stage!==stage||!r.id||r.id==='training'||!(r.playerHp>0)||r.dailyChallengeActive||
+   !Number.isInteger(f)||f<1||f>250||stage.autoReplay||stage.temporaryEncounterType||stage.encounterResolution||
+   stage.secretFloorNodeId||stage.expeditionRoute==='swift'||stage.expedition&&!stage.expeditionFinal||
+   !stage.mobs?.length||!stage.mobs.every((_,i)=>stage.killedIndices?.includes(i)))return [];
+ const inventory=owned(s),fresh=[];
+ const boss=stage.boss===true&&stage.mobs.some(m=>m?.type==='boss');
+ const index=bossFloors.indexOf(f);
+ if(boss&&index>=0&&!inventory.has(100+index))fresh.push(100+index);
+ if(boss||roll()<.15){
+  const pool=Array.from({length:20},(_,i)=>140+i).filter(i=>floors[quality(i)]<=f&&!inventory.has(i));
+  if(pool.length)fresh.push(pool[Math.floor(roll()*pool.length)]);
+ }
+ if(fresh.length)s.account.refugeDecor1=[...inventory,...fresh];
+ return fresh.map(i=>'Убежище · '+(i<120?'трофей ':'')+labels[Math.floor(i/20)-5][i%20]);
+}
+const usable=a=>a?.type==='craft_material'&&a.id&&a.locked!==true&&Number.isSafeInteger(a.quantity)&&a.quantity>0;
+const cores=c=>(c?.bag||[]).reduce((sum,a)=>sum+(usable(a)?a.quantity:0),0);
+function craft(s,id,heroId,persist){
+ const c=s.characters.find(h=>h.id===heroId),account=s.account,inventory=owned(s);
+ if(!c||s.activeCharacterId!==heroId||!valid(id,140)||id<120||inventory.has(id)||peak(s)<floors[quality(id)]||cores(c)<price(id))return false;
+ const old=c.bag,prior=account.refugeDecor1,found=c.run?.foundItemIds,spent=new Set();
+ let left=price(id);
+ c.bag=old.flatMap(a=>{
+  if(!left||!usable(a))return [a];
+  const count=Math.min(a.quantity,left);left-=count;
+  if(count===a.quantity){spent.add(a.id);return []}
+  return [{...a,quantity:a.quantity-count}];
+ });
+ if(Array.isArray(found))c.run.foundItemIds=found.filter(i=>!spent.has(i));
+ account.refugeDecor1=[...inventory,id];
+ try{if(!left&&persist()===true)return true}catch{}
+ c.bag=old;if(Array.isArray(found))c.run.foundItemIds=found;
+ if(prior===undefined)delete account.refugeDecor1;else account.refugeDecor1=prior;
+ return false;
+}
 function model(s,guest){
  const raw=guest||s.account.hearth1||{items:[[0,0,25,70],[2,0,50,80],[4,0,76,70]]};
  const floor=peak(s),rank=valid(raw.rank,5)?raw.rank:0,items=[],seen=new Set();
- const unlocked=id=>floor>=need(id);
+ const inventory=owned(s),unlocked=id=>id<100?floor>=need(id):inventory.has(id);
  for(const a of Array.isArray(raw.items)?raw.items:[]){
   if(!Array.isArray(a))continue;
   const [id,r,x,y]=a;
-  if(!valid(id,100)||seen.has(id)||!valid(r,rank+1)||!valid(x,101)||!valid(y,101)||items.length>=caps[rank]||items.filter(i=>i[1]===r).length>=slots(rank,r))continue;
+  if(!valid(id,160)||(!guest&&id>=100&&!unlocked(id))||seen.has(id)||!valid(r,rank+1)||!valid(x,101)||!valid(y,101)||items.length>=caps[rank]||items.filter(i=>i[1]===r).length>=slots(rank,r))continue;
   seen.add(id);items.push([id,r,x,y]);
  }
- const score=items.reduce((v,[i])=>v+points[Math.floor(i/20)],0);
+ const score=items.reduce((v,[i])=>v+points[quality(i)],0);
  const bonus=max[rank].map(v=>Math.floor(v*Math.min(1,score/goals[rank])*100)/100);
  return {rank,items,score,bonus,unlocked,floor};
 }
 function need(id){return [0,20,60,120,200][Math.floor(id/20)]+Math.max(0,id%20-4)*2}
 function slots(k,r){return [[8],[8,6],[8,7,7],[8,8,8,8],[9,9,9,9,9]][k][r]}
-globalThis.TBHearth={model,bonus:s=>model(s).bonus};
+globalThis.TBHearth={model,awardDecor,craft,bonus:s=>model(s).bonus};
 if(typeof document==='undefined')return;
 const rooms=['Гостиная','Спальня','Библиотека','Зал славы','Обсерватория'];
 const meetings=[
@@ -46,7 +93,7 @@ const spots=[[32,70],[66,69],[49,59],[18,74],[81,75],[50,88],[40,79],[60,80],[49
 function places(heroes,items,task){
  const used=[];
  return heroes.map((h,i)=>{
-  const goal=items.find(a=>task(h)?.[1].includes(a[0]%20));
+  const goal=items.find(a=>a[0]<100&&task(h)?.[1].includes(a[0]%20));
   const [x,y]=goal?[goal[2],goal[3]+7]:spots[i%spots.length];
   const cost=([a,b])=>Math.hypot(a-x,b-y)+
     (used.some(([u,v])=>Math.abs(a-u)<13&&Math.abs(b-v)<14)?100:0)+
@@ -56,7 +103,7 @@ function places(heroes,items,task){
  });
 }
 function meeting(a,b,items,turn){
- const options=meetings.filter(([id])=>id<0||items.some(x=>x[0]%20===id));
+ const options=meetings.filter(([id])=>id<0||items.some(x=>x[0]<100&&x[0]%20===id));
  const [,ask,answer]=options[turn%options.length];
  return a.name+' · '+ask+'\n'+b.name+' · '+answer;
 }
@@ -85,7 +132,7 @@ function init(node){
  const {engine,hero,pet,esc,save}=ctx,s=engine.state;
  let room=0,mode='Жители',tier=0,chosen=-1,guest=null,message='',person=-1,talk=0;
  const button=(key,label,attr='')=>'<button type="button" data-house="'+key+'" '+attr+'>'+label+'</button>';
- let undo=null,turn=0,companion=-1,paused=false;
+ let recipe=-1,undo=null,turn=0,companion=-1,paused=false;
  const positionsById=new Map();
  function commit(rank,items,people,remember=false){
 
@@ -103,10 +150,11 @@ function init(node){
  function draw(){
   stopLife(node);
   const m=model(s,guest),{rank:k,items,score,bonus:b}=m;
+  const maker=s.characters.find(h=>h.id===s.activeCharacterId);
   const local=items.filter(a=>a[1]===room),edit=mode==='Мебель'&&!guest;
   const people=residents(s,k);
   const heroes=guest?[]:s.characters.filter((h,i)=>people[i].room===room);
-  const active=i=>{const task=activities[people[i]?.task];return task&&local.some(a=>task[1].includes(a[0]%20))?task:null};
+  const active=i=>{const task=activities[people[i]?.task];return task&&local.some(a=>a[0]<100&&task[1].includes(a[0]%20))?task:null};
   const v=engine.accountRefugeView(),pets=guest?[]:v.familiars.filter((h,i)=>i%(k+1)===room);
   const life=mode==='Жители'&&!guest;
   const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -148,7 +196,7 @@ function init(node){
     else if(!message)html+=heroes.length?'Коснись героя или фамильяра':'Назначь героя сюда из другой комнаты';
     if(h){
      if(k)html+='<div class="hh-row">'+rooms.slice(0,k+1).map((t,i)=>i===room?'':button('live'+i,'Перейти · '+t)).join('')+'</div>';
-     html+='<div class="hh-row">'+activities.map(([label,ids],i)=>local.some(a=>ids.includes(a[0]%20))?button('job'+i,label,'aria-pressed="'+(people[person].task===i)+'"'):'').join('')+'</div>';
+     html+='<div class="hh-row">'+activities.map(([label,ids],i)=>local.some(a=>a[0]<100&&ids.includes(a[0]%20))?button('job'+i,label,'aria-pressed="'+(people[person].task===i)+'"'):'').join('')+'</div>';
      if(active(person))html+='<div>'+active(person)[0]+'</div>';
      else html+='<small>Для занятий поставь стол, камин, шкаф, арфу или котёл</small>';
     }
@@ -158,11 +206,28 @@ function init(node){
     if(undo)html+=button('undo','Отменить');
     if(chosen>=0&&items.some(a=>a[0]===chosen)){
      if(k)html+='<div class="hh-row">'+rooms.slice(0,k+1).map((t,i)=>i===room?'':button('move'+i,'В комнату · '+t)).join('')+'</div>';
-     html+=name(chosen)+' · +'+points[Math.floor(chosen/20)]+' '+button('remove','Убрать');}
-    html+='<div class="hh-row">'+row(ranks,'t',tier)+'</div><div class="hh-grid" data-tier="'+tier+'">';
+     html+=name(chosen)+' · +'+points[quality(chosen)]+' '+button('remove','Убрать');}
+    html+='<div class="hh-row">'+row(collections.slice(5),'tExtra',tier-5)+'</div><div class="hh-row">'+row(ranks,'t',tier)+'</div>';
+    if(tier>=5){
+     const count=Array.from({length:20},(_,i)=>i+tier*20).filter(m.unlocked).length;
+     html+='<strong>'+collections[tier]+' · '+count+'/20</strong><div>'+[
+      'Победи босса на указанном этаже Башни. Трофей выдаётся один раз на аккаунт.',
+      maker?esc(maker.name)+' · свободных ядер монстра '+cores(maker):'Выбери героя для работы',
+      'Шанс за этаж — 15%. За босса гарантирован один доступный предмет без повторов.'
+     ][tier-5]+'</div>';
+     if(tier!==6)html+='<small>Обычное прохождение Башни без быстрого пути и автоповтора</small>';
+    }
+    if(tier===6&&recipe>=120&&maker&&!m.unlocked(recipe)){
+     html+='<div>'+name(recipe)+' · +'+points[quality(recipe)]+' уюта</div>'+
+       button('make'+recipe,'Изготовить за '+price(recipe)+' ядер',cores(maker)<price(recipe)?'disabled':'')+button('cancelRecipe','Отмена');
+    }
+    html+='<div class="hh-grid" data-tier="'+tier+'">';
     for(let id=tier*20;id<(tier+1)*20;id++){
-     const a=items.find(i=>i[0]===id);
-     html+=button('a'+id,icon(id)+names[id%20]+'<small>'+(a?rooms[a[1]]:m.unlocked(id)?'+'+points[tier]+' уюта':'Этаж '+need(id))+'</small>',!a&&!m.unlocked(id)?'disabled':chosen===id?'aria-pressed=true':'');
+     const a=items.find(i=>i[0]===id),q=quality(id),open=m.unlocked(id);
+     const floor=id<100?need(id):tier===5?bossFloors[id%20]:floors[q];
+     const canMake=tier===6&&maker&&m.floor>=floor;
+     const hint=a?rooms[a[1]]:open?'+'+points[q]+' уюта':canMake?price(id)+' ядер':tier===5?'Босс '+floor:tier===7?'С этажа '+Math.max(1,floor):'Этаж '+floor;
+     html+=button('a'+id,icon(id)+title(id)+'<small>'+hint+'</small>',!a&&!open&&!canMake?'disabled':chosen===id||recipe===id?'aria-pressed=true':'');
     }
     html+='</div>';
    }
@@ -206,6 +271,7 @@ function init(node){
    const key=e.target.closest('[data-house]')?.dataset.house;if(!key)return;
    if(key==='Мебель'||key.startsWith('job')||key.startsWith('live'))positionsById.clear();
    message='';const n=Number(key.slice(1));
+   const pending=recipe;recipe=-1;
    if(/^r[0-4]$|^live|^h[0-9]|^l$|^Жители$|^Дом$|^Мебель$|^Гости$/.test(key))companion=-1;
    if(key==='quiet'&&life){paused=!paused}
    else if(key==='chat'&&life&&heroes.length>1){
@@ -260,11 +326,16 @@ function init(node){
     mode='Жители';companion=n;
     message=pets[n].name+' радуется встрече · возраст '+pets[n].age;
    }
+   else if(/^tExtra[0-2]$/.test(key))tier=5+Number(key.slice(6));
+   else if(/^make\d+$/.test(key)&&edit&&maker&&Number(key.slice(4))===pending){
+    message=craft(s,pending,maker.id,save)?title(pending)+' · готово. Нажми на предмет, чтобы поставить.':'Не удалось изготовить. Проверь ядра и сохранение.';
+   }
    else if(/^t\d/.test(key))tier=n;
    else if(/^[ia]\d/.test(key)){
     const a=items.find(i=>i[0]===n);
-    if(!edit)message=name(n)+' · +'+points[Math.floor(n/20)]+' уюта';
+    if(!edit)message=name(n)+' · +'+points[quality(n)]+' уюта';
     else if(a){chosen=n;room=a[1]}
+    else if(tier===6&&n>=120&&n<140&&!m.unlocked(n)&&m.floor>=floors[quality(n)])recipe=n;
     else if(local.length>=slots(k,room))message='Комната заполнена. Убери предмет или выбери другую комнату.';
     else if(m.unlocked(n)){
      const pos=freeSpot(local);
@@ -292,7 +363,8 @@ function init(node){
  draw();
 }
 const names='Кресло Кровать Стол Шкаф Сундук Камин Зеркало Свечи Статуя Часы Папоротник Ковёр Фонарь Ваза Фонтан Глобус Кристалл Арфа Трон Котёл'.split(' ');
-const name=i=>names[i%20]+' · '+ranks[Math.floor(i/20)];
+const title=i=>i<100?names[i%20]:labels[Math.floor(i/20)-5][i%20];
+const name=i=>title(i)+' · '+ranks[quality(i)];
 const voices={
  assassin:'«У этого дома хорошая крыша. С неё видно оба входа.»',
  bishop:'«Я нашёл в хронике твоё имя. И почерк до боли знакомый.»',
