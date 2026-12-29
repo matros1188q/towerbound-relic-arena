@@ -34,3 +34,11 @@ tb-hearth .hh-stage .hh-move:active{z-index:120!important;filter:drop-shadow(0 1
 @keyframes hh-breathe{to{transform:scaleY(1.015)}}
 @keyframes hh-work{to{transform:rotate(2deg) translateY(-1%)}}
 @media(prefers-reduced-motion:reduce){tb-hearth .hh-hero img{animation:none}}
+tb-hearth [role=status]{white-space:pre-line;overflow-wrap:anywhere;line-height:1.45}
+tb-hearth [role=status]:not(:empty){background:#241a16;color:#ffebbe;border-block:1px solid #674424;padding:8px 12px;margin:6px auto}
+tb-hearth .hh-live .hh-hero{transition:translate 2.4s ease-in-out}
+tb-hearth .hh-stage.hh-still *,tb-hearth .hh-stage .hh-called{animation:none!important}
+tb-hearth .hh-stage .hh-called{filter:drop-shadow(0 0 4px #fbc376);z-index:106}
+tb-hearth .hh-live .hh-called img{animation:hh-greet .6s ease-out}
+@keyframes hh-greet{50%{transform:translateY(-13%) rotate(5deg)}}
+@media(prefers-reduced-motion:reduce){tb-hearth .hh-live .hh-hero{transition:none}tb-hearth .hh-live .hh-called img{animation:none}}

@@ -25,6 +25,42 @@ function slots(k,r){return [[8],[8,6],[8,7,7],[8,8,8,8],[9,9,9,9,9]][k][r]}
 globalThis.TBHearth={model,bonus:s=>model(s).bonus};
 if(typeof document==='undefined')return;
 const rooms=['Гостиная','Спальня','Библиотека','Зал славы','Обсерватория'];
+const meetings=[
+ [5,'Кто оставил у камина сапоги?','Я. И если они опять загорятся, на этот раз буди меня.'],
+ [3,'Ты дочитал книгу про последний этаж?','Там вырвана последняя страница. Очень в духе Башни.'],
+ [2,'Я спрятал карту под столом.','Отлично. Осталось вспомнить, под каким.'],
+ [17,'Знаешь что-нибудь бодрое?','Знаю. Но соседи и так считают нас проклятием.'],
+ [19,'А это точно чай?','Уже нет. Ты слишком долго ждал.'],
+ [-1,'На этот раз я пойду первым.','Договорились. А сундуки по-прежнему проверяю я.'],
+ [-1,'Слышал шаги за дверью?','Это я. Три раза возвращался за ключом.'],
+ [-1,'В Башне сегодня тихо.','Вот потому я и закрыл дверь на два засова.']
+];
+const petLines={
+ wolf:['подставляет голову под ладонь','приносит брошенную перчатку'],
+ owl:['закрывает глаза и распушает перья','ловит тень на стене'],
+ raven:['тихо щёлкает клювом','прячет блестящую пуговицу'],
+ bat:['укутывается в крылья','делает круг над головой'],
+ golem:['тихонько гудит','складывает из камней маленькую башню']
+};
+const spots=[[32,70],[66,69],[49,59],[18,74],[81,75],[50,88],[40,79],[60,80],[49,70],[28,59],[72,59]];
+function places(heroes,items,task){
+ const used=[];
+ return heroes.map((h,i)=>{
+  const goal=items.find(a=>task(h)?.[1].includes(a[0]%20));
+  const [x,y]=goal?[goal[2],goal[3]+7]:spots[i%spots.length];
+  const cost=([a,b])=>Math.hypot(a-x,b-y)+
+    (used.some(([u,v])=>Math.abs(a-u)<13&&Math.abs(b-v)<14)?100:0)+
+    (items.some(f=>Math.abs(a-f[2])<9&&Math.abs(b-f[3])<8)?40:0);
+  const pos=spots.slice().sort((a,b)=>cost(a)-cost(b))[0];
+  used.push(pos);return pos;
+ });
+}
+function meeting(a,b,items,turn){
+ const options=meetings.filter(([id])=>id<0||items.some(x=>x[0]%20===id));
+ const [,ask,answer]=options[turn%options.length];
+ return a.name+' · '+ask+'\n'+b.name+' · '+answer;
+}
+function stopLife(node){clearInterval(node.lifeTimer);node.lifeTimer=null}
 const ui=new WeakMap();
 const positions=[[24,65],[76,65],[50,84],[50,60],[35,76],[65,76],[15,72],[85,72],[50,72]];
 function freeSpot(items){
@@ -49,7 +85,8 @@ function init(node){
  const {engine,hero,pet,esc,save}=ctx,s=engine.state;
  let room=0,mode='Жители',tier=0,chosen=-1,guest=null,message='',person=-1,talk=0;
  const button=(key,label,attr='')=>'<button type="button" data-house="'+key+'" '+attr+'>'+label+'</button>';
- let undo=null;
+ let undo=null,turn=0,companion=-1,paused=false;
+ const positionsById=new Map();
  function commit(rank,items,people,remember=false){
 
   if(guest)return;
@@ -64,21 +101,36 @@ function init(node){
   draw();
  }
  function draw(){
+  stopLife(node);
   const m=model(s,guest),{rank:k,items,score,bonus:b}=m;
   const local=items.filter(a=>a[1]===room),edit=mode==='Мебель'&&!guest;
   const people=residents(s,k);
   const heroes=guest?[]:s.characters.filter((h,i)=>people[i].room===room);
   const active=i=>{const task=activities[people[i]?.task];return task&&local.some(a=>task[1].includes(a[0]%20))?task:null};
   const v=engine.accountRefugeView(),pets=guest?[]:v.familiars.filter((h,i)=>i%(k+1)===room);
+  const life=mode==='Жители'&&!guest;
+  const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const walking=life&&!paused&&!reduced;
+  const occupied=places(heroes,local,h=>active(s.characters.indexOf(h)));
+  const coords=heroes.map((h,i)=>{
+   const id=s.characters.indexOf(h),prior=positionsById.get(id);
+   return prior?.room===room&&!active(id)&&life?prior.xy:occupied[i];
+  });
+  if(coords.some((a,i)=>coords.some((b,j)=>j<i&&a[0]===b[0]&&a[1]===b[1])))coords.splice(0,coords.length,...occupied);
+  const selected=heroes.indexOf(s.characters[person]);
+  const friends=heroes.filter(h=>h!==s.characters[person]);
   const row=(a,key,n)=>a.map((t,i)=>button(key+i,t,'aria-pressed="'+(i===n)+'"')).join('');
   let html='<div class="hh-title">'+houses[k]+'</div><div>'+ranks[k]+' · Уют '+score+' / '+goals[k]+'</div><progress max="'+goals[k]+'" value="'+score+'"></progress>';
   if(k>=2)html+='<div>Опыт +'+b[0]+'%'+(k>=3?' · Добыча +'+b[1]+'%':'')+(k===4?' · Серебро +'+b[2]+'%':'')+'</div>';
   if(k)html+='<div class="hh-row">'+row(rooms.slice(0,k+1),'r',room)+'</div>';
-  html+='<div class="hh-stage" style="background-position:'+k%2*100+'% '+Math.floor(k/2)*50+'%">';
+  html+='<div class="hh-stage '+(walking?'hh-live':'hh-still')+'" style="background-position:'+k%2*100+'% '+Math.floor(k/2)*50+'%">';
   local.forEach(([id,r,x,y])=>html+=button('i'+id,icon(id),'aria-label="'+name(id)+'" class="hh-object '+(edit?'hh-move ':'')+(chosen===id?'hh-on':'')+'" style="left:'+x+'%;top:'+y+'%;z-index:'+y+'"'));
   if(!edit){
-   heroes.forEach((h,i)=>html+=button('h'+s.characters.indexOf(h),'<img src="'+esc(hero(h))+'" alt="'+esc(h.name)+'">','class="hh-hero '+(active(s.characters.indexOf(h))?'hh-busy':'')+'" style="left:'+[[32,62,47,19,77,52][i]||50]+'%;top:'+([72,67,60,75,74,87][i]||75)+'%"'));
-   pets.forEach((f,i)=>html+=button('p'+i,'<img alt="'+esc(f.name)+'" src="'+esc(pet(f))+'">','class="hh-pet" style="left:'+(29+i*10)+'%;top:'+(80+i%2*7)+'%;animation-delay:-'+i+'s"'));
+   heroes.forEach((h,i)=>html+=button('h'+s.characters.indexOf(h),'<img src="'+esc(hero(h))+'" alt="'+esc(h.name)+'">','class="hh-hero '+(active(s.characters.indexOf(h))?'hh-busy':'')+'" style="left:'+coords[i][0]+'%;top:'+coords[i][1]+'%"'));
+   pets.forEach((f,i)=>{
+    const called=i===companion&&selected>=0, [x,y]=called?coords[selected]:[22+i*14,71+i%2*4];
+    html+=button('p'+i,'<img alt="'+esc(f.name)+'" src="'+esc(pet(f))+'">','class="hh-pet '+(called?'hh-called':'')+'" style="left:'+(called?x+(x>50?-11:11):x)+'%;top:'+Math.min(94,y+9)+'%;animation-delay:-'+i+'s"');
+   });
   }
   html+='</div>';
   if(guest)html+='В гостях · '+button('exit','Домой')+row([], '',0);
@@ -86,6 +138,10 @@ function init(node){
    html+='<nav>'+['Жители','Мебель','Дом','Гости'].map(t=>button(t,t,'aria-pressed="'+(mode===t)+'"')).join('')+'</nav>';
    html+='<div role="status">'+esc(message)+'</div>';
    if(mode==='Жители'){
+    if(heroes.length>1)html+=button('chat','Послушать разговор');
+    if(!reduced&&(heroes.length||pets.length))html+=button('quiet',paused?'Оживить дом':'Пауза');
+    if(person>=0&&pets.length)html+='<div class="hh-row">'+pets.map((f,i)=>button('call'+i,(companion===i?'Отпустить · ':'Позвать · ')+esc(f.name))).join('')+'</div>';
+    if(companion>=0&&pets[companion])html+=button('pat','Погладить')+button('playpet','Поиграть');
     html+='<div class="hh-row">'+heroes.map(h=>button('h'+s.characters.indexOf(h),esc(h.name))).join('')+button('l','Лира')+'</div>';
     const h=s.characters[person];
     if(h)html+='<div>'+esc(h.name)+' · Ур. '+Number(h.level)+'</div>'+button('say','Поговорить')+' <button type="button" data-pick="'+esc(h.id)+'">Выбрать героя</button>';
@@ -121,10 +177,52 @@ function init(node){
   node.innerHTML=html;
   const next=node.querySelector?.('.hh-grid');if(next&&grid?.dataset?.tier===String(tier))next.scrollTop=offset;
   node.querySelectorAll?.('.hh-row').forEach((el,i)=>{el.scrollLeft=scrolls[i]||0;const on=el.querySelector('[aria-pressed=true]');if(on)el.scrollLeft=on.offsetLeft-el.offsetLeft-(el.clientWidth-on.offsetWidth)/2});
+  if(walking&&heroes.length&&node.isConnected){
+   let step=0;
+   node.lifeTimer=setInterval(()=>{
+    if(!node.isConnected)return stopLife(node);
+    if(document.hidden||node.matches(':active')||node.getBoundingClientRect().bottom<0)return;
+    const i=step++%heroes.length,id=s.characters.indexOf(heroes[i]);
+    if(i!==selected&&!active(id)){
+     const [x,y]=coords[i];
+     const choices=spots.filter(([u,v])=>Math.hypot(x-u,y-v)<=24&&
+      !coords.some(([a,b])=>Math.abs(a-u)<12&&Math.abs(b-v)<10)&&
+      !local.some(f=>Math.abs(f[2]-u)<10&&Math.abs(f[3]-v)<9));
+     const dest=choices[step%choices.length],el=node.querySelector('.hh-hero[data-house="h'+id+'"]');
+     if(dest&&el){
+      coords[i]=dest;positionsById.set(id,{room,xy:dest});
+      el.style.translate=((dest[0]-parseFloat(el.style.left))*el.parentElement.clientWidth/100)+'px '+((dest[1]-parseFloat(el.style.top))*el.parentElement.clientHeight/100)+'px';
+
+     }
+    }
+    if(!message&&selected<0&&heroes.length>1&&step%3===1){
+     const line=node.querySelector('[role=status]');
+     const speaker=turn%heroes.length;
+     if(line)line.textContent=meeting(heroes[speaker],heroes[(speaker+1)%heroes.length],local,turn++);
+    }
+   },6000);
+  }
   node.onclick=e=>{
    const key=e.target.closest('[data-house]')?.dataset.house;if(!key)return;
+   if(key==='Мебель'||key.startsWith('job')||key.startsWith('live'))positionsById.clear();
    message='';const n=Number(key.slice(1));
-   if(key==='exit'){guest=null;room=0;mode='Жители'}
+   if(/^r[0-4]$|^live|^h[0-9]|^l$|^Жители$|^Дом$|^Мебель$|^Гости$/.test(key))companion=-1;
+   if(key==='quiet'&&life){paused=!paused}
+   else if(key==='chat'&&life&&heroes.length>1){
+    const first=selected>=0?selected:turn%heroes.length;
+    const second=selected>=0?friends[turn%friends.length]:heroes[(first+1)%heroes.length];
+    message=meeting(heroes[first],second,local,turn++);
+   }
+   else if(/^call[0-4]$/.test(key)&&life&&selected>=0){
+    const i=Number(key.slice(4));if(!pets[i])return;
+    companion=companion===i?-1:i;
+    message=pets[i].name+(companion<0?' возвращается на своё место':' рядом с героем · '+heroes[selected].name);
+   }
+   else if((key==='pat'||key==='playpet')&&life&&pets[companion]){
+    const f=pets[companion];
+    message=f.name+' '+(petLines[f.id]||['радуется','играет'])[key==='pat'?0:1]+'.';
+   }
+   else if(key==='exit'){guest=null;room=0;mode='Жители'}
    else if(/^r\d/.test(key)){room=n;person=chosen=-1}
    else if(guest)return;
    else if(['Жители','Мебель','Дом','Гости'].includes(key)){mode=key;person=chosen=-1}
@@ -158,7 +256,10 @@ function init(node){
    }else if(key==='l'){person=-1;message=['Лира · Даже Башня не посмеет войти сюда без стука.','Лира · Я бы поставила кресло у окна. Для себя, конечно.','Лира · Сегодня я останусь у огня. Расскажешь о походе?'][talk++%3]}
    else if(key==='say'){const h=s.characters[person];message=[voices[h.classId]||'«Как хорошо вернуться.»','«Помню наш лучший этаж — '+(h.progress?.highestEver||0)+'. Дойдём ещё выше?»','«За дверью Башня, а здесь можно выдохнуть.»','«Давай соберём всех у камина.»'][talk++%4]}
    else if(/^h\d/.test(key)){person=n;message=active(n)?.[2]||job[s.characters[n].classId]||'Отдыхает у окна'}
-   else if(/^p\d/.test(key))message=pets[n].name+' радуется встрече · возраст '+pets[n].age;
+   else if(/^p\d/.test(key)){
+    mode='Жители';companion=n;
+    message=pets[n].name+' радуется встрече · возраст '+pets[n].age;
+   }
    else if(/^t\d/.test(key))tier=n;
    else if(/^[ia]\d/.test(key)){
     const a=items.find(i=>i[0]===n);
@@ -209,6 +310,7 @@ function icon(i){
 let context;
 globalThis.TBHearth.mount=ctx=>{context=ctx;return '<tb-hearth></tb-hearth>'};
 customElements.define('tb-hearth',class extends HTMLElement{
+ disconnectedCallback(){stopLife(this)}
  connectedCallback(){if(context){ui.set(this,context);init(this)}}
 });
 })();
