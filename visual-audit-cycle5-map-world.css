@@ -1,0 +1,54 @@
+/* The separately unlocked New Game+ panel on the map: a readable ascent
+ * progress bar and native disclosure affordance for six existing milestones.
+ * Does not touch the summit journal, account refuge, or any progression data. */
+#tbRpg .tb-v2[data-screen="map"] section.tb-newgameplus{
+  border-color:#916b41;background:linear-gradient(135deg,#2c2020,#17131b 68%);
+  box-shadow:inset 0 0 0 2px #1c1514,0 3px 8px #0005;
+  border-radius:8px;gap:8px;
+}
+#tbRpg .tb-v2[data-screen="map"] section.tb-newgameplus>header{
+  display:grid;gap:4px;padding-bottom:8px;border-bottom:1px solid #785837;
+}
+#tbRpg .tb-v2[data-screen="map"] section.tb-newgameplus>header h3{
+  font:700 22px/1.1 Georgia,serif;color:#f5dcad;margin:0
+}
+#tbRpg .tb-v2[data-screen="map"] section.tb-newgameplus>progress{
+  appearance:none;-webkit-appearance:none;display:block;width:100%;height:13px;
+  border:1px solid #997448;border-radius:6px;overflow:hidden;background:#171118;
+  accent-color:#d8aa61;
+}
+#tbRpg .tb-v2[data-screen="map"] section.tb-newgameplus>progress::-webkit-progress-bar{
+  background:#171118;border-radius:5px;
+}
+#tbRpg .tb-v2[data-screen="map"] section.tb-newgameplus>progress::-webkit-progress-value{
+  background:linear-gradient(#f2cf89,#a87531);border-radius:4px;
+}
+#tbRpg .tb-v2[data-screen="map"] section.tb-newgameplus>progress::-moz-progress-bar{
+  background:linear-gradient(#f2cf89,#a87531);border-radius:4px;
+}
+#tbRpg .tb-v2[data-screen="map"] section.tb-newgameplus>details{
+  border:1px solid #6e5038;border-radius:6px;padding:0 8px;background:#1a151b;
+}
+#tbRpg .tb-v2[data-screen="map"] section.tb-newgameplus>details>summary{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  min-height:44px;list-style:none;padding-inline:0 6px;font-weight:700;color:#f5dcad
+}
+#tbRpg .tb-v2[data-screen="map"] section.tb-newgameplus>details>summary::-webkit-details-marker{display:none}
+#tbRpg .tb-v2[data-screen="map"] section.tb-newgameplus>details>summary::after{
+  content:"";flex:0 0 9px;width:9px;height:9px;border-right:2px solid #deb779;
+  border-bottom:2px solid #deb779;transform:rotate(45deg);margin:0 5px 4px 0
+}
+#tbRpg .tb-v2[data-screen="map"] section.tb-newgameplus>details[open]>summary::after{
+  transform:rotate(225deg);margin-bottom:0;margin-top:4px
+}
+#tbRpg .tb-v2[data-screen="map"] section.tb-newgameplus>details:not([open])>summary{border-bottom-color:transparent}
+#tbRpg .tb-v2[data-screen="map"] section.tb-newgameplus>details .tb-ng-achievements{
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px 0 10px
+}
+#tbRpg .tb-v2[data-screen="map"] section.tb-newgameplus>details .tb-ng-achievements span{
+  display:block;padding:7px;line-height:1.35;color:#c7b9aa;font-size:13px;
+  background:#130f16;border:1px solid #45352d;border-radius:5px;
+}
+#tbRpg .tb-v2[data-screen="map"] section.tb-newgameplus>details .tb-ng-achievements span.is-earned{
+  color:#f0d283;border-color:#967344;background:#2d2219;
+}
