@@ -1,0 +1,516 @@
+{
+  "before": {
+    "battle": {
+      "round": 1,
+      "actor": "player",
+      "energy": 3,
+      "enemyHp": 3747,
+      "enemies": [
+        {
+          "index": 0,
+          "name": "Звёздный разрушитель",
+          "type": "boss",
+          "role": "normal",
+          "hp": 3747,
+          "maxHp": 3747,
+          "alive": true,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "intent": {
+            "type": "boss_double",
+            "turn": 1,
+            "phaseSurge": false,
+            "label": "⚔ Двойной · 1205+723",
+            "bossMiniPhase": 1,
+            "enemyCardId": "enemy_ch4_03",
+            "enemyCardCost": 2,
+            "bossPhase": 1,
+            "bossPhaseChange": false,
+            "bossUncertain": false,
+            "bossFatal": false,
+            "bossDetails": "Тактика: Два удара. Сохрани достаточно брони на оба. · Колода фазы 1: Двойной разлом · 3 в руке, 2 в доборе · Прерывание · ослабляющая карта вместо слабости и добора, 1 раз за бой по этой цели.",
+            "damage": 1928,
+            "hits": [
+              1205,
+              723
+            ]
+          },
+          "phase": 1
+        }
+      ],
+      "busy": false,
+      "paused": false
+    },
+    "heroHp": 56757,
+    "hand": [
+      "bleed_x_apply",
+      "bleed_x_multi",
+      "bleed_x_scaler",
+      "defend",
+      "strike"
+    ],
+    "display": {
+      "forecast": [
+        [
+          "title",
+          "ЦЕЛЬ",
+          false,
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          "card",
+          "Звёздный разрушитель",
+          false,
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          "value",
+          "3747 / 3747 ОЗ",
+          false,
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          "detail",
+          " Двойной · 1205+723",
+          false,
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      ],
+      "potion": "Лечение"
+    },
+    "projection": "",
+    "aim": 0
+  },
+  "applied": {
+    "battle": {
+      "round": 1,
+      "actor": "player",
+      "energy": 2,
+      "enemyHp": 3243,
+      "enemies": [
+        {
+          "index": 0,
+          "name": "Звёздный разрушитель",
+          "type": "boss",
+          "role": "normal",
+          "hp": 3243,
+          "maxHp": 3747,
+          "alive": true,
+          "poison": 0,
+          "bleed": 4,
+          "weak": 0,
+          "vulnerable": 0,
+          "intent": {
+            "type": "boss_double",
+            "turn": 1,
+            "phaseSurge": false,
+            "label": "⚔ Двойной · 1205+723",
+            "bossMiniPhase": 1,
+            "enemyCardId": "enemy_ch4_03",
+            "enemyCardCost": 2,
+            "bossPhase": 1,
+            "bossPhaseChange": false,
+            "bossUncertain": false,
+            "bossFatal": false,
+            "bossDetails": "Тактика: Два удара. Сохрани достаточно брони на оба. · Колода фазы 1: Двойной разлом · 3 в руке, 2 в доборе · Прерывание · ослабляющая карта вместо слабости и добора, 1 раз за бой по этой цели.",
+            "damage": 1928,
+            "hits": [
+              1205,
+              723
+            ]
+          },
+          "phase": 1
+        }
+      ],
+      "busy": false,
+      "paused": false
+    },
+    "heroHp": 56757,
+    "hand": [
+      "bleed_x_multi",
+      "bleed_x_scaler",
+      "defend",
+      "strike"
+    ],
+    "display": {
+      "forecast": [
+        [
+          "title",
+          "ЦЕЛЬ",
+          false,
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          "card",
+          "Звёздный разрушитель",
+          false,
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          "value",
+          "3243 / 3747 ОЗ",
+          false,
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          "detail",
+          " Двойной · 1205+723",
+          false,
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      ],
+      "potion": "Лечение"
+    },
+    "projection": "",
+    "aim": 0
+  },
+  "hold": {
+    "battle": {
+      "round": 1,
+      "actor": "player",
+      "energy": 2,
+      "enemyHp": 3243,
+      "enemies": [
+        {
+          "index": 0,
+          "name": "Звёздный разрушитель",
+          "type": "boss",
+          "role": "normal",
+          "hp": 3243,
+          "maxHp": 3747,
+          "alive": true,
+          "poison": 0,
+          "bleed": 4,
+          "weak": 0,
+          "vulnerable": 0,
+          "intent": {
+            "type": "boss_double",
+            "turn": 1,
+            "phaseSurge": false,
+            "label": "⚔ Двойной · 1205+723",
+            "bossMiniPhase": 1,
+            "enemyCardId": "enemy_ch4_03",
+            "enemyCardCost": 2,
+            "bossPhase": 1,
+            "bossPhaseChange": false,
+            "bossUncertain": false,
+            "bossFatal": false,
+            "bossDetails": "Тактика: Два удара. Сохрани достаточно брони на оба. · Колода фазы 1: Двойной разлом · 3 в руке, 2 в доборе · Прерывание · ослабляющая карта вместо слабости и добора, 1 раз за бой по этой цели.",
+            "damage": 1928,
+            "hits": [
+              1205,
+              723
+            ]
+          },
+          "phase": 1
+        }
+      ],
+      "busy": false,
+      "paused": false
+    },
+    "heroHp": 56757,
+    "hand": [
+      "bleed_x_multi",
+      "bleed_x_scaler",
+      "defend",
+      "strike"
+    ],
+    "display": {
+      "forecast": [
+        [
+          "title",
+          "ПРОГНОЗ",
+          true,
+          [
+            15,
+            623.96875,
+            48.8125,
+            11
+          ]
+        ],
+        [
+          "card",
+          "Серия порезов",
+          true,
+          [
+            67.8125,
+            622.203125,
+            85.65625,
+            14.546875
+          ]
+        ],
+        [
+          "value",
+          "−≈1062 / с критами ≈2640 ОЗ",
+          false,
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          "detail",
+          "ОЗ цели после удара ≈2181 · при крите 603 · Кровотечение +3 · Мастерство: Кровавый посев — Раз в ход: карта ветки с кровотечением по цели с 3+ ран сохраняет накопленные раны вместо вскрытия и добавляет ещё 1.",
+          true,
+          [
+            15,
+            618.203125,
+            318,
+            44
+          ]
+        ]
+      ],
+      "potion": "Лечение",
+      "damageBadge": "−≈1062 / с критами ≈2640 ОЗ",
+      "inspector": "ЗАКРЫТЬ\nПОДРОБНОЕ ОПИСАНИЕ\n1\nСерия порезов\nРЕДКАЯ\n\n4 тёмного урона × 3\n\nУрон сейчас: ≈1062 / с критами ≈2640 · Щит −450 · ОЗ цели после удара ≈2181 · при крите 603 · Кровотечение +3 · Мастерство: Кровавый посев — Раз в ход: карта ветки с кровотечением по цели с 3+ ран сохраняет накопленные раны вместо вскрытия и добавляет ещё 1.\n\nУрон по выбранной цели: ≈1062 / с критами ≈2640 · зависит от порядка ударов и эффектов · шанс случайного крита 8%\n\nМожно оставить одну карту и до 1 ед. энергии на следующий ход.\n\nОставить на следующий ход"
+    },
+    "projection": "Прямой удар: 3243 → ≈2181",
+    "aim": 1
+  },
+  "released": {
+    "battle": {
+      "round": 1,
+      "actor": "player",
+      "energy": 2,
+      "enemyHp": 3243,
+      "enemies": [
+        {
+          "index": 0,
+          "name": "Звёздный разрушитель",
+          "type": "boss",
+          "role": "normal",
+          "hp": 3243,
+          "maxHp": 3747,
+          "alive": true,
+          "poison": 0,
+          "bleed": 4,
+          "weak": 0,
+          "vulnerable": 0,
+          "intent": {
+            "type": "boss_double",
+            "turn": 1,
+            "phaseSurge": false,
+            "label": "⚔ Двойной · 1205+723",
+            "bossMiniPhase": 1,
+            "enemyCardId": "enemy_ch4_03",
+            "enemyCardCost": 2,
+            "bossPhase": 1,
+            "bossPhaseChange": false,
+            "bossUncertain": false,
+            "bossFatal": false,
+            "bossDetails": "Тактика: Два удара. Сохрани достаточно брони на оба. · Колода фазы 1: Двойной разлом · 3 в руке, 2 в доборе · Прерывание · ослабляющая карта вместо слабости и добора, 1 раз за бой по этой цели.",
+            "damage": 1928,
+            "hits": [
+              1205,
+              723
+            ]
+          },
+          "phase": 1
+        }
+      ],
+      "busy": false,
+      "paused": false
+    },
+    "heroHp": 56757,
+    "hand": [
+      "bleed_x_multi",
+      "bleed_x_scaler",
+      "defend",
+      "strike"
+    ],
+    "display": {
+      "forecast": [
+        [
+          "title",
+          "ЦЕЛЬ",
+          false,
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          "card",
+          "Звёздный разрушитель",
+          false,
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          "value",
+          "3243 / 3747 ОЗ",
+          false,
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          "detail",
+          " Двойной · 1205+723",
+          false,
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      ],
+      "potion": "Лечение",
+      "inspector": "ЗАКРЫТЬ\nПОДРОБНОЕ ОПИСАНИЕ\n1\nСерия порезов\nРЕДКАЯ\n\n4 тёмного урона × 3\n\nУрон сейчас: ≈1062 / с критами ≈2640 · Щит −450 · ОЗ цели после удара ≈2181 · при крите 603 · Кровотечение +3 · Мастерство: Кровавый посев — Раз в ход: карта ветки с кровотечением по цели с 3+ ран сохраняет накопленные раны вместо вскрытия и добавляет ещё 1.\n\nУрон по выбранной цели: ≈1062 / с критами ≈2640 · зависит от порядка ударов и эффектов · шанс случайного крита 8%\n\nМожно оставить одну карту и до 1 ед. энергии на следующий ход.\n\nОставить на следующий ход"
+    },
+    "projection": "",
+    "aim": 0
+  },
+  "postBattle": {
+    "round": 2,
+    "actor": "player",
+    "energy": 4,
+    "enemyHp": 3239,
+    "enemies": [
+      {
+        "index": 0,
+        "name": "Звёздный разрушитель",
+        "type": "boss",
+        "role": "normal",
+        "hp": 3239,
+        "maxHp": 3747,
+        "alive": true,
+        "poison": 0,
+        "bleed": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "intent": {
+          "type": "boss_poison",
+          "turn": 2,
+          "phaseSurge": false,
+          "label": "☠ Яд · 1205",
+          "bossMiniPhase": 1,
+          "enemyCardId": "enemy_ch4_07",
+          "enemyCardCost": 1,
+          "bossPhase": 1,
+          "bossPhaseChange": false,
+          "bossUncertain": false,
+          "bossFatal": false,
+          "bossDetails": "Яд +1 (до лимита) · Тактика: Яд +1. Береги здоровье на длительной дистанции. · Колода фазы 1: Едкие испарения · 3 в руке, 1 в доборе",
+          "damage": 1205,
+          "hits": [
+            1205
+          ]
+        },
+        "phase": 1
+      }
+    ],
+    "busy": false,
+    "paused": true
+  },
+  "restore": {
+    "sameEngine": true,
+    "sameState": false,
+    "sameSave": true,
+    "trial": {
+      "active": false,
+      "mode": null,
+      "floor": 1,
+      "hp": 0,
+      "records": {
+        "iron": 0,
+        "fury": 0,
+        "hollow": 0,
+        "blood": 0
+      },
+      "pending": null,
+      "seasonId": null,
+      "seasonModifier": null
+    },
+    "tower": {
+      "record": 9,
+      "floor": 10,
+      "active": true,
+      "rewards": {
+        "diamonds": 0,
+        "xp": 0,
+        "silver": 0
+      },
+      "hp": 56757,
+      "seasonId": null,
+      "seasonModifier": null,
+      "battle": null
+    },
+    "callbacks": [],
+    "info": {
+      "floor": 10,
+      "name": "Звёздный разрушитель",
+      "kind": "boss",
+      "hp": 3747,
+      "damage": 1996,
+      "playerHp": 56757,
+      "bossNoPotion": false,
+      "attempt": {
+        "characterId": "tb-my7wgphc-c3x4hd",
+        "floor": 10,
+        "author": "local"
+      }
+    },
+    "hearth": [
+      0,
+      0,
+      0
+    ]
+  },
+  "errors": [],
+  "missingArt": []
+}
