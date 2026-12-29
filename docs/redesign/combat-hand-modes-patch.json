@@ -34,5 +34,9 @@
   [
     "g.peek=true;showCardInspect(at);",
     "g.peek=true;if(g.card.closest(\".tb-redesign-combat\")&&g.mode!==\"support\")showCardDamagePreview(at);showCardInspect(at);"
+  ],
+  [
+    "  if([\"Tab\",\"Enter\"].includes(event.key)||/^[1-9]$/.test(event.key))stopAutoReplay();",
+    "  if(event.target?.closest?.('.tb-redesign-combat :is(button,summary,[role=\"button\"],a[href])')&&[\"Tab\",\"Enter\",\" \"].includes(event.key))return;\n  if([\"Tab\",\"Enter\"].includes(event.key)||/^[1-9]$/.test(event.key))stopAutoReplay();"
   ]
 ]
