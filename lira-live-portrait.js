@@ -23,12 +23,12 @@
   return m?.[1]||null;
  }
  function idleMotion(ms){
-  const slow=ms/1000,phase=TAU*(slow/4.85+.023*Math.sin(slow*.39));
+  const slow=ms/1000,phase=TAU*(slow/4.55+.023*Math.sin(slow*.39));
   const breath=.5-.5*Math.cos(phase);
   // Delayed, damped secondary response follows the torso rather than moving
   // in a separate rhythmic loop. Tiny irregularity keeps the cycle alive.
-  const lag=.5-.5*Math.cos(phase-.46);
-  return {breath,sway:(lag-breath)*1.25+.15*lag};
+  const lag=.5-.5*Math.cos(phase-.39);
+  return {breath,sway:(lag-breath)*1.15+.19*lag};
  }
  function blinkAmount(ms){
   if(ms<0||ms>=210)return 0;
@@ -61,10 +61,10 @@
    // Inhalation raises the rib cage and shoulders, with mild outward expansion.
    // The fitted garment follows that motion with secondary inertia; neckline,
    // armor detail and silhouette all warp through continuous falloff.
-   p.dx[i]=(x-a[0])*.027*A+(x-b[0])*.038*B+(x-c[0])*.012*C;
-   p.dy[i]=-(5.3*A+4.2*B+2.8*C)*sy;
-   p.sx[i]=(x-b[0])*.016*B;
-   p.sy[i]=-5.4*sy*B;
+   p.dx[i]=(x-a[0])*.047*A+(x-b[0])*.018*B+(x-c[0])*.025*C;
+   p.dy[i]=-(13.0*A+2.4*B+7.0*C)*sy;
+   p.sx[i]=(x-b[0])*.012*B;
+   p.sy[i]=-4.6*sy*B;
   }
   return p;
  }
@@ -109,7 +109,7 @@
   const dest=p.out,breath=clamp(motion.breath||0),sway=clamp(motion.sway||0,-1,1),blink=clamp(motion.blink||0),mouth=clamp(motion.mouth||0),spread=clamp(motion.spread||0,-1,1);
   const speaking=!!motion.speaking||mouth>.015;
   for(let j=0,i=0;j<p.h;j++)for(let k=0;k<p.w;k++,i++){
-   const x=p.x+k,y=p.y+j;let dx=0,dy=0;
+   const x=p.x+k,y=p.y+j;let dx=0,dy=0,cavity=0;
    if(p.kind==='body'){
     dx=-(p.dx[i]*breath+p.sx[i]*sway);
     dy=-(p.dy[i]*breath+p.sy[i]*sway);
@@ -124,18 +124,32 @@
       const t=clamp((1-Math.abs(X)/p.rx)/.47),lid=t*t*(3-2*t);
       Y2=mapAxis(Y,p.inner,p.ry,p.inner*(1-.94*blink*lid));
      }else if(p.kind==='mouth'&&speaking){
-      const factor=p.laugh?1+(.72+.57*mouth-1)*edge:1+1.05*mouth*edge;
-      Y2=mapAxis(Y,p.inner,p.ry,p.inner*factor);
       const around=(1-(Y/p.ry)**2)**2;
-      X2=X-X*.10*spread*mouth*edge*around;
-      // A short secondary jaw displacement follows articulated openings.
-      Y2-=p.ry*.10*mouth*soft(X,Y-p.ry*.42,p.rx*.9,p.ry*.5);
+      X2=X-X*.25*spread*edge*around;
+      if(p.laugh){
+       const factor=1+(.20+1.03*mouth-1)*edge;
+       Y2=mapAxis(Y,p.inner,p.ry,p.inner*factor);
+      }else{
+       // Preserve lip thickness: separate the two painted edges and retain
+       // the surrounding original skin rather than stretching the lipstick.
+       const taper=Math.max(0,1-(X2/(p.rx*.76))**2)**1.35;
+       const aperture=p.ry*.36*mouth*taper;
+       const seam=-p.ry*.06;
+       const up=seam-aperture*.35,down=seam+aperture*.65;
+       if(aperture>.2&&Y>up&&Y<down){
+        cavity=clamp(Math.min(Y-up,down-Y)/.8);
+        Y2=seam;
+       }else if(Y<=up){Y2=-p.ry+(Y+p.ry)*(seam+p.ry)/(up+p.ry);}
+       else if(Y>=down){Y2=seam+(Y-down)*(p.ry-seam)/(p.ry-down);}
+      }
+      Y2-=p.ry*.08*mouth*soft(X,Y-p.ry*.52,p.rx*.83,p.ry*.39);
      }
      const localDx=X2-X,localDy=Y2-Y;
      dx=p.cos*localDx-p.sin*localDy;dy=p.sin*localDx+p.cos*localDy;
     }
    }
    sample(dest,i*4,rig,x+dx,y+dy);
+   if(cavity>0){const z=i*4,mix=.92*cavity;dest[z]=dest[z]*(1-mix)+33*mix;dest[z+1]=dest[z+1]*(1-mix)+13*mix;dest[z+2]=dest[z+2]*(1-mix)+22*mix;}
   }
   return dest;
  }
@@ -228,18 +242,18 @@
    const blink=blinkAmount(r.blinkElapsed);
    let pose;try{pose=w.TowerboundSpeech?.getLiraSpeechPose?.(r.panel);}catch(_){}
    const target=pose?.speaking?clamp(pose.level||0):0;
-   const smooth=1-Math.exp(-Math.min(120,dt)/(target>r.mouth?55:90));
+   const smooth=1-Math.exp(-Math.min(120,dt)/(target>r.mouth?30:45));
    r.mouth+=(target-r.mouth)*smooth;
-   r.spread+=((pose?.speaking?clamp(pose.spread||0,-1,1):0)-r.spread)*.34;
+   r.spread+=((pose?.speaking?clamp(pose.spread||0,-1,1):0)-r.spread)*.62;
    if(!pose?.speaking&&r.mouth<.015)r.mouth=0;
    const speaking=!!pose?.speaking||r.mouth>.015;
-   motion.breath=clamp(motion.breath+r.mouth*.07);motion.blink=blink;motion.mouth=r.mouth;motion.spread=r.spread;motion.speaking=speaking;
+   motion.breath=clamp(motion.breath+r.mouth*.04);motion.blink=blink;motion.mouth=r.mouth;motion.spread=r.spread;motion.speaking=speaking;
    try{
     paint(r,r.rig.patches[0],motion);
     if(blink>0||r.blink>0){paint(r,r.rig.patches[1],motion);paint(r,r.rig.patches[2],motion);}
     if(speaking||r.speaking){paint(r,r.rig.patches[3],motion);}
    }catch(_){release(r);return;}
-   r.blink=blink;r.speaking=speaking;r.last=ms;r.frames++;
+   r.blink=blink;r.speaking=speaking;r.viseme=pose?.viseme||null;r.breath=motion.breath;r.last=ms;r.frames++;
   }
   r.raf=w.requestAnimationFrame(t=>frame(r,t));
  }
@@ -283,6 +297,6 @@
   }
   sync(r);return true;
  }
- function status(){const r=current;return {mounted:!!r,running:!!r?.raf,mood:r?.mood||null,frames:r?.frames||0,blinks:r?.blinks||0,blink:r?.blink||0,mouth:r?.mouth||0,speaking:!!r?.speaking};}
+ function status(){const r=current;return {mounted:!!r,running:!!r?.raf,mood:r?.mood||null,frames:r?.frames||0,blinks:r?.blinks||0,blink:r?.blink||0,mouth:r?.mouth||0,speaking:!!r?.speaking,viseme:r?.viseme||null,breath:r?.breath||0};}
  return Object.freeze({PROFILES,moodFromSource,idleMotion,blinkAmount,makeRig,renderPatch,mount,unmount,status});
 });
