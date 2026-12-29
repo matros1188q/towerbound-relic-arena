@@ -1,0 +1,101 @@
+/* TowerBound community audit: preserve the approved layout and hit areas.
+   The global gothic button skin was hiding the active channel/market tab.
+   Use the existing aria-selected state, not new UI state or scripts. */
+html body #tbChatPanel .tb-chat-tabs>.tb-chat-tab[aria-selected="true"],
+html body dialog.tb-player-market>nav[role="tablist"]>button[aria-selected="true"] {
+  border-color:#e4bd76!important;
+  background:linear-gradient(180deg,#654224 0%,#432b24 55%,#281b21 100%)!important;
+  color:#fff1cd!important;
+  box-shadow:inset 0 0 0 1px #e4bd7645,inset 0 -3px 0 #e4bd76,0 1px 5px #0006!important;
+}
+
+/* Move the existing live guild heading onto the atlas plaque itself:
+   league entry must remain unobscured and no mock guild name can show. */
+@layer citadel {
+html body #socPanel#socPanel[data-tab="guild"] .tbct-ref-boss>.tbct-boss-banner {
+  position:absolute!important; z-index:5!important;
+  left:33.7%!important; right:auto!important; top:3.2%!important;
+  width:45%!important; height:11.2%!important; min-height:0!important; max-height:none!important;
+  display:grid!important; grid-template-columns:minmax(0,1fr)!important; align-content:center!important; justify-items:stretch!important;
+  overflow:hidden!important; margin:0!important; padding:0 2px!important;
+  border:0!important; border-radius:0!important; clip-path:none!important;
+  background:radial-gradient(ellipse,#291b13,#1a120d 88%)!important;
+  box-shadow:none!important;
+}
+html body #socPanel#socPanel[data-tab="guild"] .tbct-ref-boss>.tbct-boss-banner>.tbct-guild-shield,
+html body #socPanel#socPanel[data-tab="guild"] .tbct-ref-boss>.tbct-boss-banner h3 small,
+html body #socPanel#socPanel[data-tab="guild"] .tbct-ref-boss>.tbct-boss-banner p {display:none!important}
+html body #socPanel#socPanel[data-tab="guild"] .tbct-ref-boss>.tbct-boss-banner>div {width:100%!important;min-width:0!important;max-width:none!important;justify-self:stretch!important}
+html body #socPanel#socPanel[data-tab="guild"] .tbct-ref-boss>.tbct-boss-banner h3 {
+  display:block!important; width:100%!important; min-width:0!important;max-width:none!important;margin:0!important; padding:0!important;
+  font:700 clamp(11px,2.8vw,13px)/1.0 Georgia,serif!important;
+  color:#f9e3b5!important; text-align:center!important; letter-spacing:-.12px!important;
+  overflow-wrap:anywhere!important; white-space:normal!important;
+  text-shadow:0 1px 3px #000!important;
+}
+html body #socPanel#socPanel[data-tab="guild"] .tbct-ref-boss>.tbct-boss-banner h3::before,
+html body #socPanel#socPanel[data-tab="guild"] .tbct-ref-boss>.tbct-boss-banner h3::after {display:none!important;content:none!important}
+}
+
+html body #socPanel#socPanel[data-tab="guild"] .tbct-social-pane .tblv-entry {font:700 13px/1.2 Georgia,serif!important;letter-spacing:.07em;color:#ffe5b5!important;background:linear-gradient(180deg,#573b24,#271c1b)!important;border-color:#c29a5a!important;box-shadow:inset 0 0 0 1px #e0b66a24!important;}
+
+/* The side-wall decorations are cropped from the existing reference.
+   Preserve both fades in engines where -webkit-mask-image aliases mask-image;
+   the previous single prefixed gradient exposed a hard horizontal seam. */
+@layer citadel {
+html body #socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-reference-scene>i:first-child {
+  -webkit-mask-image:linear-gradient(90deg,#000 48%,transparent),linear-gradient(#000 58%,transparent 100%)!important;
+  mask-image:linear-gradient(90deg,#000 48%,transparent),linear-gradient(#000 58%,transparent 100%)!important;
+  -webkit-mask-composite:source-in!important; mask-composite:intersect!important;
+}
+html body #socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-reference-scene>i:last-child {
+  -webkit-mask-image:linear-gradient(270deg,#000 48%,transparent),linear-gradient(#000 58%,transparent 100%)!important;
+  mask-image:linear-gradient(270deg,#000 48%,transparent),linear-gradient(#000 58%,transparent 100%)!important;
+  -webkit-mask-composite:source-in!important; mask-composite:intersect!important;
+}
+}
+/* Desktop masthead keeps the same grid and original two-combatant atlas tile.
+   Shift its focal crop upwards so the helmets and crossing blades are visible. */
+@media(min-width:900px) and (hover:hover) and (pointer:fine) {
+ html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab="home"] .cit-tile[data-place="arena"]>i {
+  inset:0 auto auto 50%!important;
+  transform:translate(-50%,-12%)!important;
+ }
+}
+
+/* Short desktop windows: all seven community destinations stay visible.
+   Mobile and large desktop rows keep the approved dimensions. */
+@layer citadel {
+@media(min-width:900px) and (hover:hover) and (pointer:fine) and (max-height:800px) {
+ html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab="home"] .cit-grid {
+  grid-template-rows:clamp(96px,calc((100dvh - 334px)/3),145px) repeat(2,clamp(96px,calc((100dvh - 334px)/3),145px))!important;
+ }
+ html body:has(#socPanel[data-tab="home"]) .tb-chat-orb {translate:0 76px!important;}
+}
+}
+/* Desktop Tower: pair the original gate artwork with the live entry controls.
+   Secondary loot/route/trials remain below, in original DOM reading order. */
+@media(min-width:900px) and (hover:hover) and (pointer:fine) {
+ html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab="tower"] .egc-tower-page.egc-exact {
+   display:grid!important;
+   grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)!important;
+   gap:12px!important;align-items:start!important;
+ }
+ html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab="tower"] .egc-tower-page>.egc-source-gate {
+   grid-column:1!important;grid-row:1!important;width:100%!important;max-width:none!important;margin:0 0 56px!important;
+ }
+ html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab="tower"] .egc-tower-page>.egc-source-panel {
+   grid-column:2!important;grid-row:1!important;width:100%!important;max-width:none!important;margin:0!important;
+   align-self:center!important;
+ }
+ html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab="tower"] .egc-tower-page>.egc-tower-loot {
+   grid-column:1!important;grid-row:2!important;
+ }
+ html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab="tower"] .egc-tower-page>.egc-route-panel {
+   grid-column:2!important;grid-row:2!important;
+ }
+ html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab="tower"] .egc-source-panel .egc-source-start:not(.is-continue) span {font:700 clamp(17px,1.5vw,22px)/1.07 Georgia,serif!important;white-space:nowrap!important;letter-spacing:0!important;}
+ html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab="tower"] .egc-tower-page>.egc-trials {
+   grid-column:1/-1!important;
+ }
+}

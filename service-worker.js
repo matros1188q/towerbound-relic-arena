@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1907';
+const CACHE = 'towerbound-v1908';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -777,7 +777,7 @@ const SHELL = [
   './pve-world-art.js?v=1881',
   './pve-world-art.css?v=1755',
   './chronicle-shop-art.css?v=1757',
-  './pve-perspective.js?v=1878',
+  './pve-perspective.js?v=1908',
   './mob-motion.js?v=1880',
   './mob-motion.css?v=1812',
   './boss-motion.js?v=1880',
@@ -817,6 +817,11 @@ const SHELL = [
   './lira-voice-manifest.js?v=1738',
   './lira-chat-voice-manifest.js?v=1752',
   './aaa-speech.js?v=1906',
+  './visual-audit-character.css?v=1908',
+  './visual-audit-combat.css?v=1908',
+  './visual-audit-shop-account.css?v=1908',
+  './visual-audit-map-world.css?v=1908',
+  './visual-audit-community.css?v=1908',
   './aaa-beta.js?v=1704',
   './aaa-quality.js?v=1704',
   './aaa-quality.css?v=1704',
@@ -847,7 +852,7 @@ const SHELL = [
   './assets/audio/gameplay/enemy-sfx-resolver.js?v=1754',
   './aaa-tower-ambience.js?v=1754',
   './aaa-gameplay-sfx.js?v=1879',
-  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1872', './day-chain.css?v=1891', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1892', './rpg-rework-ui.js?v=1905',
+  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1872', './day-chain.css?v=1891', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1892', './rpg-rework-ui.js?v=1908',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',
@@ -889,7 +894,7 @@ const SHELL = [
   './towerbound-online.js?v=1854',
   './towerbound-guild.css?v=8',
   './fortress.css?v=1',
-  './towerbound-guild.js?v=1893', './guild-league-season-vote.js?v=1893', './guild-league-season-vote.css?v=1874',
+  './towerbound-guild.js?v=1908', './guild-league-season-vote.js?v=1893', './guild-league-season-vote.css?v=1874',
   './towerbound-chat.css?v=1882',
   './towerbound-chat.js?v=1882',
   './configs/talents_tree.json',
