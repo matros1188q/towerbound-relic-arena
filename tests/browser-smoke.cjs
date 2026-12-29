@@ -392,7 +392,7 @@ async function journey(type,name,viewport,url,lite=false){
     await action("undo").click();
     await action("undo").click();
     await action("best").click();
-    await action("analysis").click();
+    await editor.locator('footer [data-pk="analysis"]').click();
     await action("suggest").click();
     await action("back").click();
     assert.equal(await editor.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.querySelector(".pk-scroll").clientHeight>80),true,name+" deck fits mobile viewport");
