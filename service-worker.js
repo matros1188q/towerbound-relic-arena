@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1908';
+const CACHE = 'towerbound-v1909';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -370,7 +370,7 @@ const SHELL = [
   './wayfinder.css?v=1797',
   './alert-badges.js?v=1839',
   './lira-live-portrait.js?v=1907',
-  './lira-companion.js?v=1896',
+  './lira-companion.js?v=1909',
   './assets/companions/lira/lira-main.svg',
   './assets/companions/lira/lira-smirk.svg',
   './assets/companions/lira/lira-laugh.svg',
@@ -822,6 +822,11 @@ const SHELL = [
   './visual-audit-shop-account.css?v=1908',
   './visual-audit-map-world.css?v=1908',
   './visual-audit-community.css?v=1908',
+  './visual-audit-cycle1-character.css?v=1909',
+  './visual-audit-cycle1-combat.css?v=1909',
+  './visual-audit-cycle1-shop-account.css?v=1909',
+  './visual-cycle1-community.css?v=1909',
+  './visual-audit-cycle1-map-world.css?v=1909',
   './aaa-beta.js?v=1704',
   './aaa-quality.js?v=1704',
   './aaa-quality.css?v=1704',
@@ -852,7 +857,7 @@ const SHELL = [
   './assets/audio/gameplay/enemy-sfx-resolver.js?v=1754',
   './aaa-tower-ambience.js?v=1754',
   './aaa-gameplay-sfx.js?v=1879',
-  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1872', './day-chain.css?v=1891', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1892', './rpg-rework-ui.js?v=1908',
+  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1872', './day-chain.css?v=1891', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1892', './rpg-rework-ui.js?v=1909',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',

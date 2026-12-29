@@ -1,0 +1,115 @@
+/* Explicit destructive selection; match the established dark brass UI but
+   distinguish an irreversible action from neutral controls. No action changes. */
+html body #tbRpg#tbRpg#tbRpg .tb-character-select-shell .tb-delete-hero-panel {
+  background: linear-gradient(160deg,#28191b,#120d10 55%,#1d1014) !important;
+  border-color: #9c4c48 !important;
+  box-shadow: inset 0 0 0 2px #0e090b, 0 12px 40px #000b !important;
+  align-content: safe center !important;
+  grid-template-rows: auto auto auto !important;
+  gap: 12px !important;
+}
+html body #tbRpg#tbRpg#tbRpg .tb-character-select-shell .tb-delete-hero-head h3 {
+  color: #ffb6a8 !important;
+  font-weight: 700 !important;
+  letter-spacing: .035em !important;
+}
+html body #tbRpg#tbRpg#tbRpg .tb-character-select-shell .tb-delete-hero-head p {
+  color: #f0dbce !important;
+  opacity: 1 !important;
+}
+html body #tbRpg#tbRpg#tbRpg .tb-character-select-shell .tb-delete-hero-pick {
+  color: #f5e2c8 !important;
+  min-height: 64px !important;
+  height: auto !important;
+  padding: 8px 10px !important;
+  background: linear-gradient(145deg,#322623,#191416) !important;
+  border-color: #806344 !important;
+}
+html body #tbRpg#tbRpg#tbRpg .tb-character-select-shell .tb-delete-hero-pick > small {color:#d4beaa!important;opacity:1!important;}
+html body #tbRpg#tbRpg#tbRpg .tb-character-select-shell .tb-delete-hero-pick.is-picked,
+html body #tbRpg#tbRpg#tbRpg .tb-character-select-shell .tb-delete-hero-pick[aria-pressed="true"] {
+  color: #fff0d9 !important;
+  border-color: #ff9a79 !important;
+  background: linear-gradient(145deg,#6e2b27,#33181b) !important;
+  box-shadow: inset 0 0 0 2px #ac6355, 0 0 10px #d6633d40 !important;
+}
+html body #tbRpg#tbRpg#tbRpg .tb-character-select-shell .tb-delete-hero-actions {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) minmax(0,2fr) !important;
+  gap: 8px !important;
+  align-items:stretch !important;
+}
+html body #tbRpg#tbRpg#tbRpg .tb-character-select-shell :is(.tb-delete-hero-cancel,.tb-delete-hero-confirm) {
+  min-height: 52px !important;
+  height: auto !important;
+  width: 100% !important;
+  padding: 8px 6px !important;
+  box-sizing: border-box !important;
+  white-space: normal !important;
+  line-height: 1.25 !important;
+  font-weight: 700 !important;
+  overflow-wrap: anywhere !important;
+}
+html body #tbRpg#tbRpg#tbRpg .tb-character-select-shell .tb-delete-hero-cancel {
+  background:linear-gradient(180deg,#493522,#221a18)!important;
+  color:#f8e6c6!important;
+  border-color:#967344!important;
+}
+html body #tbRpg#tbRpg#tbRpg .tb-character-select-shell .tb-delete-hero-confirm {
+  background:linear-gradient(180deg,#923529,#491615)!important;
+  border-color:#ed8e77!important;color:#fff4db!important;
+}
+html body #tbRpg#tbRpg#tbRpg .tb-character-select-shell .tb-delete-hero-confirm > span {
+  display:block!important;
+  font-size:12px!important;
+  color:inherit!important;
+  white-space:normal!important;
+}
+html body #tbRpg#tbRpg#tbRpg .tb-character-select-shell .tb-delete-hero-confirm:disabled {
+  opacity:.46!important;
+}
+
+/* Prize probabilities are information, not decorative captions. The text is
+   easier to read without changing any prize, chance, currency or purchase flow. */
+html body #tbRpg#tbRpg#tbRpg .tb-familiar-odds > p {
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+  color: #e9d8bf !important;
+}
+html body #tbRpg#tbRpg#tbRpg .tb-familiar-odds .tb-familiar-prize > b {
+  font-size: 12px !important;
+  line-height: 1.3 !important;
+}
+html body #tbRpg#tbRpg#tbRpg .tb-familiar-odds .tb-familiar-prize > small {
+  font-size: 12px !important;
+  line-height: 1.3 !important;
+  letter-spacing: 0 !important;
+  color: #ffe1a5 !important;
+  font-variant-numeric: tabular-nums !important;
+  white-space: nowrap !important;
+}
+
+/* Desktop only: constrain the content, not the existing overlay/backdrop,
+   and use the screen width for the 14-prize grid instead of stretching cards. */
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  html body #tbRpg#tbRpg#tbRpg .tb-character-select-shell .tb-delete-hero-panel > :is(.tb-delete-hero-head,.tb-delete-hero-list,.tb-delete-hero-actions) {
+    box-sizing: border-box !important;
+    width: min(100%,760px) !important;
+    max-width: 760px !important;
+    justify-self: center !important;
+  }
+  html body #tbRpg#tbRpg#tbRpg .tb-character-select-shell .tb-delete-hero-list {
+    grid-template-columns: repeat(3,minmax(0,1fr)) !important;
+  }
+  html body #tbRpg#tbRpg#tbRpg .tb-familiar-odds > :is(summary,p,.tb-familiar-prize-grid) {
+    box-sizing: border-box !important;
+    width: min(100%,1080px) !important;
+    max-width: 1080px !important;
+    margin-inline: auto !important;
+  }
+  html body #tbRpg#tbRpg#tbRpg .tb-familiar-odds > .tb-familiar-prize-grid {
+    grid-template-columns: repeat(auto-fit,minmax(136px,1fr)) !important;
+    gap: 8px !important;
+  }
+  html body #tbRpg#tbRpg#tbRpg .tb-familiar-odds .tb-familiar-prize > img {height:72px!important;}
+}
