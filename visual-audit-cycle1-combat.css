@@ -18,7 +18,7 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="b
 }
 @container (min-width:162px){
  html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .new-enemy-item.tb-boss-enemy .tb-aaa-combined{
-  grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)!important;grid-template-rows:13px!important;gap:3px!important;
+  grid-template-columns:minmax(max-content,1fr) minmax(max-content,.8fr)!important;grid-template-rows:13px!important;gap:3px!important;
   height:19px!important;min-height:19px!important;max-height:19px!important;
  }
  html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .new-enemy-item.tb-boss-enemy .tb-aaa-combined.tb-aaa-combined-part{
