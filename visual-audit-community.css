@@ -38,3 +38,27 @@ html body #socPanel#socPanel[data-tab="guild"] .tbct-ref-boss>.tbct-boss-banner 
 }
 
 html body #socPanel#socPanel[data-tab="guild"] .tbct-social-pane .tblv-entry {font:700 13px/1.2 Georgia,serif!important;letter-spacing:.07em;color:#ffe5b5!important;background:linear-gradient(180deg,#573b24,#271c1b)!important;border-color:#c29a5a!important;box-shadow:inset 0 0 0 1px #e0b66a24!important;}
+
+/* The side-wall decorations are cropped from the existing reference.
+   Preserve both fades in engines where -webkit-mask-image aliases mask-image;
+   the previous single prefixed gradient exposed a hard horizontal seam. */
+@layer citadel {
+html body #socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-reference-scene>i:first-child {
+  -webkit-mask-image:linear-gradient(90deg,#000 48%,transparent),linear-gradient(#000 58%,transparent 100%)!important;
+  mask-image:linear-gradient(90deg,#000 48%,transparent),linear-gradient(#000 58%,transparent 100%)!important;
+  -webkit-mask-composite:source-in!important; mask-composite:intersect!important;
+}
+html body #socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-reference-scene>i:last-child {
+  -webkit-mask-image:linear-gradient(270deg,#000 48%,transparent),linear-gradient(#000 58%,transparent 100%)!important;
+  mask-image:linear-gradient(270deg,#000 48%,transparent),linear-gradient(#000 58%,transparent 100%)!important;
+  -webkit-mask-composite:source-in!important; mask-composite:intersect!important;
+}
+}
+/* Desktop masthead keeps the same grid and original two-combatant atlas tile.
+   Shift its focal crop upwards so the helmets and crossing blades are visible. */
+@media(min-width:900px) and (hover:hover) and (pointer:fine) {
+ html body #socPanel#socPanel#socPanel .soc-window[data-soc-tab="home"] .cit-tile[data-place="arena"]>i {
+  inset:0 auto auto 50%!important;
+  transform:translate(-50%,-12%)!important;
+ }
+}
