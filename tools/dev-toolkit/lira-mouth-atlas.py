@@ -3,7 +3,7 @@ import numpy as np
 from scipy.ndimage import map_coordinates
 from pathlib import Path
 import argparse,hashlib
-parser=argparse.ArgumentParser();parser.add_argument('--out',default='assets/lira/mouth-rig-v2.webp');parser.add_argument('--preview');args=parser.parse_args()
+parser=argparse.ArgumentParser();parser.add_argument('--out',default='assets/lira/mouth-rig-v2.webp');parser.add_argument('--preview');parser.add_argument('--transitions',action='store_true');args=parser.parse_args()
 SOURCE_SHA={'smirk':'6b3b809be67712df3c20fbd06740d3bd382f0aefb86b3f95c73ff90cc60dada5','laugh':'a454a331eee464beaa895a2d013b33dc62f39a75001448b65a7d30d68c029185','annoyed':'193e78545853ae1880236b79b7bc7a6967c039f6cbded79119ac2515d0456121','flirt':'acd037e441c6984b5faee982c9eace6c664e08f2ec2bc6ff84f48124ec58988d'}
 for mood,sha in SOURCE_SHA.items():assert hashlib.sha256(Path('assets/lira',mood+'.jpg').read_bytes()).hexdigest()==sha,'changed original portrait '+mood
 # center coordinates align painted mouth seam (not lip center), angle of corners.
@@ -11,6 +11,8 @@ PROF={'smirk':(296,254,.30,27,23),'laugh':(286,258,.30,33,27),'annoyed':(314,288
 # The eight articulation families retain conservative upper/lower separations;
 # O/U round; I/E spread slightly; M/B/P seal. Widths in authored pixels.
 POSES={'X':(0,0),'A':(0,0),'B':(1.2,.02),'C':(3.1,.045),'D':(7.2,.055),'E':(4.1,-.15),'F':(2.2,-.22),'G':(.8,.01),'H':(2.4,.03),'I':(1.55,.11)}
+if args.transitions:
+    POSES={('B'+k):tuple((x+y)*.5 for x,y in zip(POSES['B'],POSES[k])) for k in 'CDEFGHI'}
 W,H=96,76
 IM={m:np.asarray(Image.open('assets/lira/'+m+'.jpg').convert('RGB')).astype(np.float32) for m in PROF}
 def smooth(t):

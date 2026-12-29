@@ -179,9 +179,12 @@
  // source portraits still provide the closed/idle fallback and all layout.
  const ATLAS_COLS='XABCDEFGHI',ATLAS_W=96,ATLAS_H=76;
  const ATLAS_POS=Object.freeze({smirk:[0,248,216],laugh:[1,238,220],annoyed:[2,266,250],flirt:[3,275,171]});
- let atlas=null,atlasPending=null;
+ let atlas=null,atlasPending=null,transitions=null,transitionsRequested=false;
+ const TRANSITIONS=[..."CDEFGHI"].map(k=>"B"+k);
+ function loadTransitions(){if(transitionsRequested||typeof w.Image!=="function")return;transitionsRequested=true;const i=new w.Image();i.onload=()=>{if(i.naturalWidth===ATLAS_W*TRANSITIONS.length&&i.naturalHeight===ATLAS_H*4)transitions=i;};i.onerror=()=>{transitionsRequested=false;};i.src="./assets/lira/mouth-transitions-v1.webp?v=1";}
  function ready(){
   if(current&&disabled(current))return Promise.resolve(false);
+  loadTransitions();
   if(atlas)return Promise.resolve(true);
   if(atlasPending)return atlasPending;
   if(typeof w.Image!=='function')return Promise.resolve(false);
@@ -201,13 +204,14 @@
  function paintAtlas(r,pose,blink,gaze){
   if(!atlas||!r.atlasRegion)return false;
   const sh=pose?.speaking&&(ATLAS_COLS.includes(pose.viseme||'?')?pose.viseme:fallbackViseme(pose));
-  const key=sh||null;
+  const mid=sh&&pose?.kind==='phonetic'&&pose.visemeAgeMs>=0&&pose.visemeAgeMs<18&&pose.visemeDurationMs>=60&&transitions?TRANSITIONS.indexOf([pose.previousViseme,sh].sort().join('')):-1;
+  const key=mid>=0?TRANSITIONS[mid]:sh||null;
   if(r.lastAtlasShape===key&&blink===r.blink&&gaze===r.gaze)return false;
   const b=r.atlasRegion;r.ctx.putImageData(b.base,b.x,b.y);
   // Recompose the overlapping face rectangles in layer order. The atlas has
   // transparent edges; painting whole eye ImageData last erases live lips.
   if(blink>0||r.blink>0||gaze||r.gaze){const motion={blink,gaze};paint(r,r.rig.patches[1],motion);paint(r,r.rig.patches[2],motion);}
-  if(key){const col=ATLAS_COLS.indexOf(key);if(col>=0)r.ctx.drawImage(atlas,col*ATLAS_W,b.p[0]*ATLAS_H,ATLAS_W,ATLAS_H,b.drawX,b.drawY,b.drawW,b.drawH);}
+  if(key){const sheet=mid>=0?transitions:atlas,col=mid>=0?mid:ATLAS_COLS.indexOf(key);if(col>=0)r.ctx.drawImage(sheet,col*ATLAS_W,b.p[0]*ATLAS_H,ATLAS_W,ATLAS_H,b.drawX,b.drawY,b.drawW,b.drawH);}
   if(r.lastAtlasShape!==key)r.mouthPaints++;r.lastAtlasShape=key;return true;
  }
  let current=null;
