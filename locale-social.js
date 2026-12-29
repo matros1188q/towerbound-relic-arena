@@ -206,6 +206,18 @@ Object.assign(dictionary,{
  "Правила · АРЕНА · РЕАЛЬНЫЕ ХАРАКТЕРИСТИКИ": "Rules · ARENA · REAL STATS"
 });
 locale.register({},dictionary);
+// Exact trial HUD and result labels missing from the English preview; no game data is translated.
+locale.register({}, {
+ "ЖЕЛЕЗНАЯ СТЕНА":"IRON WALL", "ЯРОСТЬ БАШНИ":"TOWER'S FURY", "ПРОКЛЯТИЕ ПУСТОТЫ":"VOID CURSE", "КРОВАВЫЙ ОБЕТ":"BLOOD OATH",
+ "АКТИВНОЕ ИСПЫТАНИЕ":"ACTIVE TRIAL", "Начать испытание":"Start trial", "Завершить испытание":"End trial", "ОЗ противника":"Enemy HP", "ОЗ героя":"Hero HP", "без модификатора":"no modifier"
+});
+locale.registerPatterns([
+ [/^БАШНЯ · ЭТАЖ (\d+)$/u,'TOWER · FLOOR $1'],
+ [/^Этаж (\d+) · без зелий \/ наград$/u,'Floor $1 · no potions / rewards'],
+ [/^Модификатор: (\d+)% ОЗ · (\d+)% урона врагов · сезон: (.+)$/u,(_,hp,damage,season)=>'Modifier: '+hp+'% enemy HP · '+damage+'% enemy damage · season: '+locale.text(season)],
+ [/^Модификатор: (\d+)% (ОЗ|урона) врагов · сезон: (.+)$/u,(_,value,stat,season)=>'Modifier: '+value+'% enemy '+(stat==='ОЗ'?'HP':'damage')+' · season: '+locale.text(season)],
+ [/^(Железная стена|Ярость Башни|Проклятие пустоты|Кровавый обет) · (?:Этаж (\d+) пройден|Испытание завершено на этаже (\d+)) · Рекорд ([\d\s,.]+)(?: · Титул: (Железный восходящий|Укротитель ярости|Покоритель пустоты|Носитель кровавого обета))?$/u,(_,name,won,lost,record,title)=>locale.text(name)+' · '+(won?'Floor '+won+' cleared':'Trial ended on floor '+lost)+' · Record '+record+(title?' · Title: '+locale.text(title):'')]
+]);
 const en=()=>locale.getLanguage()==='en';
 const patterns=[
  [/^Башня откроется на 50 уровне\. Твой уровень: (\d+)\.$/u,'The Tower unlocks at level 50. Your level: $1.'],

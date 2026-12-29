@@ -86,7 +86,7 @@ function finishChallengeAttempt(won,hpLeft,attempt,abort=false){
  // Existing community renderer, no standard Tower rewards/record callbacks.
  if(!abort){if(window.TowerboundSocial?.openTab)window.TowerboundSocial.openTab('tower');else render();
   const trials=document.querySelector('#egc-trials'),spec=challengeMode(attempt.challenge),target=won?trials?.querySelector('.egc-trial-active'):trials?.querySelector('[data-eg-trial="'+attempt.challenge+'"] .egc-trial-copy');
-  if(trials&&spec){const result=document.createElement('p');result.className='egc-trials-rules';result.setAttribute('role','status');result.dataset.egChallengeResult='true';result.style.scrollMarginTop='20px';result.textContent=spec.name+' · '+(won?'Этаж '+attempt.floor+' пройден':'Испытание завершено на этаже '+attempt.floor)+' · Рекорд '+fmtN(t.records[attempt.challenge]);if(title)result.textContent+=' · Титул: '+title;(target||trials).prepend(result);result.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});}
+  if(trials&&spec){const result=document.createElement('p');result.className='egc-trials-rules';result.setAttribute('role','status');result.dataset.egChallengeResult='true';result.style.scrollMarginTop='20px';result.textContent=spec.name+' · '+(won?'Этаж '+attempt.floor+' пройден':'Испытание завершено на этаже '+attempt.floor)+' · Рекорд '+fmtN(t.records[attempt.challenge]);if(title)result.textContent+=' · Титул: '+title;result.textContent=window.TowerboundLocale?.text(result.textContent)??result.textContent;(target||trials).prepend(result);result.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});}
  }return true;
 }
 function challengePanel(){

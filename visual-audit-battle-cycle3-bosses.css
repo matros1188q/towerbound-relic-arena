@@ -1,0 +1,9 @@
+/* At the shortest touch-landscape height, the selected boss's native scroll
+   disclosure starts below the 126px header. Keep the whole panel inside the
+   viewport, with its original paragraphs and status controls reachable. */
+@media (orientation:landscape) and (max-height:350px) and (pointer:coarse) {
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat:has(.tb-boss-enemy.selected) .tb-reference-target-content {
+  max-height:min(200px,calc(100dvh - 138px))!important;
+  scroll-padding-bottom:8px!important;
+ }
+}

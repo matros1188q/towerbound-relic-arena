@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1915';
+const CACHE = 'towerbound-v1916';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -421,7 +421,7 @@ const SHELL = [
   './locale-canon.js?v=1768',
   './locale-flow.css?v=1707',
   './aaa-card-locale-en.js?v=1766',
-  './locale-social.js?v=1913',
+  './locale-social.js?v=1916',
   './aaa-menu-standard.js?v=1707',
   './aaa-menu-standard.css?v=1707',
 
@@ -708,7 +708,7 @@ const SHELL = [
   './tower-factions.js?v=1676',
   './arena-tournament.js?v=1871',
   './arena-tournament-profile.js?v=1871',
-  './arena-tournament-ui.js?v=1915',
+  './arena-tournament-ui.js?v=1916',
   './arena-tournament.css?v=1871',
   './assets/ui/arena-tournament/hall-shattered-crown.webp',
   './assets/ui/arena-tournament/deck-altar.webp',
@@ -856,6 +856,10 @@ const SHELL = [
   './visual-battle-cycle2-pve.css?v=1915',
   './visual-audit-battle-cycle2-bosses.css?v=1915',
   './visual-audit-battle-cycle2-training.css?v=1915',
+  './visual-battle-cycle3-pve.css?v=1916',
+  './visual-audit-battle-cycle3-bosses.css?v=1916',
+  './visual-audit-battle-cycle3-training.css?v=1916',
+  './visual-audit-battle-cycle3-portal.css?v=1916',
   './aaa-beta.js?v=1704',
   './aaa-quality.js?v=1704',
   './aaa-quality.css?v=1704',
@@ -886,7 +890,7 @@ const SHELL = [
   './assets/audio/gameplay/enemy-sfx-resolver.js?v=1754',
   './aaa-tower-ambience.js?v=1754',
   './aaa-gameplay-sfx.js?v=1879',
-  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1872', './day-chain.css?v=1891', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1892', './rpg-rework-ui.js?v=1915',
+  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1872', './day-chain.css?v=1891', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1892', './rpg-rework-ui.js?v=1916',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',
@@ -921,7 +925,7 @@ const SHELL = [
   './character-deck-reference.css?v=1859',
   './assets/ui/citadel.webp',
   './towerbound-friends.js?v=1821',
-  './endgame-systems.js?v=1915',
+  './endgame-systems.js?v=1916',
   './juice-pwa.js?v=1821',
   './supabase-config.js?v=1',
   './towerbound-cloud.js?v=1894', './towerbound-player-market.js?v=1912', './towerbound-player-market.css?v=1876', './towerbound-inventory-undo.js?v=1875', './towerbound-inventory-undo.css?v=1875',
