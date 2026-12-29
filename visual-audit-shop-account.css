@@ -50,3 +50,44 @@
     min-height: 44px !important;
   }
 }
+
+/* Wide-screen account and shop polish. Precisely the existing desktop-adaptive
+   breakpoint: mobile viewport and touch-tablet layout are never affected. */
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  html body #tbRpg#tbRpg#tbRpg .tb-v2[data-profile-tab="account"] :is(.tb-account-auth,.tb-account-settings,.tb-refuge-entry) {
+    box-sizing: border-box !important;
+    width: min(100%,760px) !important;
+    max-width: 760px !important;
+    margin-inline: auto !important;
+  }
+  html body #tbRpg#tbRpg#tbRpg .tb-shop-overlay .tb-shop-panel .tb-shop-cats {
+    width: min(100%,540px) !important;
+    max-width: 540px !important;
+    margin-inline: auto !important;
+    gap: 8px !important;
+  }
+  html body #tbRpg#tbRpg#tbRpg .tb-shop-overlay .tb-shop-panel .tb-shop-cats > .tb-shop-cat {
+    height: 100px !important;
+  }
+  html body #tbRpg#tbRpg#tbRpg .tb-shop-overlay .tb-shop-panel .tb-shop-tabs:not(:has(>button:only-child)) {
+    width: min(100%,920px) !important;
+    max-width: 920px !important;
+    margin-inline: auto !important;
+    gap: 8px !important;
+  }
+  html body #tbRpg#tbRpg#tbRpg .tb-shop-overlay .tb-shop-panel .tb-shop-tabs:not(:has(>button:only-child)) > button {
+    flex-direction: row !important;
+    height: 54px !important;
+    min-height: 54px !important;
+    max-height: 54px !important;
+    gap: 5px !important;
+    padding: 5px 8px !important;
+  }
+  html body #tbRpg#tbRpg#tbRpg .tb-shop-overlay .tb-shop-panel .tb-shop-tabs:not(:has(>button:only-child)) > button > span {
+    font: 700 clamp(11px,1vw,13px)/1.2 Georgia,serif !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    overflow-wrap: anywhere !important;
+    min-width: 0 !important;
+  }
+}
