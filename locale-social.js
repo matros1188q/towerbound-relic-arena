@@ -196,6 +196,15 @@ Object.assign(dictionary,{
   "Босс и алмазный трофей": "Boss and diamond reward",
   "Испытания ›": "Trials ›"
 });
+Object.assign(dictionary,{
+ "Войти ›": "Enter ›",
+ "РЕАЛЬНЫЙ ГЕРОЙ": "YOUR HERO",
+ "Лига 100 ОЗ": "100 HP league",
+ "С ИИ": "vs AI",
+ "Драфт": "Draft",
+ "ВЫБРАТЬ": "SELECT",
+ "Правила · АРЕНА · РЕАЛЬНЫЕ ХАРАКТЕРИСТИКИ": "Rules · ARENA · REAL STATS"
+});
 locale.register({},dictionary);
 const en=()=>locale.getLanguage()==='en';
 const patterns=[
@@ -331,3 +340,4 @@ function apply(scope){
 function markup(html){if(!en()||typeof html!=='string')return html;const t=w.document.createElement('template');t.innerHTML=html;apply(t.content);return t.innerHTML;}
 w.TowerboundLocaleSocial=Object.freeze({text,markup,apply,en});
 })(window);
+
