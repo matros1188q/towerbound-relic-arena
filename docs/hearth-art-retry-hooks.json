@@ -1,0 +1,50 @@
+[
+  {
+    "old": "let artRevision=0,roomFitRequested=false;",
+    "new": "let artRevision=0,roomFitRequested=false,artRetryOnEntry=true;"
+  },
+  {
+    "old": "function loadStageArt(rank,roomIndex,revision,stillCurrent,redraw){\n  if(!roomArt||roomArt.ready(rank,roomIndex))return;\n  roomArt.ensure(rank,roomIndex).then(entry=>{",
+    "new": "function loadStageArt(rank,roomIndex,revision,stillCurrent,redraw,retry=false){\n  if(!roomArt||roomArt.ready(rank,roomIndex))return;\n  roomArt.ensure(rank,roomIndex,{retry}).then(entry=>{"
+  },
+  {
+    "old": "if(action==='return'){wing='';editing=false;reply='';draw();return}",
+    "new": "if(action==='return'){wing='';editing=false;reply='';artRetryOnEntry=true;draw();return}"
+  },
+  {
+    "old": "const denArt=kind==='den'&&(!editing||node.querySelector('.hh-stage')?.hasAttribute('data-hh-rank-art'))?roomArt?.ready(inventory.rank,5):null;",
+    "new": "const retryDenArt=kind==='den'&&!editing&&!node.querySelector('.hh-den-scene');\n  const denArt=kind==='den'&&(!editing||node.querySelector('.hh-stage')?.hasAttribute('data-hh-rank-art'))?roomArt?.ready(inventory.rank,5):null;"
+  },
+  {
+    "old": "()=>privatePanel(kind,actor,all));",
+    "new": "()=>privatePanel(kind,actor,all),retryDenArt);"
+  },
+  {
+    "old": "const revision=++artRevision;\n  const priorManagement=",
+    "new": "const revision=++artRevision, retryArt=artRetryOnEntry;artRetryOnEntry=false;\n  const priorManagement="
+  },
+  {
+    "old": "()=>room===renderedRoom&&model(s,guest).rank===k&&!preview&&!edit&&!wing,draw);",
+    "new": "()=>room===renderedRoom&&model(s,guest).rank===k&&!preview&&!edit&&!wing,draw,retryArt&&!preview);"
+  },
+  {
+    "old": "guest=g;if(action==='open'){room=0;roomCenter=true;revealGuestRoom=true;",
+    "new": "guest=g;if(action==='open'){room=0;roomCenter=true;artRetryOnEntry=true;revealGuestRoom=true;"
+  },
+  {
+    "old": "roomFocus=true;roomZoom=defaultRoomZoom();roomCenter=true;if(e.detail===0",
+    "new": "roomFocus=true;roomZoom=defaultRoomZoom();roomCenter=true;artRetryOnEntry=true;if(e.detail===0"
+  },
+  {
+    "old": "else if(key==='exit'){guest=null;room=0;mode='Гости';roomCenter=true;revealGuestRoom=true;",
+    "new": "else if(key==='exit'){guest=null;room=0;mode='Гости';roomCenter=true;artRetryOnEntry=true;revealGuestRoom=true;"
+  },
+  {
+    "old": "else if(/^r\\d/.test(key)){if(!valid(n,k+1))return;room=n;person=chosen=-1;roomCenter=true;}",
+    "new": "else if(/^r\\d/.test(key)){if(!valid(n,k+1))return;room=n;person=chosen=-1;roomCenter=true;artRetryOnEntry=true;}"
+  },
+  {
+    "old": "guest=g;room=0;chosen=-1;guestCodeError=false;roomCenter=true;revealGuestRoom=true;",
+    "new": "guest=g;room=0;chosen=-1;guestCodeError=false;roomCenter=true;artRetryOnEntry=true;revealGuestRoom=true;"
+  }
+]
