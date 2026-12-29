@@ -13,3 +13,21 @@
   flex:0 0 auto!important;
  }
 }
+/* Keep both the draft and the collection visible side by side on short
+   touch landscape screens; all existing controls remain the same nodes. */
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse) {
+ html body #tbPocket#tbPocket {width:min(100vw,900px)!important;}
+ html body #tbPocket#tbPocket .pk-shell {
+  display:grid!important;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)!important;
+  grid-template-rows:auto 44px minmax(0,1fr) auto auto!important;
+  grid-template-areas:'header header' 'slots nav' 'slots collection' 'summary collection' 'footer collection'!important;
+  overflow:hidden!important;gap:6px 10px!important;
+ }
+ html body #tbPocket#tbPocket .pk-shell>header {grid-area:header!important;}
+ html body #tbPocket#tbPocket .pk-slots {grid-area:slots!important;align-content:start!important;min-height:0!important;overflow-y:auto!important;}
+ html body #tbPocket#tbPocket .pk-summary {grid-area:summary!important;}
+ html body #tbPocket#tbPocket .pk-shell>nav {grid-area:nav!important;}
+ html body #tbPocket#tbPocket .pk-scroll {grid-area:collection!important;height:auto!important;min-height:0!important;overflow:auto!important;}
+ html body #tbPocket#tbPocket .pk-shell>footer {grid-area:footer!important;position:static!important;}
+ html body #tbPocket#tbPocket .pk-panel {max-width:590px!important;margin-inline:auto!important;}
+}
