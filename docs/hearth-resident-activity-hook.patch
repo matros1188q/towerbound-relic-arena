@@ -1,0 +1,106 @@
+--- a/hearth.js
++++ b/hearth.js
+@@ -154,17 +154,19 @@
+  golem:['тихонько гудит','складывает из камней маленькую башню']
+ };
+ const spots=[[32,66],[66,66],[49,59],[18,70],[81,70],[50,77],[36,77],[64,77],[49,70],[28,59],[72,59]];
+-function places(heroes,items,task){
+- const used=[];
+- return heroes.map((h,i)=>{
+-  const goal=items.find(a=>a[0]<100&&task(h)?.[1].includes(a[0]%20));
++function places(heroes,items,task,fixture=()=>null){
++ const used=[],result=[];
++ const ordered=heroes.map((h,i)=>[h,i]).sort(([a],[b])=>Number(!!task(b))-Number(!!task(a)));
++ ordered.forEach(([h,i])=>{
++  const goal=items.find(a=>a[0]===fixture(h))||items.find(a=>a[0]<100&&task(h)?.[1].includes(a[0]%20));
+   const [x,y]=goal?[goal[2],goal[3]+7]:spots[i%spots.length];
+   const cost=([a,b])=>Math.hypot(a-x,b-y)+
+     (used.some(([u,v])=>Math.abs(a-u)<13&&Math.abs(b-v)<14)?100:0)+
+     (items.some(f=>Math.abs(a-f[2])<9&&Math.abs(b-f[3])<8)?40:0);
+   const pos=spots.slice().sort((a,b)=>cost(a)-cost(b))[0];
+-  used.push(pos);return pos;
++  used.push(pos);result[i]=pos;
+  });
++ return result;
+ }
+ function meeting(a,b,items,turn,room=0){
+  const contextual=globalThis.TBHearthDialogue?.pair(a,b,{room,items,turn,day:Math.floor(Date.now()/86400000)});
+@@ -360,7 +362,7 @@
+  function validSpot(item,items){
+   return !items.some(a=>a[0]!==item[0]&&a[1]===item[1]&&Math.abs(a[2]-item[2])<8&&Math.abs(a[3]-item[3])<7);
+  }
+- let recipe=-1,undo=null,turn=0,companion=-1,paused=false,layoutPresetsOpen=false;
++ let recipe=-1,undo=null,turn=0,companion=-1,paused=false,layoutPresetsOpen=false,activitySlot=Math.floor(Date.now()/ROOM_VISIT_MS);
+  const positionsById=new Map();
+  function commit(rank,items,people,remember=false){
+ 
+@@ -623,14 +625,19 @@
+   const people=residents(s,k),visitTick=Math.floor(Date.now()/ROOM_VISIT_MS),population=roomPopulation(s,k,room,visitTick);
+   if(!guest)homeViewByState.set(s,{room,wing:''});
+   const heroes=guest?[]:s.characters.filter(h=>population[h.id]===room);
+-  const active=i=>{const task=activities[people[i]?.task];return task&&local.some(a=>a[0]<100&&task[1].includes(a[0]%20))?task:null};
++  const manualTask=i=>{const task=activities[people[i]?.task];return task&&local.some(a=>a[0]<100&&task[1].includes(a[0]%20))?people[i].task:-1};
++  const activityPlan=(residents,slot)=>globalThis.TBHearthResidentActivity?.assign({heroes:residents,people,items:items.filter(a=>a[1]===room),room,slot,activeId:s.activeCharacterId,activities:activities.map(a=>a[1])})||Object.create(null);
++  if(!paused&&!document.hidden&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)activitySlot=visitTick;
++  const activity=activityPlan(heroes,activitySlot);
++  const taskFor=i=>activity[s.characters[i]?.id]?.task??manualTask(i);
++  const active=i=>activities[taskFor(i)]||null;
+   let projectedHome=null;
+   if(edit&&preview&&validSpot(preview,items))try{const trial=nextHomeRecord(s,displayed,people);projectedHome=model({...s,account:{...s.account,hearth1:trial}})}catch{}
+   const v=engine.accountRefugeView(),pets=[]; // Familiars live in their own den, not in the ranked rooms.
+   const life=mode==='Жители'&&!guest;
+   const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+   const walking=life&&!paused&&!reduced;
+-  const occupied=places(heroes,local,h=>active(s.characters.indexOf(h)));
++  const occupied=places(heroes,local,h=>active(s.characters.indexOf(h)),h=>activity[h.id]?.fixtureId??null);
+   const coords=heroes.map((h,i)=>{
+    const id=s.characters.indexOf(h),prior=positionsById.get(id);
+    return prior?.room===room&&!active(id)&&life?prior.xy:occupied[i];
+@@ -674,12 +681,13 @@
+   });
+   if(!edit){
+    heroes.forEach((h,i)=>{
+-    const id=s.characters.indexOf(h),task=active(id)?people[id].task:-1;
++    const id=s.characters.indexOf(h),task=taskFor(id);
+     const sprite=h.gender==='female'?-1:spriteRows.indexOf(h.classId);
+     const pose=sprite<0?'':({1:'hh-reading',5:'hh-sitting',6:'hh-sleeping'}[task]||'');
+     const [px,py]=actorPoint(activeArt,...coords[i]);
++    const assigned=activity[h.id],activityAttr=assigned?' data-hh-activity="'+assigned.source+'" data-hh-activity-task="'+assigned.task+'" data-hh-activity-fixture="'+assigned.fixtureId+'"':'';
+     const attr='class="hh-hero '+(selected===i?'hh-current ':'')+(task>=0?'hh-busy ':'')+pose+
+-     '" style="--row:'+Math.max(0,sprite)*100/6+'%;left:'+px+'%;top:'+py+'%;z-index:'+(Math.round(py)+3)+'"';
++     '" style="--row:'+Math.max(0,sprite)*100/6+'%;left:'+px+'%;top:'+py+'%;z-index:'+(Math.round(py)+3)+'"'+activityAttr;
+     html+=button('h'+id,'<img src="'+esc(hero(h))+'" alt="'+esc(h.name)+'">'+(sprite>=0?'<span class="hh-frame" aria-hidden="true"></span>':''),attr);
+    });
+    pets.forEach((f,i)=>{
+@@ -738,7 +746,7 @@
+     if(h){
+ 
+      html+='<div class="hh-row">'+activities.map(([label,ids],i)=>local.some(a=>a[0]<100&&ids.includes(a[0]%20))?button('job'+i,label,'aria-pressed="'+(people[person].task===i)+'"'):'').join('')+'</div>';
+-     if(active(person))html+='<div>'+active(person)[0]+'</div>';
++     if(active(person))html+='<div>'+(activity[h.id]?.source==='auto'?'Самостоятельно · ':'')+active(person)[0]+'</div>';
+      else html+='<small>Для занятий поставь стол, камин, шкаф, арфу или котёл</small>';
+     }
+    }
+@@ -827,7 +835,12 @@
+     if(!node.isConnected){stopLife(node);return;}
+     if(document.hidden||node.querySelector('.hh-view,.hh-plan')||node.matches(':active')||node.hearthDragCleanup)return;
+     const tick=Math.floor(Date.now()/ROOM_VISIT_MS);
+-    if(tick!==visitTick){const next=roomPopulation(s,k,room,tick);if(s.characters.some(h=>(next[h.id]===room)!==(population[h.id]===room)))draw();}
++    if(tick!==visitTick||tick!==activitySlot){
++      const next=roomPopulation(s,k,room,tick);
++      const membershipChanged=s.characters.some(h=>(next[h.id]===room)!==(population[h.id]===room));
++      const activityChanged=!paused&&!reduced&&!hall&&(!globalThis.TBHearthMotion||globalThis.TBHearthMotion.canAnimate(node))&&JSON.stringify(activityPlan(heroes,tick))!==JSON.stringify(activity);
++      if(membershipChanged||activityChanged)draw();else if(!paused&&!reduced)activitySlot=tick;
++    }
+    },6000);
+   }
+   if(walking&&!hall&&heroes.length&&node.isConnected){
+@@ -1017,7 +1030,7 @@
+      guest=g;room=0;chosen=-1;guestCodeError=false;roomCenter=true;revealGuestRoom=true;if(keyboardInput)focusOverride={kind:'house',key:'plan',scope:'main'};
+     }catch{guestCodeError=true;message='';}
+    }else if(key==='l'){person=-1;message=['Лира · Даже Башня не посмеет войти сюда без стука.','Лира · Я бы поставила кресло у окна. Для себя, конечно.','Лира · Сегодня я останусь у огня. Расскажешь о походе?'][talk++%3]}
+-   else if(key==='say'){const h=s.characters[person];if(!h||!heroes.includes(h))return;const sequence=talk++,sky=skyState(s);message=globalThis.TBHearthDialogue?.solo(h,{room,items:local,turn:sequence,day:Math.floor(Date.now()/86400000),phase:sky.phase,effect:sky.effect,activity:active(person)?people[person]?.task:-1})||[voices[h.classId]||'«Как хорошо вернуться.»','«Помню наш лучший этаж — '+(h.progress?.highestEver||0)+'. Дойдём ещё выше?»','«За дверью Башня, а здесь можно выдохнуть.»','«Давай соберём всех у камина.»'][sequence%4]}
++   else if(key==='say'){const h=s.characters[person];if(!h||!heroes.includes(h))return;const sequence=talk++,sky=skyState(s);message=globalThis.TBHearthDialogue?.solo(h,{room,items:local,turn:sequence,day:Math.floor(Date.now()/86400000),phase:sky.phase,effect:sky.effect,activity:taskFor(person)})||[voices[h.classId]||'«Как хорошо вернуться.»','«Помню наш лучший этаж — '+(h.progress?.highestEver||0)+'. Дойдём ещё выше?»','«За дверью Башня, а здесь можно выдохнуть.»','«Давай соберём всех у камина.»'][sequence%4]}
+    else if(/^h\d/.test(key)){person=n;message=active(n)?.[2]||job[s.characters[n].classId]||'Отдыхает у окна'}
+    else if(/^p\d/.test(key)){
+     mode='Жители';companion=n;
