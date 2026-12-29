@@ -1,0 +1,1073 @@
+{
+  "observed": {
+    "seen": 1,
+    "frame": {
+      "t": 3630,
+      "opacity": "0.94",
+      "anim": "tbCineFinisher",
+      "duration": "0.74s",
+      "delay": "0s",
+      "display": "block",
+      "visibility": "visible",
+      "rect": [
+        167.65625,
+        365.546875,
+        156,
+        156
+      ],
+      "transform": "matrix(1, 0, 0, 1, -78, -78)",
+      "animations": [
+        {
+          "state": "running",
+          "time": 166.6640000000905,
+          "frames": 4
+        }
+      ],
+      "dataset": {
+        "cineFinisherReceipt": "2",
+        "cineFinisher": "assassin.bleed",
+        "cineFinisherClass": "assassin",
+        "cineFinisherBranch": "bleed",
+        "cineFinisherShape": "blood-rend",
+        "cineFinisherMotion": "cleave",
+        "cineImpact": "1",
+        "cineImpactKind": "finisher",
+        "cineImpactAt": "4217.699999999953"
+      }
+    },
+    "frames": [
+      {
+        "t": 3208.6999999999534,
+        "opacity": "0",
+        "anim": "none",
+        "duration": "0.74s",
+        "delay": "0s",
+        "display": "block",
+        "visibility": "visible",
+        "rect": [
+          167.65625,
+          365.546875,
+          156,
+          156
+        ],
+        "transform": "matrix(1, 0, 0, 1, -78, -78)",
+        "animations": [],
+        "dataset": {
+          "cinePending": "true",
+          "cineFinisherReceipt": "2",
+          "cineFinisher": "assassin.bleed",
+          "cineFinisherClass": "assassin",
+          "cineFinisherBranch": "bleed",
+          "cineFinisherShape": "blood-rend",
+          "cineFinisherMotion": "cleave",
+          "cineImpact": "1",
+          "cineImpactKind": "finisher",
+          "cineImpactAt": "4217.699999999953"
+        }
+      },
+      {
+        "t": 3451.6999999999534,
+        "opacity": "0",
+        "anim": "tbCineFinisher",
+        "duration": "0.74s",
+        "delay": "0s",
+        "display": "block",
+        "visibility": "visible",
+        "rect": [
+          208.21624755859375,
+          406.10687255859375,
+          74.8800048828125,
+          74.8800048828125
+        ],
+        "transform": "matrix(0.48, 0, 0, 0.48, -78, -78)",
+        "animations": [
+          {
+            "state": "running",
+            "time": 0,
+            "frames": 4
+          }
+        ],
+        "dataset": {
+          "cineFinisherReceipt": "2",
+          "cineFinisher": "assassin.bleed",
+          "cineFinisherClass": "assassin",
+          "cineFinisherBranch": "bleed",
+          "cineFinisherShape": "blood-rend",
+          "cineFinisherMotion": "cleave",
+          "cineImpact": "1",
+          "cineImpactKind": "finisher",
+          "cineImpactAt": "4217.699999999953"
+        }
+      },
+      {
+        "t": 3630,
+        "opacity": "0.94",
+        "anim": "tbCineFinisher",
+        "duration": "0.74s",
+        "delay": "0s",
+        "display": "block",
+        "visibility": "visible",
+        "rect": [
+          167.65625,
+          365.546875,
+          156,
+          156
+        ],
+        "transform": "matrix(1, 0, 0, 1, -78, -78)",
+        "animations": [
+          {
+            "state": "running",
+            "time": 166.6640000000905,
+            "frames": 4
+          }
+        ],
+        "dataset": {
+          "cineFinisherReceipt": "2",
+          "cineFinisher": "assassin.bleed",
+          "cineFinisherClass": "assassin",
+          "cineFinisherBranch": "bleed",
+          "cineFinisherShape": "blood-rend",
+          "cineFinisherMotion": "cleave",
+          "cineImpact": "1",
+          "cineImpactKind": "finisher",
+          "cineImpactAt": "4217.699999999953"
+        }
+      },
+      {
+        "t": 3761.3000000000466,
+        "opacity": "0.602658",
+        "anim": "tbCineFinisher",
+        "duration": "0.74s",
+        "delay": "0s",
+        "display": "block",
+        "visibility": "visible",
+        "rect": [
+          159.25857543945312,
+          357.1492004394531,
+          172.79531860351562,
+          172.79531860351562
+        ],
+        "transform": "matrix(1.10766, 0, 0, 1.10766, -78, -78)",
+        "animations": [
+          {
+            "state": "running",
+            "time": 333.26400000009124,
+            "frames": 4
+          }
+        ],
+        "dataset": {
+          "cineFinisherReceipt": "2",
+          "cineFinisher": "assassin.bleed",
+          "cineFinisherClass": "assassin",
+          "cineFinisherBranch": "bleed",
+          "cineFinisherShape": "blood-rend",
+          "cineFinisherMotion": "cleave",
+          "cineImpact": "1",
+          "cineImpactKind": "finisher",
+          "cineImpactAt": "4217.699999999953"
+        }
+      },
+      {
+        "t": 3779.5,
+        "opacity": "0.144543",
+        "anim": "tbCineFinisher",
+        "duration": "0.74s",
+        "delay": "0s",
+        "display": "block",
+        "visibility": "visible",
+        "rect": [
+          147.85446166992188,
+          345.7450866699219,
+          195.60357666015625,
+          195.60354614257812
+        ],
+        "transform": "matrix(1.25387, 0, 0, 1.25387, -78, -78)",
+        "animations": [
+          {
+            "state": "running",
+            "time": 449.96400000009106,
+            "frames": 4
+          }
+        ],
+        "dataset": {
+          "cineFinisherReceipt": "2",
+          "cineFinisher": "assassin.bleed",
+          "cineFinisherClass": "assassin",
+          "cineFinisherBranch": "bleed",
+          "cineFinisherShape": "blood-rend",
+          "cineFinisherMotion": "cleave",
+          "cineImpact": "1",
+          "cineImpactKind": "finisher",
+          "cineImpactAt": "4217.699999999953"
+        }
+      },
+      {
+        "t": 3826,
+        "opacity": "0.0796027",
+        "anim": "tbCineFinisher",
+        "duration": "0.74s",
+        "delay": "0s",
+        "display": "block",
+        "visibility": "visible",
+        "rect": [
+          146.23785400390625,
+          344.12847900390625,
+          198.8367919921875,
+          198.8367919921875
+        ],
+        "transform": "matrix(1.27459, 0, 0, 1.27459, -78, -78)",
+        "animations": [
+          {
+            "state": "running",
+            "time": 499.9640000000909,
+            "frames": 4
+          }
+        ],
+        "dataset": {
+          "cineFinisherReceipt": "2",
+          "cineFinisher": "assassin.bleed",
+          "cineFinisherClass": "assassin",
+          "cineFinisherBranch": "bleed",
+          "cineFinisherShape": "blood-rend",
+          "cineFinisherMotion": "cleave",
+          "cineImpact": "1",
+          "cineImpactKind": "finisher",
+          "cineImpactAt": "4217.699999999953"
+        }
+      },
+      {
+        "t": 3972.9000000000233,
+        "opacity": "0.0520902",
+        "anim": "tbCineFinisher",
+        "duration": "0.74s",
+        "delay": "0s",
+        "display": "block",
+        "visibility": "visible",
+        "rect": [
+          145.55296325683594,
+          343.443603515625,
+          200.20655822753906,
+          200.20654296875
+        ],
+        "transform": "matrix(1.28338, 0, 0, 1.28338, -78, -78)",
+        "animations": [
+          {
+            "state": "running",
+            "time": 533.3640000000912,
+            "frames": 4
+          }
+        ],
+        "dataset": {
+          "cineFinisherReceipt": "2",
+          "cineFinisher": "assassin.bleed",
+          "cineFinisherClass": "assassin",
+          "cineFinisherBranch": "bleed",
+          "cineFinisherShape": "blood-rend",
+          "cineFinisherMotion": "cleave",
+          "cineImpact": "1",
+          "cineImpactKind": "finisher",
+          "cineImpactAt": "4217.699999999953"
+        }
+      },
+      {
+        "t": 4013.8000000000466,
+        "opacity": "0.00255029",
+        "anim": "tbCineFinisher",
+        "duration": "0.74s",
+        "delay": "0s",
+        "display": "block",
+        "visibility": "visible",
+        "rect": [
+          144.31973266601562,
+          342.2103576660156,
+          202.67303466796875,
+          202.67306518554688
+        ],
+        "transform": "matrix(1.29919, 0, 0, 1.29919, -78, -78)",
+        "animations": [
+          {
+            "state": "running",
+            "time": 683.264000000091,
+            "frames": 4
+          }
+        ],
+        "dataset": {
+          "cineFinisherReceipt": "2",
+          "cineFinisher": "assassin.bleed",
+          "cineFinisherClass": "assassin",
+          "cineFinisherBranch": "bleed",
+          "cineFinisherShape": "blood-rend",
+          "cineFinisherMotion": "cleave",
+          "cineImpact": "1",
+          "cineImpactKind": "finisher",
+          "cineImpactAt": "4217.699999999953"
+        }
+      },
+      {
+        "t": 4041,
+        "opacity": "0.000402817",
+        "anim": "tbCineFinisher",
+        "duration": "0.74s",
+        "delay": "0s",
+        "display": "block",
+        "visibility": "visible",
+        "rect": [
+          144.2662811279297,
+          342.15692138671875,
+          202.77992248535156,
+          202.77996826171875
+        ],
+        "transform": "matrix(1.29987, 0, 0, 1.29987, -78, -78)",
+        "animations": [
+          {
+            "state": "running",
+            "time": 716.5640000000906,
+            "frames": 4
+          }
+        ],
+        "dataset": {
+          "cineFinisherReceipt": "2",
+          "cineFinisher": "assassin.bleed",
+          "cineFinisherClass": "assassin",
+          "cineFinisherBranch": "bleed",
+          "cineFinisherShape": "blood-rend",
+          "cineFinisherMotion": "cleave",
+          "cineImpact": "1",
+          "cineImpactKind": "finisher",
+          "cineImpactAt": "4217.699999999953"
+        }
+      },
+      {
+        "t": 4075.8000000000466,
+        "opacity": "3.20715e-05",
+        "anim": "tbCineFinisher",
+        "duration": "0.74s",
+        "delay": "0s",
+        "display": "block",
+        "visibility": "visible",
+        "rect": [
+          144.25704956054688,
+          342.1476745605469,
+          202.79843139648438,
+          202.79843139648438
+        ],
+        "transform": "matrix(1.29999, 0, 0, 1.29999, -78, -78)",
+        "animations": [
+          {
+            "state": "running",
+            "time": 733.2640000000907,
+            "frames": 4
+          }
+        ],
+        "dataset": {
+          "cineFinisherReceipt": "2",
+          "cineFinisher": "assassin.bleed",
+          "cineFinisherClass": "assassin",
+          "cineFinisherBranch": "bleed",
+          "cineFinisherShape": "blood-rend",
+          "cineFinisherMotion": "cleave",
+          "cineImpact": "1",
+          "cineImpactKind": "finisher",
+          "cineImpactAt": "4217.699999999953"
+        }
+      },
+      {
+        "t": 4099.300000000047,
+        "opacity": "0",
+        "anim": "tbCineFinisher",
+        "duration": "0.74s",
+        "delay": "0s",
+        "display": "block",
+        "visibility": "visible",
+        "rect": [
+          144.25625610351562,
+          342.1468811035156,
+          202.79998779296875,
+          202.80001831054688
+        ],
+        "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)",
+        "animations": [
+          {
+            "state": "finished",
+            "time": 740,
+            "frames": 4
+          }
+        ],
+        "dataset": {
+          "cineFinisherReceipt": "2",
+          "cineFinisher": "assassin.bleed",
+          "cineFinisherClass": "assassin",
+          "cineFinisherBranch": "bleed",
+          "cineFinisherShape": "blood-rend",
+          "cineFinisherMotion": "cleave",
+          "cineImpact": "1",
+          "cineImpactKind": "finisher",
+          "cineImpactAt": "4217.699999999953"
+        }
+      },
+      {
+        "t": 4118.099999999977,
+        "opacity": "0",
+        "anim": "tbCineFinisher",
+        "duration": "0.74s",
+        "delay": "0s",
+        "display": "block",
+        "visibility": "visible",
+        "rect": [
+          144.25625610351562,
+          342.1468811035156,
+          202.79998779296875,
+          202.80001831054688
+        ],
+        "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)",
+        "animations": [
+          {
+            "state": "finished",
+            "time": 740,
+            "frames": 4
+          }
+        ],
+        "dataset": {
+          "cineFinisherReceipt": "2",
+          "cineFinisher": "assassin.bleed",
+          "cineFinisherClass": "assassin",
+          "cineFinisherBranch": "bleed",
+          "cineFinisherShape": "blood-rend",
+          "cineFinisherMotion": "cleave",
+          "cineImpact": "1",
+          "cineImpactKind": "finisher",
+          "cineImpactAt": "4217.699999999953"
+        }
+      },
+      {
+        "t": 4137.699999999953,
+        "opacity": "0",
+        "anim": "tbCineFinisher",
+        "duration": "0.74s",
+        "delay": "0s",
+        "display": "block",
+        "visibility": "visible",
+        "rect": [
+          144.25625610351562,
+          342.1468811035156,
+          202.79998779296875,
+          202.80001831054688
+        ],
+        "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)",
+        "animations": [
+          {
+            "state": "finished",
+            "time": 740,
+            "frames": 4
+          }
+        ],
+        "dataset": {
+          "cineFinisherReceipt": "2",
+          "cineFinisher": "assassin.bleed",
+          "cineFinisherClass": "assassin",
+          "cineFinisherBranch": "bleed",
+          "cineFinisherShape": "blood-rend",
+          "cineFinisherMotion": "cleave",
+          "cineImpact": "1",
+          "cineImpactKind": "finisher",
+          "cineImpactAt": "4217.699999999953"
+        }
+      },
+      {
+        "t": 4159.099999999977,
+        "opacity": "0",
+        "anim": "tbCineFinisher",
+        "duration": "0.74s",
+        "delay": "0s",
+        "display": "block",
+        "visibility": "visible",
+        "rect": [
+          144.25625610351562,
+          342.1468811035156,
+          202.79998779296875,
+          202.80001831054688
+        ],
+        "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)",
+        "animations": [
+          {
+            "state": "finished",
+            "time": 740,
+            "frames": 4
+          }
+        ],
+        "dataset": {
+          "cineFinisherReceipt": "2",
+          "cineFinisher": "assassin.bleed",
+          "cineFinisherClass": "assassin",
+          "cineFinisherBranch": "bleed",
+          "cineFinisherShape": "blood-rend",
+          "cineFinisherMotion": "cleave",
+          "cineImpact": "1",
+          "cineImpactKind": "finisher",
+          "cineImpactAt": "4217.699999999953"
+        }
+      },
+      {
+        "t": 4178.199999999953,
+        "opacity": "0",
+        "anim": "tbCineFinisher",
+        "duration": "0.74s",
+        "delay": "0s",
+        "display": "block",
+        "visibility": "visible",
+        "rect": [
+          144.25625610351562,
+          342.1468811035156,
+          202.79998779296875,
+          202.80001831054688
+        ],
+        "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)",
+        "animations": [
+          {
+            "state": "finished",
+            "time": 740,
+            "frames": 4
+          }
+        ],
+        "dataset": {
+          "cineFinisherReceipt": "2",
+          "cineFinisher": "assassin.bleed",
+          "cineFinisherClass": "assassin",
+          "cineFinisherBranch": "bleed",
+          "cineFinisherShape": "blood-rend",
+          "cineFinisherMotion": "cleave",
+          "cineImpact": "1",
+          "cineImpactKind": "finisher",
+          "cineImpactAt": "4217.699999999953"
+        }
+      },
+      {
+        "t": 4201.599999999977,
+        "opacity": "0",
+        "anim": "tbCineFinisher",
+        "duration": "0.74s",
+        "delay": "0s",
+        "display": "block",
+        "visibility": "visible",
+        "rect": [
+          144.25625610351562,
+          342.1468811035156,
+          202.79998779296875,
+          202.80001831054688
+        ],
+        "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)",
+        "animations": [
+          {
+            "state": "finished",
+            "time": 740,
+            "frames": 4
+          }
+        ],
+        "dataset": {
+          "cineFinisherReceipt": "2",
+          "cineFinisher": "assassin.bleed",
+          "cineFinisherClass": "assassin",
+          "cineFinisherBranch": "bleed",
+          "cineFinisherShape": "blood-rend",
+          "cineFinisherMotion": "cleave",
+          "cineImpact": "1",
+          "cineImpactKind": "finisher",
+          "cineImpactAt": "4217.699999999953"
+        }
+      },
+      {
+        "t": 4311.800000000047,
+        "opacity": "0",
+        "anim": "tbCineFinisher",
+        "duration": "0.74s",
+        "delay": "0s",
+        "display": "block",
+        "visibility": "visible",
+        "rect": [
+          144.25625610351562,
+          342.1468811035156,
+          202.79998779296875,
+          202.80001831054688
+        ],
+        "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)",
+        "animations": [
+          {
+            "state": "finished",
+            "time": 740,
+            "frames": 4
+          }
+        ],
+        "dataset": {
+          "cineFinisherReceipt": "2",
+          "cineFinisher": "assassin.bleed",
+          "cineFinisherClass": "assassin",
+          "cineFinisherBranch": "bleed",
+          "cineFinisherShape": "blood-rend",
+          "cineFinisherMotion": "cleave",
+          "cineImpact": "1",
+          "cineImpactKind": "finisher",
+          "cineImpactAt": "4217.699999999953"
+        }
+      },
+      {
+        "t": 4320.800000000047,
+        "opacity": "0",
+        "anim": "tbCineFinisher",
+        "duration": "0.74s",
+        "delay": "0s",
+        "display": "block",
+        "visibility": "visible",
+        "rect": [
+          144.25625610351562,
+          342.1468811035156,
+          202.79998779296875,
+          202.80001831054688
+        ],
+        "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)",
+        "animations": [
+          {
+            "state": "finished",
+            "time": 740,
+            "frames": 4
+          }
+        ],
+        "dataset": {
+          "cineFinisherReceipt": "2",
+          "cineFinisher": "assassin.bleed",
+          "cineFinisherClass": "assassin",
+          "cineFinisherBranch": "bleed",
+          "cineFinisherShape": "blood-rend",
+          "cineFinisherMotion": "cleave",
+          "cineImpact": "1",
+          "cineImpactKind": "finisher",
+          "cineImpactAt": "4217.699999999953"
+        }
+      },
+      {
+        "t": 4353,
+        "opacity": "0",
+        "anim": "tbCineFinisher",
+        "duration": "0.74s",
+        "delay": "0s",
+        "display": "block",
+        "visibility": "visible",
+        "rect": [
+          144.25625610351562,
+          342.1468811035156,
+          202.79998779296875,
+          202.80001831054688
+        ],
+        "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)",
+        "animations": [
+          {
+            "state": "finished",
+            "time": 740,
+            "frames": 4
+          }
+        ],
+        "dataset": {
+          "cineFinisherReceipt": "2",
+          "cineFinisher": "assassin.bleed",
+          "cineFinisherClass": "assassin",
+          "cineFinisherBranch": "bleed",
+          "cineFinisherShape": "blood-rend",
+          "cineFinisherMotion": "cleave",
+          "cineImpact": "1",
+          "cineImpactKind": "finisher",
+          "cineImpactAt": "4217.699999999953"
+        }
+      },
+      {
+        "t": 4373.300000000047,
+        "opacity": "0",
+        "anim": "tbCineFinisher",
+        "duration": "0.74s",
+        "delay": "0s",
+        "display": "block",
+        "visibility": "visible",
+        "rect": [
+          144.25625610351562,
+          342.1468811035156,
+          202.79998779296875,
+          202.80001831054688
+        ],
+        "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)",
+        "animations": [
+          {
+            "state": "finished",
+            "time": 740,
+            "frames": 4
+          }
+        ],
+        "dataset": {
+          "cineFinisherReceipt": "2",
+          "cineFinisher": "assassin.bleed",
+          "cineFinisherClass": "assassin",
+          "cineFinisherBranch": "bleed",
+          "cineFinisherShape": "blood-rend",
+          "cineFinisherMotion": "cleave",
+          "cineImpact": "1",
+          "cineImpactKind": "finisher",
+          "cineImpactAt": "4217.699999999953"
+        }
+      },
+      {
+        "t": 4394.5,
+        "opacity": "0",
+        "anim": "tbCineFinisher",
+        "duration": "0.74s",
+        "delay": "0s",
+        "display": "block",
+        "visibility": "visible",
+        "rect": [
+          144.25625610351562,
+          342.1468811035156,
+          202.79998779296875,
+          202.80001831054688
+        ],
+        "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)",
+        "animations": [
+          {
+            "state": "finished",
+            "time": 740,
+            "frames": 4
+          }
+        ],
+        "dataset": {
+          "cineFinisherReceipt": "2",
+          "cineFinisher": "assassin.bleed",
+          "cineFinisherClass": "assassin",
+          "cineFinisherBranch": "bleed",
+          "cineFinisherShape": "blood-rend",
+          "cineFinisherMotion": "cleave",
+          "cineImpact": "1",
+          "cineImpactKind": "finisher",
+          "cineImpactAt": "4217.699999999953"
+        }
+      },
+      {
+        "t": 4412.599999999977,
+        "opacity": "0",
+        "anim": "tbCineFinisher",
+        "duration": "0.74s",
+        "delay": "0s",
+        "display": "block",
+        "visibility": "visible",
+        "rect": [
+          144.25625610351562,
+          342.1468811035156,
+          202.79998779296875,
+          202.80001831054688
+        ],
+        "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)",
+        "animations": [
+          {
+            "state": "finished",
+            "time": 740,
+            "frames": 4
+          }
+        ],
+        "dataset": {
+          "cineFinisherReceipt": "2",
+          "cineFinisher": "assassin.bleed",
+          "cineFinisherClass": "assassin",
+          "cineFinisherBranch": "bleed",
+          "cineFinisherShape": "blood-rend",
+          "cineFinisherMotion": "cleave",
+          "cineImpact": "1",
+          "cineImpactKind": "finisher",
+          "cineImpactAt": "4217.699999999953"
+        }
+      },
+      {
+        "t": 4434.599999999977,
+        "opacity": "0",
+        "anim": "tbCineFinisher",
+        "duration": "0.74s",
+        "delay": "0s",
+        "display": "block",
+        "visibility": "visible",
+        "rect": [
+          144.25625610351562,
+          342.1468811035156,
+          202.79998779296875,
+          202.80001831054688
+        ],
+        "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)",
+        "animations": [
+          {
+            "state": "finished",
+            "time": 740,
+            "frames": 4
+          }
+        ],
+        "dataset": {
+          "cineFinisherReceipt": "2",
+          "cineFinisher": "assassin.bleed",
+          "cineFinisherClass": "assassin",
+          "cineFinisherBranch": "bleed",
+          "cineFinisherShape": "blood-rend",
+          "cineFinisherMotion": "cleave",
+          "cineImpact": "1",
+          "cineImpactKind": "finisher",
+          "cineImpactAt": "4217.699999999953"
+        }
+      },
+      {
+        "t": 4453.300000000047,
+        "opacity": "0",
+        "anim": "tbCineFinisher",
+        "duration": "0.74s",
+        "delay": "0s",
+        "display": "block",
+        "visibility": "visible",
+        "rect": [
+          144.25625610351562,
+          342.1468811035156,
+          202.79998779296875,
+          202.80001831054688
+        ],
+        "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)",
+        "animations": [
+          {
+            "state": "finished",
+            "time": 740,
+            "frames": 4
+          }
+        ],
+        "dataset": {
+          "cineFinisherReceipt": "2",
+          "cineFinisher": "assassin.bleed",
+          "cineFinisherClass": "assassin",
+          "cineFinisherBranch": "bleed",
+          "cineFinisherShape": "blood-rend",
+          "cineFinisherMotion": "cleave",
+          "cineImpact": "1",
+          "cineImpactKind": "finisher",
+          "cineImpactAt": "4217.699999999953"
+        }
+      },
+      {
+        "t": 4475.400000000023,
+        "opacity": "0",
+        "anim": "tbCineFinisher",
+        "duration": "0.74s",
+        "delay": "0s",
+        "display": "block",
+        "visibility": "visible",
+        "rect": [
+          144.25625610351562,
+          342.1468811035156,
+          202.79998779296875,
+          202.80001831054688
+        ],
+        "transform": "matrix(1.3, 0, 0, 1.3, -78, -78)",
+        "animations": [
+          {
+            "state": "finished",
+            "time": 740,
+            "frames": 4
+          }
+        ],
+        "dataset": {
+          "cineFinisherReceipt": "2",
+          "cineFinisher": "assassin.bleed",
+          "cineFinisherClass": "assassin",
+          "cineFinisherBranch": "bleed",
+          "cineFinisherShape": "blood-rend",
+          "cineFinisherMotion": "cleave",
+          "cineImpact": "1",
+          "cineImpactKind": "finisher",
+          "cineImpactAt": "4217.699999999953"
+        }
+      }
+    ],
+    "events": [
+      {
+        "type": "animationstart",
+        "t": 3618.4000000000233,
+        "animation": "tbCineFinisher",
+        "pseudo": ""
+      },
+      {
+        "type": "animationstart",
+        "t": 3628.3000000000466,
+        "animation": "tbCineFinisherCleave",
+        "pseudo": "::before"
+      },
+      {
+        "type": "animationstart",
+        "t": 3628.4000000000233,
+        "animation": "tbCineFinisherGlyph",
+        "pseudo": "::after"
+      },
+      {
+        "type": "animationend",
+        "t": 4084.0999999999767,
+        "animation": "tbCineFinisher",
+        "pseudo": ""
+      },
+      {
+        "type": "animationend",
+        "t": 4084.0999999999767,
+        "animation": "tbCineFinisherCleave",
+        "pseudo": "::before"
+      },
+      {
+        "type": "animationend",
+        "t": 4084.0999999999767,
+        "animation": "tbCineFinisherGlyph",
+        "pseudo": "::after"
+      }
+    ],
+    "mutations": [
+      {
+        "type": "add",
+        "t": 3087.1999999999534,
+        "connected": true
+      },
+      {
+        "type": "remove",
+        "t": 4485.5,
+        "connected": false
+      }
+    ],
+    "start": 2315.0999999999767
+  },
+  "battle": {
+    "stage": 1,
+    "actorType": "player",
+    "guildRaid": false,
+    "round": 1,
+    "busy": false,
+    "paused": false,
+    "poisonStacks": 0,
+    "playerBleed": 0,
+    "energy": 2,
+    "cardBlock": 0,
+    "cardsPlayedThisTurn": 1,
+    "objective": null,
+    "prisonerRescue": false,
+    "targetIndex": 1,
+    "enemies": [
+      {
+        "index": 0,
+        "name": "grave-archer",
+        "type": "normal",
+        "role": "healer",
+        "hp": 0,
+        "maxHp": 100,
+        "alive": false,
+        "poison": 0,
+        "bleed": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "intent": null,
+        "phase": 1
+      },
+      {
+        "index": 1,
+        "name": "ash-imp",
+        "type": "normal",
+        "role": "poison",
+        "hp": 62,
+        "maxHp": 62,
+        "alive": true,
+        "poison": 0,
+        "bleed": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "intent": {
+          "type": "poison",
+          "turn": 1,
+          "label": "☠ Яд +1 · 10",
+          "enemyCardId": "enemy_ch1_07",
+          "enemyCardCost": 1,
+          "damage": 10,
+          "hits": [
+            10
+          ]
+        },
+        "phase": 1
+      },
+      {
+        "index": 2,
+        "name": "shadow-goblin",
+        "type": "normal",
+        "role": "tank",
+        "hp": 62,
+        "maxHp": 62,
+        "alive": true,
+        "poison": 0,
+        "bleed": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "intent": {
+          "type": "attack",
+          "turn": 1,
+          "label": "⚔ 10",
+          "enemyCardId": "enemy_ch1_01",
+          "enemyCardCost": 1,
+          "damage": 10,
+          "hits": [
+            10
+          ]
+        },
+        "phase": 1
+      }
+    ],
+    "combatLog": [
+      {
+        "text": "КОМБО · Добивание · +25%",
+        "color": "#ffd27a",
+        "time": 1798574785892
+      },
+      {
+        "text": "Вы сыграли «Удар» · 3 урона",
+        "color": "#e9d5a5",
+        "time": 1798574786052
+      }
+    ]
+  },
+  "body": "tb-flow-hero rpg-open tb-battle-lock",
+  "stats": {
+    "classFx": 1,
+    "bossCinematic": 0,
+    "victoryReveal": 0,
+    "peak": 5,
+    "hit": 1,
+    "cast": 0,
+    "ghost": 1,
+    "card": 1,
+    "draw": 0,
+    "summon": 0,
+    "intro": 0,
+    "phase": 0,
+    "combo": 1,
+    "critical": 0,
+    "armorBreak": 0,
+    "evade": 0,
+    "execution": 1,
+    "fusion": 0,
+    "revive": 0,
+    "impact": 1,
+    "impactDuplicates": 0,
+    "blockImpact": 0,
+    "active": 0,
+    "canvas": 0,
+    "maxNodes": 5
+  },
+  "motion": false,
+  "visible": "visible",
+  "before": {
+    "kind": "execution",
+    "target": 0,
+    "round": 1,
+    "hp": 3,
+    "kills": 0
+  },
+  "errors": [],
+  "rate": 4,
+  "seed": 1421,
+  "kind": "execution"
+}
