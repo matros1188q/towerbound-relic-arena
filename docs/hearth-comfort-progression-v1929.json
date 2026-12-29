@@ -1,0 +1,557 @@
+{
+  "model_blob": "566b76e74a7e9690fdc9584409fd3f8e0e87653e",
+  "source_commit": "0eeb43d86373231f85291f889fcfb79dd61ddfaa",
+  "model_unchanged_in_release": "v1929",
+  "scope": "Basic furniture IDs 0–99 unlocked by actual floor gate only. No craft, trophy, souvenir or premium grants; special inventory empty. Theoretical earliest optimal rearrangement, not a measured player's observed progress/time. Floor alone never advances house rank.",
+  "method": "Exact bounded DP across five tiers, disjoint complete four-item same-tier furniture suites, global/per-room unique capacity. A selected bundle occupies four slots and contributes five tier points; remaining non-bundle items occupy one slot each. Total bundle count ≤ sum floor(room cap/4) is necessary and sufficient for packing all equal-size groups, and total item count must fit both global and room capacity. Actual witnesses assigned legal free spots, validated against unchanged production TBHearth.model and sequential nextHomeRecord. 133 exact floor/rank optimization cases including every floor until the next threshold.",
+  "thresholds": [
+    {
+      "target": 1,
+      "threshold": 30,
+      "floor": 2,
+      "cap": 0,
+      "score": 30,
+      "previousFloorMax": 25,
+      "witness": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "count": 6,
+      "bundles": 0
+    },
+    {
+      "target": 2,
+      "threshold": 100,
+      "floor": 20,
+      "cap": 1,
+      "score": 115,
+      "previousFloorMax": 75,
+      "witness": [
+        [
+          0,
+          5,
+          11,
+          12,
+          8,
+          10,
+          13,
+          14
+        ],
+        [
+          1,
+          20,
+          21,
+          22,
+          23,
+          24
+        ]
+      ],
+      "count": 14,
+      "bundles": 2
+    },
+    {
+      "target": 3,
+      "threshold": 260,
+      "floor": 44,
+      "cap": 2,
+      "score": 270,
+      "previousFloorMax": 251,
+      "witness": [
+        [
+          0,
+          5,
+          11,
+          12,
+          20,
+          25,
+          31,
+          32
+        ],
+        [
+          23,
+          29,
+          35,
+          36,
+          1,
+          21,
+          22
+        ],
+        [
+          28,
+          30,
+          33,
+          34,
+          24,
+          26,
+          27
+        ]
+      ],
+      "count": 22,
+      "bundles": 4
+    },
+    {
+      "target": 4,
+      "threshold": 650,
+      "floor": 80,
+      "cap": 3,
+      "score": 677,
+      "previousFloorMax": 639,
+      "witness": [
+        [
+          20,
+          25,
+          31,
+          32,
+          23,
+          29,
+          35,
+          36
+        ],
+        [
+          28,
+          30,
+          33,
+          34,
+          21,
+          24,
+          26,
+          38
+        ],
+        [
+          40,
+          45,
+          51,
+          52,
+          48,
+          50,
+          53,
+          54
+        ],
+        [
+          22,
+          41,
+          42,
+          43,
+          44,
+          46,
+          47,
+          49
+        ]
+      ],
+      "count": 32,
+      "bundles": 6
+    }
+  ],
+  "floor_samples": [
+    {
+      "floor": 0,
+      "available": [
+        5,
+        0,
+        0,
+        0,
+        0
+      ],
+      "rank": 0,
+      "max": 25,
+      "placed": 5,
+      "bundles": 0,
+      "bonus": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "floor": 1,
+      "available": [
+        5,
+        0,
+        0,
+        0,
+        0
+      ],
+      "rank": 0,
+      "max": 25,
+      "placed": 5,
+      "bundles": 0,
+      "bonus": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "floor": 2,
+      "available": [
+        6,
+        0,
+        0,
+        0,
+        0
+      ],
+      "rank": 1,
+      "max": 30,
+      "placed": 6,
+      "bundles": 0,
+      "bonus": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "floor": 10,
+      "available": [
+        10,
+        0,
+        0,
+        0,
+        0
+      ],
+      "rank": 1,
+      "max": 50,
+      "placed": 10,
+      "bundles": 0,
+      "bonus": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "floor": 19,
+      "available": [
+        14,
+        0,
+        0,
+        0,
+        0
+      ],
+      "rank": 1,
+      "max": 75,
+      "placed": 14,
+      "bundles": 1,
+      "bonus": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "floor": 20,
+      "available": [
+        15,
+        5,
+        0,
+        0,
+        0
+      ],
+      "rank": 2,
+      "max": 145,
+      "placed": 20,
+      "bundles": 2,
+      "bonus": [
+        1.45,
+        0,
+        0
+      ]
+    },
+    {
+      "floor": 40,
+      "available": [
+        20,
+        15,
+        0,
+        0,
+        0
+      ],
+      "rank": 2,
+      "max": 244,
+      "placed": 22,
+      "bundles": 3,
+      "bonus": [
+        2.44,
+        0,
+        0
+      ]
+    },
+    {
+      "floor": 42,
+      "available": [
+        20,
+        16,
+        0,
+        0,
+        0
+      ],
+      "rank": 2,
+      "max": 251,
+      "placed": 22,
+      "bundles": 3,
+      "bonus": [
+        2.5,
+        0,
+        0
+      ]
+    },
+    {
+      "floor": 43,
+      "available": [
+        20,
+        16,
+        0,
+        0,
+        0
+      ],
+      "rank": 2,
+      "max": 251,
+      "placed": 22,
+      "bundles": 3,
+      "bonus": [
+        2.5,
+        0,
+        0
+      ]
+    },
+    {
+      "floor": 44,
+      "available": [
+        20,
+        17,
+        0,
+        0,
+        0
+      ],
+      "rank": 3,
+      "max": 330,
+      "placed": 32,
+      "bundles": 6,
+      "bonus": [
+        2.35,
+        1.41,
+        0
+      ]
+    },
+    {
+      "floor": 60,
+      "available": [
+        20,
+        20,
+        5,
+        0,
+        0
+      ],
+      "rank": 3,
+      "max": 465,
+      "placed": 32,
+      "bundles": 6,
+      "bonus": [
+        3.32,
+        1.99,
+        0
+      ]
+    },
+    {
+      "floor": 78,
+      "available": [
+        20,
+        20,
+        14,
+        0,
+        0
+      ],
+      "rank": 3,
+      "max": 639,
+      "placed": 32,
+      "bundles": 5,
+      "bonus": [
+        4.56,
+        2.73,
+        0
+      ]
+    },
+    {
+      "floor": 79,
+      "available": [
+        20,
+        20,
+        14,
+        0,
+        0
+      ],
+      "rank": 3,
+      "max": 639,
+      "placed": 32,
+      "bundles": 5,
+      "bonus": [
+        4.56,
+        2.73,
+        0
+      ]
+    },
+    {
+      "floor": 80,
+      "available": [
+        20,
+        20,
+        15,
+        0,
+        0
+      ],
+      "rank": 4,
+      "max": 785,
+      "placed": 45,
+      "bundles": 9,
+      "bonus": [
+        4.18,
+        2.61,
+        2.61
+      ]
+    },
+    {
+      "floor": 100,
+      "available": [
+        20,
+        20,
+        20,
+        0,
+        0
+      ],
+      "rank": 4,
+      "max": 950,
+      "placed": 45,
+      "bundles": 10,
+      "bonus": [
+        5.06,
+        3.16,
+        3.16
+      ]
+    },
+    {
+      "floor": 120,
+      "available": [
+        20,
+        20,
+        20,
+        5,
+        0
+      ],
+      "rank": 4,
+      "max": 1175,
+      "placed": 45,
+      "bundles": 10,
+      "bonus": [
+        6.26,
+        3.91,
+        3.91
+      ]
+    },
+    {
+      "floor": 150,
+      "available": [
+        20,
+        20,
+        20,
+        20,
+        0
+      ],
+      "rank": 4,
+      "max": 1935,
+      "placed": 45,
+      "bundles": 10,
+      "bonus": [
+        8,
+        5,
+        5
+      ]
+    },
+    {
+      "floor": 200,
+      "available": [
+        20,
+        20,
+        20,
+        20,
+        5
+      ],
+      "rank": 4,
+      "max": 2375,
+      "placed": 45,
+      "bundles": 10,
+      "bonus": [
+        8,
+        5,
+        5
+      ]
+    },
+    {
+      "floor": 250,
+      "available": [
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "rank": 4,
+      "max": 3875,
+      "placed": 45,
+      "bundles": 10,
+      "bonus": [
+        8,
+        5,
+        5
+      ]
+    }
+  ],
+  "sequential_commit_receipts": [
+    {
+      "floor": 2,
+      "rank": 1,
+      "crossed": {
+        "score": 30,
+        "items": 6
+      },
+      "final": 30,
+      "commitCount": 6
+    },
+    {
+      "floor": 20,
+      "rank": 2,
+      "crossed": {
+        "score": 103,
+        "items": 13
+      },
+      "final": 115,
+      "commitCount": 26
+    },
+    {
+      "floor": 44,
+      "rank": 3,
+      "crossed": {
+        "score": 270,
+        "items": 22
+      },
+      "final": 270,
+      "commitCount": 62
+    },
+    {
+      "floor": 80,
+      "rank": 4,
+      "crossed": {
+        "score": 652,
+        "items": 31
+      },
+      "final": 677,
+      "commitCount": 116
+    }
+  ],
+  "result": "All four rank thresholds reachable naturally via basic furniture alone, no dead-end; comfort-only rank permanent. No runtime or balance changes."
+}
