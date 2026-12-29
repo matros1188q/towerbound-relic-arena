@@ -1,0 +1,18 @@
+/* Short landscape route: preserve the painted cards, while allowing all
+ * choices and utilities to be reached in the content scroll area. */
+@media (orientation:landscape) and (max-height:520px) and (min-width:560px){
+  html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference[role="dialog"][data-lt-choice-count] .tb-lt-content{
+    overflow:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;
+    scrollbar-width:thin!important;scrollbar-color:#956f43 #1c1420;
+    padding:0 3px 4px 0!important
+  }
+  html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference[role="dialog"][data-lt-choice-count]:is([data-lt-choice-count="2"],[data-lt-choice-count="3"]) .tb-lt-choices{
+    flex:0 0 auto!important;min-height:150px!important;height:auto!important;overflow:visible!important;
+    align-items:stretch!important;
+  }
+  html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference[role="dialog"][data-lt-choice-count]:is([data-lt-choice-count="2"],[data-lt-choice-count="3"]) .tb-lt-choices>.tb-lt-card,
+  html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference[role="dialog"][data-lt-choice-count]:is([data-lt-choice-count="2"],[data-lt-choice-count="3"]) .tb-lt-choices>.tb-lt-card.selected{
+    min-height:150px!important;height:auto!important;
+  }
+  html body .tb-expedition-overlay.tb-living-tower>.tb-lt-reference[role="dialog"][data-lt-choice-count] .tb-lt-utilities{flex:none!important}
+}
