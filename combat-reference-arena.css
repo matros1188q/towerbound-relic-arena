@@ -66,3 +66,9 @@ html body #tbRpg .tb-at-screen.is-combat .tb-at-hand-card.selected>.tb-at-card-e
  html body #tbRpg#tbRpg#tbRpg .tb-at-reference-combat.tb-hand-list-mode .tb-at-hand-card.selected>.tb-at-card-estimate{top:auto!important;bottom:3px!important;left:4px!important;right:auto!important;max-width:36px!important;font-size:8px!important}
  html body #tbRpg#tbRpg#tbRpg .tb-at-reference-combat.tb-hand-list-mode .tb-at-hand-card.selected>.tb-at-card-order{top:2px!important;left:4px!important;right:auto!important;bottom:auto!important}
 }
+/* Exclusive portrait Arena reached from a profile/refuge must use the hidden dock's full viewport. */
+@media (orientation:portrait) and (max-width:767px) and (pointer:coarse) {
+ html body #tbRpg#tbRpg#tbRpg .tb-v2:has(> .tb-at-screen.tb-arena-exclusive.is-combat.tb-at-reference-combat) {
+  height:100%!important;max-height:100%!important;min-height:0!important;padding:0!important;margin:0!important;overflow:hidden!important;
+ }
+}
