@@ -10,9 +10,9 @@ const root=runtimeOnly?path.resolve(args[runtimeAt+1]):process.cwd();
 // A deploy build must derive identities from the final copied/extracted bytes,
 // not the source index. Never write the tracked source manifest in dist mode.
 if(runtimeOnly&&(path.basename(root)!=='dist'||root===process.cwd()||!fs.existsSync(path.join(root,'index.html'))||!fs.existsSync(path.join(root,'service-worker.js'))))throw Error('--runtime-root must point to a built dist directory');
-// Six legacy hearth atlases are root assets by design. They must use the same
+// All thirteen legacy hearth atlases are root assets by design. They must use the same
 // lazy, content-verified cache as other images, not become a shell precache.
-const hearthRootMedia=['decor.webp','hearth-private.webp','hearth-rest.webp','hearth-walk.webp','hearth-wings.webp','rooms.webp'];
+const hearthRootMedia=['decor.webp','decor-1.webp','decor-2.webp','decor-3.webp','decor-4.webp','decor-5.webp','decor-6.webp','decor-7.webp','hearth-private.webp','hearth-rest.webp','hearth-walk.webp','hearth-wings.webp','rooms.webp'];
 const hearthRootSet=new Set(hearthRootMedia);
 const isMedia=p=>hearthRootSet.has(p)||/^(assets\/|art\/assets\/)/.test(p)&&/\.(?:png|jpe?g|jfif|webp|gif|svg|avif|ico)$/i.test(p);
 function hashFile(p){const data=fs.readFileSync(p);return crypto.createHash('sha1').update('blob '+data.length+'\0').update(data).digest('hex')}

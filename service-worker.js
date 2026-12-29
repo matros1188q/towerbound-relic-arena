@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1928';
+const CACHE = 'towerbound-v1929';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -13,6 +13,12 @@ const MEDIA_SIZE_HEADER = 'x-tb-media-bytes';
 let mediaWrites = Promise.resolve();
 let mediaPending = 0;
 const MAX_MEDIA_PENDING = 6;
+// The fixed root hearth atlases are all below 512 KiB. Reserve only bounded
+// extra slots for already requested images in a densely furnished room.
+const HEARTH_ROOT_MEDIA = new Set(['decor.webp','decor-1.webp','decor-2.webp','decor-3.webp','decor-4.webp','decor-5.webp','decor-6.webp','decor-7.webp','hearth-private.webp','hearth-rest.webp','hearth-walk.webp','hearth-wings.webp','rooms.webp']);
+const MAX_HEARTH_BYTES = 512 * 1024;
+const MAX_HEARTH_PENDING = HEARTH_ROOT_MEDIA.size;
+const hearthMediaPending = new Set();
 function mediaIdentity(request, url) {
   const scope = new URL(self.registration.scope);
   if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return null;
@@ -26,16 +32,19 @@ function mediaIdentity(request, url) {
   // This is a private CacheStorage address; never fetched over the network.
   const key = new URL('__tb-media-cache-v1/' + hash, scope);
   key.searchParams.set('source', url.pathname + url.search);
-  return { hash, key: key.href };
+  return { hash, key: key.href, hearthAtlas: HEARTH_ROOT_MEDIA.has(path) };
 }
 
-async function boundedMediaBytes(response) {
+async function boundedMediaBytes(response, limit = MAX_MEDIA_OBJECT) {
   const length = Number(response.headers.get('content-length'));
-  if (length > MAX_MEDIA_OBJECT) return null;
+  if (length > limit) return null;
   // Avoid allocating an unbounded body, even if the transfer omits Content-Length.
   if (!response.body?.getReader) {
+    // Overflow must never allocate an unbounded body on implementations
+    // without streaming access. Generic media keeps its legacy fallback.
+    if (limit === MAX_HEARTH_BYTES) return null;
     const blob = await response.blob();
-    return blob.size <= MAX_MEDIA_OBJECT ? new Uint8Array(await blob.arrayBuffer()) : null;
+    return blob.size <= limit ? new Uint8Array(await blob.arrayBuffer()) : null;
   }
   const reader = response.body.getReader(), chunks = [];
   let size = 0;
@@ -44,7 +53,7 @@ async function boundedMediaBytes(response) {
       const { value, done } = await reader.read();
       if (done) break;
       size += value.byteLength;
-      if (size > MAX_MEDIA_OBJECT) { reader.cancel().catch(() => {}); return null; }
+      if (size > limit) { reader.cancel().catch(() => {}); return null; }
       chunks.push(value);
     }
   } finally { reader.releaseLock(); }
@@ -68,7 +77,7 @@ async function saveMedia(identity, response) {
   if (!response?.ok || response.status !== 200 || response.redirected) return;
   const type = response.headers.get('content-type') || '';
   if (!/^image\//i.test(type)) return;
-  const bytes = await boundedMediaBytes(response);
+  const bytes = await boundedMediaBytes(response, identity.hearthAtlas ? MAX_HEARTH_BYTES : MAX_MEDIA_OBJECT);
   if (!bytes || !(await verifiesMediaHash(bytes, identity.hash))) return;
   const cache = await caches.open(MEDIA_CACHE);
   if (await cache.match(identity.key)) return;
@@ -96,11 +105,27 @@ async function saveMedia(identity, response) {
   await cache.put(identity.key, new Response(bytes, { status: 200, headers }));
 }
 
+function canQueueMediaWrite(identity, response) {
+  if (!response?.ok || (identity.hearthAtlas && hearthMediaPending.has(identity.key))) return false;
+  if (mediaPending < MAX_MEDIA_PENDING) return true;
+  // Preserve the generic cap. Only an already fetched, small, exact root
+  // hearth atlas can use the bounded additional slots; no prefetch/retries.
+  if (!identity.hearthAtlas || response.status !== 200 || response.redirected ||
+      hearthMediaPending.size >= MAX_HEARTH_PENDING ||
+      mediaPending >= MAX_MEDIA_PENDING + MAX_HEARTH_PENDING) return false;
+  const length = Number(response.headers.get('content-length'));
+  return Number.isSafeInteger(length) && length > 0 && length <= MAX_HEARTH_BYTES;
+}
+
 function queueMediaWrite(identity, response) {
   // A cache quota failure must not block rendering or game progression.
   mediaPending++;
+  if (identity.hearthAtlas) hearthMediaPending.add(identity.key);
   const work = mediaWrites.then(() => saveMedia(identity, response));
-  mediaWrites = work.catch(() => {}).finally(() => { mediaPending--; });
+  mediaWrites = work.catch(() => {}).finally(() => {
+    mediaPending--;
+    if (identity.hearthAtlas) hearthMediaPending.delete(identity.key);
+  });
   return mediaWrites;
 }
 function serveMedia(event, identity) {
@@ -112,7 +137,7 @@ function serveMedia(event, identity) {
     } catch (_) { /* cache unavailable; network still works */ }
     const response = await fetch(new Request(event.request, { cache: 'no-store' }));
     // Clone before returning the original stream to the client.
-    const write = response.ok && mediaPending < MAX_MEDIA_PENDING ? queueMediaWrite(identity, response.clone()) : Promise.resolve();
+    const write = canQueueMediaWrite(identity, response) ? queueMediaWrite(identity, response.clone()) : Promise.resolve();
     return { response, write };
   })();
   event.respondWith(result.then(result => result.response).catch(() => Response.error()));
