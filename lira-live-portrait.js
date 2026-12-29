@@ -11,10 +11,10 @@
  // All approved images are 576 x 768; landmarks are independently calibrated.
  // [x, y, rx, ry, tilt radians, inner half aperture] in authored pixels.
  const PROFILES=Object.freeze({
-  smirk:{eyes:[[264,195,29,17,.18,6.3],[329,218,23,16,.27,6.8]],mouth:[296,256,37,30,.20,5.4],jaw:[300,286,33,20,.20,0],torso:[322,532,216,192],secondary:[323,551,164,122],shoulders:[239,398,198,90],cape:[[68,655,68,105]],hair:[[54,435,48,88]]},
-  laugh:{eyes:[[256,192,29,17,.20,6.8],[321,214,25,17,.31,7.2]],mouth:[288,257,43,34,.31,13],jaw:[291,294,35,20,.31,0],torso:[310,526,217,190],secondary:[314,550,166,123],shoulders:[228,403,199,86],cape:[[68,655,68,105]],hair:[[54,435,48,88]],laugh:true},
-  annoyed:{eyes:[[285,223,27,18,.16,7.4],[350,226,25,17,-.28,7.0]],mouth:[312,291,28,29,.09,5.9],jaw:[314,315,31,20,.09,0],torso:[348,531,213,192],secondary:[348,546,165,120],shoulders:[251,415,198,78],cape:[[72,641,70,111]],hair:[[73,435,62,92],[479,456,45,77]]},
-  flirt:{eyes:[[288,157,26,15,.20,5.7],[347,168,22,15,.27,5.8]],mouth:[325,210,29,29,.13,5.3],jaw:[326,244,28,20,.13,0],torso:[275,489,173,175],secondary:[267,498,109,110],shoulders:[275,364,158,88],cape:[[100,659,74,103],[497,633,63,118]],hair:[[76,450,54,94],[487,443,47,83]]}
+  smirk:{eyes:[[264,195,29,17,.18,6.3],[329,218,23,16,.27,6.8]],mouth:[296,256,37,30,.20,5.4],jaw:[300,286,33,20,.20,0],cheek:[296,261,53,18,.20,0],torso:[322,532,216,192],secondary:[323,551,164,122],shoulders:[239,398,198,90],cape:[[68,655,68,105]],hair:[[54,435,48,88]]},
+  laugh:{eyes:[[256,192,29,17,.20,6.8],[321,214,25,17,.31,7.2]],mouth:[288,257,43,34,.31,13],jaw:[291,294,35,20,.31,0],cheek:[288,263,58,18,.31,0],torso:[310,526,217,190],secondary:[314,550,166,123],shoulders:[228,403,199,86],cape:[[68,655,68,105]],hair:[[54,435,48,88]],laugh:true},
+  annoyed:{eyes:[[285,223,27,18,.16,7.4],[350,226,25,17,-.28,7.0]],mouth:[312,291,28,29,.09,5.9],jaw:[314,315,31,20,.09,0],cheek:[312,293,46,16,.09,0],torso:[348,531,213,192],secondary:[348,546,165,120],shoulders:[251,415,198,78],cape:[[72,641,70,111]],hair:[[73,435,62,92],[479,456,45,77]]},
+  flirt:{eyes:[[288,157,26,15,.20,5.7],[347,168,22,15,.27,5.8]],mouth:[325,210,29,29,.13,5.3],jaw:[326,244,28,20,.13,0],cheek:[325,215,46,16,.13,0],torso:[275,489,173,175],secondary:[267,498,109,110],shoulders:[275,364,158,88],cape:[[100,659,74,103],[497,633,63,118]],hair:[[76,450,54,94],[487,443,47,83]]}
  });
  const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
  const TAU=Math.PI*2;
@@ -109,7 +109,7 @@
  function makeRig(mood,width,height,base){
   const profile=PROFILES[mood];if(!profile||!width||!height||!base||base.length!==width*height*4)return null;
   const sx=width/576,sy=height/768;
-  return {width,height,base,patches:[bodyPatch(profile,width,height,sx,sy),...profile.eyes.map(e=>facePatch('eye',e,width,height,sx,sy)),facePatch('mouth',profile.mouth,width,height,sx,sy,!!profile.laugh)],jaw:facePatch('jaw',profile.jaw,width,height,sx,sy)};
+  return {width,height,base,patches:[bodyPatch(profile,width,height,sx,sy),...profile.eyes.map(e=>facePatch('eye',e,width,height,sx,sy)),facePatch('mouth',profile.mouth,width,height,sx,sy,!!profile.laugh)],jaw:facePatch('jaw',profile.jaw,width,height,sx,sy),cheek:facePatch('cheek',profile.cheek,width,height,sx,sy)};
  }
  // Piecewise linear inverse mapping: preserves the surrounding skin and
  // does not create a seam at the outer patch boundary.
@@ -133,7 +133,7 @@
  }
  function renderPatch(p,rig,motion){
   const dest=p.out,breath=clamp(motion.breath||0),sway=clamp(motion.sway||0,-1,1),blink=clamp(motion.blink||0),mouth=clamp(motion.mouth||0),spread=clamp(motion.spread||0,-1,1);
-  const speaking=!!motion.speaking||mouth>.015,gaze=clamp(motion.gaze||0,-1,1),shoulder=clamp(motion.shoulder??breath),hair=clamp(motion.hair||0,-1,1),jaw=clamp(motion.jaw||0);
+  const speaking=!!motion.speaking||mouth>.015,gaze=clamp(motion.gaze||0,-1,1),shoulder=clamp(motion.shoulder??breath),hair=clamp(motion.hair||0,-1,1),jaw=clamp(motion.jaw||0),cheek=clamp(motion.cheek||0,-1,1);
   for(let j=0,i=0;j<p.h;j++)for(let k=0;k<p.w;k++,i++){
    const x=p.x+k,y=p.y+j;let dx=0,dy=0,cavity=0;
    if(p.kind==='body'){
@@ -144,6 +144,7 @@
     if(Math.abs(X)<p.rx&&Math.abs(Y)<p.ry){
      const edge=(1-(X/p.rx)**2)**2;
      let Y2=Y,X2=X;
+     if(p.kind==='cheek'&&cheek){const C=soft(Math.abs(X)-p.rx*.62,Y,p.rx*.38,p.ry);X2=X-Math.sign(X)*2.8*(rig.width/576)*cheek*C;}
      if(p.kind==='jaw'&&jaw){Y2=Y-2.6*(rig.height/768)*jaw*soft(X,Y,p.rx,p.ry);}
      if(p.kind==='eye'&&gaze){X2=X-2.8*(rig.width/576)*gaze*(1-blink)*soft(X,Y,p.rx*.58,p.inner*.95);}
      if(p.kind==='eye'&&blink>0){
@@ -214,13 +215,14 @@
   return {p,x,y,w:w0,h:h0,...b,drawX:x,drawY:y,drawW:w0,drawH:h0,base:r.ctx.getImageData(b.x,b.y,b.w,b.h)};
  }
  function fallbackViseme(p){if(!p?.speaking)return null;if(p.kind!=='pcm')return 'X';return p.level>.64?'D':p.level>.32?'C':p.level>.08?'B':'X';}
- function paintAtlas(r,pose,blink,gaze,jaw,forceFace){
+ function paintAtlas(r,pose,blink,gaze,jaw,cheek,forceFace){
   if(!atlas||!r.atlasRegion)return false;
   const sh=pose?.speaking&&(ATLAS_COLS.includes(pose.viseme||'?')?pose.viseme:fallbackViseme(pose));
   const mid=sh&&pose?.kind==='phonetic'&&pose.visemeAgeMs>=0&&pose.visemeAgeMs<18&&pose.visemeDurationMs>=60&&transitions?TRANSITIONS.indexOf([pose.previousViseme,sh].sort().join('')):-1;
   const key=mid>=0?TRANSITIONS[mid]:sh||null;
-  if(r.lastAtlasShape===key&&blink===r.blink&&gaze===r.gaze&&jaw===r.lastJaw&&!forceFace)return false;
+  if(r.lastAtlasShape===key&&blink===r.blink&&gaze===r.gaze&&jaw===r.lastJaw&&cheek===r.lastCheek&&!forceFace)return false;
   const b=r.atlasRegion;r.ctx.putImageData(b.base,b.x,b.y);
+  if(cheek||r.lastCheek)paint(r,r.rig.cheek,{cheek});r.lastCheek=cheek;
   if(jaw||r.lastJaw)paint(r,r.rig.jaw,{jaw});r.lastJaw=jaw;
   // Recompose the overlapping face rectangles in layer order. The atlas has
   // transparent edges; painting whole eye ImageData last erases live lips.
@@ -281,7 +283,7 @@
    const original=ctx.getImageData(0,0,canvas.width,canvas.height);
    const rig=makeRig(mood,canvas.width,canvas.height,original.data);if(!rig)return false;
    r.canvas=canvas;r.ctx=ctx;r.rig=rig;r.mood=mood;r.atlasRegion=atlasRegion(r);r.lastAtlasShape=null;ready();
-   for(const p of [...rig.patches,rig.jaw]){p.frame=ctx.createImageData(p.w,p.h);}
+   for(const p of [...rig.patches,rig.jaw,rig.cheek]){p.frame=ctx.createImageData(p.w,p.h);}
    r.holder.insertBefore(canvas,r.img.nextSibling);
    saveStyle(r);if(!layout(r)){release(r);return false;}
    if(w.ResizeObserver){r.resize=new w.ResizeObserver(()=>{if(r===current&&r.canvas)layout(r);});r.resize.observe(r.holder);r.resize.observe(r.img);}
@@ -353,7 +355,9 @@
    const jawTarget=r.speaking?r.mouth:0,jawDt=clamp(ms-(r.lastFace||ms),0,100)/1000;
    r.lastFace=ms;r.jaw+=(jawTarget-r.jaw)*(1-Math.exp(-jawDt/.055));
    const jaw=Math.round(r.jaw*24)/24;
-   const composited=paintAtlas(r,pose,blink,gaze,jaw,bodyPainted&&!!(jaw||r.lastJaw));
+   r.cheek+=((r.speaking?r.spread:0)-r.cheek)*(1-Math.exp(-jawDt/.065));
+   const cheek=Math.round(r.cheek*24)/24;
+   const composited=paintAtlas(r,pose,blink,gaze,jaw,cheek,bodyPainted&&!!(jaw||r.lastJaw||cheek||r.lastCheek));
    if(!composited&&(blink!==r.blink||gaze!==r.gaze)){const motion={blink,gaze};paint(r,r.rig.patches[1],motion);paint(r,r.rig.patches[2],motion);}
    r.blink=blink;r.gaze=gaze;
   }catch(_){release(r);return;}
@@ -365,7 +369,7 @@
   if(!build(r))return;
   saveStyle(r);layout(r);
   if(!r.raf){
-   r.started=null;r.fabric={x:0,v:0};r.last=0;r.nextPaint=0;r.nextBlink=0;r.blinkStart=null;r.gaze=0;r.jaw=0;r.lastJaw=0;r.lastFace=0;r.speechBreath=0;r.respPhase=null;r.speechGate=0;r.shoulder=0;r.hair=0;r.blink=0;r.mouth=0;r.speaking=false;r.spread=0;
+   r.started=null;r.fabric={x:0,v:0};r.last=0;r.nextPaint=0;r.nextBlink=0;r.blinkStart=null;r.gaze=0;r.jaw=0;r.lastJaw=0;r.cheek=0;r.lastCheek=0;r.lastFace=0;r.speechBreath=0;r.respPhase=null;r.speechGate=0;r.shoulder=0;r.hair=0;r.blink=0;r.mouth=0;r.speaking=false;r.spread=0;
    // Repaint at neutral on each reactivation, so no frozen mid-blink frame.
    r.ctx.drawImage(r.img,0,0,r.canvas.width,r.canvas.height);r.lastAtlasShape=null;
    for(const p of r.rig.patches)paint(r,p,{breath:0,sway:0,blink:0,mouth:0,spread:0,speaking:false});
@@ -400,6 +404,6 @@
   }
   sync(r);return true;
  }
- function status(){const r=current;return {mounted:!!r,running:!!r?.raf,mood:r?.mood||null,frames:r?.frames||0,blinks:r?.blinks||0,blink:r?.blink||0,gaze:r?.gaze||0,mouth:r?.mouth||0,speaking:!!r?.speaking,viseme:r?.viseme||null,breath:r?.breath||0,shoulder:r?.shoulder||0,jaw:r?.jaw||0,atlasReady:!!atlas,mouthPaints:r?.mouthPaints||0,mouthShape:r?.lastAtlasShape||null};}
+ function status(){const r=current;return {mounted:!!r,running:!!r?.raf,mood:r?.mood||null,frames:r?.frames||0,blinks:r?.blinks||0,blink:r?.blink||0,gaze:r?.gaze||0,mouth:r?.mouth||0,speaking:!!r?.speaking,viseme:r?.viseme||null,breath:r?.breath||0,shoulder:r?.shoulder||0,jaw:r?.jaw||0,cheek:r?.cheek||0,atlasReady:!!atlas,mouthPaints:r?.mouthPaints||0,mouthShape:r?.lastAtlasShape||null};}
  return Object.freeze({PROFILES,moodFromSource,idleMotion,stepSpring,blinkAmount,makeRig,renderPatch,mount,unmount,status,ready});
 });
