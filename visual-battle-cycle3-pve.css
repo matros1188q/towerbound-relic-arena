@@ -22,3 +22,23 @@
   left:42px!important;width:auto!important;min-width:0!important;max-width:none!important;
  }
 }
+/* An extra objective strip leaves only 43px of card height on 568×320.
+   Place the complete title and forecast in adjacent rails, rather than
+   allowing an absolutely positioned title to extend outside the hand. */
+@media (orientation:landscape) and (max-width:720px) and (max-height:340px) and (pointer:coarse){
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat.tb-world-has-objective #cardHand#cardHand.new-hand-row{
+  grid-auto-columns:max(238px,calc(100% - 4px))!important;
+ }
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat.tb-world-has-objective #cardHand#cardHand.new-hand-row>.v2-card .card-cost{
+  left:2px!important;top:50%!important;transform:translateY(-50%)!important;
+ }
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat.tb-world-has-objective #cardHand#cardHand.new-hand-row>.v2-card .card-img-wrapper{
+  inset:2px auto 2px 29px!important;width:26px!important;
+ }
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat.tb-world-has-objective #cardHand#cardHand.new-hand-row>.v2-card .card-name{
+  inset:2px 101px 2px 57px!important;height:auto!important;min-height:0!important;max-height:none!important;
+ }
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat.tb-world-has-objective #cardHand#cardHand.new-hand-row>.v2-card .tb-hand-brief{
+  left:auto!important;right:1px!important;width:98px!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;
+ }
+}
