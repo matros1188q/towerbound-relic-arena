@@ -21,7 +21,7 @@ names=set()
 for url in re.findall(r'(?:src|href)=["\']([^"\']+)["\']',html):
  name=url.split('?')[0].removeprefix('./')
  if not name.startswith(('http','//','#','data:','/')) and name.endswith(('.js','.css','.json')): names.add(name)
-names.update(['configs/balance/bundle.json','configs/talents/bundle.json','service-worker.js','hearth-rest.webp','hearth-walk.webp'])
+names.update(['configs/balance/bundle.json','configs/talents_tree.json','service-worker.js','hearth-rest.webp','hearth-walk.webp'])
 # configs talent file paths derived from actual runtime later if necessary.
 print(len(names),'paths',flush=True)
 with concurrent.futures.ThreadPoolExecutor(max_workers=12) as e:
