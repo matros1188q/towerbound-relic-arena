@@ -6,6 +6,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const {chromium,webkit}=require('playwright');
 const ROOT=path.resolve(__dirname,'..'), OUT=process.env.LIRA_QA_OUT||path.join(ROOT,'qa');
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2','.mp3':'audio/mpeg','.webmanifest':'application/manifest+json'};
+const phonemeEvidence=JSON.parse(fs.readFileSync(path.join(ROOT,'tests/fixtures/lira-mfa-reference.json'),'utf8'));
 const CASES={smirk:'route_treasure_path',laugh:'route_portal_destroyed',annoyed:'lowhp',flirt:'route_portal_protect'};
 const CLOUD='window.__TB_AUDIT_LOCAL_CLOUD=true;window.TowerboundCloud={signedIn:true,savesReady:true,configured:false,queueSave:()=>{},flushSave:async()=>true,status:()=>({})};window.TowerboundCloudReady=Promise.resolve(window.TowerboundCloud);';
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
@@ -75,10 +76,10 @@ async function captureFrame(page,name){const s=await page.locator('.tb-lira-live
 async function recordStart(page){
  return page.evaluate(()=>{
   try{
-   const canvas=document.querySelector('.tb-lira-live-portrait'),stream=canvas.captureStream(24);
+   const canvas=document.querySelector('.tb-lira-live-portrait'),stream=canvas.captureStream(60);
    if(window.__qaVoiceCapture)for(const track of window.__qaVoiceCapture.stream.getAudioTracks())stream.addTrack(track);
    const mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')?'video/webm;codecs=vp8,opus':'video/webm';
-   const chunks=[],r=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:1100000,audioBitsPerSecond:96000});
+   const chunks=[],r=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:1800000,audioBitsPerSecond:96000});
    window.__qaRecording={r,chunks};r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};r.start();return true;
   }catch(_){return false;}
  });
@@ -132,6 +133,12 @@ async function runNormal(browser,url,engine,viewport,evidence){
    for(const [label,data] of Object.entries(observed.shots))fs.writeFileSync(path.join(OUT,engine+'-'+mood+'-'+label+'.png'),Buffer.from(data.split(',')[1],'base64'));
    if(rec)await recordStop(page,engine+'-'+mood+'-live');
    console.log('OBSERVED',engine,mood,JSON.stringify({samples:samples.length,first:samples[0].live,last:samples.at(-1).live,maxBlink:Math.max(...samples.map(s=>s.live.blink)),voiceWasPCM}));
+   assert.ok(samples.some(s=>s.live.atlasReady&&s.live.mouthPaints>0),'original mouth atlas actually renders');
+   const mfaSamples=samples.filter(s=>s.pose.source==='mfa-ru-v2');
+   const closedPhones=phonemeEvidence[CASES[mood]].phones.filter(p=>p[2]&&'mbp'.includes(p[2][0]));
+   const matched=closedPhones.filter(([a,b])=>mfaSamples.some(s=>s.pose.seconds>=a&&s.pose.seconds<b&&s.live.mouthShape==='A'));
+   console.log('MFA-CLOSURES',mood,matched.length+'/'+closedPhones.length);
+   assert.ok(matched.length>=Math.max(1,closedPhones.length-1),'visible exact audio-clock bilabial closures');
    assert.ok(hadVoice,engine+' '+mood+' actual recording starts');
    assert.ok(voiceWasPhonetic,engine+' '+mood+' exact recording cues drive mouth');
    assert.ok(hasMouth,engine+' '+mood+' mouth opens during real playback');

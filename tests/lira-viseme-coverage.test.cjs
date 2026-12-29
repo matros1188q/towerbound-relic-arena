@@ -10,11 +10,11 @@ for(const key of '0123456789abcdef'){
  for(const [id,v] of Object.entries(data)){
   assert(manifest[id],id+' exists in original recording manifest');
   assert(!seen.has(id),id+' appears in only one hash bucket');seen.add(id);
-  assert.equal(v[0],manifest[id].sha256.slice(0,12));assert.equal(v[0][0],key);
+  assert.equal(v[0],manifest[id].sha256.slice(0,12));assert.equal(v[3],'mfa-ru-v2');assert.equal(v[0][0],key);
   assert(Array.isArray(v[1])&&v[1].length>0);
   assert(Number.isInteger(v[2])&&v[2]>0);
   let last=-1;
-  for(const [t,shape]of v[1]){assert(Number.isInteger(t)&&t>=last&&t<v[2]);assert(/^[A-HX]$/.test(shape));last=t;}
+  for(const [t,shape]of v[1]){assert(Number.isInteger(t)&&t>=last&&t<v[2]);assert(/^[A-IX]$/.test(shape));last=t;}
  }
 }
 assert.equal(seen.size,Object.keys(manifest).length,'all original recorded dialogue clips covered');
