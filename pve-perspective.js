@@ -37,11 +37,19 @@ function slotBox(slot,count){
  const rows=Math.ceil(count/3),row=Math.floor(ordinal/3),col=ordinal%3,box=layouts[count]?.[ordinal]||[3+col*32,row*68/rows,30,68/rows-1];
  const [left,top,width,height]=box;return{left:left+'%',right:'auto',top:top+'%',bottom:'auto',width:width+'%',height:height+'%'};
 }
-function positionActors(enemies,form){
+// The approved portrait reference gives the primary opponent central-right
+// prominence, and leaves the lower-left foreground to the actual hero HUD.
+function portraitSlotBox(slot,count){
+ const ordinal=count===2&&slot==='right'?1:({main:0,left:1,right:2,'left-high':3,'right-high':4}[slot]??(Number(String(slot).split('-').at(-1))+1));
+ const layouts={1:[[50,6,47,88]],2:[[43,4,43,54],[62,60,36,37]],3:[[37,32,39,60],[38,4,37,28],[77,57,22,40]],4:[[34,1,32,46],[67,1,32,46],[34,49,32,48],[67,49,32,48]],5:[[1,0,32,39],[34,0,32,39],[67,0,32,39],[34,41,32,51],[67,41,32,51]]};
+ const box=layouts[count]?.[ordinal];if(!box)return slotBox(slot,count);
+ const [left,top,width,height]=box;return{left:left+'%',right:'auto',top:top+'%',bottom:'auto',width:width+'%',height:height+'%'};
+}
+function positionActors(enemies,form,portrait=false){
  enemies.closest('.tb-reference-combat')?.classList.toggle('tb-dense-enemies',form.count>=6);
  setLayout(enemies,{display:'block',position:'absolute',inset:'0 0 0 0',width:'auto',height:'auto','min-height':'0','max-height':'none',margin:'0',padding:'0',overflow:'visible',transform:'none','pointer-events':'none'});
  for(const actor of enemies.querySelectorAll(':scope>.new-enemy-item')){
-  const box=slotBox(actor.dataset.perspectiveSlot,form.count);
+  const box=portrait?portraitSlotBox(actor.dataset.perspectiveSlot,form.count):slotBox(actor.dataset.perspectiveSlot,form.count);
   setLayout(actor,{...box,position:'absolute',display:'block','grid-area':'auto','min-width':'0','max-width':'none','min-height':'0','max-height':'none',padding:'0',margin:'0',transform:'none',overflow:'visible','pointer-events':'auto','z-index':3});
   const art=actor.querySelector('.new-enemy-img');
   setLayout(art,{position:'absolute',left:'0',right:'auto',top:'27px',bottom:'0',width:'100%',height:'calc(100% - 27px)','max-width':'none','min-height':'0','max-height':'100%',margin:'0','object-fit':'contain','object-position':'center bottom','pointer-events':'auto',visibility:'visible',opacity:'1','z-index':'2',transform:'none'});
@@ -69,7 +77,21 @@ function makeConsole(bottom,forecast,stats,hud,footer,top,b){
  const rail=top.closest('.new-battle-wrap')?.querySelector('.tb-card-history-rail');
  if(rail){const history=el(d,'tb-reference-history','details'),summary=d.createElement('summary');summary.textContent='История карт';history.append(summary,rail);history.open=historyDisclosure.get(b)===true;summary.addEventListener('click',event=>{event.preventDefault();history.open=!history.open;historyDisclosure.set(b,history.open);});top.append(history);}
 }
-function preview(arena,title,card,value,detail){const p=arena?.querySelector('.tb-perspective-forecast');if(!p)return;for(const [k,v] of Object.entries({title,card,value,detail})){const n=p.querySelector('[data-pve-preview="'+k+'"]');if(n)n.textContent=v||'';}p.classList.toggle('is-forecast',title==='ПРОГНОЗ');}
+function clearPortraitAim(arena){arena?.querySelector('.tb-redesign-aim')?.remove();arena?.querySelectorAll('.tb-redesign-preview-card').forEach(n=>n.classList.remove('tb-redesign-preview-card'));}
+function portraitAim(arena,projection){
+ clearPortraitAim(arena);if(!arena?.classList.contains('tb-redesign-combat')||!projection||projection.hasDirectDamage!==true||projection.aimActive!==true||projection.multipleTargets||!['exact-direct','direct-range','estimate','shield-range','shield-only'].includes(projection.kind))return;
+ const source=Number.isInteger(projection.sourceIndex)?arena.querySelector('#cardHand [data-card-play="'+projection.sourceIndex+'"]'):arena.querySelector('#cardHand [data-card-play].tb-card-dragging');
+ const actor=Number.isInteger(projection.targetIndex)?arena.querySelector('.new-enemy-item[data-target="'+projection.targetIndex+'"]'):arena.querySelector('.new-enemy-item.tb-drag-target');
+ const art=actor?.querySelector('.new-enemy-img');if(!source||!art)return;
+ const bounds=arena.getBoundingClientRect(),s=source.getBoundingClientRect(),e=art.getBoundingClientRect(),hand=arena.querySelector('#cardHand')?.getBoundingClientRect();if(!bounds.width||!bounds.height||!s.width||!e.height||!hand||s.right<=hand.left||s.left>=hand.right)return;
+ const sx=s.left+s.width/2-bounds.left,sy=s.top+5-bounds.top,tx=e.left+e.width/2-bounds.left,ty=e.top+e.height*.42-bounds.top;
+ if(ty>=sy)return;
+ const bend=Math.max(24,(sy-ty)*.37),c1x=sx,c1y=sy-bend,c2x=tx,c2y=ty+bend,dx=tx-c2x,dy=ty-c2y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;
+ const doc=arena.ownerDocument,ns='http://www.w3.org/2000/svg',svg=doc.createElementNS(ns,'svg'),path=doc.createElementNS(ns,'path'),tip=doc.createElementNS(ns,'path');svg.setAttribute('class','tb-redesign-aim');svg.setAttribute('viewBox','0 0 '+bounds.width+' '+bounds.height);svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
+ path.setAttribute('d',`M ${sx} ${sy} C ${c1x} ${c1y} ${c2x} ${c2y} ${tx} ${ty}`);path.setAttribute('class','tb-redesign-aim-line');
+ const bx=tx-ux*11,by=ty-uy*11;tip.setAttribute('d',`M ${tx} ${ty} L ${bx-uy*5} ${by+ux*5} L ${bx+uy*5} ${by-ux*5} Z`);tip.setAttribute('class','tb-redesign-aim-tip');svg.append(path,tip);arena.append(svg);source.classList.add('tb-redesign-preview-card');
+}
+function preview(arena,title,card,value,detail,projection){const p=arena?.querySelector('.tb-perspective-forecast');if(!p)return;for(const [k,v] of Object.entries({title,card,value,detail})){const n=p.querySelector('[data-pve-preview="'+k+'"]');if(n)n.textContent=v||'';}p.classList.toggle('is-forecast',title==='ПРОГНОЗ');const receipt=p.querySelector('.tb-redesign-projection');if(receipt){const en=arena.ownerDocument.defaultView?.TowerboundLocale?.getLanguage()==='en';receipt.textContent=title==='ПРОГНОЗ'&&projection?.label?(projection.scope==='direct-hit'&&!['no-direct','shield-only','shield-range'].includes(projection.kind)?(en?'Direct hit: ':'Прямой удар: '):'')+String(projection.label):'';receipt.hidden=!receipt.textContent;receipt.title=projection?.detail||'';receipt.setAttribute('aria-label',receipt.textContent+(projection?.detail?' · '+projection.detail:''));p.classList.toggle('has-redesign-projection',!receipt.hidden);}if(title==='ПРОГНОЗ')portraitAim(arena,projection);else clearPortraitAim(arena);}
 function resetPreview(arena,target){if(!arena?.classList.contains('tb-perspective-pve'))return;preview(arena,'ЦЕЛЬ',target?.name||arena.querySelector('.new-enemy-item.selected .new-enemy-name')?.textContent?.trim()||'Выбери противника',target?Math.ceil(Number(target.hp)||0)+' / '+Math.ceil(Number(target.maxHp)||0)+' ОЗ':'',target?.intent?.label||target?.telegraph?.label||'Выбери карту');arena.querySelector('.tb-console-foe-hp')?.style.setProperty('--foe-hp',Math.max(0,Math.min(100,100*(Number(target?.hp)||0)/Math.max(1,Number(target?.maxHp)||1)))+'%');}
 // Reuse TowerBound's already approved illustrated icon set. Intent type is
 // the actual planned action, not the enemy's class or a guessed damage value.
@@ -120,22 +142,25 @@ function alignEnemyPlates(actors){
   if(!actor.isConnected)continue;
   const plate=actor.querySelector('.tb-perspective-enemy-plate'),art=actor.querySelector('.new-enemy-img');
   if(!plate||!art)continue;
-  const height=actor.offsetHeight,clearance=Math.min(30,Math.max(20,height*.2));
-  entries.push({actor,plate,art,height,clearance});
+  const height=actor.offsetHeight,vitals=actor.querySelector('.tb-redesign-enemy-vitals'),portrait=!!vitals;
+  const clearance=portrait?Math.min(Math.max(20,plate.offsetHeight+3),Math.max(20,height*.43)):Math.min(30,Math.max(20,height*.2));
+  const lower=portrait?Math.min(Math.max(18,vitals.offsetHeight+6),Math.max(18,height*.4)):5;
+  entries.push({actor,plate,art,height,clearance,lower,vitals});
  }
- for(const {art,height,clearance} of entries)setLayout(art,{top:clearance+'px',bottom:'auto',height:Math.max(15,height-clearance-5)+'px','object-position':'center bottom'});
- const anchors=entries.map(({actor,plate,art})=>{
+ for(const {art,height,clearance,lower} of entries)setLayout(art,{top:clearance+'px',bottom:'auto',height:Math.max(15,height-clearance-lower)+'px','object-position':'center bottom'});
+ const anchors=entries.map(({actor,plate,art,vitals})=>{
   const width=art.offsetWidth,artHeight=art.offsetHeight,bounds=silhouetteBounds(art)||{minX:0,maxX:1,minY:0,maxY:1,footX:.5};
   const ratio=art.naturalWidth&&art.naturalHeight?Math.min(width/art.naturalWidth,artHeight/art.naturalHeight):1;
   const w=art.naturalWidth?art.naturalWidth*ratio:width,h=art.naturalHeight?art.naturalHeight*ratio:artHeight;
   const x=art.offsetLeft+(width-w)/2,y=art.offsetTop+artHeight-h;
   const footX=x+w*bounds.footX,footY=y+h*bounds.maxY,headY=y+h*bounds.minY;
   const aboveHead=actor.classList.contains('tb-boss-enemy')?Math.max(29,plate.offsetHeight+4):29;
-  return {actor,plate,footX,footY,ring:Math.max(23,Math.min(110,w*(bounds.maxX-bounds.minX)*.8)),top:Math.max(0,headY-aboveHead),left:plateCenter(footX,actor.offsetWidth,plate.offsetWidth)};
+  return {actor,plate,vitals,footX,footY,ring:Math.max(23,Math.min(110,w*(bounds.maxX-bounds.minX)*.8)),top:Math.max(0,headY-aboveHead),left:plateCenter(footX,actor.offsetWidth,plate.offsetWidth)};
  });
- for(const {actor,plate,footX,footY,ring,top,left} of anchors){
+ for(const {actor,plate,vitals,footX,footY,ring,top,left} of anchors){
   actor.style.setProperty('--tb-foot-x',footX+'px');actor.style.setProperty('--tb-foot-y',footY+'px');actor.style.setProperty('--tb-ring-w',ring+'px');
   setLayout(plate,{top:top+'px',left:left+'px'});
+  if(vitals)setLayout(vitals,{top:Math.max(0,Math.min(actor.offsetHeight-vitals.offsetHeight,footY+5))+'px',left:plateCenter(footX,actor.offsetWidth,vitals.offsetWidth)+'px'});
  }
 }
 // The formation uses percentage cells, while the silhouette anchors use
@@ -182,6 +207,82 @@ function polishTop(arena){
  setLayout(actions,{'grid-area':'auto','grid-column':'2','grid-row':'1','position':'relative','inset':'auto','z-index':'4','justify-self':'end','height':'36px','margin':'0'});
  setLayout(row,{'grid-area':'auto','grid-column':'1/-1','grid-row':'2','position':'relative','inset':'auto','transform':'none','display':'flex','width':'100%','height':'31px','min-height':'31px','max-height':'31px','overflow-x':'auto','overflow-y':'hidden','z-index':'2','margin':'0','padding':'0 2px'});
  if(strip)setLayout(strip,{'grid-column':'1/-1','grid-row':'4','position':'relative','height':'22px','display':'flex','gap':'5px','overflow-x':'auto','overflow-y':'hidden','min-width':'0','max-width':'100%','align-items':'center'});
+}
+// A reversible presentation adapter: move the existing command and resource
+// nodes, not their data or handlers. On rotation, restore their exact anchors
+// and inline styles, then reapply the already-verified landscape formation.
+let portraitWatch=null;
+function setupPortraitRedesign(arena,b,form){
+ if(portraitWatch?.arena===arena)return;
+ portraitWatch?.dispose();
+ const d=arena.ownerDocument,view=d.defaultView;if(!view?.matchMedia)return;
+ const media=view.matchMedia('(orientation:portrait) and (max-width:759px) and (pointer:coarse)');
+ const top=arena.querySelector('.new-battle-top'),field=arena.querySelector('.new-battle-middle'),bottom=arena.querySelector('.new-battle-bottom'),enemies=field?.querySelector('.new-enemies-side'),hud=bottom?.querySelector('.new-hero-side'),footer=bottom?.querySelector('.tb-perspective-footer'),energy=hud?.querySelector('.tb-energy-orb'),potion=footer?.querySelector('.new-hero-potions'),forecast=top?.querySelector('.tb-perspective-forecast');
+ if(!top||!field||!bottom||!enemies||!hud||!footer||!energy||!forecast)return;
+ let on=false,moves=[],styles=new Map(),texts=[],created=[],cleanup=[],briefNodes=[],attributes=[];
+ const t=(ru,en)=>view.TowerboundLocale?.getLanguage()==='en'?en:ru;
+ function style(node,props){if(!node)return;if(!styles.has(node))styles.set(node,node.getAttribute('style'));setLayout(node,props);}
+ function attr(node,key,value){if(!node)return;attributes.push([node,key,node.getAttribute(key)]);if(value===null)node.removeAttribute(key);else node.setAttribute(key,String(value));}
+ function move(node,parent,before=null){if(!node||!parent)return;const marker=d.createComment('portrait-layout-anchor');node.before(marker);moves.push([node,marker]);parent.insertBefore(node,before);}
+ function add(parent,cls,tag='div',before=null){const node=el(d,cls,tag);parent.insertBefore(node,before);created.push(node);return node;}
+ function restore(){
+  if(!on)return;on=false;clearPortraitAim(arena);for(const f of cleanup)f();cleanup=[];for(const node of briefNodes){delete node.dataset.redesignBriefIcon;delete node.dataset.redesignBriefValue;}briefNodes=[];arena.classList.remove('tb-redesign-combat','tb-hand-list-mode');
+  for(const [node,marker] of moves.reverse())if(marker.parentNode)marker.replaceWith(node);
+  for(const [node,original] of styles)if(original===null)node.removeAttribute('style');else node.setAttribute('style',original);
+  for(const [node,raw,aria,title] of texts){node.classList.remove('tb-redesign-enemy-hp');if(raw!==null)node.textContent=raw;for(const [k,v] of [['aria-label',aria],['title',title]])if(v===null)node.removeAttribute(k);else node.setAttribute(k,v);}
+  for(const [node,key,value] of attributes.reverse())if(value===null)node.removeAttribute(key);else node.setAttribute(key,value);attributes=[];for(const node of created.reverse())node.remove();
+  forecast.classList.remove('has-redesign-projection');moves=[];styles=new Map();texts=[];created=[];
+  if(arena.isConnected){positionActors(enemies,form);alignEnemyPlates([...enemies.querySelectorAll(':scope>.new-enemy-item')]);}
+ }
+ function apply(){
+  if(on||!arena.isConnected)return;on=true;arena.classList.add('tb-redesign-combat');
+  const strip=top.querySelector('.tb-world-objective-row'),round=top.querySelector('.new-round-label'),row=top.querySelector('.tb-initiative-row'),actions=top.querySelector('.new-battle-actions');
+  style(top,{'grid-template-rows':'42px 25px 24px','grid-template-columns':'minmax(0,1fr) auto','row-gap':'2px'});
+  if(strip)style(strip,{'grid-row':'2','width':'calc(100% - 55px)','max-width':'calc(100% - 55px)','height':'27px','min-height':'27px','max-height':'27px'});
+  else{const goal=add(top,'tb-redesign-goal','div');const total=Array.isArray(b?.enemies)?b.enemies.filter(Boolean).length:0,defeated=Array.isArray(b?.enemies)?b.enemies.filter(e=>e&&(e.alive===false||Number(e.hp)<=0)).length:0;goal.textContent=arena.dataset.redesignGoalLabel|| (b?.guildRaid?t('Рейд гильдии','Guild raid'):total?t('Победить всех','Defeat all')+' · '+defeated+'/'+total:t('Цель боя','Battle goal'));}
+  style(row,{'grid-row':'3','width':'calc(100% - 55px)','height':'24px','min-height':'24px','max-height':'24px'});
+  style(round,{height:'42px','min-height':'42px','max-height':'42px'});round?.style.removeProperty('line-height');
+  if(actions){
+   const more=add(actions,'tb-redesign-more','details'),summary=add(more,'tb-redesign-more-summary','summary');summary.textContent='⋯';summary.setAttribute('aria-label',t('Дополнительные действия боя','More battle actions'));summary.title=t('Дополнительные действия боя','More battle actions');
+   const scrim=add(more,'tb-redesign-menu-scrim');scrim.setAttribute('aria-hidden','true');
+   const panel=add(more,'tb-redesign-more-panel','div');panel.setAttribute('role','group');panel.setAttribute('aria-label',summary.getAttribute('aria-label'));
+   for(const selector of ['.tb-fast-battle-btn','.tb-mute-btn','.new-log-row']){const node=actions.querySelector(selector);if(node)move(node,panel);}
+   for(const selector of ['.tb-reference-history','.tb-reference-target-detail']){const node=top.querySelector(selector);if(node)move(node,panel);}
+   const logSummary=panel.querySelector('.new-log-row summary');if(logSummary){logSummary.dataset.redesignMenuLabel=t('Журнал боя','Battle log');cleanup.push(()=>delete logSummary.dataset.redesignMenuLabel);}
+   const closeChildren=()=>{for(const child of panel.querySelectorAll('details[open]'))child.open=false;};
+   let dismissedTarget=null;const close=e=>{dismissedTarget=null;if(more.open&&(e.target===scrim||!more.contains(e.target))){dismissedTarget=e.target;more.open=false;closeChildren();e.preventDefault();e.stopPropagation();}};
+   const guardClick=e=>{if(dismissedTarget&&(e.target===dismissedTarget||dismissedTarget.contains?.(e.target))){dismissedTarget=null;e.preventDefault();e.stopImmediatePropagation();}};
+   const escape=e=>{if(e.key==='Escape'&&more.open){e.preventDefault();e.stopImmediatePropagation();more.open=false;closeChildren();summary.focus({preventScroll:true});}};
+   const toggle=()=>{if(!more.open)closeChildren();};more.addEventListener('toggle',toggle);
+   const choose=event=>{const button=event.target?.closest?.('button');if(button&&panel.contains(button)&&!button.disabled){more.open=false;closeChildren();}};panel.addEventListener('click',choose,true);
+   d.addEventListener('pointerdown',close,true);d.addEventListener('click',guardClick,true);d.addEventListener('keydown',escape,true);cleanup.push(()=>{d.removeEventListener('pointerdown',close,true);d.removeEventListener('click',guardClick,true);d.removeEventListener('keydown',escape,true);more.removeEventListener('toggle',toggle);panel.removeEventListener('click',choose,true);});
+  }
+  if(potion){move(potion,top);style(potion,{position:'absolute',inset:'44px 0 auto auto',width:'51px','min-width':'51px','max-width':'51px',height:'53px','min-height':'53px','max-height':'53px',margin:'0',transform:'none'});}
+  move(hud,field);const bar=add(bottom,'tb-redesign-commandbar','div',bottom.firstChild);const incoming=add(bar,'tb-redesign-incoming','span');
+  const endButton=footer.querySelector('#endturn'),existing=endButton?.textContent||'',pred=existing.match(/≈−\s*[\d.,]+\s*(?:ОЗ|HP)/u);incoming.textContent=arena.dataset.pveIncomingLabel|| (pred?t('После блока ','After block ')+pred[0].replace('−',''):t('Прогноз: —','Forecast: —'));incoming.setAttribute('aria-label',incoming.textContent);if(arena.dataset.pveIncomingDetail)incoming.title=arena.dataset.pveIncomingDetail;
+  if(endButton&&pred){const copy=endButton.querySelector('span');if(copy){texts.push([copy,copy.textContent,copy.getAttribute('aria-label'),copy.getAttribute('title')]);texts.push([endButton,null,endButton.getAttribute('aria-label'),endButton.getAttribute('title')]);endButton.setAttribute('aria-label',existing);endButton.title=existing;copy.textContent=t('Конец хода','End turn');}}
+  const compact={Урон:'damage',Hit:'damage',Всем:'damage',AoE:'damage',Броня:'guard',Block:'guard',Лечит:'heal',Heal:'heal',Яд:'poison',Poison:'poison',Кровь:'bleed',Bleed:'bleed'};
+  for(const node of bottom.querySelectorAll('#cardHand .tb-hand-brief>span')){const m=node.textContent.trim().match(/^(Урон|Hit|Всем|AoE|Броня|Block|Лечит|Heal|Яд|Poison|Кровь|Bleed)\s+([≈+−-]?[\d.,]+)$/u);if(!m||m[2].startsWith('−')||m[2].startsWith('-'))continue;briefNodes.push(node);texts.push([node,node.textContent,node.getAttribute('aria-label'),node.getAttribute('title')]);node.title=node.textContent;node.dataset.redesignBriefIcon=compact[m[1]];node.dataset.redesignBriefValue=m[2];}
+
+  move(energy,bar);const toggle=add(bar,'tb-redesign-hand-toggle','div');if(view.TowerboundHandModes?.toggleMarkup)toggle.innerHTML=view.TowerboundHandModes.toggleMarkup();
+  move(forecast,bar);style(forecast,{position:'absolute',inset:'auto 0 100% 0',width:'100%','max-width':'100%',height:'50px','min-height':'50px','max-height':'50px',margin:'0','grid-column':'auto','grid-row':'auto'});const projection=add(forecast,'tb-redesign-projection','small');projection.hidden=true;
+  style(footer,{'grid-template-columns':'58px minmax(0,1fr) 58px','grid-template-rows':'58px',gap:'5px'});const piles=footer.querySelector('.tb-reference-piles');if(piles)style(piles,{display:'contents'});const end=footer.querySelector('#endturn,.tb-raid-card-count');if(end)style(end,{'grid-column':'2'});
+  for(const actor of enemies.querySelectorAll(':scope>.new-enemy-item')){
+   const e=b?.enemies?.find(x=>x.index===Number(actor.dataset.target));if(!e)continue;
+   // The actor is a layout container, not an interactive ancestor of its info
+   // and status buttons. Keep actual target selection on the art hit node.
+   const art=actor.querySelector('.new-enemy-img');if(art){attr(actor,'role',null);attr(actor,'tabindex',null);attr(actor,'aria-pressed',null);attr(art,'role','button');attr(art,'tabindex','0');attr(art,'aria-pressed',actor.classList.contains('selected')?'true':'false');attr(art,'aria-label',t('Выбрать цель: ','Select target: ')+(art.alt||e.name||''));const activate=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();art.click();}};art.addEventListener('keydown',activate);cleanup.push(()=>art.removeEventListener('keydown',activate));}
+   const hp=actor.querySelector('.new-enemy-hp-bar'),hpText=actor.querySelector('.new-enemy-hp-text'),statuses=actor.querySelector('.new-enemy-statuses'),name=actor.querySelector('.new-enemy-name');const vitals=add(actor,'tb-redesign-enemy-vitals');if(name&&actor.classList.contains('selected'))move(name,vitals);
+   if(hpText){texts.push([hpText,hpText.textContent,hpText.getAttribute('aria-label'),hpText.getAttribute('title')]);hpText.textContent=Math.ceil(Math.max(0,Number(e.hp)||0))+'/'+Math.ceil(Math.max(1,Number(e.maxHp)||1));hpText.setAttribute('aria-label',t('Здоровье ','Health ')+hpText.textContent);hpText.classList.add('tb-redesign-enemy-hp');move(hpText,vitals);}
+   if(hp)move(hp,vitals);if(statuses?.children.length&&actor.classList.contains('selected'))move(statuses,vitals);
+   const intent=actor.querySelector('.new-enemy-intent');if(intent&&actor.dataset.pveIntentLabel){const label=add(intent,'tb-redesign-intent-label','span');label.textContent=actor.dataset.pveIntentLabel;}
+  }
+  positionActors(enemies,form,true);alignEnemyPlates([...enemies.querySelectorAll(':scope>.new-enemy-item')]);
+  view.TowerboundHandModes?.mount?.(arena);
+ }
+ function sync(){if(!arena.isConnected){portraitWatch?.dispose();return;}if(media.matches)apply();else restore();}
+ const dispose=()=>{media.removeEventListener?.('change',sync);restore();if(portraitWatch?.arena===arena)portraitWatch=null;};
+ portraitWatch={arena,dispose};media.addEventListener?.('change',sync);sync();
 }
 function mount(arena,b,location){
  if(!arena?.classList.contains('tb-perspective-pve'))return false;
@@ -241,7 +342,7 @@ function mount(arena,b,location){
     panel.append(list);
    }else panel.append(node.cloneNode(true));
   }}const actual=selected.querySelector('.new-enemy-intent');if(actual){const p=d.createElement('p');p.textContent=actual.getAttribute('aria-label')||actual.textContent;panel.prepend(p);}details.append(panel);top.append(details);}
- resetPreview(arena,b?.enemies?.find(x=>x.index===b.targetIndex&&x.alive&&x.hp>0));return true;
+ resetPreview(arena,b?.enemies?.find(x=>x.index===b.targetIndex&&x.alive&&x.hp>0));setupPortraitRedesign(arena,b,form);return true;
 }
 return Object.freeze({APPROVED,SPECIALIZED,rearArt,active,formation,slotBox,plateCenter,intentArt,mount,preview,resetPreview,watchEnemyLayout});
 });
