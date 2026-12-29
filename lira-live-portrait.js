@@ -22,8 +22,8 @@
   const m=String(src||'').split(/[?#]/)[0].match(/(?:^|\/)assets\/lira\/(smirk|laugh|annoyed|flirt)\.jpg$/);
   return m?.[1]||null;
  }
- function idleMotion(ms){
-  const slow=ms/1000,phase=slow/4.55+.023*Math.sin(slow*.39);
+ function idleMotion(ms,phaseOverride){
+  const slow=ms/1000,phase=Number.isFinite(phaseOverride)?phaseOverride:slow/4.55+.023*Math.sin(slow*.39);
   // A quiet breath has a shorter inspiration, longer expiration, and a
   // brief rest at the bottom. Each join has continuous zero velocity.
   const cycle=p=>{const t=((p%1)+1)%1;return t<.40?.5-.5*Math.cos(Math.PI*t/.40):t<.94?.5+.5*Math.cos(Math.PI*(t-.40)/.54):0;};
@@ -301,7 +301,18 @@
    const blink=blinkAmount(r.blinkStart==null?210:ms-r.blinkStart);
    if(ms>=r.nextPaint){
     r.nextPaint=Math.max(ms-42,r.nextPaint+1000/24);
-    const motion=idleMotion(ms-r.started);
+    // Speech uses expiratory airflow. Progress the existing phase smoothly:
+    // a quicker preparation, then a longer exhale during a voiced phrase.
+    const elapsed=ms-r.started,step=clamp(dt,0,100)/1000;
+    if(r.respPhase==null)r.respPhase=0;
+    else{
+     const active=r.speaking&&r.viseme!=='X'?1:0;
+     r.speechGate+=(active-r.speechGate)*(1-Math.exp(-step/.28));
+     const phase=((r.respPhase%1)+1)%1,speed=phase<.40?1.65:phase<.94?.56:1.10;
+     const irregular=1+.0408*Math.cos(elapsed/1000*.39);
+     r.respPhase+=step/4.55*irregular*(1+(speed-1)*r.speechGate);
+    }
+    const motion=idleMotion(elapsed,r.respPhase);
     const lag=stepSpring(r.fabric,motion.breath,Math.min(100,Math.max(0,dt))/1000);
     motion.sway=(lag-motion.breath)*1.15+.19*lag;
     // The rib cage cannot follow individual phonemes. A continuous envelope
@@ -327,7 +338,7 @@
   if(!build(r))return;
   saveStyle(r);layout(r);
   if(!r.raf){
-   r.started=null;r.fabric={x:0,v:0};r.last=0;r.nextPaint=0;r.nextBlink=0;r.blinkStart=null;r.gaze=0;r.speechBreath=0;r.blink=0;r.mouth=0;r.speaking=false;r.spread=0;
+   r.started=null;r.fabric={x:0,v:0};r.last=0;r.nextPaint=0;r.nextBlink=0;r.blinkStart=null;r.gaze=0;r.speechBreath=0;r.respPhase=null;r.speechGate=0;r.blink=0;r.mouth=0;r.speaking=false;r.spread=0;
    // Repaint at neutral on each reactivation, so no frozen mid-blink frame.
    r.ctx.drawImage(r.img,0,0,r.canvas.width,r.canvas.height);r.lastAtlasShape=null;
    for(const p of r.rig.patches)paint(r,p,{breath:0,sway:0,blink:0,mouth:0,spread:0,speaking:false});
