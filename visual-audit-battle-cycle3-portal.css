@@ -1,0 +1,8 @@
+/* Show the actual resolved Echo outcome in the same unresolved portal offer. */
+html body > .tb-map-event-overlay[data-expedition-node-type="event"] .tb-map-event-modal > p.tb-portal-echo-result{
+  margin:0 0 8px!important;padding:8px 10px!important;
+  border:1px solid #9c78bf;border-radius:6px;
+  background:linear-gradient(135deg,#35253e,#1b1525);
+  color:#f0dcfb!important;font:700 13px/1.35 system-ui,sans-serif!important;
+  text-align:left!important;overflow-wrap:anywhere;
+}
