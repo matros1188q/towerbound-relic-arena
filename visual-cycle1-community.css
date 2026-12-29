@@ -1,0 +1,13 @@
+/* Cycle 1: a legal long/wide nickname can overflow even the ordinary
+   39px ranking row when the power column is wide. Size by rendered content,
+   not character count; standard single-line rows keep the 39px minimum. */
+@layer citadel {
+html body #socPanel#socPanel#socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-row {
+  height:auto!important;min-height:39px!important;
+  grid-template-rows:auto!important;
+}
+html body #socPanel#socPanel#socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-row .tb-rank-player>strong {
+  white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;
+  line-height:1.15!important;
+}
+}
