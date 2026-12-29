@@ -48,11 +48,21 @@ function portraitSlotBox(slot,count){
  const box=layouts[count]?.[ordinal]||dense?.[ordinal]||(count>=9?[1+col*33,row*59/rows,32,59/rows-1]:null);if(!box)return slotBox(slot,count);
  const [left,top,width,height]=box;return{left:left+'%',right:'auto',top:top+'%',bottom:'auto',width:width+'%',height:height+'%'};
 }
+function shortDenseLandscapeSlot(slot,count){
+ const ordinal=({main:0,left:1,right:2,'left-high':3,'right-high':4}[slot]??(Number(String(slot).split('-').at(-1))+1));
+ const cells=[[34,0,32,30],[1,0,32,30],[67,0,32,30],[1,31,32,30],[34,31,32,30],[67,31,32,30],[67,62,32,37],[34,62,32,37]];
+ const [left,top,width,height]=cells[ordinal]||cells[0];
+ return{left:left+'%',right:'auto',top:top+'%',bottom:'auto',width:width+'%',height:height+'%'};
+}
 function positionActors(enemies,form,portrait=false){
- enemies.closest('.tb-reference-combat')?.classList.toggle('tb-dense-enemies',form.count>=6);
+ const arena=enemies.closest('.tb-reference-combat'),denseLandscape=!portrait&&form.count>=6&&form.count<=8&&!enemies.querySelector('.tb-boss-enemy')&&!!enemies.ownerDocument.defaultView?.matchMedia('(orientation:landscape) and (max-height:500px) and (pointer:coarse)').matches;
+ arena?.classList.toggle('tb-dense-enemies',form.count>=6);
+ arena?.classList.toggle('tb-short-landscape-dense',denseLandscape);
  setLayout(enemies,{display:'block',position:'absolute',inset:'0 0 0 0',width:'auto',height:'auto','min-height':'0','max-height':'none',margin:'0',padding:'0',overflow:'visible',transform:'none','pointer-events':'none'});
  for(const actor of enemies.querySelectorAll(':scope>.new-enemy-item')){
-  const box=portrait?portraitSlotBox(actor.dataset.perspectiveSlot,form.count):slotBox(actor.dataset.perspectiveSlot,form.count);
+  const intent=actor.querySelector('.new-enemy-intent');let label=intent?.querySelector('.tb-short-landscape-intent');
+  if(denseLandscape&&intent&&actor.dataset.pveIntentLabel){if(!label){label=el(actor.ownerDocument,'tb-short-landscape-intent','span');intent.append(label);}label.textContent=actor.dataset.pveIntentLabel;}else label?.remove();
+  const box=portrait?portraitSlotBox(actor.dataset.perspectiveSlot,form.count):denseLandscape?shortDenseLandscapeSlot(actor.dataset.perspectiveSlot,form.count):slotBox(actor.dataset.perspectiveSlot,form.count);
   setLayout(actor,{...box,position:'absolute',display:'block','grid-area':'auto','min-width':'0','max-width':'none','min-height':'0','max-height':'none',padding:'0',margin:'0',transform:'none',overflow:'visible','pointer-events':'auto','z-index':3});
   const art=actor.querySelector('.new-enemy-img');
   setLayout(art,{position:'absolute',left:'0',right:'auto',top:'27px',bottom:'0',width:'100%',height:'calc(100% - 27px)','max-width':'none','min-height':'0','max-height':'100%',margin:'0','object-fit':'contain','object-position':'center bottom','pointer-events':'auto',visibility:'visible',opacity:'1','z-index':'2',transform:'none'});
@@ -149,14 +159,16 @@ function alignEnemyPlates(actors){
  const entries=[];
  // Class updates are batched before the measurement phase, then dimensions
  // are read together. A resize also removes the short-only presentation.
- const tiers=actors.map(actor=>({actor,compact:actor.isConnected&&!!actor.querySelector('.tb-redesign-enemy-vitals')&&Number(actor.parentElement?.dataset.perspectiveCount)>=6&&actor.offsetHeight<100&&!actor.classList.contains('tb-boss-enemy')&&!!actor.ownerDocument.defaultView?.matchMedia('(orientation:portrait) and (max-width:759px) and (max-height:620px) and (pointer:coarse)').matches}));
- for(const {actor,compact} of tiers){actor.classList.toggle('tb-redesign-short-dense',compact);actor.classList.remove('tb-redesign-short-dense-wide-intent');}
+ const tiers=actors.map(actor=>({actor,landscape:!!actor.closest('.tb-short-landscape-dense'),compact:actor.isConnected&&!!actor.querySelector('.tb-redesign-enemy-vitals')&&Number(actor.parentElement?.dataset.perspectiveCount)>=6&&actor.offsetHeight<100&&!actor.classList.contains('tb-boss-enemy')&&!!actor.ownerDocument.defaultView?.matchMedia('(orientation:portrait) and (max-width:759px) and (max-height:620px) and (pointer:coarse)').matches}));
+ for(const {actor,compact} of tiers){actor.classList.toggle('tb-redesign-short-dense',compact);actor.classList.remove('tb-redesign-short-dense-wide-intent','tb-short-landscape-wide-intent');}
  // A late-floor four-digit hit or long special intent may not fit the
  // right rail together with its actual info action. Measure the live
  // content rather than truncating a label or clipping the hit region.
- for(const entry of tiers){const {actor,compact}=entry,plan=actor.querySelector('.new-enemy-intent'),info=actor.querySelector('.tb-cine-target-info');entry.wideIntent=!!(compact&&plan&&plan.offsetWidth+(info?.offsetWidth||0)+1>actor.offsetWidth*.65+1);}
- for(const {actor,wideIntent} of tiers)actor.classList.toggle('tb-redesign-short-dense-wide-intent',wideIntent);
- for(const {actor,compact,wideIntent} of tiers){
+ for(const entry of tiers){const {actor,compact,landscape}=entry,plan=actor.querySelector('.new-enemy-intent'),info=actor.querySelector('.tb-cine-target-info');entry.wideIntent=!!(compact&&plan&&plan.offsetWidth+(info?.offsetWidth||0)+1>actor.offsetWidth*.65+1);
+  const label=plan?.querySelector('.tb-short-landscape-intent'),glyph=plan?.querySelector('img');entry.landscapeWide=!!(landscape&&label&&label.scrollWidth+(glyph?.offsetWidth||0)+24>actor.offsetWidth*.68);
+ }
+ for(const {actor,wideIntent,landscapeWide} of tiers){actor.classList.toggle('tb-redesign-short-dense-wide-intent',wideIntent);actor.classList.toggle('tb-short-landscape-wide-intent',landscapeWide);}
+ for(const {actor,compact,wideIntent,landscape,landscapeWide} of tiers){
   if(!actor.isConnected)continue;
   const plate=actor.querySelector('.tb-perspective-enemy-plate'),art=actor.querySelector('.new-enemy-img');
   if(!plate||!art)continue;
@@ -164,22 +176,22 @@ function alignEnemyPlates(actors){
   const clearance=portrait?Math.min(Math.max(20,plate.offsetHeight+3),Math.max(20,height*.43)):Math.min(30,Math.max(20,height*.2));
   const lower=portrait?Math.min(Math.max(18,vitals.offsetHeight+6),Math.max(18,height*.4)):5;
   const status=compact&&vitals.querySelector('.new-enemy-statuses')?.children.length;
-  entries.push({actor,plate,art,height,clearance,lower,vitals,wide,compact,status,wideIntent});
+  entries.push({actor,plate,art,height,clearance,lower,vitals,wide,compact,status,wideIntent,landscape,landscapeWide});
  }
- for(const {art,height,clearance,lower,wide,compact,status,wideIntent} of entries)setLayout(art,{left:'0',width:compact?'35%':'100%',top:compact?(wideIntent?'23px':'0'):clearance+'px',bottom:'auto',height:Math.max(15,compact?height-(status?20:1)-(wideIntent?23:0):height-clearance-lower)+'px','object-position':wide?'center center':'center bottom'});
- const anchors=entries.map(({actor,plate,art,vitals,wide,compact,wideIntent})=>{
+ for(const {art,height,clearance,lower,wide,compact,status,wideIntent,landscape,landscapeWide} of entries)setLayout(art,{left:'0',width:landscape?'32%':compact?'35%':'100%',top:landscape?(landscapeWide?'22px':'0'):compact?(wideIntent?'23px':'0'):clearance+'px',bottom:'auto',height:Math.max(15,landscape?height-(landscapeWide?22:0)-1:compact?height-(status?20:1)-(wideIntent?23:0):height-clearance-lower)+'px','object-position':wide?'center center':'center bottom'});
+ const anchors=entries.map(({actor,plate,art,vitals,wide,compact,wideIntent,landscape,landscapeWide})=>{
   const width=art.offsetWidth,artHeight=art.offsetHeight,bounds=silhouetteBounds(art)||{minX:0,maxX:1,minY:0,maxY:1,footX:.5};
   const ratio=art.naturalWidth&&art.naturalHeight?Math.min(width/art.naturalWidth,artHeight/art.naturalHeight):1;
   const w=art.naturalWidth?art.naturalWidth*ratio:width,h=art.naturalHeight?art.naturalHeight*ratio:artHeight;
   const x=art.offsetLeft+(width-w)/2,y=art.offsetTop+(artHeight-h)*(wide ? 0.5 : 1);
   const footX=x+w*bounds.footX,footY=y+h*bounds.maxY,headY=y+h*bounds.minY;
   const aboveHead=actor.classList.contains('tb-boss-enemy')?Math.max(29,plate.offsetHeight+4):29;
-  return {actor,plate,vitals,footX,footY,compact,wideIntent,ring:Math.max(23,Math.min(110,w*(bounds.maxX-bounds.minX)*.8)),top:Math.max(0,headY-aboveHead),left:plateCenter(footX,actor.offsetWidth,plate.offsetWidth)};
+  return {actor,plate,vitals,footX,footY,compact,wideIntent,landscape,landscapeWide,ring:Math.max(23,Math.min(110,w*(bounds.maxX-bounds.minX)*.8)),top:Math.max(0,headY-aboveHead),left:plateCenter(footX,actor.offsetWidth,plate.offsetWidth)};
  });
- for(const {actor,plate,vitals,footX,footY,ring,top,left,compact,wideIntent} of anchors){
+ for(const {actor,plate,vitals,footX,footY,ring,top,left,compact,wideIntent,landscape,landscapeWide} of anchors){
   actor.style.setProperty('--tb-foot-x',footX+'px');actor.style.setProperty('--tb-foot-y',footY+'px');actor.style.setProperty('--tb-ring-w',ring+'px');
   const railCenter=actor.offsetWidth*.675;
-  setLayout(plate,{top:compact?'0px':top+'px',left:(compact?(wideIntent?actor.offsetWidth/2:railCenter):left)+'px'});
+  setLayout(plate,{top:compact||landscape?'0px':top+'px',left:(landscape?(landscapeWide?actor.offsetWidth/2:actor.offsetWidth*.66):compact?(wideIntent?actor.offsetWidth/2:railCenter):left)+'px'});
   if(vitals)setLayout(vitals,{top:(compact?Math.max(22,actor.offsetHeight-vitals.offsetHeight):Math.max(0,Math.min(actor.offsetHeight-vitals.offsetHeight,footY+5)))+'px',left:(compact?railCenter:plateCenter(footX,actor.offsetWidth,vitals.offsetWidth))+'px'});
  }
 }
@@ -300,9 +312,11 @@ function setupPortraitRedesign(arena,b,form){
   positionActors(enemies,form,true);alignEnemyPlates([...enemies.querySelectorAll(':scope>.new-enemy-item')]);
   view.TowerboundHandModes?.mount?.(arena);
  }
+ const landscapeMedia=view.matchMedia('(orientation:landscape) and (max-height:500px) and (pointer:coarse)');
  function sync(){if(!arena.isConnected){portraitWatch?.dispose();return;}if(media.matches)apply();else restore();}
- const dispose=()=>{media.removeEventListener?.('change',sync);restore();if(portraitWatch?.arena===arena)portraitWatch=null;};
- portraitWatch={arena,dispose};media.addEventListener?.('change',sync);sync();
+ function syncLandscape(){if(!arena.isConnected){portraitWatch?.dispose();return;}if(on||media.matches)return;positionActors(enemies,form);alignEnemyPlates([...enemies.querySelectorAll(':scope>.new-enemy-item')]);}
+ const dispose=()=>{media.removeEventListener?.('change',sync);landscapeMedia.removeEventListener?.('change',syncLandscape);restore();if(portraitWatch?.arena===arena)portraitWatch=null;};
+ portraitWatch={arena,dispose};media.addEventListener?.('change',sync);landscapeMedia.addEventListener?.('change',syncLandscape);sync();
 }
 function mount(arena,b,location){
  if(!arena?.classList.contains('tb-perspective-pve'))return false;
