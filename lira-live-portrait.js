@@ -131,10 +131,27 @@
   out[index+2]=src[a+2]*z+src[b+2]*z2+src[c+2]*z3+src[d+2]*z4;
   out[index+3]=src[a+3]*z+src[b+3]*z2+src[c+3]*z3+src[d+3]*z4;
  }
- function renderPatch(p,rig,motion){
+ function renderBodyRows(p,rig,motion,rowStart,rowEnd){
+  const out=p.out,breath=clamp(motion.breath||0),sway=clamp(motion.sway||0,-1,1),shoulder=clamp(motion.shoulder??breath),hair=clamp(motion.hair||0,-1,1);
+  if(!p.activeOffsets){
+   const active=[],offsets=new Uint32Array(p.h+1),W=rig.width;
+   for(let j=0;j<p.h;j++){offsets[j]=active.length;const start=((p.y+j)*W+p.x)*4;out.set(rig.base.subarray(start,start+p.w*4),j*p.w*4);
+    for(let k=0,i=j*p.w;k<p.w;k++,i++)if(p.dx[i]||p.dy[i]||p.sx[i]||p.sy[i]||p.cx[i]||p.cy[i]||p.clothDx[i]||p.clothDy[i]||p.hairDx[i]||p.hairDy[i])active.push(k);
+   }
+   offsets[p.h]=active.length;p.activeOffsets=offsets;p.activeCols=Uint16Array.from(active);
+  }
+  for(let j=rowStart;j<rowEnd;j++){const y=p.y+j,start=j*p.w;
+   for(let at=p.activeOffsets[j];at<p.activeOffsets[j+1];at++){const k=p.activeCols[at],i=start+k,x=p.x+k;
+    const dx=-(p.dx[i]*breath+p.sx[i]*sway+p.cx[i]*shoulder+p.clothDx[i]*sway+p.hairDx[i]*hair),dy=-(p.dy[i]*breath+p.sy[i]*sway+p.cy[i]*shoulder+p.clothDy[i]*sway+p.hairDy[i]*hair);
+    sample(out,i*4,rig,x+dx,y+dy);
+   }
+  }return out;
+ }
+ function renderPatch(p,rig,motion,rowStart=0,rowEnd=p.h){
+  if(p.kind==='body')return renderBodyRows(p,rig,motion,rowStart,rowEnd);
   const dest=p.out,breath=clamp(motion.breath||0),sway=clamp(motion.sway||0,-1,1),blink=clamp(motion.blink||0),mouth=clamp(motion.mouth||0),spread=clamp(motion.spread||0,-1,1);
   const speaking=!!motion.speaking||mouth>.015,gaze=clamp(motion.gaze||0,-1,1),shoulder=clamp(motion.shoulder??breath),hair=clamp(motion.hair||0,-1,1),jaw=clamp(motion.jaw||0),cheek=clamp(motion.cheek||0,-1,1);
-  for(let j=0,i=0;j<p.h;j++)for(let k=0;k<p.w;k++,i++){
+  for(let j=rowStart,i=rowStart*p.w;j<rowEnd;j++)for(let k=0;k<p.w;k++,i++){
    const x=p.x+k,y=p.y+j;let dx=0,dy=0,cavity=0;
    if(p.kind==='body'){
     dx=-(p.dx[i]*breath+p.sx[i]*sway+p.cx[i]*shoulder+p.clothDx[i]*sway+p.hairDx[i]*hair);
@@ -226,17 +243,21 @@
  function fallbackViseme(p){if(!p?.speaking)return null;if(p.kind!=='pcm')return 'X';return p.level>.64?'D':p.level>.32?'C':p.level>.08?'B':'X';}
  function paintAtlas(r,pose,blink,gaze,jaw,cheek,forceFace){
   const activeAtlas=atlas||previewAtlas;if(!activeAtlas||!r.atlasRegion)return false;
-  const sh=pose?.speaking&&(ATLAS_COLS.includes(pose.viseme||'?')?pose.viseme:fallbackViseme(pose));
-  const mid=sh&&pose?.kind==='phonetic'&&pose.visemeAgeMs>=0&&pose.visemeAgeMs<18&&pose.visemeDurationMs>=60&&transitions?TRANSITIONS.indexOf([pose.previousViseme,sh].sort().join('')):-1;
-  const key=mid>=0?TRANSITIONS[mid]:sh||null;
-  const sheet=mid>=0?transitions:activeAtlas;
+  const select=p=>{const sh=p?.speaking&&(ATLAS_COLS.includes(p.viseme||'?')?p.viseme:fallbackViseme(p));
+   const mid=sh&&p?.kind==='phonetic'&&p.visemeAgeMs>=0&&p.visemeAgeMs<18&&p.visemeDurationMs>=60&&transitions?TRANSITIONS.indexOf([p.previousViseme,sh].sort().join('')):-1;
+   return {mid,key:mid>=0?TRANSITIONS[mid]:sh||null,sheet:mid>=0?transitions:activeAtlas};};
+  let {mid,key,sheet}=select(pose);
   if(r.lastAtlasImage===sheet&&r.lastAtlasShape===key&&blink===r.blink&&gaze===r.gaze&&jaw===r.lastJaw&&cheek===r.lastCheek&&!forceFace)return false;
   const b=r.atlasRegion;r.ctx.putImageData(b.base,b.x,b.y);
-  if(cheek||r.lastCheek)paint(r,r.rig.cheek,{cheek});r.lastCheek=cheek;
-  if(jaw||r.lastJaw)paint(r,r.rig.jaw,{jaw});r.lastJaw=jaw;
+  if(cheek||r.lastCheek)paintFace(r,r.rig.cheek,{cheek},cheek);r.lastCheek=cheek;
+  if(jaw||r.lastJaw)paintFace(r,r.rig.jaw,{jaw},jaw);r.lastJaw=jaw;
   // Recompose the overlapping face rectangles in layer order. The atlas has
   // transparent edges; painting whole eye ImageData last erases live lips.
-  if(blink>0||r.blink>0||gaze||r.gaze){const motion={blink,gaze};paint(r,r.rig.patches[1],motion);paint(r,r.rig.patches[2],motion);}
+  if(blink>0||r.blink>0||gaze||r.gaze){const motion={blink,gaze},key=blink+":"+gaze;paintFace(r,r.rig.patches[1],motion,key);paintFace(r,r.rig.patches[2],motion,key);}
+  // The cheap final audio-clock sample comes after expensive secondary face
+  // raster work. Never publish an expired phonetic key just because it was
+  // current at the beginning of a long frame.
+  if(pose?.source==='mfa-ru-v2'){try{const fresh=w.TowerboundSpeech?.getLiraSpeechPose?.(r.panel);if(fresh){({mid,key,sheet}=select(fresh));r.mouth=fresh.speaking?clamp(fresh.level||0):0;r.spread=fresh.speaking?clamp(fresh.spread||0,-1,1):0;r.speaking=!!fresh.speaking;r.viseme=fresh.viseme||null;}}catch(_){}}
   if(key){const col=mid>=0?mid:ATLAS_COLS.indexOf(key),w0=sheet===previewAtlas?ATLAS_W/2:ATLAS_W,h0=sheet===previewAtlas?ATLAS_H/2:ATLAS_H;if(col>=0)r.ctx.drawImage(sheet,col*w0,b.p[0]*h0,w0,h0,b.drawX,b.drawY,b.drawW,b.drawH);}
   r.lastAtlasImage=sheet;
   if(r.lastAtlasShape!==key)r.mouthPaints++;r.lastAtlasShape=key;return true;
@@ -265,6 +286,7 @@
   return true;
  }
  function pause(r){
+  stopBodyWorker(r);r.bodyTask=null;
   if(r.raf){w.cancelAnimationFrame(r.raf);r.raf=0;}
   if(r.canvas)r.canvas.hidden=true;
   r.mouth=0;r.spread=0;r.speaking=false;r.blink=0;r.last=0;
@@ -306,6 +328,44 @@
   p.frame.data.set(out);
   r.ctx.putImageData(p.frame,p.x,p.y);
  }
+ function paintFace(r,p,motion,key){
+  if(p.faceCache===key){r.ctx.putImageData(p.frame,p.x,p.y);return;}
+  paint(r,p,motion);p.faceCache=key;
+ }
+ // Body raster work moves off the audio/UI thread only after sustained missed
+ // frame deadlines. Workers are optional; the same full-resolution sliced
+ // renderer remains the fallback if unavailable. No worker survives hiding.
+ function stopBodyWorker(r){
+  if(r.bodyWorker){try{r.bodyWorker.terminate();}catch(_){}r.bodyWorker=null;}
+  if(r.workerURL){try{w.URL.revokeObjectURL(r.workerURL);}catch(_){}r.workerURL=null;}
+  r.workerReady=false;r.workerBusy=false;r.workerFrame=null;r.workerBuffer=null;
+ }
+ function startBodyWorker(r){
+  if(r.bodyWorker||r.workerFailed||typeof w.Worker!=='function'||typeof w.Blob!=='function'||!w.URL?.createObjectURL)return;
+  const rig=r.rig,p=rig.patches[0],source="const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));\n"+sample.toString()+"\n"+renderBodyRows.toString()+`\nlet rig,p;self.onmessage=e=>{const m=e.data;if(m.type==='init'){rig=m.rig;p=m.p;self.postMessage({type:'ready'});return;}if(m.type==='frame'){p.out=new Uint8ClampedArray(m.buffer||p.w*p.h*4);for(let j=0;j<p.h;j++){const start=((p.y+j)*rig.width+p.x)*4;p.out.set(rig.base.subarray(start,start+p.w*4),j*p.w*4);}renderBodyRows(p,rig,m.motion,0,p.h);self.postMessage({type:'frame',motion:m.motion,buffer:p.out.buffer},[p.out.buffer]);}};`;
+  let url,worker;try{url=w.URL.createObjectURL(new w.Blob([source],{type:'text/javascript'}));r.workerURL=url;worker=new w.Worker(url);r.bodyWorker=worker;
+   worker.onmessage=e=>{if(r!==current||r.bodyWorker!==worker||r.rig!==rig||disabled(r))return;if(e.data?.type==='ready'){r.workerReady=true;if(r.workerURL){w.URL.revokeObjectURL(r.workerURL);r.workerURL=null;}return;}if(e.data?.type==='frame'){r.workerBusy=false;r.workerFrame=e.data;}};
+   worker.onerror=e=>{e.preventDefault?.();if(r.bodyWorker===worker){r.workerFailed=true;stopBodyWorker(r);}};
+   const copy={kind:'body',x:p.x,y:p.y,w:p.w,h:p.h,activeOffsets:p.activeOffsets,activeCols:p.activeCols};for(const k of ['dx','dy','sx','sy','cx','cy','clothDx','clothDy','hairDx','hairDy'])copy[k]=p[k];
+   worker.postMessage({type:'init',rig:{width:rig.width,height:rig.height,base:rig.base},p:copy});
+  }catch(_){r.workerFailed=true;stopBodyWorker(r);}
+ }
+ // Finish body frames atomically, but share the CPU budget with the face.
+ // All rows retain the exact same captured breathing pose. No reduced texture
+ // resolution, seams or partly rendered torso ever reach the canvas.
+ function paintBodyBudget(r){
+  let painted=false;const p0=r.rig.patches[0];
+  if(r.workerFrame){const f=r.workerFrame;r.workerFrame=null;r.workerBuffer=f.buffer;p0.frame.data.set(new Uint8ClampedArray(f.buffer));r.ctx.putImageData(p0.frame,p0.x,p0.y);r.breath=f.motion.breath;r.frames++;painted=true;}
+  const task=r.bodyTask;if(!task)return painted;
+  if(r.workerReady){if(r.workerBusy)return painted;const buffer=r.workerBuffer;r.workerBuffer=null;r.workerBusy=true;r.bodyTask=null;try{r.bodyWorker.postMessage({type:'frame',motion:task.motion,buffer},buffer?[buffer]:[]);}catch(_){r.workerFailed=true;stopBodyWorker(r);r.bodyTask=task;}return painted;}
+  const p=r.rig.patches[0],now=()=>w.performance?.now?.()??Date.now(),start=now(),budget=6;
+  do{const count=Math.min(p.h-task.row,r.bodyRows||16),t=now();
+   renderPatch(p,r.rig,task.motion,task.row,task.row+count);task.row+=count;
+   const cost=Math.max(.15,now()-t);r.bodyRows=Math.max(2,Math.min(96,Math.floor(count*3.5/cost)));
+  }while(task.row<p.h&&now()-start<budget);
+  if(task.row<p.h)return painted;
+  p.frame.data.set(p.out);r.ctx.putImageData(p.frame,p.x,p.y);r.breath=task.motion.breath;r.frames++;r.bodyTask=null;return true;
+ }
  function frame(r,ms){
   r.raf=0;
   if(r!==current)return;
@@ -336,8 +396,11 @@
    }
    const blink=blinkAmount(r.blinkStart==null?210:ms-r.blinkStart);
    let bodyPainted=false;
-   if(ms>=r.nextPaint){
-    bodyPainted=true;
+   const gap=ms-(r.prevRaf||ms);r.prevRaf=ms;
+   // Ignore the one-off image decoding/rig creation and mount burst.
+   r.slowFrames=ms-r.started<700?0:Math.max(0,Math.min(8,r.slowFrames+(gap>26?1:-2)));
+   if(r.slowFrames>=4)startBodyWorker(r);
+   if(ms>=r.nextPaint&&!r.bodyTask&&!r.workerBusy){
     r.nextPaint=Math.max(ms-42,r.nextPaint+1000/24);
     // Speech uses expiratory airflow. Progress the existing phase smoothly:
     // a quicker preparation, then a longer exhale during a voiced phrase.
@@ -364,9 +427,12 @@
     motion.shoulder=r.shoulder;
     r.hair+=(r.shoulder-r.hair)*(1-Math.exp(-step/.32));
     motion.hair=clamp((r.hair-r.shoulder)*2.1,-.5,.5);
-    paint(r,r.rig.patches[0],motion);
-    r.breath=motion.breath;r.last=ms;r.frames++;
+    r.bodyTask={motion,row:0};r.last=ms;
    }
+   bodyPainted=paintBodyBudget(r);
+   // Sample exact audio time after the bounded body work, immediately before lips.
+   try{pose=w.TowerboundSpeech?.getLiraSpeechPose?.(r.panel);}catch(_){}
+   r.mouth=pose?.speaking?clamp(pose.level||0):0;r.spread=pose?.speaking?clamp(pose.spread||0,-1,1):0;r.speaking=!!pose?.speaking;r.viseme=pose?.viseme||null;
    if(ms>=r.nextGaze){r.gazeFrom=r.gaze;r.gazeTarget=(Math.random()-.5)*1.5;r.gazeStart=ms;r.nextGaze=ms+1800+Math.random()*2200;}
    const gt=clamp((ms-r.gazeStart)/140),gaze=Math.round((r.gazeFrom+(r.gazeTarget-r.gazeFrom)*gt*gt*(3-2*gt))*32)/32;
    const jawTarget=r.speaking?r.mouth:0,jawDt=clamp(ms-(r.lastFace||ms),0,100)/1000;
@@ -375,7 +441,7 @@
    r.cheek+=((r.speaking?r.spread:0)-r.cheek)*(1-Math.exp(-jawDt/.065));
    const cheek=Math.round(r.cheek*24)/24;
    const composited=paintAtlas(r,pose,blink,gaze,jaw,cheek,bodyPainted&&!!(jaw||r.lastJaw||cheek||r.lastCheek));
-   if(!composited&&(blink!==r.blink||gaze!==r.gaze)){const motion={blink,gaze};paint(r,r.rig.patches[1],motion);paint(r,r.rig.patches[2],motion);}
+   if(!composited&&(blink!==r.blink||gaze!==r.gaze)){const motion={blink,gaze},key=blink+":"+gaze;paintFace(r,r.rig.patches[1],motion,key);paintFace(r,r.rig.patches[2],motion,key);}
    r.blink=blink;r.gaze=gaze;
   }catch(_){release(r);return;}
   r.raf=w.requestAnimationFrame(t=>frame(r,t));
@@ -386,9 +452,10 @@
   if(!build(r))return;
   saveStyle(r);layout(r);
   if(!r.raf){
-   r.started=null;r.fabric={x:0,v:0};r.last=0;r.nextPaint=0;r.nextBlink=0;r.blinkStart=null;r.doubleBlink=false;r.gaze=0;r.jaw=0;r.lastJaw=0;r.cheek=0;r.lastCheek=0;r.lastFace=0;r.speechBreath=0;r.respPhase=null;r.speechGate=0;r.shoulder=0;r.hair=0;r.blink=0;r.mouth=0;r.speaking=false;r.spread=0;
+   r.started=null;r.bodyTask=null;r.bodyRows=16;r.slowFrames=0;r.prevRaf=0;r.workerFailed=false;r.fabric={x:0,v:0};r.last=0;r.nextPaint=0;r.nextBlink=0;r.blinkStart=null;r.doubleBlink=false;r.gaze=0;r.jaw=0;r.lastJaw=0;r.cheek=0;r.lastCheek=0;r.lastFace=0;r.speechBreath=0;r.respPhase=null;r.speechGate=0;r.shoulder=0;r.hair=0;r.blink=0;r.mouth=0;r.speaking=false;r.spread=0;
    // Repaint at neutral on each reactivation, so no frozen mid-blink frame.
    r.ctx.drawImage(r.img,0,0,r.canvas.width,r.canvas.height);r.lastAtlasShape=null;r.lastAtlasImage=null;
+   for(const p of [...r.rig.patches,r.rig.jaw,r.rig.cheek])p.faceCache=null;
    for(const p of r.rig.patches)paint(r,p,{breath:0,sway:0,blink:0,mouth:0,spread:0,speaking:false});
    r.canvas.hidden=false;r.canvas.style.visibility='visible';
    r.raf=w.requestAnimationFrame(t=>frame(r,t));
@@ -421,6 +488,6 @@
   }
   sync(r);return true;
  }
- function status(){const r=current;return {mounted:!!r,running:!!r?.raf,mood:r?.mood||null,frames:r?.frames||0,blinks:r?.blinks||0,blink:r?.blink||0,gaze:r?.gaze||0,mouth:r?.mouth||0,speaking:!!r?.speaking,viseme:r?.viseme||null,breath:r?.breath||0,shoulder:r?.shoulder||0,jaw:r?.jaw||0,cheek:r?.cheek||0,atlasReady:!!(atlas||previewAtlas),atlasQuality:atlas?"full":previewAtlas?"preview":null,mouthPaints:r?.mouthPaints||0,mouthShape:r?.lastAtlasShape||null};}
+ function status(){const r=current;return {mounted:!!r,running:!!r?.raf,mood:r?.mood||null,frames:r?.frames||0,blinks:r?.blinks||0,blink:r?.blink||0,gaze:r?.gaze||0,mouth:r?.mouth||0,speaking:!!r?.speaking,viseme:r?.viseme||null,breath:r?.breath||0,shoulder:r?.shoulder||0,jaw:r?.jaw||0,cheek:r?.cheek||0,atlasReady:!!(atlas||previewAtlas),atlasQuality:atlas?"full":previewAtlas?"preview":null,bodyWorker:!!r?.workerReady,mouthPaints:r?.mouthPaints||0,mouthShape:r?.lastAtlasShape||null};}
  return Object.freeze({PROFILES,moodFromSource,idleMotion,stepSpring,blinkAmount,makeRig,renderPatch,mount,unmount,status,ready});
 });
