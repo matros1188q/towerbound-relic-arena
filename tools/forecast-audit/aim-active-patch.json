@@ -1,0 +1,1 @@
+{"file": "rpg-rework-ui.js", "old": "targetIndex:selected.index,multipleTargets:Number(plan.effects?.damageAll)>0,hasDirectDamage:", "new": "targetIndex:selected.index,aimActive:!!(cardDragState?.peek||cardDragState?.vertical),multipleTargets:Number(plan.effects?.damageAll)>0,hasDirectDamage:"}
