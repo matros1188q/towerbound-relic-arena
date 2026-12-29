@@ -1,0 +1,22 @@
+/* Visual audit: the selected-target disclosure must not cover the health
+   meter or forecast. Preserve native links, details semantics and actor HUD. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat>.new-battle-top:has(>.tb-reference-target-detail) {
+  --tb-audit-target-action:clamp(90px,26vw,118px);
+  --tb-audit-target-inset:calc(var(--tb-audit-target-action) + 10px);
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat>.new-battle-top:has(>.tb-reference-target-detail) .tb-console-foe-hp,
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat>.new-battle-top:has(>.tb-reference-target-detail) [data-pve-preview="detail"],
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat>.new-battle-top:has(>.tb-reference-target-detail) [data-pve-preview="value"] {
+  right:var(--tb-audit-target-inset)!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat>.new-battle-top:has(>.tb-reference-target-detail) .tb-perspective-forecast-left{
+  max-width:calc(100% - var(--tb-audit-target-inset) - 74px)!important;
+  min-width:0!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat>.new-battle-top>.tb-reference-target-detail{
+  top:77px;right:17px;width:var(--tb-audit-target-action);
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat>.new-battle-top>.tb-reference-target-detail>summary{
+  box-sizing:border-box;width:100%;height:44px;min-height:44px;justify-content:center;text-align:center;padding:4px 5px;line-height:1.15;
+  background:linear-gradient(180deg,#34251b,#19100d);border-color:#b58d57;color:#ffe5bd;
+}

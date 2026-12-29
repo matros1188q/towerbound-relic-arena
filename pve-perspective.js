@@ -138,10 +138,38 @@ function alignEnemyPlates(actors){
   setLayout(plate,{top:top+'px',left:left+'px'});
  }
 }
+// The formation uses percentage cells, while the silhouette anchors use
+// measured pixels. Refit on actual formation size changes (rotation, viewport
+// resize or HUD expansion), without a render or any combat-state mutation.
+let enemyLayoutWatch=null;
+function watchEnemyLayout(enemies){
+ if(!enemies?.isConnected)return;
+ if(enemyLayoutWatch?.enemies===enemies)return;
+ enemyLayoutWatch?.dispose();
+ const view=enemies.ownerDocument.defaultView;
+ if(!view?.ResizeObserver)return;
+ let pending=0,w=enemies.offsetWidth,h=enemies.offsetHeight;
+ const watcher={enemies,dispose:()=>{observer.disconnect();if(pending)view.cancelAnimationFrame(pending);pending=0;if(enemyLayoutWatch===watcher)enemyLayoutWatch=null;}};
+ const observer=new view.ResizeObserver(()=>{
+  if(!enemies.isConnected){watcher.dispose();return;}
+  if(pending)return;
+  if(w===enemies.offsetWidth&&h===enemies.offsetHeight)return;
+  pending=view.requestAnimationFrame(()=>{
+   pending=0;
+   if(!enemies.isConnected){watcher.dispose();return;}
+   const width=enemies.offsetWidth,height=enemies.offsetHeight;
+   if(width===w&&height===h)return;
+   w=width;h=height;
+   if(w>0&&h>0)alignEnemyPlates([...enemies.querySelectorAll(':scope>.new-enemy-item')]);
+  });
+ });
+ enemyLayoutWatch=watcher;observer.observe(enemies);
+}
 function anchorEnemyPlates(actors){
  alignEnemyPlates(actors);
  for(const actor of actors){const art=actor.querySelector('.new-enemy-img');if(art&&!art.complete)art.addEventListener('load',()=>alignEnemyPlates([actor]),{once:true});}
  actors[0]?.ownerDocument.defaultView?.requestAnimationFrame(()=>alignEnemyPlates(actors));
+ watchEnemyLayout(actors[0]?.parentElement);
 }
 function polishTop(arena){
  const bar=arena.querySelector('.new-battle-top'),round=bar?.querySelector('.new-round-label'),row=bar?.querySelector('.tb-initiative-row'),actions=bar?.querySelector('.new-battle-actions');if(!bar||!round||!row||!actions)return;
@@ -215,5 +243,5 @@ function mount(arena,b,location){
   }}const actual=selected.querySelector('.new-enemy-intent');if(actual){const p=d.createElement('p');p.textContent=actual.getAttribute('aria-label')||actual.textContent;panel.prepend(p);}details.append(panel);top.append(details);}
  resetPreview(arena,b?.enemies?.find(x=>x.index===b.targetIndex&&x.alive&&x.hp>0));return true;
 }
-return Object.freeze({APPROVED,SPECIALIZED,rearArt,active,formation,slotBox,plateCenter,intentArt,mount,preview,resetPreview});
+return Object.freeze({APPROVED,SPECIALIZED,rearArt,active,formation,slotBox,plateCenter,intentArt,mount,preview,resetPreview,watchEnemyLayout});
 });
