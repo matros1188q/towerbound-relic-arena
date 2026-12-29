@@ -46,3 +46,49 @@ tb-hearth .hh-notes{display:grid;gap:6px;padding:8px;max-height:38dvh;overflow:a
 tb-hearth .hh-notes button{text-align:left;white-space:normal}
 tb-hearth .hh-notes strong{color:#ffd988;padding:9px}
 tb-hearth p{overflow-wrap:anywhere;padding-inline:8px}
+
+/* Room presentation */
+#tbRpg .tb-account-refuge:has(tb-hearth){
+ grid-template-columns:minmax(0,1fr);padding:0;margin-inline:auto;border:none;background:none
+}
+#tbRpg .tb-account-refuge>tb-hearth{margin:0;width:100%;min-width:0;box-sizing:border-box}
+tb-hearth{padding-top:0;background:linear-gradient(180deg,#211817,#0e0c10 48%,#171316);border-color:#685239}
+tb-hearth .hh-head{padding:10px 12px 6px;background:linear-gradient(115deg,#34251c80,transparent 65%)}
+tb-hearth .hh-heading,tb-hearth .hh-meter{display:flex;align-items:center;gap:10px;justify-content:space-between;text-align:left}
+tb-hearth .hh-heading small{font-size:12px;letter-spacing:.04em;color:var(--metal)}
+tb-hearth .hh-heading .hh-title{font:600 clamp(17px,5vw,23px)/1.22 Georgia,serif;color:#fff0d4;text-wrap:balance}
+tb-hearth .hh-heading button{width:auto;min-width:66px;color:var(--metal);font-size:13px}
+tb-hearth .hh-meter{margin-top:7px;font-size:12px;font-variant-numeric:tabular-nums;color:#f2dec1}
+tb-hearth .hh-meter progress{appearance:none;flex:1;min-width:32px;height:7px;border-radius:20px;overflow:hidden;background:#050508;border:0;accent-color:var(--metal)}
+tb-hearth progress::-webkit-progress-bar{background:#07070b}
+tb-hearth progress::-webkit-progress-value{background:linear-gradient(90deg,#ae753a,var(--metal));border-radius:8px}
+tb-hearth .hh-gains{font-size:12px;color:#edcf97;padding:0 6px 6px}
+tb-hearth .hh-stage{background-color:#000;isolation:isolate;width:100%;padding:0}
+tb-hearth .hh-stage:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 62%,transparent 55%,#05030775 99%);z-index:111}
+tb-hearth .hh-stage:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 33% 48%,var(--metal),transparent 54%);opacity:.11;mix-blend-mode:screen;pointer-events:none}
+tb-hearth .hh-stage button{display:block;box-sizing:border-box;overflow:visible;line-height:0;min-width:0;max-width:none;min-height:0;border-radius:0}
+tb-hearth .hh-stage button:before{content:"";position:absolute;inset:80% 6% 1%;z-index:-1;background:radial-gradient(ellipse,#000c,transparent 70%);pointer-events:none}
+tb-hearth .hh-stage .hh-object{width:var(--size);height:auto;filter:drop-shadow(1px 3px 2px #09050688)}
+tb-hearth .hh-stage .hh-move:not(.hh-light):after{content:"";position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:max(44px,100%);height:max(44px,100%);touch-action:none}
+tb-hearth .hh-stage .hh-move i{position:absolute;width:100%;inset:auto 0 0;margin:auto}
+tb-hearth .hh-stage .hh-rug{filter:none;transform:translate(-50%,-65%)}
+tb-hearth .hh-stage .hh-light:after{content:"";position:absolute;inset:-22%;background:radial-gradient(ellipse,#ffc15966 2%,transparent 66%);opacity:.75;pointer-events:none;z-index:-1;animation:hh-glow 3.2s ease-in-out infinite alternate}
+@keyframes hh-glow{to{opacity:.42;transform:scale(.88)}}
+tb-hearth .hh-stage .hh-hero img{filter:drop-shadow(0 3px 2px #070506a8)}
+tb-hearth .hh-stage .hh-current img{filter:drop-shadow(0 0 3px #ffd276)}
+tb-hearth .hh-stage .hh-on{outline:1px solid var(--tone);border-radius:12px;background:#ffc86218}
+tb-hearth .hh-stage .hh-on:after{animation:none}
+tb-hearth .hh-grid button{border-top:2px solid var(--metal);font-size:clamp(11px,3vw,14px);background:radial-gradient(ellipse at 50% 27%,#423328,#171318 75%);line-height:1.3}
+tb-hearth .hh-grid button:disabled{opacity:.78}
+tb-hearth .hh-grid button:disabled i{filter:grayscale(.8);opacity:.55}
+tb-hearth .hh-grid button small{color:var(--metal);font-size:11px;padding-top:3px}
+tb-hearth .hh-grid button[aria-pressed=true]{box-shadow:inset 0 0 14px #f4be5c52}
+tb-hearth>nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid #61482e;background:#120f11;padding:4px;gap:3px}
+tb-hearth>nav button{min-width:0;padding:4px 1px;font-size:clamp(12px,3.3vw,15px);border-color:transparent;background:none}
+tb-hearth>nav button[aria-pressed=true]{background:linear-gradient(#55342b,#2c1718);border-color:#c79048;color:#ffe4a0}
+tb-hearth dialog.hh-view[open]{display:grid;place-items:center;position:fixed;inset:0;margin:0;padding:0;border:0;width:100vw;height:100dvh;max-width:none;max-height:none;overflow:hidden;background:#050406}
+tb-hearth .hh-view .hh-stage{width:min(100vw,136.98dvh);max-width:1100px}
+tb-hearth .hh-view .hh-stage button:disabled{opacity:1}
+tb-hearth .hh-view .hh-close{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));z-index:130;width:auto;padding-inline:16px}
+tb-hearth .hh-view::backdrop{background:black}
+@media(prefers-reduced-motion:reduce){tb-hearth .hh-stage .hh-light:after{animation:none}}
