@@ -8,3 +8,33 @@ html body dialog.tb-player-market>nav[role="tablist"]>button[aria-selected="true
   color:#fff1cd!important;
   box-shadow:inset 0 0 0 1px #e4bd7645,inset 0 -3px 0 #e4bd76,0 1px 5px #0006!important;
 }
+
+/* Move the existing live guild heading onto the atlas plaque itself:
+   league entry must remain unobscured and no mock guild name can show. */
+@layer citadel {
+html body #socPanel#socPanel[data-tab="guild"] .tbct-ref-boss>.tbct-boss-banner {
+  position:absolute!important; z-index:5!important;
+  left:33.7%!important; right:auto!important; top:3.2%!important;
+  width:45%!important; height:11.2%!important; min-height:0!important; max-height:none!important;
+  display:grid!important; grid-template-columns:minmax(0,1fr)!important; align-content:center!important; justify-items:stretch!important;
+  overflow:hidden!important; margin:0!important; padding:0 2px!important;
+  border:0!important; border-radius:0!important; clip-path:none!important;
+  background:radial-gradient(ellipse,#291b13,#1a120d 88%)!important;
+  box-shadow:none!important;
+}
+html body #socPanel#socPanel[data-tab="guild"] .tbct-ref-boss>.tbct-boss-banner>.tbct-guild-shield,
+html body #socPanel#socPanel[data-tab="guild"] .tbct-ref-boss>.tbct-boss-banner h3 small,
+html body #socPanel#socPanel[data-tab="guild"] .tbct-ref-boss>.tbct-boss-banner p {display:none!important}
+html body #socPanel#socPanel[data-tab="guild"] .tbct-ref-boss>.tbct-boss-banner>div {width:100%!important;min-width:0!important;max-width:none!important;justify-self:stretch!important}
+html body #socPanel#socPanel[data-tab="guild"] .tbct-ref-boss>.tbct-boss-banner h3 {
+  display:block!important; width:100%!important; min-width:0!important;max-width:none!important;margin:0!important; padding:0!important;
+  font:700 clamp(11px,2.8vw,13px)/1.0 Georgia,serif!important;
+  color:#f9e3b5!important; text-align:center!important; letter-spacing:-.12px!important;
+  overflow-wrap:anywhere!important; white-space:normal!important;
+  text-shadow:0 1px 3px #000!important;
+}
+html body #socPanel#socPanel[data-tab="guild"] .tbct-ref-boss>.tbct-boss-banner h3::before,
+html body #socPanel#socPanel[data-tab="guild"] .tbct-ref-boss>.tbct-boss-banner h3::after {display:none!important;content:none!important}
+}
+
+html body #socPanel#socPanel[data-tab="guild"] .tbct-social-pane .tblv-entry {font:700 13px/1.2 Georgia,serif!important;letter-spacing:.07em;color:#ffe5b5!important;background:linear-gradient(180deg,#573b24,#271c1b)!important;border-color:#c29a5a!important;box-shadow:inset 0 0 0 1px #e0b66a24!important;}
