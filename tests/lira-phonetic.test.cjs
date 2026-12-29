@@ -1,0 +1,16 @@
+'use strict';
+const assert=require('node:assert/strict');
+const speech=require('../aaa-speech.js');
+const fallback={speaking:true,level:.35,spread:.1,kind:'pcm'};
+global.TowerboundLiraVisemes={sample:['0123456789ab',[[0,'X'],[10,'A'],[20,'D'],[40,'F'],[60,'X']],80]};
+const path='./assets/voice/lira/sample.mp3?v=original-0123456789ab';
+assert.equal(speech.poseFromViseme(path,.01,fallback).level,0);
+assert.equal(speech.poseFromViseme(path,.12,fallback).viseme,'A');
+assert.equal(speech.poseFromViseme(path,.25,fallback).level,1);
+assert.ok(speech.poseFromViseme(path,.45,fallback).spread<0);
+assert.equal(speech.poseFromViseme(path,.81,fallback),fallback);
+assert.equal(speech.poseFromViseme(path.replace('0123456789ab','ff23456789ab'),.25,fallback),fallback);
+assert.equal(speech.poseFromViseme(path.replace('sample','other'),.25,fallback),fallback);
+assert.equal(speech.poseFromViseme(path,-1,fallback),fallback);
+assert.equal(speech.poseFromViseme(path,.25,{...fallback,speaking:false}).speaking,false);
+console.log('Lira phonetic shape, silence, round shape, exact recording hash and fallback verified.');

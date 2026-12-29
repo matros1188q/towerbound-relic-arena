@@ -119,6 +119,15 @@ for (const match of shellMatch[1].matchAll(/["']([^"']+)["']/g)) {
 for (const required of ['index.html', 'manifest.json', 'service-worker.js', 'media-hashes.js', 'assets', 'art', 'art/assets/hero-assassin-cutout.png', 'configs']) {
   if (!fs.existsSync(path.join(out, required))) missing.add('required runtime entry missing: ' + required);
 }
+// Dialogue viseme data is lazy-loaded, but all 16 small buckets must be
+// shipped byte-for-byte with their matching recordings, never as eager code.
+for (const key of '0123456789abcdef') {
+  const name = 'assets/voice/lira/visemes-' + key + '.json';
+  const source = path.join(root, name), target = path.join(out, name);
+  if (!fs.existsSync(source) || !fs.existsSync(target)) missing.add('Lira viseme bucket missing: ' + name);
+  else if (!fs.readFileSync(source).equals(fs.readFileSync(target))) missing.add('Lira viseme bucket changed: ' + name);
+}
+if (fs.existsSync(path.join(out, 'lira-visemes.js'))) missing.add('eager Lira development checkpoint leaked into dist');
 for (const forbidden of ['tests', 'docs', 'tools', 'scripts', '.github', 'package.json', 'README.md', 'art-inbox']) {
   if (fs.existsSync(path.join(out, forbidden))) missing.add('development-only entry leaked into dist: ' + forbidden);
 }
