@@ -56,18 +56,19 @@ function closePreview(){
  preview=null;previewHandKey=null;previewTrigger=null;
  if(trigger?.isConnected)try{trigger.focus({preventScroll:true});}catch(_){}
 }
+const pvpText=(ru,en)=>window.TowerboundLocale?.getLanguage?.()==='en'?en:ru;
 function cardPreview(card,hand){
  closePreview();
  const modal=make('dialog','tb-approved-card-inspector');modal.dataset.atPeek='';
- modal.setAttribute('aria-label','Описание карты');modal.setAttribute('role','status');
- const title=q(card,'b')?.textContent?.trim()||'Карта';
+ modal.setAttribute('aria-label',pvpText('Описание карты','Card details'));modal.setAttribute('role','status');
+ const title=q(card,'b')?.textContent?.trim()||pvpText('Карта','Card');
  const header=make('header','tb-approved-card-inspector-head');header.append(make('h2','',title));
  const figure=make('div','tb-approved-card-inspector-art');figure.dataset.rarity=card.dataset.rarity||'common';
  const image=q(card,'.tb-at-card-art img');if(image)figure.append(art(image.currentSrc||image.src,title));
  const info=make('div','tb-approved-card-inspector-info');
  const cost=q(card,'small')?.textContent?.trim();if(cost)info.append(make('p','tb-approved-card-inspector-cost',cost));
  for(const field of card.querySelectorAll('p,em')){if(!field.textContent?.trim()||/^№\d+$/.test(field.textContent.trim()))continue;info.append(make('p','',field.textContent.trim()));}
- const note=make('p','tb-approved-card-inspector-note','Отпусти палец, чтобы закрыть. Таймер не останавливается; карта не выбирается.');
+ const note=make('p','tb-approved-card-inspector-note',pvpText('Отпусти палец, чтобы закрыть. Таймер не останавливается; карта не выбирается.','Release to close. The timer keeps running; the card is not selected.'));
  modal.append(header,figure,info,note);document.body.append(modal);
  preview=modal;previewTrigger=null;previewHandKey=hand.dataset.handKey;
  try{modal.show();}catch(_){modal.open=true;}
@@ -76,7 +77,7 @@ function decorateHand(hand){
  if(!hand)return;
  for(const card of [...hand.children].filter(x=>x.classList.contains('tb-at-hand-card'))){
    const cell=make('div','tb-approved-hand-cell');card.before(cell);cell.append(card);
-   card.setAttribute('title','Нажми для выбора · удерживай для описания');
+   card.setAttribute('title',pvpText('Нажми для выбора · удерживай для описания','Tap to select · hold for details'));
  }
 }
 // PvP uses the same transient preview, while only native taps queue a card.
@@ -200,3 +201,4 @@ function schedule(){if(!pending){pending=true;requestAnimationFrame(refresh);}}
 function boot(){refresh();new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
+

@@ -94,7 +94,13 @@ function portraitAim(arena,projection){
  path.setAttribute('d',`M ${sx} ${sy} C ${c1x} ${c1y} ${c2x} ${c2y} ${tx} ${ty}`);path.setAttribute('class','tb-redesign-aim-line');
  const bx=tx-ux*11,by=ty-uy*11;tip.setAttribute('d',`M ${tx} ${ty} L ${bx-uy*5} ${by+ux*5} L ${bx+uy*5} ${by-ux*5} Z`);tip.setAttribute('class','tb-redesign-aim-tip');svg.append(path,tip);arena.append(svg);source.classList.add('tb-redesign-preview-card');
 }
-function preview(arena,title,card,value,detail,projection){const p=arena?.querySelector('.tb-perspective-forecast');if(!p)return;for(const [k,v] of Object.entries({title,card,value,detail})){const n=p.querySelector('[data-pve-preview="'+k+'"]');if(n)n.textContent=v||'';}p.classList.toggle('is-forecast',title==='ПРОГНОЗ');const receipt=p.querySelector('.tb-redesign-projection');if(receipt){const en=arena.ownerDocument.defaultView?.TowerboundLocale?.getLanguage()==='en';receipt.textContent=title==='ПРОГНОЗ'&&projection?.label?(projection.scope==='direct-hit'&&!['no-direct','shield-only','shield-range'].includes(projection.kind)?(en?'Direct hit: ':'Прямой удар: '):'')+String(projection.label):'';receipt.hidden=!receipt.textContent;receipt.title=projection?.detail||'';receipt.setAttribute('aria-label',receipt.textContent+(projection?.detail?' · '+projection.detail:''));p.classList.toggle('has-redesign-projection',!receipt.hidden);}if(title==='ПРОГНОЗ')portraitAim(arena,projection);else clearPortraitAim(arena);}
+function localizeForecastText(text,locale=globalThis.TowerboundLocale){
+ if(locale?.getLanguage?.()!=='en'||typeof text!=='string')return text;
+ const words={'ПРОГНОЗ':'FORECAST','ЦЕЛЬ':'TARGET','Выбери противника':'Choose an enemy','Выбери карту':'Choose a card','Без зелий':'No potions','НЕТ ЗЕЛИЙ':'NO POTIONS','Летальная цена':'Lethal cost','Летальная стоимость':'Lethal cost','Цена: смерть':'Cost: death','БЕЗ УРОНА':'NO DAMAGE','Первый крит гарантирован':'First hit guaranteed critical','первый крит гарантирован':'first hit guaranteed critical','зависит от порядка ударов и эффектов':'depends on hit and effect order'};
+ const patterns=[[/^ОЗ цели после удара (≈?[\d.,]+)$/u,'Target HP after hit $1'],[/^при крите ([\d.,]+)$/u,'on crit $1'],[/^шанс случайного крита (\d+)%$/u,'crit chance $1%'],[/^([+−-]\d+)% урона у атаки сразу после защиты$/u,'$1% attack damage immediately after defense'],[/^(−?[≈\d.,– ]+(?: \/ с критами ≈[\d.,]+)?)( \(крит\))? ОЗ$/u,(_,n,c)=>n.replace(' / с критами ≈',' / with crits ≈')+(c?' (crit)':'')+' HP'],[/^([≈\d.,– ]+(?: \/ с критами ≈[\d.,]+)?)( \(крит\))?$/u,(_,n,c)=>n.replace(' / с критами ≈',' / with crits ≈')+(c?' (crit)':'')],[/^\+([\d.,]+) брони$/u,'+$1 Block'],[/^([\d.,]+) \/ ([\d.,]+) ОЗ$/u,'$1 / $2 HP'],[/^Цена: ([\d.,]+) энергии, X=([\d.,]+)$/u,'Cost: $1 energy, X=$2'],[/^−([\d.,]+) ОЗ \(летально\)$/u,'−$1 HP (lethal)'],[/^Оглушение на 1 действие$/u,'Stun for 1 action']];
+ return text.split(' · ').map(part=>{const key=part.trim();if(!key)return part;let value=words[key];if(value===undefined){for(const [re,replacement] of patterns){if(re.test(key)){value=key.replace(re,replacement);break;}}}if(value===undefined)value=locale.text?.(key)||key;return part.replace(key,()=>value);}).join(' · ');
+}
+function preview(arena,title,card,value,detail,projection){const p=arena?.querySelector('.tb-perspective-forecast');if(!p)return;for(const [k,v] of Object.entries({title,card,value,detail})){const n=p.querySelector('[data-pve-preview="'+k+'"]');if(n)n.textContent=localizeForecastText(v||'');}p.classList.toggle('is-forecast',title==='ПРОГНОЗ');const receipt=p.querySelector('.tb-redesign-projection');if(receipt){const en=arena.ownerDocument.defaultView?.TowerboundLocale?.getLanguage()==='en';receipt.textContent=title==='ПРОГНОЗ'&&projection?.label?(projection.scope==='direct-hit'&&!['no-direct','shield-only','shield-range'].includes(projection.kind)?(en?'Direct hit: ':'Прямой удар: '):'')+String(projection.label):'';receipt.hidden=!receipt.textContent;receipt.title=projection?.detail||'';receipt.setAttribute('aria-label',receipt.textContent+(projection?.detail?' · '+projection.detail:''));p.classList.toggle('has-redesign-projection',!receipt.hidden);}if(title==='ПРОГНОЗ')portraitAim(arena,projection);else clearPortraitAim(arena);}
 function resetPreview(arena,target){if(!arena?.classList.contains('tb-perspective-pve'))return;preview(arena,'ЦЕЛЬ',target?.name||arena.querySelector('.new-enemy-item.selected .new-enemy-name')?.textContent?.trim()||'Выбери противника',target?Math.ceil(Number(target.hp)||0)+' / '+Math.ceil(Number(target.maxHp)||0)+' ОЗ':'',target?.intent?.label||target?.telegraph?.label||'Выбери карту');arena.querySelector('.tb-console-foe-hp')?.style.setProperty('--foe-hp',Math.max(0,Math.min(100,100*(Number(target?.hp)||0)/Math.max(1,Number(target?.maxHp)||1)))+'%');}
 // Reuse TowerBound's already approved illustrated icon set. Intent type is
 // the actual planned action, not the enemy's class or a guessed damage value.
@@ -141,29 +147,35 @@ function plateCenter(footX,actorWidth,plateWidth){
 // original portrait dimensions, hit boxes and foot/plate anchors.
 function alignEnemyPlates(actors){
  const entries=[];
- for(const actor of actors){
+ // Class updates are batched before the measurement phase, then dimensions
+ // are read together. A resize also removes the short-only presentation.
+ const tiers=actors.map(actor=>({actor,compact:actor.isConnected&&!!actor.querySelector('.tb-redesign-enemy-vitals')&&Number(actor.parentElement?.dataset.perspectiveCount)>=6&&actor.offsetHeight<100&&!actor.classList.contains('tb-boss-enemy')&&!!actor.ownerDocument.defaultView?.matchMedia('(orientation:portrait) and (max-width:759px) and (max-height:620px) and (pointer:coarse)').matches}));
+ for(const {actor,compact} of tiers)actor.classList.toggle('tb-redesign-short-dense',compact);
+ for(const {actor,compact} of tiers){
   if(!actor.isConnected)continue;
   const plate=actor.querySelector('.tb-perspective-enemy-plate'),art=actor.querySelector('.new-enemy-img');
   if(!plate||!art)continue;
   const height=actor.offsetHeight,vitals=actor.querySelector('.tb-redesign-enemy-vitals'),portrait=!!vitals,wide=portrait&&actor.parentElement?.dataset.perspectiveCount==='3'&&art.naturalWidth>0&&art.naturalHeight>0&&art.naturalWidth/art.naturalHeight>=.78;
   const clearance=portrait?Math.min(Math.max(20,plate.offsetHeight+3),Math.max(20,height*.43)):Math.min(30,Math.max(20,height*.2));
   const lower=portrait?Math.min(Math.max(18,vitals.offsetHeight+6),Math.max(18,height*.4)):5;
-  entries.push({actor,plate,art,height,clearance,lower,vitals,wide});
+  const status=compact&&vitals.querySelector('.new-enemy-statuses')?.children.length;
+  entries.push({actor,plate,art,height,clearance,lower,vitals,wide,compact,status});
  }
- for(const {art,height,clearance,lower,wide} of entries)setLayout(art,{top:clearance+'px',bottom:'auto',height:Math.max(15,height-clearance-lower)+'px','object-position':wide?'center center':'center bottom'});
- const anchors=entries.map(({actor,plate,art,vitals,wide})=>{
+ for(const {art,height,clearance,lower,wide,compact,status} of entries)setLayout(art,{left:'0',width:compact?'35%':'100%',top:compact?'0':clearance+'px',bottom:'auto',height:Math.max(15,compact?height-(status?20:1):height-clearance-lower)+'px','object-position':wide?'center center':'center bottom'});
+ const anchors=entries.map(({actor,plate,art,vitals,wide,compact})=>{
   const width=art.offsetWidth,artHeight=art.offsetHeight,bounds=silhouetteBounds(art)||{minX:0,maxX:1,minY:0,maxY:1,footX:.5};
   const ratio=art.naturalWidth&&art.naturalHeight?Math.min(width/art.naturalWidth,artHeight/art.naturalHeight):1;
   const w=art.naturalWidth?art.naturalWidth*ratio:width,h=art.naturalHeight?art.naturalHeight*ratio:artHeight;
   const x=art.offsetLeft+(width-w)/2,y=art.offsetTop+(artHeight-h)*(wide ? 0.5 : 1);
   const footX=x+w*bounds.footX,footY=y+h*bounds.maxY,headY=y+h*bounds.minY;
   const aboveHead=actor.classList.contains('tb-boss-enemy')?Math.max(29,plate.offsetHeight+4):29;
-  return {actor,plate,vitals,footX,footY,ring:Math.max(23,Math.min(110,w*(bounds.maxX-bounds.minX)*.8)),top:Math.max(0,headY-aboveHead),left:plateCenter(footX,actor.offsetWidth,plate.offsetWidth)};
+  return {actor,plate,vitals,footX,footY,compact,ring:Math.max(23,Math.min(110,w*(bounds.maxX-bounds.minX)*.8)),top:Math.max(0,headY-aboveHead),left:plateCenter(footX,actor.offsetWidth,plate.offsetWidth)};
  });
- for(const {actor,plate,vitals,footX,footY,ring,top,left} of anchors){
+ for(const {actor,plate,vitals,footX,footY,ring,top,left,compact} of anchors){
   actor.style.setProperty('--tb-foot-x',footX+'px');actor.style.setProperty('--tb-foot-y',footY+'px');actor.style.setProperty('--tb-ring-w',ring+'px');
-  setLayout(plate,{top:top+'px',left:left+'px'});
-  if(vitals)setLayout(vitals,{top:Math.max(0,Math.min(actor.offsetHeight-vitals.offsetHeight,footY+5))+'px',left:plateCenter(footX,actor.offsetWidth,vitals.offsetWidth)+'px'});
+  const railCenter=actor.offsetWidth*.675;
+  setLayout(plate,{top:compact?'0px':top+'px',left:(compact?railCenter:left)+'px'});
+  if(vitals)setLayout(vitals,{top:(compact?Math.max(22,actor.offsetHeight-vitals.offsetHeight):Math.max(0,Math.min(actor.offsetHeight-vitals.offsetHeight,footY+5)))+'px',left:(compact?railCenter:plateCenter(footX,actor.offsetWidth,vitals.offsetWidth))+'px'});
  }
 }
 // The formation uses percentage cells, while the silhouette anchors use
@@ -303,7 +315,7 @@ function mount(arena,b,location){
    if(part&&combined){if(part.dataset.bossShort)part.textContent=part.dataset.bossShort;combined.classList.add('tb-aaa-combined-part');combined.append(part);}
    const plate=el(d,'tb-perspective-enemy-plate');
    const enemy=b?.enemies?.find(x=>x.index===Number(actor.dataset.target));
-   polishIntent(intent.querySelector('.new-enemy-intent'),enemy);
+   if(b.guildRaid){const node=intent.querySelector('.new-enemy-intent');if(node&&!node.querySelector('.tb-perspective-intent-copy')){const copy=el(node.ownerDocument,'tb-perspective-intent-copy','span');for(const child of [...node.childNodes])copy.append(child);node.append(copy);}}else polishIntent(intent.querySelector('.new-enemy-intent'),enemy);
    plate.append(meta,intent);actor.append(plate);
   }
  }
@@ -347,5 +359,5 @@ function mount(arena,b,location){
   }}const actual=selected.querySelector('.new-enemy-intent');if(actual){const p=d.createElement('p');p.textContent=actual.getAttribute('aria-label')||actual.textContent;panel.prepend(p);}details.append(panel);top.append(details);}
  resetPreview(arena,b?.enemies?.find(x=>x.index===b.targetIndex&&x.alive&&x.hp>0));setupPortraitRedesign(arena,b,form);return true;
 }
-return Object.freeze({APPROVED,SPECIALIZED,rearArt,active,formation,slotBox,plateCenter,intentArt,mount,preview,resetPreview,watchEnemyLayout});
+return Object.freeze({APPROVED,SPECIALIZED,rearArt,active,formation,slotBox,plateCenter,intentArt,mount,preview,resetPreview,watchEnemyLayout,localizeForecastText});
 });

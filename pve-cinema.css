@@ -369,3 +369,20 @@ html body #tbRpg#tbRpg .tb-perspective-pve img.tb-transform-concealed{opacity:0!
 .tb-perspective-pve[data-cine-lowfx="true"] .tb-cine-atmosphere,
 body:is(.tbp-low-effects,.tbv2199-low) .tb-cine-atmosphere{display:none!important}
 @media(prefers-reduced-motion:reduce){.tb-cine-atmosphere{display:none!important}}
+
+/* The target-dialog button inherits full width. Stack its speech status
+   beneath it instead of letting the flex row clip off the modal edge. */
+html body .tb-cine-target-dialog > section > .tb-aaa-speech-controls{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-items:stretch!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;
+  flex:0 0 auto!important;height:auto!important;min-height:0!important;
+  padding:5px!important;gap:4px!important;
+}
+html body .tb-cine-target-dialog > section > .tb-aaa-speech-controls > button{
+  width:100%!important;max-width:100%!important;min-width:0!important;min-height:44px!important;height:auto!important;
+  box-sizing:border-box!important;white-space:normal!important;
+}
+html body .tb-cine-target-dialog > section > .tb-aaa-speech-controls > small{
+  width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;
+  white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.35!important;text-align:center!important;
+}

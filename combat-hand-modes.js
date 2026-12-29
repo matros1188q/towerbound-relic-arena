@@ -9,6 +9,15 @@ const icon=()=>'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fi
 const actionLabel=()=>list?tx('Карты в ряд','Card row'):tx('Карты списком','Card list');
 const gestureLabel=()=>tx('Прокрутка по списку; нажми для применения. Потяни за изображение для выбора цели. Удержание — описание.','Scroll the list; tap to play. Drag the illustration to target. Hold for details.');
 const toggleMarkup=()=>'<button type="button" class="tb-redesign-hand-toggle" data-action="hand-mode-toggle" aria-pressed="'+String(list)+'" aria-label="'+tx('Карты списком','Card list')+'" title="'+actionLabel()+'" aria-keyshortcuts="L">'+icon()+'</button>';
+function dedupeCard(card){
+ // Pure powers can use the authored rule as their live preview. In list
+ // mode only, avoid repeating an identical rule or exact already-shown
+ // whole status token. Distinct previews, conditions and compound badges stay.
+ const live=card.querySelector('.tb-card-live-effect')?.textContent||'',rule=card.querySelector('.tb-hand-list-rule');
+ if(rule)rule.hidden=!!(list&&live&&rule.textContent===live);
+ const tokens=new Set([live,rule&&!rule.hidden?rule.textContent:''].flatMap(text=>text.split(' · ')).filter(Boolean));
+ for(const badge of card.querySelectorAll('.tb-card-live-cost'))badge.hidden=!!(list&&badge.textContent&&tokens.has(badge.textContent));
+}
 function mount(arena,reset=false){
  if(!arena?.matches?.(SELECTOR))return;
  arena.classList.toggle('tb-hand-list-mode',list);
@@ -22,7 +31,11 @@ function mount(arena,reset=false){
   card.setAttribute('aria-label',list?label.replace(/\. Свайп вверх или касание — применить\. Удержание — описание\.$/,'')+'. '+gestureLabel():label);
   const art=card.querySelector('.card-img-wrapper');
   if(art){if(list)art.title=tx('Потяни изображение к цели','Drag illustration to target');else art.removeAttribute('title');}
+  dedupeCard(card);
  }
+ // LocaleFlow translates the actual DOM immediately after battle mount.
+ // Recheck exact rendered tokens once, after that synchronous translation.
+ if(list)w.requestAnimationFrame(()=>{if(arena.isConnected&&arena.classList.contains("tb-hand-list-mode"))for(const card of hand.querySelectorAll(":scope>[data-card-play]"))dedupeCard(card);});
  if(reset){hand.scrollTop=0;hand.scrollLeft=0;}
 }
 function toggle(arena){
