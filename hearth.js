@@ -203,7 +203,7 @@ function init(node){
  let room=priorHomeView?.room||0,mode='Жители',tier=0,chosen=-1,guest=null,message='',person=-1,talk=0;
  if(!valid(room,model(s).rank+1))room=0;
  const roomArt=globalThis.TBHearthRoomArt;
- let artRevision=0,roomFitRequested=false;
+ let artRevision=0,roomFitRequested=false,rankReveal=null;
  const displayPoint=(art,x,y)=>roomArt?.display(art,x,y)||[x,y];
  const actorPoint=(art,x,y)=>roomArt?.actor(art,x,y)||[x,y];
  const artAttribute=art=>art?' data-hh-rank-art="'+art.rank+':'+art.room+'"':'';
@@ -362,6 +362,43 @@ function init(node){
  }
  let recipe=-1,undo=null,turn=0,companion=-1,paused=false,layoutPresetsOpen=false;
  const positionsById=new Map();
+ function finishRankReveal(receipt){
+  receipt.revision=artRevision;
+  const current=()=>rankReveal===receipt&&node.isConnected&&owner===user()&&artRevision===receipt.revision&&room===receipt.room&&!guest&&!wing&&!preview&&model(s).rank===receipt.to&&!node.hearthDragCleanup&&!node.querySelector('dialog[open]');
+  const reveal=()=>globalThis.TBHearthMotion?.celebrate(node,receipt.from,receipt.to);
+  const fallback=()=>{
+   if(rankReveal!==receipt)return;
+   if(!current()){rankReveal=null;return;}
+   if(receipt.fallbackUntil!==undefined)return;
+   reveal();
+   // Motion may hold an off-screen receipt for five seconds, then show its
+   // 1.15s glow. Never interrupt it with a delayed art redraw or replay it.
+   receipt.fallbackUntil=performance.now()+(node.querySelector('.hh-rank-glow')?1200:6200);
+  };
+  const finish=entry=>{
+   if(rankReveal!==receipt)return;
+   clearTimeout(receipt.timer);
+   if(!current()){rankReveal=null;return;}
+   if(!entry){fallback();rankReveal=null;return;}
+   let gestureDeadline;
+   const painted=()=>{
+    if(!current()){if(rankReveal===receipt)rankReveal=null;return;}
+    // A cached failure or decode can settle within the accepted touch click.
+    // Never replace a live pointer target; allow that gesture to release first.
+    if(node.matches(':active')){
+     gestureDeadline??=performance.now()+500;
+     if(performance.now()<gestureDeadline){receipt.timer=setTimeout(painted,40);return;}
+     rankReveal=null;return;
+    }
+    rankReveal=null;draw();
+    if(receipt.fallbackUntil===undefined)reveal();
+   };
+   const wait=receipt.fallbackUntil===undefined?0:Math.max(0,receipt.fallbackUntil-performance.now());
+   if(wait)receipt.timer=setTimeout(painted,wait);else painted();
+  };
+  receipt.timer=setTimeout(fallback,3000);
+  roomArt.ensure(receipt.to,receipt.room).then(finish,()=>finish(null));
+ }
  function commit(rank,items,people,remember=false){
 
   if(guest)return;
@@ -373,8 +410,14 @@ function init(node){
   try{ok=save()}catch{}
   if(!ok){if(hadOld)s.account.hearth1=old;else delete s.account.hearth1;chosen=-1;message='Не удалось сохранить обстановку';}
   else{undo=remember?{items:before.items,room,people:oldPeople}:null;const afterRank=model(s).rank;if(afterRank>before.rank)message='Дом улучшен · '+houses[afterRank];}
+  const afterRank=ok?model(s).rank:before.rank,upgraded=ok&&afterRank>before.rank;
+  const cold=upgraded&&roomArt?.get(afterRank,room)&&!roomArt.ready(afterRank,room);
+  if(rankReveal){clearTimeout(rankReveal.timer);rankReveal=null;}
+  const receipt=cold?{from:before.rank,to:afterRank,room}:null;
+  rankReveal=receipt;
   draw();
-  const afterRank=ok?model(s).rank:before.rank;if(ok&&afterRank>before.rank)globalThis.TBHearthMotion?.celebrate(node,before.rank,afterRank);
+  if(receipt)finishRankReveal(receipt);
+  else if(upgraded)globalThis.TBHearthMotion?.celebrate(node,before.rank,afterRank);
  }
  // Layout presets are private local metadata. Their application follows
  // the same validated, atomic furniture commit and its existing Undo.
@@ -606,6 +649,7 @@ function init(node){
   const retainedFocus=focusToken();
   const oldCode=node.querySelector('textarea[data-hh-guest-code]');if(oldCode)guestCode=oldCode.value;
   stopLife(node);
+  if(rankReveal?.revision!==undefined){clearTimeout(rankReveal.timer);rankReveal=null;}
   const revision=++artRevision;
   const priorManagement=node.querySelector('.hh-room-management');if(priorManagement)managementOpen=priorManagement.open;
   const priorLayouts=node.querySelector('.hh-layout-presets');if(priorLayouts)layoutPresetsOpen=priorLayouts.open;
@@ -626,6 +670,7 @@ function init(node){
   const active=i=>{const task=activities[people[i]?.task];return task&&local.some(a=>a[0]<100&&task[1].includes(a[0]%20))?task:null};
   let projectedHome=null;
   if(edit&&preview&&validSpot(preview,items))try{const trial=nextHomeRecord(s,displayed,people);projectedHome=model({...s,account:{...s.account,hearth1:trial}})}catch{}
+  if(projectedHome?.rank>k&&roomArt?.get(projectedHome.rank,room))roomArt.ensure(projectedHome.rank,room);
   const v=engine.accountRefugeView(),pets=[]; // Familiars live in their own den, not in the ranked rooms.
   const life=mode==='Жители'&&!guest;
   const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -808,7 +853,7 @@ function init(node){
   if(revealNow&&keyboardInput)restoreKeyboardFocus({kind:'house',key:'i'+chosen,scope:'stage'});else restoreKeyboardFocus(retainedFocus);
   if(revealGuestRoom){revealGuestRoom=false;node.querySelector('.hh-head')?.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});}
   if(revealFit)revealNaturalFit();
-  if(!activeArt)loadStageArt(k,renderedRoom,revision,()=>room===renderedRoom&&model(s,guest).rank===k&&!preview&&!edit&&!wing,draw);
+  if(!activeArt&&!rankReveal)loadStageArt(k,renderedRoom,revision,()=>room===renderedRoom&&model(s,guest).rank===k&&!preview&&!edit&&!wing,draw);
   node.onchange=e=>{const select=e.target.closest?.('[data-hh-filter]');if(!select||mode!=='Мебель'||guest)return;const value=select.value;if(!['all','available','unplaced','room'].includes(value))return;furnitureFilter=value;draw();};
   globalThis.TBHearthMotion?.attach(node,{comfortRatio:score/goals[k],rank:k});
   if(node.isConnected&&!edit&&(!env.time||!env.sky)){

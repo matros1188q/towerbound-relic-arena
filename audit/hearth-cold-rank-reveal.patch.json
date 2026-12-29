@@ -1,0 +1,26 @@
+[
+  {
+    "old": "let artRevision=0,roomFitRequested=false;",
+    "new": "let artRevision=0,roomFitRequested=false,rankReveal=null;"
+  },
+  {
+    "old": " function commit(rank,items,people,remember=false){",
+    "new": " function finishRankReveal(receipt){\n  receipt.revision=artRevision;\n  const current=()=>rankReveal===receipt&&node.isConnected&&owner===user()&&artRevision===receipt.revision&&room===receipt.room&&!guest&&!wing&&!preview&&model(s).rank===receipt.to&&!node.hearthDragCleanup&&!node.querySelector('dialog[open]');\n  const reveal=()=>globalThis.TBHearthMotion?.celebrate(node,receipt.from,receipt.to);\n  const fallback=()=>{\n   if(rankReveal!==receipt)return;\n   if(!current()){rankReveal=null;return;}\n   if(receipt.fallbackUntil!==undefined)return;\n   reveal();\n   // Motion may hold an off-screen receipt for five seconds, then show its\n   // 1.15s glow. Never interrupt it with a delayed art redraw or replay it.\n   receipt.fallbackUntil=performance.now()+(node.querySelector('.hh-rank-glow')?1200:6200);\n  };\n  const finish=entry=>{\n   if(rankReveal!==receipt)return;\n   clearTimeout(receipt.timer);\n   if(!current()){rankReveal=null;return;}\n   if(!entry){fallback();rankReveal=null;return;}\n   let gestureDeadline;\n   const painted=()=>{\n    if(!current()){if(rankReveal===receipt)rankReveal=null;return;}\n    // A cached failure or decode can settle within the accepted touch click.\n    // Never replace a live pointer target; allow that gesture to release first.\n    if(node.matches(':active')){\n     gestureDeadline??=performance.now()+500;\n     if(performance.now()<gestureDeadline){receipt.timer=setTimeout(painted,40);return;}\n     rankReveal=null;return;\n    }\n    rankReveal=null;draw();\n    if(receipt.fallbackUntil===undefined)reveal();\n   };\n   const wait=receipt.fallbackUntil===undefined?0:Math.max(0,receipt.fallbackUntil-performance.now());\n   if(wait)receipt.timer=setTimeout(painted,wait);else painted();\n  };\n  receipt.timer=setTimeout(fallback,3000);\n  roomArt.ensure(receipt.to,receipt.room).then(finish,()=>finish(null));\n }\n function commit(rank,items,people,remember=false){"
+  },
+  {
+    "old": "  draw();\n  const afterRank=ok?model(s).rank:before.rank;if(ok&&afterRank>before.rank)globalThis.TBHearthMotion?.celebrate(node,before.rank,afterRank);",
+    "new": "  const afterRank=ok?model(s).rank:before.rank,upgraded=ok&&afterRank>before.rank;\n  const cold=upgraded&&roomArt?.get(afterRank,room)&&!roomArt.ready(afterRank,room);\n  if(rankReveal){clearTimeout(rankReveal.timer);rankReveal=null;}\n  const receipt=cold?{from:before.rank,to:afterRank,room}:null;\n  rankReveal=receipt;\n  draw();\n  if(receipt)finishRankReveal(receipt);\n  else if(upgraded)globalThis.TBHearthMotion?.celebrate(node,before.rank,afterRank);"
+  },
+  {
+    "old": "  const revision=++artRevision;\n  const priorManagement=",
+    "new": "  if(rankReveal?.revision!==undefined){clearTimeout(rankReveal.timer);rankReveal=null;}\n  const revision=++artRevision;\n  const priorManagement="
+  },
+  {
+    "old": "  const v=engine.accountRefugeView(),pets=[]; // Familiars live in their own den, not in the ranked rooms.",
+    "new": "  if(projectedHome?.rank>k&&roomArt?.get(projectedHome.rank,room))roomArt.ensure(projectedHome.rank,room);\n  const v=engine.accountRefugeView(),pets=[]; // Familiars live in their own den, not in the ranked rooms."
+  },
+  {
+    "old": "  if(!activeArt)loadStageArt(k,renderedRoom,revision,()=>room===renderedRoom&&model(s,guest).rank===k&&!preview&&!edit&&!wing,draw);",
+    "new": "  if(!activeArt&&!rankReveal)loadStageArt(k,renderedRoom,revision,()=>room===renderedRoom&&model(s,guest).rank===k&&!preview&&!edit&&!wing,draw);"
+  }
+]
