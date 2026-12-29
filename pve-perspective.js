@@ -141,29 +141,35 @@ function plateCenter(footX,actorWidth,plateWidth){
 // original portrait dimensions, hit boxes and foot/plate anchors.
 function alignEnemyPlates(actors){
  const entries=[];
- for(const actor of actors){
+ // Class updates are batched before the measurement phase, then dimensions
+ // are read together. A resize also removes the short-only presentation.
+ const tiers=actors.map(actor=>({actor,compact:actor.isConnected&&!!actor.querySelector('.tb-redesign-enemy-vitals')&&Number(actor.parentElement?.dataset.perspectiveCount)>=6&&actor.offsetHeight<100&&!actor.classList.contains('tb-boss-enemy')&&!!actor.ownerDocument.defaultView?.matchMedia('(orientation:portrait) and (max-width:759px) and (max-height:620px) and (pointer:coarse)').matches}));
+ for(const {actor,compact} of tiers)actor.classList.toggle('tb-redesign-short-dense',compact);
+ for(const {actor,compact} of tiers){
   if(!actor.isConnected)continue;
   const plate=actor.querySelector('.tb-perspective-enemy-plate'),art=actor.querySelector('.new-enemy-img');
   if(!plate||!art)continue;
   const height=actor.offsetHeight,vitals=actor.querySelector('.tb-redesign-enemy-vitals'),portrait=!!vitals,wide=portrait&&actor.parentElement?.dataset.perspectiveCount==='3'&&art.naturalWidth>0&&art.naturalHeight>0&&art.naturalWidth/art.naturalHeight>=.78;
   const clearance=portrait?Math.min(Math.max(20,plate.offsetHeight+3),Math.max(20,height*.43)):Math.min(30,Math.max(20,height*.2));
   const lower=portrait?Math.min(Math.max(18,vitals.offsetHeight+6),Math.max(18,height*.4)):5;
-  entries.push({actor,plate,art,height,clearance,lower,vitals,wide});
+  const status=compact&&vitals.querySelector('.new-enemy-statuses')?.children.length;
+  entries.push({actor,plate,art,height,clearance,lower,vitals,wide,compact,status});
  }
- for(const {art,height,clearance,lower,wide} of entries)setLayout(art,{top:clearance+'px',bottom:'auto',height:Math.max(15,height-clearance-lower)+'px','object-position':wide?'center center':'center bottom'});
- const anchors=entries.map(({actor,plate,art,vitals,wide})=>{
+ for(const {art,height,clearance,lower,wide,compact,status} of entries)setLayout(art,{left:'0',width:compact?'35%':'100%',top:compact?'0':clearance+'px',bottom:'auto',height:Math.max(15,compact?height-(status?20:1):height-clearance-lower)+'px','object-position':wide?'center center':'center bottom'});
+ const anchors=entries.map(({actor,plate,art,vitals,wide,compact})=>{
   const width=art.offsetWidth,artHeight=art.offsetHeight,bounds=silhouetteBounds(art)||{minX:0,maxX:1,minY:0,maxY:1,footX:.5};
   const ratio=art.naturalWidth&&art.naturalHeight?Math.min(width/art.naturalWidth,artHeight/art.naturalHeight):1;
   const w=art.naturalWidth?art.naturalWidth*ratio:width,h=art.naturalHeight?art.naturalHeight*ratio:artHeight;
   const x=art.offsetLeft+(width-w)/2,y=art.offsetTop+(artHeight-h)*(wide ? 0.5 : 1);
   const footX=x+w*bounds.footX,footY=y+h*bounds.maxY,headY=y+h*bounds.minY;
   const aboveHead=actor.classList.contains('tb-boss-enemy')?Math.max(29,plate.offsetHeight+4):29;
-  return {actor,plate,vitals,footX,footY,ring:Math.max(23,Math.min(110,w*(bounds.maxX-bounds.minX)*.8)),top:Math.max(0,headY-aboveHead),left:plateCenter(footX,actor.offsetWidth,plate.offsetWidth)};
+  return {actor,plate,vitals,footX,footY,compact,ring:Math.max(23,Math.min(110,w*(bounds.maxX-bounds.minX)*.8)),top:Math.max(0,headY-aboveHead),left:plateCenter(footX,actor.offsetWidth,plate.offsetWidth)};
  });
- for(const {actor,plate,vitals,footX,footY,ring,top,left} of anchors){
+ for(const {actor,plate,vitals,footX,footY,ring,top,left,compact} of anchors){
   actor.style.setProperty('--tb-foot-x',footX+'px');actor.style.setProperty('--tb-foot-y',footY+'px');actor.style.setProperty('--tb-ring-w',ring+'px');
-  setLayout(plate,{top:top+'px',left:left+'px'});
-  if(vitals)setLayout(vitals,{top:Math.max(0,Math.min(actor.offsetHeight-vitals.offsetHeight,footY+5))+'px',left:plateCenter(footX,actor.offsetWidth,vitals.offsetWidth)+'px'});
+  const railCenter=actor.offsetWidth*.675;
+  setLayout(plate,{top:compact?'0px':top+'px',left:(compact?railCenter:left)+'px'});
+  if(vitals)setLayout(vitals,{top:(compact?Math.max(22,actor.offsetHeight-vitals.offsetHeight):Math.max(0,Math.min(actor.offsetHeight-vitals.offsetHeight,footY+5)))+'px',left:(compact?railCenter:plateCenter(footX,actor.offsetWidth,vitals.offsetWidth))+'px'});
  }
 }
 // The formation uses percentage cells, while the silhouette anchors use
