@@ -30,5 +30,9 @@
   [
     "(card.retain?'Сохранение':'')+'</small>':'')+'</span></button>';}).join(\"\");}",
     "(card.retain?'Сохранение':'')+'</small>':'')+'<span class=\"tb-hand-list-rule\">'+esc(battleCardDescription(card))+'</span></span></button>';}).join(\"\");}"
+  ],
+  [
+    "g.peek=true;showCardInspect(at);",
+    "g.peek=true;if(g.card.closest(\".tb-redesign-combat\")&&g.mode!==\"support\")showCardDamagePreview(at);showCardInspect(at);"
   ]
 ]
