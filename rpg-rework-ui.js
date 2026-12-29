@@ -665,6 +665,7 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
     if(!old.contains(root)&&!old.inert)old.inert=true;
    }
   }
+  mountPocketEditor();
   const mountedDeckDialog=root.querySelector("dialog.tb-dkx-modal");if(mountedDeckDialog){try{mountedDeckDialog.showModal();}catch(_){mountedDeckDialog.setAttribute("open","");}mountedDeckDialog.addEventListener("cancel",event=>{event.preventDefault();deckModalOpen=false;renderWithScrollSave();});}
   else if(screen!=="profile"||profileTab!=="skills")deckModalOpen=false;
   // Keep the genuine modal outside animated/scrolling profile panels. A
@@ -4794,6 +4795,266 @@ function grantBossDeckProgress(c,stage){if(!c||Number(stage)%10!==0)return;const
    return selected.valid?selected.deck.cards.slice():null;
   }catch(_){return null;}
  }
+ 
+// Touch editor uses the ordinary per-character draft and the engine's equipped snapshot.
+let pocketOwner=null;
+function pocketAnalysis(ids,db,links){
+ const unique=new Set(ids),cards=ids.map(id=>db[id]),costs=cards.map(deckCardCost).filter(Number.isFinite);
+ const attacks=cards.filter(x=>deckCardGroup(x)==="attack").length;
+ const guards=cards.filter(x=>deckCardGroup(x)==="defense"||Number(x.effects?.block)>0).length;
+ const avg=costs.length?costs.reduce((a,b)=>a+b,0)/costs.length:0;
+ const pairs=[...unique].reduce((n,id)=>n+(links[id]?.count||0),0)/2;
+ return {attacks,guards,avg,pairs,x:cards.length-costs.length};
+}
+function pocketRank(card,metric,info){
+ const cost=deckCardCost(card),type=deckCardGroup(card),def=type==="defense"||Number(card.effects?.block)>0;
+ const reasons=[];let score=0;
+ if(metric.guards<4&&def){score+=6;reasons.push("усилит защиту");}
+ if(metric.attacks<5&&type==="attack"){score+=6;reasons.push("добавит атаку");}
+ if(metric.avg>1.6&&cost<=1){score+=4;reasons.push("снизит среднюю стоимость");}
+ if(info?.count){score+=Math.min(8,info.count*2);reasons.push("связки · "+info.categories.map(x=>x.label).join(", "));}
+ if(Number(card.effects?.draw)>0){score+=1;reasons.push("даст добор");}
+ return {score,reasons};
+}
+function pocketEdit(ids,slot,card,owned){
+ const next=ids.slice(),replace=Number.isInteger(slot)&&slot>=0&&slot<ids.length;
+ if(slot!=null&&!replace)throw Error("Слот изменился");
+ if(!card){
+  if(!replace||ids.length<=DECK_MIN)throw Error("Минимум 10 карт. Перетащи новую карту на старую.");
+  next.splice(slot,1);
+ }else{
+  if(!owned.has(card.id))throw Error("Карта ещё не открыта");
+  if(replace&&next[slot]===card.id)throw Error("Выбери другую карту для замены");
+  if(!replace&&ids.length>=DECK_MAX)throw Error("Выбери карту для замены");
+  if(ids.filter(id=>id===card.id).length>=deckCardLimit(card))throw Error("Достигнут предел копий");
+  if(replace)next[slot]=card.id;else next.push(card.id);
+ }
+ return next;
+}
+function pocketCommit(c,d,saved,deck){
+ const result=deckDraftValidation(c,d,deck);if(!result.valid)throw Error(result.reason);
+ const before={cards:saved.cards,name:saved.name},old=d.equipped,snapshot=d.equippedSnapshot;
+ try{
+  saved.cards=deck.cards.slice();saved.name=normalizeLoadoutName(deck.name);
+  engine.selectSavedDeck(c.id,saved.id);
+ }catch(error){Object.assign(saved,before);d.equipped=old;d.equippedSnapshot=snapshot;throw error;}
+ d.drafts=d.drafts.filter(row=>row.id!==saved.id);
+}
+function mountPocketEditor(){
+ const launcher=root.querySelector("[data-pocket-open]"),existing=document.getElementById("tbPocket");
+ if(!launcher||screen!=="profile"||profileTab!=="skills"||!live()){
+  pocketOwner=null;existing?.remove();return;
+ }
+ const c=live();
+ if(existing&&pocketOwner!==c)existing.remove();
+ launcher.onclick=e=>{e.stopPropagation();openPocketEditor(c);};
+ const first=pocketOwner!==c;pocketOwner=c;
+ if(first&&!deckModalOpen&&window.matchMedia?.("(max-width: 760px), (pointer: coarse)")?.matches)
+  queueMicrotask(()=>{if(launcher.isConnected&&live()===c&&screen==="profile"&&profileTab==="skills")openPocketEditor(c);});
+}
+function openPocketEditor(c){
+ if(document.getElementById("tbPocket")||live()!==c||screen!=="profile"||profileTab!=="skills")return;
+ const d=ensureCardDecks(c),box=document.createElement("dialog"),origin=engine,author=actionAuthor();
+ box.id="tbPocket";box.lang="ru";box.setAttribute("aria-label","Сборка колоды");
+ const css="#tbPocket{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(100vw,590px);height:100vh;height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:radial-gradient(ellipse at 45% -15%,#45262a,transparent 55%),#110e13;color:#f7e6c8;font:14px/1.3 system-ui,sans-serif;overflow:hidden;overscroll-behavior:contain;color-scheme:dark;-webkit-tap-highlight-color:transparent}\n#tbPocket::backdrop{background:#08060bea}\n#tbPocket *{box-sizing:border-box;min-width:0}\n#tbPocket :is(button,select,input){font:600 14px system-ui;color:inherit;background:#281d21;border:1px solid #71543d;border-radius:8px;padding:6px;min-height:44px;margin:0;box-shadow:none;touch-action:manipulation}\n#tbPocket button{cursor:pointer;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}\n#tbPocket button:active{filter:brightness(1.32)}\n#tbPocket button:disabled{opacity:.52}\n#tbPocket button[aria-pressed=true],#tbPocket .pk-primary{background:linear-gradient(#873734,#54181f);border-color:#d6ab68;color:#fff2d1}\n#tbPocket .pk-shell{height:100%;display:flex;flex-direction:column;gap:6px;padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}\n#tbPocket :is(header,nav,footer>div,.pk-title){display:flex;gap:5px;align-items:center;flex:none}\n#tbPocket header{position:static;background:none;padding:0;border:none}\n#tbPocket header b{color:#ffdc91;padding:0 4px;font-size:16px}\n#tbPocket header select{flex:1;text-overflow:ellipsis;font:bold 17px Georgia,serif}\n#tbPocket header button,#tbPocket .pk-title button{width:44px;font-size:18px}\n#tbPocket .pk-slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}\n#tbPocket .pk-slot{position:relative;overflow:hidden;height:clamp(44px,6.4dvh,64px);padding:0;font-size:22px;color:#f6d68f}\n#tbPocket img{display:block;object-fit:cover;object-position:center 33%;pointer-events:none;-webkit-user-drag:none}\n#tbPocket .pk-slot img{width:100%;height:100%}\n#tbPocket .pk-slot span{position:absolute;bottom:0;left:0;right:0;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px 2px 0;color:#fff2d6;background:linear-gradient(transparent,#100a0cf5 35%);font-size:11px}\n#tbPocket :is(.pk-slot,.pk-face)>b{display:grid;place-items:center;position:absolute;left:1px;top:1px;border-radius:50%;width:20px;height:20px;background:#21152c;border:1px solid #e6c780;color:#fff2d9;font-size:13px}\n#tbPocket .empty{background:#1d171a;border:1px dashed #8b6a49}\n#tbPocket .pk-summary{background:#241a1c;color:#efca91;border:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(11px,3vw,14px);min-height:31px;flex:none}\n#tbPocket nav{position:static;padding:0;background:none;box-shadow:none}\n#tbPocket nav button{flex:1;padding:3px;font-size:clamp(12px,3.32vw,15px)}\n#tbPocket .pk-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:3px 1px 10px;-webkit-overflow-scrolling:touch}\n#tbPocket .pk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}\n#tbPocket .pk-tile{position:relative;--edge:#887053}\n#tbPocket .rare{--edge:#59a9e3}#tbPocket .epic{--edge:#b286ea}#tbPocket .legendary{--edge:#ffbb42}\n#tbPocket .pk-face{position:relative;width:100%;height:100%;display:flex;flex-direction:column;padding:0 0 6px;overflow:hidden;background:linear-gradient(#25181c,#17131c);border:1px solid var(--edge);touch-action:pan-y}\n#tbPocket .pk-face img{width:100%;aspect-ratio:1.06;height:auto;border-bottom:1px solid var(--edge)}\n#tbPocket .pk-face>b{width:26px;height:26px;top:4px;left:4px;font-size:16px}\n#tbPocket .pk-face strong,#tbPocket .pk-face small{display:-webkit-box;width:100%;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-align:center;padding:0 3px;overflow-wrap:anywhere}\n#tbPocket .pk-face strong{font:bold 14px/1.1 Georgia,serif;margin:5px auto 3px;min-height:31px}\n#tbPocket .pk-face small{font:11px/1.2 system-ui;color:#d7b787}\n#tbPocket .pk-tags{position:absolute;top:0;left:0;width:100%;aspect-ratio:1.06;display:flex;gap:2px;align-content:flex-end;align-items:end;flex-wrap:wrap;padding:3px;pointer-events:none;overflow:hidden}\n#tbPocket .pk-tags i{font:700 10px/15px system-ui;color:#ffeeac;background:#1d131afa;border-radius:3px;padding:0 3px}\n#tbPocket i[data-cat=poison]{color:#a2f788}#tbPocket i[data-cat=bleed]{color:#ff8989}#tbPocket i[data-cat=guard]{color:#8fdfff}#tbPocket i[data-cat=draw]{color:#85f3d2}#tbPocket i[data-cat=resource]{color:#d2a5ff}#tbPocket i[data-cat=combo]{color:#ffa7d4}#tbPocket i[data-cat=power]{color:#ffaa6b}\n#tbPocket .pk-grip{position:absolute;top:0;right:0;touch-action:none;width:42px;min-height:42px;background:#160e19d9;border:1px solid var(--edge);font-size:15px;color:#ffdaa1}\n#tbPocket .pk-ghost{pointer-events:none;position:fixed;z-index:20;transform:translate(-50%,-110%);padding:10px;border-radius:8px;background:#3d2024;border:1px solid gold}\n#tbPocket .pk-drop,#tbPocket .picked{outline:2px solid #ffda71;outline-offset:-2px;filter:brightness(1.28)}\n#tbPocket footer{flex:none;position:static;display:grid;gap:5px;text-align:center;padding:0;background:none}\n#tbPocket footer small{font:12px/1.25 system-ui;color:#e5c6a0}\n#tbPocket footer button:first-child{width:44px;font-size:22px}\n#tbPocket footer .pk-primary{flex:1}\n#tbPocket .pk-toast{position:absolute;z-index:25;left:6%;right:6%;bottom:calc(84px + env(safe-area-inset-bottom));border:1px solid #c99355;background:#210f17f5;padding:10px;border-radius:8px;pointer-events:none;text-align:center}\n#tbPocket .pk-cover{position:absolute;z-index:10;inset:0;display:flex;align-items:end;background:#08060bd1}\n#tbPocket .pk-panel{width:100%;max-height:90%;overflow:auto;overscroll-behavior:contain;border-top:2px solid #bc925e;border-radius:18px 18px 0 0;background:#21171c;padding:0 16px calc(18px + env(safe-area-inset-bottom));font-size:15px}\n#tbPocket .pk-title{position:sticky;top:0;justify-content:space-between;background:#21171c;padding:8px 0;z-index:1}\n#tbPocket .pk-title h3{font:bold 21px Georgia;margin:0;color:#ffda99}\n#tbPocket .pk-panel :is(button,select,input){width:100%;margin-bottom:5px;font-size:16px}\n#tbPocket .pk-title button{width:44px;flex:none}\n#tbPocket .pk-panel label{display:grid;grid-template-columns:1fr 1.6fr;gap:6px;align-items:center}\n#tbPocket .pk-panel label:has(meter){grid-template-columns:34px 1fr 30px}\n#tbPocket meter{width:100%;height:20px}\n#tbPocket .pk-preview{display:grid;grid-template-columns:35% 1fr;gap:12px;margin-bottom:10px}\n#tbPocket .pk-preview img{width:100%;border-radius:8px}\n#tbPocket .pk-panel article{padding:12px;margin:8px 0;background:#160f13;border:1px solid #72533d;border-radius:10px}\n@media(max-height:560px){#tbPocket .pk-shell{overflow-y:auto;display:block}#tbPocket .pk-scroll{height:65dvh}#tbPocket footer{position:sticky;bottom:0;background:#110e13}#tbPocket .pk-summary{width:100%}}\n";
+ const empty=()=>({type:"all",cost:"all",effect:"all",branch:"all",query:"",sort:"cost",availability:"open"});
+ let localFailed=false,filters=empty(),best=false,pending=null,modal=null,stack=[],model,deck,saved,metric,rows,stamp,toastTimer,press,ghost;
+ const btn=(op,label,attr="")=>'<button type="button" data-pk="'+op+'" '+attr+'>'+label+'</button>';
+ const attr=id=>'data-id="'+esc(id)+'"';
+ const image=x=>'<img draggable="false" loading="lazy" decoding="async" src="'+esc(cardArtPath(x))+'" alt="">';
+ const active=()=>box.isConnected&&live()===c&&engine===origin&&actionAuthor()===author&&screen==="profile"&&profileTab==="skills"&&c.cardDecks===d;
+ const key=()=>JSON.stringify([d.active,savedActiveCardDeck(d),deckDraft(d,d.active)]);
+ function tell(msg){const el=box.querySelector(".pk-toast");if(!el)return;el.textContent=msg;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,2600);}
+ function persist(){save();localFailed=diagnosticLocalSaveFailed;return !localFailed;}
+ function close(){clearTimeout(toastTimer);cancelPress();box.close();box.remove();if(live()===c&&screen==="profile"&&profileTab==="skills")renderWithScrollSave();}
+ function paint(message="",reset=false){
+  if(!active()){box.remove();return;}
+  const scroll=reset?0:box.querySelector(".pk-scroll")?.scrollTop||0;
+  saved=savedActiveCardDeck(d);deck=deckDraft(d,d.active)||saved;if(!deck){box.remove();return;}
+  stamp=key();model=deckSearchModel(c,deck);metric=pocketAnalysis(deck.cards,CARD_DATABASE,model.synergyById);
+  const valid=deckDraftValidation(c,d,deck),chosen=!localFailed&&!deckDraft(d,d.active)&&engine.selectedDeckMatches(c,saved);
+  rows=filterDeckCards(c,model.allCards,model.owned,filters).map(card=>({card,...pocketRank(card,metric,model.synergyById[card.id])}));
+  if(best)rows=rows.filter(x=>model.owned.has(x.card.id)&&(model.inDeck[x.card.id]||0)<deckCardLimit(x.card)).sort((a,b)=>b.score-a.score);
+  const slots=Array.from({length:DECK_MAX},(_,i)=>{
+   const card=CARD_DATABASE[deck.cards[i]];
+   return btn("slot",card?image(card)+'<b>'+deckCardCost(card)+'</b><span>'+esc(card.name)+'</span>':'+',
+    'data-slot="'+i+'" class="pk-slot '+(!card?'empty':'')+'" aria-label="'+esc(card?(pending?'Заменить ':'Убрать ')+card.name:'Показать подходящие карты')+'"');
+  }).join("");
+  const summary='Атака '+metric.attacks+' · Защита '+metric.guards+' · Ø '+metric.avg.toFixed(1)+' · Связки '+metric.pairs;
+  const tiles=rows.map(({card:x,reasons})=>{
+   const id=x.id,owned=model.owned.has(id),n=model.inDeck[id]||0,info=model.synergyById[id];
+   const chips=(info?.categories||[]).map(cat=>'<i data-cat="'+esc(cat.id)+'">'+esc(cat.short)+' '+cat.count+'</i>').join("");
+   return '<div class="pk-tile '+esc(x.rarity||"common")+(pending===id?' picked':'')+'">'+btn("card",image(x)+'<b>'+deckCardCost(x)+'</b><span class="pk-tags">'+chips+'</span><strong>'+esc(owned?x.name:"Не открыта")+'</strong><small>'+esc(!owned?"Закрыто":best&&reasons.length?reasons[0]:["Атака","Защита","Навык","Особая"][["attack","defense","skill","special"].indexOf(deckCardGroup(x))])+'</small>',attr(id)+' class="pk-face"')+
+    (owned?btn("grip",n?n+"/"+deckCardLimit(x):"⠿",attr(id)+' class="pk-grip" aria-label="Перетащить для замены или открыть описание"'):"")+'</div>';
+  }).join("");
+  const count=Object.keys(filters).filter(k=>filters[k]!==empty()[k]).length;
+  box.innerHTML='<style>'+css+'</style><section class="pk-shell"><header>'+btn("close","‹",'aria-label="Вернуться к расширенным настройкам колоды"')+
+   '<select aria-label="Выбор колоды" data-switch>'+d.list.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===d.active?'selected':'')+'>'+esc((deckDraft(d,x.id)||x).name)+(deckDraft(d,x.id)?' •':'')+'</option>').join("")+'</select><b>'+deck.cards.length+'/15</b>'+btn("menu","•••",'aria-label="Управление колодой"')+'</header>'+
+   '<div class="pk-slots">'+slots+'</div>'+btn(pending?"cancel":"analysis",pending?'Замени карту на «'+esc(CARD_DATABASE[pending].name)+'» · Отмена':summary,'class="pk-summary"')+
+   '<nav>'+btn("all","Коллекция",'aria-pressed="'+!best+'"')+btn("best","Подходящие",'aria-pressed="'+best+'"')+btn("filter","Фильтры"+(count?' · '+count:''),'aria-pressed="'+!!count+'"')+'</nav>'+
+   '<div class="pk-scroll">'+(tiles?'<div class="pk-grid">'+tiles+'</div>':'<p>Нет карт по этим условиям.</p>'+btn("reset","Показать все доступные"))+'</div>'+
+   '<footer><small '+(localFailed?'data-pk="retry" role="button" tabindex="0"':'')+'>'+(localFailed?'Ошибка записи. Нажми здесь, чтобы повторить.':pending?'Нажми на миниатюру сверху для замены':chosen?'Выбрана для следующего забега':deck.cards.length<DECK_MAX?'Ещё '+(DECK_MAX-deck.cards.length)+' карт · Удерживай карту для деталей':valid.valid?'Нажми на карту внизу, чтобы заменить одну сверху':esc(valid.reason))+'</small><div>'+
+    btn("undo","↶",'aria-label="Отменить последнее изменение" '+(!stack.length?'disabled':''))+btn("analysis","Анализ")+btn("apply",chosen?"Выбрана":"Сохранить и выбрать",'class="pk-primary" '+(!valid.valid||chosen?'disabled':''))+'</div></footer></section><div class="pk-toast" role="status" hidden></div>';
+  box.querySelector(".pk-scroll").scrollTop=scroll;
+  if(message)tell(message);
+ }
+
+ function hideSheet(){box.querySelector(".pk-cover")?.remove();modal=null;box.querySelector(".pk-shell").inert=false;}
+ function sheet(title,html){
+  hideSheet();modal=title;box.querySelector(".pk-shell").inert=true;
+  box.insertAdjacentHTML("beforeend",'<div class="pk-cover"><section class="pk-panel" role="dialog" aria-label="'+esc(title)+'"><div class="pk-title"><h3>'+esc(title)+'</h3>'+btn("back","×",'aria-label="Закрыть"')+'</div>'+html+'</section></div>');
+  box.querySelector('[data-pk="back"]').focus({preventScroll:true});
+ }
+ function details(id,slot){
+  const card=CARD_DATABASE[id];if(!card||!model.owned.has(id)){tell("Карта пока не открыта");return;}
+  const info=model.synergyById[id],rank=pocketRank(card,metric,info);
+  sheet(card.name,'<div class="pk-preview">'+image(card)+'<div><b>Энергия · '+deckCardCost(card)+'</b><p>'+esc(cardDescriptionWithTraits(card)||card.description||"")+'</p></div></div>'+
+   (rank.reasons.length?'<p>'+esc(rank.reasons.join(" · "))+'</p>':'')+
+   (slot!=null?btn("slot","Убрать из колоды",'data-slot="'+slot+'"'):btn("card",deck.cards.length===DECK_MAX?"Выбрать замену":"Добавить в колоду",attr(id)+' class="pk-primary"'))+
+   deckPairDetailMarkup(info)+(card.upgradedDescription?'<h4>После улучшения</h4><p>'+esc(card.upgradedDescription)+'</p>':""));
+ }
+ function analysis(){
+  const m=metric;
+  const notes=[m.attacks<5?"Мало атак. Попробуй добавить дешёвый удар.":"",m.guards<4?"Мало защиты. Добавь карту с блоком.":"",m.avg>1.6?"Высокая стоимость. Попробуй карты за 0–1 энергии.":"",!m.pairs?"Нет известных парных связок.":"",m.x?"Карты X не входят в среднее.":""].filter(Boolean);
+  sheet("Анализ колоды",'<p>Атак · '+m.attacks+'　Защиты · '+m.guards+'　Пар · '+m.pairs+'</p><p>Средняя стоимость · '+m.avg.toFixed(1)+'</p>'+notes.map(n=>'<p>'+n+'</p>').join("")+
+   '<small>Ориентиры для колоды из 15 карт. Оценивай их с учётом своей специализации.</small>'+btn("suggest","Предложить улучшения",'class="pk-primary"')+
+   '<h4>Стоимость карт</h4>'+[0,1,2,"3+","X"].map(k=>{const n=deck.cards.filter(id=>{const cost=deckCardCost(CARD_DATABASE[id]);return k==="3+"?cost>=3:k===cost;}).length;return '<label>'+k+' <meter min="0" max="15" value="'+n+'"></meter> '+n+'</label>';}).join(""));
+ }
+ function suggest(){
+  const options=[],seen=new Set(),pair=window.TowerboundDeckPairSynergy;
+  const branch=typeof c.branch==="object"?(c.branch?.id||c.branch?.branchId):c.branch;
+  for(const [slot,id] of deck.cards.entries()){
+   if(seen.has(id))continue;seen.add(id);
+   const rest=deck.cards.filter((_,i)=>i!==slot);
+   const base={...metric,attacks:metric.attacks-Number(deckCardGroup(CARD_DATABASE[id])==="attack"),guards:metric.guards-Number(deckCardGroup(CARD_DATABASE[id])==="defense"||Number(CARD_DATABASE[id].effects?.block)>0)};
+   const rank=x=>pocketRank(x,base,pair?.forCard(x,rest,CARD_DATABASE,model.owned,c.classId,branch));
+   const old=rank(CARD_DATABASE[id]),removed=CARD_DATABASE[id];
+   for(const x of model.allCards){
+    if(x.id===id||!model.owned.has(x.id)||(model.inDeck[x.id]||0)>=deckCardLimit(x))continue;
+    if(base.guards<4&&base.guards<metric.guards&&deckCardGroup(x)!=="defense"&&!Number(x.effects?.block))continue;
+    if(base.attacks<5&&base.attacks<metric.attacks&&deckCardGroup(x)!=="attack")continue;
+    const next=rank(x),gain=next.score-old.score;
+    if(metric.avg>1.6&&deckCardCost(removed)<=1&&deckCardCost(x)>1)continue;
+    if(gain>0&&next.reasons.length)options.push({slot,x,gain,why:next.reasons.join(" · ")});
+   }
+  }
+  const displayed=new Set(),list=options.sort((a,b)=>b.gain-a.gain).filter(o=>!displayed.has(o.x.id)&&displayed.add(o.x.id)).slice(0,3);
+  sheet("Варианты замены",list.length?list.map(o=>'<article><b>'+esc(CARD_DATABASE[deck.cards[o.slot]].name)+' → '+esc(o.x.name)+'</b><p>'+esc(o.why)+'</p>'+btn("swap","Заменить в черновике",attr(o.x.id)+' data-slot="'+o.slot+'"')+'</article>').join(""):'<p>По текущим критериям явных улучшений нет.</p>');
+ }
+ function filterSheet(){
+  const select=(k,title,values)=>'<label>'+title+'<select name="'+k+'">'+Object.entries(values).map(([v,t])=>'<option value="'+esc(v)+'" '+(v===filters[k]?'selected':'')+'>'+esc(t)+'</option>').join("")+'</select></label>';
+  sheet("Фильтры",'<form><input type="search" aria-label="Поиск карт" name="query" placeholder="Название или эффект" maxlength="100" value="'+esc(filters.query)+'">'+
+   select("type","Тип",{all:"Все",attack:"Атака",defense:"Защита",skill:"Навык",special:"Особая"})+
+   select("cost","Энергия",{all:"Любая",0:"0",1:"1",2:"2",3:"3", "4plus":"4+",x:"X"})+
+   select("effect","Эффект",{all:"Все",...DECK_EFFECT_LABELS})+select("branch","Ветка",{all:"Все",current:"Текущая и общие",general:"Общие",...Object.fromEntries((classData(c).branches||[]).map(b=>[b.id,b.name]))})+
+   select("sort","Порядок",{cost:"По энергии",rarity:"По редкости",name:"По имени"})+
+   (!best?select("availability","Доступность",{open:"Открытые",all:"Все",locked:"Закрытые"}):"")+
+   '<button type="submit" class="pk-primary">Показать карты</button>'+btn("reset","Сбросить фильтры")+'</form>');
+ }
+ function edit(slot,id){
+  if(!active()||stamp!==key())return;
+  const x=id==null?null:CARD_DATABASE[id];
+  if(id!=null&&(!x||!deckCardAllowed(c,x)))return;
+  const cards=pocketEdit(deck.cards,slot,x,deckOwnedIds(c));
+  stack.push({cards:deck.cards.slice(),draft:!!deckDraft(d,d.active)});if(stack.length>40)stack.shift();
+  startDeckDraft(d,saved).cards=cards;pending=null;modal=null;
+  const ok=persist();
+  paint(!ok?"Не удалось сохранить на устройстве":slot!=null&&id?"Замена · "+x.name:id?"Добавлено · "+x.name:"Карта убрана");
+ }
+ function fresh(){
+  if(!active()){box.remove();return false;}
+  if(key()!==stamp){pending=null;modal=null;stack=[];paint("Колода изменилась. Проверь состав.");return false;}
+  return true;
+ }
+ function act(el){
+  if(!fresh())return;
+  const op=el.dataset.pk,id=el.dataset.id,slot=Number(el.dataset.slot);
+  if(op==="back")return hideSheet();
+  if(op==="close")return close();
+  if(op==="menu")return sheet("Управление",'<p>Нажми на карту в коллекции, чтобы добавить. Нажми сверху, чтобы убрать. Удерживай для описания и комбинаций.</p><p>Для замены потяни за метку справа вверху карты. Изменения остаются в черновике до выбора колоды.</p>'+btn("close","Все настройки и тренировка")+(d.list.length<DECK_SLOTS?btn("new","Создать колоду"):"")+(deckDraft(d,d.active)?btn("discard","Отменить черновик"):""));
+  if(op==="new"){close();pocketOwner=null;return deckAction({dataset:{deckNew:"1",deckOwner:String(c.id)}});}
+  if(op==="discard")return sheet("Отменить все правки?",btn("discardYes","Вернуться к сохранённой колоде")+btn("back","Оставить черновик"));
+  if(op==="discardYes"){d.drafts=d.drafts.filter(x=>x.id!==d.active);stack=[];pending=null;hideSheet();paint(persist()?"Черновик отменён":"Не удалось сохранить");return;}
+  if(op==="analysis")return analysis();
+  if(op==="suggest")return suggest();
+  if(op==="filter")return filterSheet();
+  if(op==="grip")return details(id);
+  if(op==="undo"&&stack.length){
+   const prior=stack.pop();
+   if(prior.draft)startDeckDraft(d,saved).cards=prior.cards;else d.drafts=d.drafts.filter(x=>x.id!==d.active);
+   pending=null;paint(persist()?"Изменение отменено":"Не удалось сохранить");return;
+  }
+  if(op==="retry"){paint(persist()?"Записано":"Не удалось записать на устройство");return;}
+  if(op==="apply"){
+   pocketCommit(c,d,saved,deck);stack=[];pending=null;
+   paint(persist()?"Колода выбрана для следующего забега":"Не удалось записать выбор на устройство");return;
+  }
+  if(op==="card"){
+   if(!model.owned.has(id))return tell("Сначала открой карту");
+   if((model.inDeck[id]||0)>=deckCardLimit(CARD_DATABASE[id]))return tell("Достигнут предел копий");
+   if(deck.cards.length>=DECK_MAX){pending=pending===id?null:id;hideSheet();paint();return;}
+   return edit(null,id);
+  }
+  if(op==="swap")return edit(slot,id);
+  if(op==="slot"&&slot<deck.cards.length)return edit(slot,modal?null:pending);
+  if(["slot","all","best","reset","cancel"].includes(op)){
+   if(op==="slot"||op==="reset")filters=empty();
+   if(op!=="cancel")best=op==="best"||op==="slot";
+   if(best)filters.availability="open";
+   pending=null;hideSheet();paint("",op!=="cancel");
+  }
+ }
+ box.addEventListener("change",e=>{
+  if(!e.target.hasAttribute("data-switch")||!fresh())return;
+  if(!d.list.some(x=>x.id===e.target.value))return;
+  d.active=e.target.value;stack=[];pending=null;best=false;filters=empty();paint(persist()?"":"Не удалось сохранить",true);
+ });
+ box.addEventListener("submit",e=>{e.preventDefault();if(!fresh())return;filters={...empty(),...Object.fromEntries(new FormData(e.target))};hideSheet();paint("",true);});
+ function cancelPress(){
+  if(press)clearTimeout(press.timer);press=null;ghost?.remove();ghost=null;
+  box.querySelector(".pk-drop")?.classList.remove("pk-drop");
+ }
+ let skipClick=0;
+ box.addEventListener("contextmenu",e=>{if(e.target.closest("[data-pk]"))e.preventDefault();});
+ box.addEventListener("pointerdown",e=>{
+  skipClick=0;
+  const el=e.target.closest("[data-pk]");
+  if(!el||modal||e.button!==0||!e.isPrimary||!["slot","card","grip"].includes(el.dataset.pk))return;
+  cancelPress();
+  const slot=el.dataset.pk==="slot"?Number(el.dataset.slot):null,id=slot==null?el.dataset.id:deck.cards[slot];
+  if(!id||!model.owned.has(id))return;
+  press={el,x:e.clientX,y:e.clientY,p:e.pointerId,slot,id,drag:el.dataset.pk==="grip"};
+  if(press.drag){el.setPointerCapture(e.pointerId);return;}
+  press.timer=setTimeout(()=>{cancelPress();skipClick=Date.now()+700;if(fresh())details(id,slot);},500);
+ });
+ box.addEventListener("pointermove",e=>{
+  if(!press||e.pointerId!==press.p)return;
+  if(!ghost&&Math.hypot(e.clientX-press.x,e.clientY-press.y)<9)return;
+  if(!press.drag){cancelPress();skipClick=Date.now()+500;return;}
+  if(!ghost){ghost=document.createElement("div");ghost.className="pk-ghost";ghost.textContent=CARD_DATABASE[press.id].name;box.append(ghost);}
+  ghost.style.left=e.clientX+"px";ghost.style.top=e.clientY+"px";
+  box.querySelector(".pk-drop")?.classList.remove("pk-drop");
+  document.elementFromPoint(e.clientX,e.clientY)?.closest(".pk-slot")?.classList.add("pk-drop");
+ });
+ box.addEventListener("pointercancel",cancelPress);
+ box.addEventListener("lostpointercapture",e=>{if(press&&e.pointerId===press.p)cancelPress();});
+ box.addEventListener("pointerup",e=>{
+  if(!press||press.p!==e.pointerId)return;
+  const drop=ghost&&document.elementFromPoint(e.clientX,e.clientY)?.closest(".pk-slot"),id=press.id;
+  if(ghost)skipClick=Date.now()+650;
+  cancelPress();
+  if(drop&&fresh())try{const i=Number(drop.dataset.slot);edit(i<deck.cards.length?i:null,id);}catch(error){tell(error.message);}
+ });
+ box.addEventListener("click",e=>{
+  if(Date.now()<skipClick&&e.detail)return;
+  if(e.target.classList.contains("pk-cover"))return hideSheet();
+  const el=e.target.closest("[data-pk]");if(el)try{act(el);}catch(error){tell(error.message);}
+ });
+ box.addEventListener("cancel",e=>{e.preventDefault();if(modal)hideSheet();else close();});
+ document.body.append(box);
+ try{paint();box.showModal();}catch(error){box.remove();console.warn("Deck editor",error);notify("Открыта расширенная сборка колоды");}
+}
+
  async function deckAction(t){
   const c=live();if(!c||t.dataset.deckOwner!==undefined&&t.dataset.deckOwner!==String(c.id))return;const d=ensureCardDecks(c),saved=savedActiveCardDeck(d),deck=activeCardDeck(c);if(!saved||!deck||t.dataset.deckTarget!==undefined&&t.dataset.deckTarget!==String(saved.id))return;
   if(t.dataset.deckEquip!==undefined){
@@ -8880,7 +9141,7 @@ function deckCardDetailMarkup(c,pick,model){
     const detail=deckCardDetailMarkup(c,pick,model);
     const skillList=activeSkillSlots.map((skill,index)=>'<button type="button" class="tb-dk-skill'+(skill?'':' is-empty')+'" data-replace-skill="'+index+'"><i>'+(index+1)+'</i><span><b>'+(skill?esc(skill.name):"Пустой слот")+'</b><small>'+(skill?esc(humanSkillDescription(profileSkillDetails(skill,c))):"Выбери доступное умение")+'</small></span><em>'+(skill?"ЗАМЕНИТЬ":"ВЫБРАТЬ")+'</em></button>').join("");
     const skillExtra=reserveDeckMarkup(c,deck)+'<details class="tb-dk-skills-box"><summary>Активные навыки · '+activeSkillSlots.filter(Boolean).length+' / 6</summary><div class="tb-dk-skills">'+skillList+'</div></details>';
-    body='<section class="tb-deck-hub tb-dkx tb-dkx-reference"><div class="tb-dkx-head"><details class="tb-dkx-chooser"><summary aria-label="Выбрать колоду: '+esc(deck.name)+'" title="'+esc(deck.name)+'"><img src="./assets/ui/deck-icon-'+(Number(deck.icon)||0)%4+'.png" alt=""><b data-locale-raw>'+esc(deck.name)+'</b><span>▾</span></summary><div class="tb-dkx-dropdown">'+deckList+'</div></details><strong class="tb-dkx-count '+(deckOk?'':'is-bad')+'">▣ '+deck.cards.length+'/'+DECK_MAX+'</strong><details class="tb-dkx-menu"><summary aria-label="Управление колодой">•••</summary><div class="tb-dkx-dropdown"><button data-deck-new="1" '+(decks.list.length>=DECK_SLOTS?'disabled':'')+'>Создать колоду</button><button data-deck-rename="1">Переименовать</button><button data-deck-delete="1" '+(deletionReason?'disabled title="'+esc(deletionReason)+'" aria-describedby="tbDeckDeleteReason"':'')+'>Удалить</button>'+(deletionReason?'<small id="tbDeckDeleteReason" class="tb-dkx-disabled-reason">'+esc(deletionReason)+'</small>':'')+'<button data-deck-reset="1">Сбросить колоду</button><button data-action="bottom-account">Оформление карт</button>'+(window.TowerboundPlayerInsights?'<button type="button" data-player-insights="stats">Статистика карт</button>':"")+'<button data-deck-info="1">Правила колоды</button><div class="tb-dk-loadout-copy"><small>Колода для следующего забега</small><b>'+(appliedValid?esc(applied.name):'Не выбрана')+'</b>'+(c.run?.active?'<span>Текущий забег: '+esc(c.run.deckName||'сохранённая колода')+'</span>':'')+'</div></div></details><button class="tb-dkx-equipped '+(deckEquipped&&appliedValid?'is-equipped':'')+'" data-deck-owner="'+esc(c.id)+'" data-deck-target="'+esc(deck.id)+'" data-deck-equip="'+esc(deck.id)+'" '+(!savedValidation.valid||deckEquipped?'disabled':'')+'>'+(deckEquipped?'✓ На следующий забег':'Применить для забега')+'</button></div>'+(window.TowerboundBuildTools?'<div class="tb-build-toolbar"><button type="button" data-action="build-share">Обмен сборками</button><button type="button" data-action="build-compare">Сравнить сборки</button></div>':'')+draftControls+(sameAppliedId&&!deckEquipped?'<p class="tb-dkx-note">В следующем забеге: сохранённая ранее версия</p>':'')+'<div class="tb-dkx-filterbar"><div class="tb-dk-seg"><button type="button" data-deck-view="deck" class="'+(deckView==="deck"?'is-active':'')+'">В колоде</button><button type="button" data-deck-view="all" class="'+(deckView==="all"?'is-active':'')+'">Коллекция '+allCards.filter(card=>owned.has(card.id)).length+' / '+allCards.length+'</button></div><details class="tb-dkx-filter"><summary aria-label="Поиск и фильтры"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 4h18l-7 9v6l-4 2v-8z"/></svg></summary>'+deckSearchControls(c,model)+'</details></div>'+deckPairLegendMarkup()+'<div class="tb-dk-grid-wrap"><div class="tb-dk-grid">'+deckSearchGridMarkup(model)+'</div></div><div class="tb-dkx-footer">'+deckAnalysisMarkup(c,deck,owned,skillExtra)+'<button type="button" class="tb-dkx-train" data-action="training-open">Тренировка</button></div>'+(deckModalOpen&&pick?detail:'')+'</section>';
+    body='<button type="button" data-pocket-open class="tb-primary" style="width:100%;min-height:48px;margin:6px 0">Быстрая сборка колоды</button><section class="tb-deck-hub tb-dkx tb-dkx-reference"><div class="tb-dkx-head"><details class="tb-dkx-chooser"><summary aria-label="Выбрать колоду: '+esc(deck.name)+'" title="'+esc(deck.name)+'"><img src="./assets/ui/deck-icon-'+(Number(deck.icon)||0)%4+'.png" alt=""><b data-locale-raw>'+esc(deck.name)+'</b><span>▾</span></summary><div class="tb-dkx-dropdown">'+deckList+'</div></details><strong class="tb-dkx-count '+(deckOk?'':'is-bad')+'">▣ '+deck.cards.length+'/'+DECK_MAX+'</strong><details class="tb-dkx-menu"><summary aria-label="Управление колодой">•••</summary><div class="tb-dkx-dropdown"><button data-deck-new="1" '+(decks.list.length>=DECK_SLOTS?'disabled':'')+'>Создать колоду</button><button data-deck-rename="1">Переименовать</button><button data-deck-delete="1" '+(deletionReason?'disabled title="'+esc(deletionReason)+'" aria-describedby="tbDeckDeleteReason"':'')+'>Удалить</button>'+(deletionReason?'<small id="tbDeckDeleteReason" class="tb-dkx-disabled-reason">'+esc(deletionReason)+'</small>':'')+'<button data-deck-reset="1">Сбросить колоду</button><button data-action="bottom-account">Оформление карт</button>'+(window.TowerboundPlayerInsights?'<button type="button" data-player-insights="stats">Статистика карт</button>':"")+'<button data-deck-info="1">Правила колоды</button><div class="tb-dk-loadout-copy"><small>Колода для следующего забега</small><b>'+(appliedValid?esc(applied.name):'Не выбрана')+'</b>'+(c.run?.active?'<span>Текущий забег: '+esc(c.run.deckName||'сохранённая колода')+'</span>':'')+'</div></div></details><button class="tb-dkx-equipped '+(deckEquipped&&appliedValid?'is-equipped':'')+'" data-deck-owner="'+esc(c.id)+'" data-deck-target="'+esc(deck.id)+'" data-deck-equip="'+esc(deck.id)+'" '+(!savedValidation.valid||deckEquipped?'disabled':'')+'>'+(deckEquipped?'✓ На следующий забег':'Применить для забега')+'</button></div>'+(window.TowerboundBuildTools?'<div class="tb-build-toolbar"><button type="button" data-action="build-share">Обмен сборками</button><button type="button" data-action="build-compare">Сравнить сборки</button></div>':'')+draftControls+(sameAppliedId&&!deckEquipped?'<p class="tb-dkx-note">В следующем забеге: сохранённая ранее версия</p>':'')+'<div class="tb-dkx-filterbar"><div class="tb-dk-seg"><button type="button" data-deck-view="deck" class="'+(deckView==="deck"?'is-active':'')+'">В колоде</button><button type="button" data-deck-view="all" class="'+(deckView==="all"?'is-active':'')+'">Коллекция '+allCards.filter(card=>owned.has(card.id)).length+' / '+allCards.length+'</button></div><details class="tb-dkx-filter"><summary aria-label="Поиск и фильтры"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 4h18l-7 9v6l-4 2v-8z"/></svg></summary>'+deckSearchControls(c,model)+'</details></div>'+deckPairLegendMarkup()+'<div class="tb-dk-grid-wrap"><div class="tb-dk-grid">'+deckSearchGridMarkup(model)+'</div></div><div class="tb-dkx-footer">'+deckAnalysisMarkup(c,deck,owned,skillExtra)+'<button type="button" class="tb-dkx-train" data-action="training-open">Тренировка</button></div>'+(deckModalOpen&&pick?detail:'')+'</section>';
 
  }else if(profileTab==="craft"){
    body=developmentWorkshopMarkup(c);
