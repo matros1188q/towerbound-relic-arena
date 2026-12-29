@@ -1,0 +1,37 @@
+/* Late Tower summit journal: make its nested, native details controls read as interactive.
+ * Scoped to the map; refuge/NG+, progress, game state and controls elsewhere are unchanged. */
+#tbRpg .tb-v2[data-screen="map"] details.tb-newgameplus{
+  border-color:#916b41;background:linear-gradient(135deg,#2c2020,#17131b 68%);
+  box-shadow:inset 0 0 0 2px #1c1514,0 3px 8px #0005;
+  padding:8px 12px;border-radius:8px;gap:6px
+}
+#tbRpg .tb-v2[data-screen="map"] details.tb-newgameplus>summary,
+#tbRpg .tb-v2[data-screen="map"] details.tb-newgameplus>details>summary{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  min-height:44px;list-style:none;padding-inline:0 6px;font-weight:700;
+  font-family:Georgia,serif;color:#f5dcad
+}
+#tbRpg .tb-v2[data-screen="map"] details.tb-newgameplus>summary::-webkit-details-marker,
+#tbRpg .tb-v2[data-screen="map"] details.tb-newgameplus>details>summary::-webkit-details-marker{display:none}
+#tbRpg .tb-v2[data-screen="map"] details.tb-newgameplus>summary::after,
+#tbRpg .tb-v2[data-screen="map"] details.tb-newgameplus>details>summary::after{
+  content:"";flex:0 0 9px;width:9px;height:9px;border-right:2px solid #deb779;
+  border-bottom:2px solid #deb779;transform:rotate(45deg);margin:0 5px 4px 0
+}
+#tbRpg .tb-v2[data-screen="map"] details.tb-newgameplus[open]>summary::after,
+#tbRpg .tb-v2[data-screen="map"] details.tb-newgameplus>details[open]>summary::after{
+  transform:rotate(225deg);margin-bottom:0;margin-top:4px
+}
+#tbRpg .tb-v2[data-screen="map"] details.tb-newgameplus:not([open])>summary,
+#tbRpg .tb-v2[data-screen="map"] details.tb-newgameplus>details:not([open])>summary{border-bottom-color:transparent}
+#tbRpg .tb-v2[data-screen="map"] details.tb-newgameplus>details{
+  border:1px solid #6e5038;border-radius:6px;padding:0 8px;background:#1a151b
+}
+#tbRpg .tb-v2[data-screen="map"] details.tb-newgameplus>details .tb-ng-achievements{
+  grid-template-columns:1fr;padding:8px 0 10px;gap:6px
+}
+#tbRpg .tb-v2[data-screen="map"] details.tb-newgameplus>details .tb-ng-achievements span{
+  line-height:1.35;color:#d4c2b1;font-size:13px
+}
+#tbRpg .tb-v2[data-screen="map"] details.tb-newgameplus>details .tb-ng-achievements .is-earned{color:#f0d283}
+#tbRpg .tb-v2[data-screen="map"] details.tb-newgameplus>details+details{margin-top:5px}
