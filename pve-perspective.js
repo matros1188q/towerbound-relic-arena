@@ -32,7 +32,7 @@ function slotBox(slot,count){
   2:[[47,2,43,46],[55,49,43,46]],
   3:[[40,0,40,39],[62,39,36,30],[45,69,35,30]],
   4:[[31,1,33,45],[66,1,33,45],[31,48,33,45],[66,48,33,45]],
-  5:[[4,0,30,38],[35,0,30,38],[66,0,30,38],[33,32,31,40],[66,32,31,40]]
+  5:[[4,0,30,38],[35,0,30,38],[66,0,30,38],[33,40,31,40],[66,40,31,40]]
  };
  const rows=Math.ceil(count/3),row=Math.floor(ordinal/3),col=ordinal%3,box=layouts[count]?.[ordinal]||[3+col*32,row*68/rows,30,68/rows-1];
  const [left,top,width,height]=box;return{left:left+'%',right:'auto',top:top+'%',bottom:'auto',width:width+'%',height:height+'%'};
