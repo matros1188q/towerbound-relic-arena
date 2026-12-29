@@ -1,0 +1,2272 @@
+{
+  "base": "49f3f59cf841ecc97628d47bdc9ddc874000831c",
+  "helperBlob": "924905d2294620f7db849bcf7a08f58e96655da3",
+  "rpgBlob": "0176370c6e07d96384143d254215225dbc4005ba",
+  "browser": "Chromium 158 native mobile/desktop viewport QA, no physical iPhone claim",
+  "fixture": "Local isolated synthetic heroes; actual canonical game engine and native taps/turns. Selected guard/status/resource/pet/phase conditions seeded only in test fixture. Test-only QA exposure not in production. No live cloud account or rewards.",
+  "propertyTests": "26 exact tests + 3000 seeded fast-check@4.3.0 checks",
+  "cases": [
+    {
+      "case": "three-direct-1-assassin-1421.json",
+      "card": {
+        "id": "strike",
+        "name": "Удар"
+      },
+      "targetIndex": 0,
+      "heroClass": "assassin",
+      "heroLevel": 10,
+      "stage": 1,
+      "enemyBefore": [
+        {
+          "index": 0,
+          "type": "normal",
+          "role": "healer",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 1,
+          "type": "normal",
+          "role": "poison",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 2,
+          "type": "normal",
+          "role": "tank",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        }
+      ],
+      "planByTarget": {
+        "0": {
+          "damage": 14,
+          "critical": 24,
+          "conditional": false,
+          "mayCrit": true,
+          "shieldDamage": 0,
+          "shieldCritical": 0,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        },
+        "1": {
+          "damage": 0,
+          "critical": 0,
+          "conditional": false,
+          "mayCrit": true,
+          "shieldDamage": 0,
+          "shieldCritical": 0,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        },
+        "2": {
+          "damage": 0,
+          "critical": 0,
+          "conditional": false,
+          "mayCrit": true,
+          "shieldDamage": 0,
+          "shieldCritical": 0,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        }
+      },
+      "critChance": 0.05,
+      "guaranteedCrit": false,
+      "projection": {
+        "hpBefore": 62,
+        "normalHp": 48,
+        "criticalHp": 38,
+        "shieldDamage": 0,
+        "shieldCritical": 0,
+        "scope": "direct-hit",
+        "detail": "Только прямой урон карты. Последующие эффекты, питомец и изменения хода могут изменить итог. Варианты обычного и критического удара.",
+        "kind": "direct-range",
+        "min": 38,
+        "max": 48,
+        "label": "62 → 38–48"
+      },
+      "incomingLabel": {
+        "label": "Прямой урон после блока ≈26 ОЗ",
+        "kind": "estimate",
+        "detail": "Оценка объявленных прямых ударов с учётом текущей брони, щита и зарезервированной реакции. Периодический урон и последующие изменения хода не учтены."
+      },
+      "intentLabels": [
+        {
+          "index": "0",
+          "label": "12",
+          "kind": "attack"
+        },
+        {
+          "index": "1",
+          "label": "11",
+          "kind": "attack"
+        },
+        {
+          "index": "2",
+          "label": "11",
+          "kind": "attack"
+        }
+      ],
+      "actualAfter": [
+        {
+          "index": 0,
+          "type": "normal",
+          "role": "healer",
+          "hp": 48,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 1,
+          "type": "normal",
+          "role": "poison",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 2,
+          "type": "normal",
+          "role": "tank",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        }
+      ],
+      "actualChoice": false,
+      "previewSnapshotUnchanged": true,
+      "pageErrors": [],
+      "turn": {
+        "forecastDirectLoss": 26,
+        "hpBefore": 2644,
+        "hpAfter": 2598,
+        "roundAfter": 2,
+        "actualDirectAndDotLogs": [
+          "Вы получили 4 урона",
+          "Вы получили 11 урона",
+          "Вы получили 11 урона",
+          "ЯД / КРОВОТЕЧЕНИЕ · −20 здоровья"
+        ]
+      },
+      "actualFamiliar": {
+        "id": null,
+        "commandUsed": null,
+        "age": null
+      }
+    },
+    {
+      "case": "multi-1-assassin-1422.json",
+      "card": {
+        "id": "bleed_x_multi",
+        "name": "Серия порезов"
+      },
+      "targetIndex": 0,
+      "heroClass": "assassin",
+      "heroLevel": 10,
+      "stage": 1,
+      "enemyBefore": [
+        {
+          "index": 0,
+          "type": "normal",
+          "role": "healer",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 20,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 1,
+          "type": "normal",
+          "role": "poison",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 2,
+          "type": "normal",
+          "role": "tank",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 3,
+          "type": "normal",
+          "role": "normal",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        }
+      ],
+      "planByTarget": {
+        "0": {
+          "damage": 35,
+          "critical": 60,
+          "conditional": true,
+          "mayCrit": true,
+          "shieldDamage": 20,
+          "shieldCritical": 20,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        },
+        "1": {
+          "damage": 0,
+          "critical": 0,
+          "conditional": true,
+          "mayCrit": true,
+          "shieldDamage": 0,
+          "shieldCritical": 0,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        },
+        "2": {
+          "damage": 0,
+          "critical": 0,
+          "conditional": true,
+          "mayCrit": true,
+          "shieldDamage": 0,
+          "shieldCritical": 0,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        },
+        "3": {
+          "damage": 0,
+          "critical": 0,
+          "conditional": true,
+          "mayCrit": true,
+          "shieldDamage": 0,
+          "shieldCritical": 0,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        }
+      },
+      "critChance": 0.05,
+      "guaranteedCrit": true,
+      "projection": {
+        "hpBefore": 62,
+        "normalHp": 27,
+        "criticalHp": 2,
+        "shieldDamage": 20,
+        "shieldCritical": 20,
+        "scope": "direct-hit",
+        "detail": "Только прямой урон карты. Последующие эффекты, питомец и изменения хода могут изменить итог. Условный сценарий, не гарантированный диапазон.",
+        "kind": "estimate",
+        "label": "62 → ≈27"
+      },
+      "incomingLabel": {
+        "label": "После блока ≈47 ОЗ",
+        "kind": "estimate",
+        "detail": "Оценка объявленных прямых ударов с учётом текущей брони, щита и зарезервированной реакции. Периодический урон и последующие изменения хода не учтены."
+      },
+      "intentLabels": [
+        {
+          "index": "0",
+          "label": "12",
+          "kind": "attack"
+        },
+        {
+          "index": "1",
+          "label": "11",
+          "kind": "attack"
+        },
+        {
+          "index": "2",
+          "label": "11",
+          "kind": "attack"
+        },
+        {
+          "index": "3",
+          "label": "13",
+          "kind": "attack"
+        }
+      ],
+      "actualAfter": [
+        {
+          "index": 0,
+          "type": "normal",
+          "role": "healer",
+          "hp": 27,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 1,
+          "type": "normal",
+          "role": "poison",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 2,
+          "type": "normal",
+          "role": "tank",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 3,
+          "type": "normal",
+          "role": "normal",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        }
+      ],
+      "actualChoice": false,
+      "previewSnapshotUnchanged": true,
+      "pageErrors": [],
+      "actualFamiliar": {
+        "id": null,
+        "commandUsed": null,
+        "age": null
+      }
+    },
+    {
+      "case": "area-1-assassin-1423.json",
+      "card": {
+        "id": "bleed_x_aoe",
+        "name": "Веер лезвий"
+      },
+      "targetIndex": 0,
+      "heroClass": "assassin",
+      "heroLevel": 10,
+      "stage": 1,
+      "enemyBefore": [
+        {
+          "index": 0,
+          "type": "normal",
+          "role": "healer",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 1,
+          "type": "normal",
+          "role": "poison",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 2,
+          "type": "normal",
+          "role": "tank",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        }
+      ],
+      "planByTarget": {
+        "0": {
+          "damage": 17,
+          "critical": 30,
+          "conditional": true,
+          "mayCrit": true,
+          "shieldDamage": 0,
+          "shieldCritical": 0,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        },
+        "1": {
+          "damage": 17,
+          "critical": 30,
+          "conditional": true,
+          "mayCrit": true,
+          "shieldDamage": 0,
+          "shieldCritical": 0,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        },
+        "2": {
+          "damage": 14,
+          "critical": 24,
+          "conditional": true,
+          "mayCrit": true,
+          "shieldDamage": 0,
+          "shieldCritical": 0,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        }
+      },
+      "critChance": 0.05,
+      "guaranteedCrit": false,
+      "projection": {
+        "hpBefore": 62,
+        "normalHp": 45,
+        "criticalHp": 32,
+        "shieldDamage": 0,
+        "shieldCritical": 0,
+        "scope": "direct-hit",
+        "detail": "Только прямой урон карты. Последующие эффекты, питомец и изменения хода могут изменить итог. Условный сценарий, не гарантированный диапазон.",
+        "kind": "estimate",
+        "label": "62 → ≈45"
+      },
+      "incomingLabel": {
+        "label": "Прямой после блока ≈34 ОЗ",
+        "kind": "estimate",
+        "detail": "Оценка объявленных прямых ударов с учётом текущей брони, щита и зарезервированной реакции. Периодический урон и последующие изменения хода не учтены."
+      },
+      "intentLabels": [
+        {
+          "index": "0",
+          "label": "12",
+          "kind": "attack"
+        },
+        {
+          "index": "1",
+          "label": "11",
+          "kind": "attack"
+        },
+        {
+          "index": "2",
+          "label": "11",
+          "kind": "attack"
+        }
+      ],
+      "actualAfter": [
+        {
+          "index": 0,
+          "type": "normal",
+          "role": "healer",
+          "hp": 45,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 1,
+          "type": "normal",
+          "role": "poison",
+          "hp": 45,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 2,
+          "type": "normal",
+          "role": "tank",
+          "hp": 48,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        }
+      ],
+      "actualChoice": false,
+      "previewSnapshotUnchanged": true,
+      "pageErrors": [],
+      "actualFamiliar": {
+        "id": null,
+        "commandUsed": null,
+        "age": null
+      }
+    },
+    {
+      "case": "poison-1-assassin-1424.json",
+      "card": {
+        "id": "assassin_poison_blade",
+        "name": "Отравленный клинок"
+      },
+      "targetIndex": 0,
+      "heroClass": "assassin",
+      "heroLevel": 10,
+      "stage": 1,
+      "enemyBefore": [
+        {
+          "index": 0,
+          "type": "normal",
+          "role": "healer",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 3,
+          "bleed": 2,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 1,
+          "type": "normal",
+          "role": "poison",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 2,
+          "type": "normal",
+          "role": "tank",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 3,
+          "type": "normal",
+          "role": "normal",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        }
+      ],
+      "planByTarget": {
+        "0": {
+          "damage": 20,
+          "critical": 35,
+          "conditional": false,
+          "mayCrit": true,
+          "shieldDamage": 0,
+          "shieldCritical": 0,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        },
+        "1": {
+          "damage": 0,
+          "critical": 0,
+          "conditional": false,
+          "mayCrit": true,
+          "shieldDamage": 0,
+          "shieldCritical": 0,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        },
+        "2": {
+          "damage": 0,
+          "critical": 0,
+          "conditional": false,
+          "mayCrit": true,
+          "shieldDamage": 0,
+          "shieldCritical": 0,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        },
+        "3": {
+          "damage": 0,
+          "critical": 0,
+          "conditional": false,
+          "mayCrit": true,
+          "shieldDamage": 0,
+          "shieldCritical": 0,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        }
+      },
+      "critChance": 0.05,
+      "guaranteedCrit": false,
+      "projection": {
+        "hpBefore": 62,
+        "normalHp": 42,
+        "criticalHp": 27,
+        "shieldDamage": 0,
+        "shieldCritical": 0,
+        "scope": "direct-hit",
+        "detail": "Только прямой урон карты. Последующие эффекты, питомец и изменения хода могут изменить итог. Варианты обычного и критического удара.",
+        "kind": "direct-range",
+        "min": 27,
+        "max": 42,
+        "label": "62 → 27–42"
+      },
+      "incomingLabel": {
+        "label": "Прямой после блока ≈47 ОЗ",
+        "kind": "estimate",
+        "detail": "Оценка объявленных прямых ударов с учётом текущей брони, щита и зарезервированной реакции. Периодический урон и последующие изменения хода не учтены."
+      },
+      "intentLabels": [
+        {
+          "index": "0",
+          "label": "12",
+          "kind": "attack"
+        },
+        {
+          "index": "1",
+          "label": "11",
+          "kind": "attack"
+        },
+        {
+          "index": "2",
+          "label": "11",
+          "kind": "attack"
+        },
+        {
+          "index": "3",
+          "label": "13",
+          "kind": "attack"
+        }
+      ],
+      "actualAfter": [
+        {
+          "index": 0,
+          "type": "normal",
+          "role": "healer",
+          "hp": 42,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 6,
+          "bleed": 2,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 1,
+          "type": "normal",
+          "role": "poison",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 2,
+          "type": "normal",
+          "role": "tank",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 3,
+          "type": "normal",
+          "role": "normal",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        }
+      ],
+      "actualChoice": false,
+      "previewSnapshotUnchanged": true,
+      "pageErrors": [],
+      "actualFamiliar": {
+        "id": null,
+        "commandUsed": null,
+        "age": null
+      }
+    },
+    {
+      "case": "bleed-1-assassin-1425.json",
+      "card": {
+        "id": "assassin_bleed_edge",
+        "name": "Кровавый росчерк"
+      },
+      "targetIndex": 0,
+      "heroClass": "assassin",
+      "heroLevel": 10,
+      "stage": 1,
+      "enemyBefore": [
+        {
+          "index": 0,
+          "type": "normal",
+          "role": "healer",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 3,
+          "bleed": 2,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 1,
+          "type": "normal",
+          "role": "poison",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 2,
+          "type": "normal",
+          "role": "tank",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        }
+      ],
+      "planByTarget": {
+        "0": {
+          "damage": 22,
+          "critical": 39,
+          "conditional": false,
+          "mayCrit": true,
+          "shieldDamage": 0,
+          "shieldCritical": 0,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        },
+        "1": {
+          "damage": 0,
+          "critical": 0,
+          "conditional": false,
+          "mayCrit": true,
+          "shieldDamage": 0,
+          "shieldCritical": 0,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        },
+        "2": {
+          "damage": 0,
+          "critical": 0,
+          "conditional": false,
+          "mayCrit": true,
+          "shieldDamage": 0,
+          "shieldCritical": 0,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        }
+      },
+      "critChance": 0.05,
+      "guaranteedCrit": false,
+      "projection": {
+        "hpBefore": 62,
+        "normalHp": 40,
+        "criticalHp": 23,
+        "shieldDamage": 0,
+        "shieldCritical": 0,
+        "scope": "direct-hit",
+        "detail": "Только прямой урон карты. Последующие эффекты, питомец и изменения хода могут изменить итог. Варианты обычного и критического удара.",
+        "kind": "direct-range",
+        "min": 23,
+        "max": 40,
+        "label": "62 → 23–40"
+      },
+      "incomingLabel": {
+        "label": "Прямой после блока ≈34 ОЗ",
+        "kind": "estimate",
+        "detail": "Оценка объявленных прямых ударов с учётом текущей брони, щита и зарезервированной реакции. Периодический урон и последующие изменения хода не учтены."
+      },
+      "intentLabels": [
+        {
+          "index": "0",
+          "label": "12",
+          "kind": "attack"
+        },
+        {
+          "index": "1",
+          "label": "11",
+          "kind": "attack"
+        },
+        {
+          "index": "2",
+          "label": "11",
+          "kind": "attack"
+        }
+      ],
+      "actualAfter": [
+        {
+          "index": 0,
+          "type": "normal",
+          "role": "healer",
+          "hp": 40,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 3,
+          "bleed": 5,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 1,
+          "type": "normal",
+          "role": "poison",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 2,
+          "type": "normal",
+          "role": "tank",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        }
+      ],
+      "actualChoice": false,
+      "previewSnapshotUnchanged": true,
+      "pageErrors": [],
+      "actualFamiliar": {
+        "id": null,
+        "commandUsed": null,
+        "age": null
+      }
+    },
+    {
+      "case": "resource-1-elemental-1426.json",
+      "card": {
+        "id": "elemental_chain",
+        "name": "Цепь стихий"
+      },
+      "targetIndex": 0,
+      "heroClass": "elemental",
+      "heroLevel": 10,
+      "stage": 1,
+      "enemyBefore": [
+        {
+          "index": 0,
+          "type": "normal",
+          "role": "healer",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 1,
+          "type": "normal",
+          "role": "poison",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 2,
+          "type": "normal",
+          "role": "tank",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        }
+      ],
+      "planByTarget": {
+        "0": {
+          "damage": 19,
+          "critical": 33,
+          "conditional": false,
+          "mayCrit": true,
+          "shieldDamage": 0,
+          "shieldCritical": 0,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        },
+        "1": {
+          "damage": 0,
+          "critical": 0,
+          "conditional": false,
+          "mayCrit": true,
+          "shieldDamage": 0,
+          "shieldCritical": 0,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        },
+        "2": {
+          "damage": 0,
+          "critical": 0,
+          "conditional": false,
+          "mayCrit": true,
+          "shieldDamage": 0,
+          "shieldCritical": 0,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        }
+      },
+      "critChance": 0.05,
+      "guaranteedCrit": false,
+      "projection": {
+        "hpBefore": 62,
+        "normalHp": 43,
+        "criticalHp": 29,
+        "shieldDamage": 0,
+        "shieldCritical": 0,
+        "scope": "direct-hit",
+        "detail": "Только прямой урон карты. Последующие эффекты, питомец и изменения хода могут изменить итог. Варианты обычного и критического удара.",
+        "kind": "direct-range",
+        "min": 29,
+        "max": 43,
+        "label": "62 → 29–43"
+      },
+      "incomingLabel": {
+        "label": "Прямой после блока ≈34 ОЗ",
+        "kind": "estimate",
+        "detail": "Оценка объявленных прямых ударов с учётом текущей брони, щита и зарезервированной реакции. Периодический урон и последующие изменения хода не учтены."
+      },
+      "intentLabels": [
+        {
+          "index": "0",
+          "label": "12",
+          "kind": "attack"
+        },
+        {
+          "index": "1",
+          "label": "11",
+          "kind": "attack"
+        },
+        {
+          "index": "2",
+          "label": "11",
+          "kind": "attack"
+        }
+      ],
+      "actualAfter": [
+        {
+          "index": 0,
+          "type": "normal",
+          "role": "healer",
+          "hp": 43,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 1,
+          "type": "normal",
+          "role": "poison",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 2,
+          "type": "normal",
+          "role": "tank",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        }
+      ],
+      "actualChoice": false,
+      "previewSnapshotUnchanged": true,
+      "pageErrors": [],
+      "actualFamiliar": {
+        "id": null,
+        "commandUsed": null,
+        "age": null
+      }
+    },
+    {
+      "case": "strike-10-assassin-1427.json",
+      "card": {
+        "id": "strike",
+        "name": "Удар"
+      },
+      "targetIndex": 0,
+      "heroClass": "assassin",
+      "heroLevel": 18,
+      "stage": 10,
+      "enemyBefore": [
+        {
+          "index": 0,
+          "type": "boss",
+          "role": "boss",
+          "hp": 474,
+          "maxHp": 624,
+          "shield": 10,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": 1,
+          "alive": true
+        }
+      ],
+      "planByTarget": {
+        "0": {
+          "damage": 42,
+          "critical": 42,
+          "conditional": true,
+          "mayCrit": false,
+          "shieldDamage": 10,
+          "shieldCritical": 10,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        }
+      },
+      "critChance": 0.05,
+      "guaranteedCrit": true,
+      "projection": {
+        "hpBefore": 474,
+        "normalHp": 432,
+        "criticalHp": null,
+        "shieldDamage": 10,
+        "shieldCritical": null,
+        "scope": "direct-hit",
+        "detail": "Только прямой урон карты. Последующие эффекты, питомец и изменения хода могут изменить итог. Условный сценарий, не гарантированный диапазон.",
+        "kind": "estimate",
+        "label": "474 → ≈432"
+      },
+      "incomingLabel": {
+        "label": "Прямой урон после блока ≈20 ОЗ",
+        "kind": "estimate",
+        "detail": "Оценка объявленных прямых ударов с учётом текущей брони, щита и зарезервированной реакции. Периодический урон и последующие изменения хода не учтены."
+      },
+      "intentLabels": [
+        {
+          "index": "0",
+          "label": "20",
+          "kind": "attack"
+        }
+      ],
+      "actualAfter": [
+        {
+          "index": 0,
+          "type": "boss",
+          "role": "boss",
+          "hp": 432,
+          "maxHp": 624,
+          "shield": 75,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": 2,
+          "alive": true
+        },
+        {
+          "index": 1,
+          "type": "normal",
+          "role": "poison",
+          "hp": 48,
+          "maxHp": 48,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 2,
+          "type": "normal",
+          "role": "normal",
+          "hp": 48,
+          "maxHp": 48,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        }
+      ],
+      "actualChoice": false,
+      "previewSnapshotUnchanged": true,
+      "pageErrors": [],
+      "actualFamiliar": {
+        "id": null,
+        "commandUsed": null,
+        "age": null
+      }
+    },
+    {
+      "case": "area-10-assassin-1436.json",
+      "card": {
+        "id": "bleed_x_bigaoe",
+        "name": "Багровый шторм"
+      },
+      "targetIndex": 0,
+      "heroClass": "assassin",
+      "heroLevel": 80,
+      "stage": 10,
+      "enemyBefore": [
+        {
+          "index": 0,
+          "type": "boss",
+          "role": "boss",
+          "hp": 624,
+          "maxHp": 624,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": 1,
+          "alive": true
+        }
+      ],
+      "planByTarget": {
+        "0": {
+          "damage": 374.4,
+          "critical": 374.4,
+          "conditional": true,
+          "mayCrit": true,
+          "shieldDamage": 0,
+          "shieldCritical": 0,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        }
+      },
+      "critChance": 0.08,
+      "guaranteedCrit": false,
+      "projection": {
+        "hpBefore": 624,
+        "normalHp": 249.60000000000002,
+        "criticalHp": 249.60000000000002,
+        "shieldDamage": 0,
+        "shieldCritical": 0,
+        "scope": "direct-hit",
+        "detail": "Только прямой урон карты. Последующие эффекты, питомец и изменения хода могут изменить итог. Условный сценарий, не гарантированный диапазон.",
+        "kind": "estimate",
+        "label": "624 → ≈249.6"
+      },
+      "incomingLabel": {
+        "label": "Прямой урон после блока ≈16 ОЗ",
+        "kind": "estimate",
+        "detail": "Оценка объявленных прямых ударов с учётом текущей брони, щита и зарезервированной реакции. Периодический урон и последующие изменения хода не учтены."
+      },
+      "intentLabels": [
+        {
+          "index": "0",
+          "label": "16",
+          "kind": "attack"
+        }
+      ],
+      "actualAfter": [
+        {
+          "index": 0,
+          "type": "boss",
+          "role": "boss",
+          "hp": 249.60000000000002,
+          "maxHp": 624,
+          "shield": 75,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": 2,
+          "alive": true
+        },
+        {
+          "index": 1,
+          "type": "normal",
+          "role": "poison",
+          "hp": 48,
+          "maxHp": 48,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 2,
+          "type": "normal",
+          "role": "normal",
+          "hp": 48,
+          "maxHp": 48,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        }
+      ],
+      "actualChoice": false,
+      "previewSnapshotUnchanged": true,
+      "pageErrors": [],
+      "actualFamiliar": {
+        "id": null,
+        "commandUsed": null,
+        "age": null
+      }
+    },
+    {
+      "case": "guarded-1-assassin-1421.json",
+      "card": {
+        "id": "strike",
+        "name": "Удар"
+      },
+      "targetIndex": 2,
+      "heroClass": "assassin",
+      "heroLevel": 10,
+      "stage": 1,
+      "enemyBefore": [
+        {
+          "index": 0,
+          "type": "normal",
+          "role": "healer",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 1,
+          "type": "normal",
+          "role": "poison",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 2,
+          "type": "normal",
+          "role": "tank",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 40,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        }
+      ],
+      "planByTarget": {
+        "0": {
+          "damage": 0,
+          "critical": 0,
+          "conditional": false,
+          "mayCrit": true,
+          "shieldDamage": 0,
+          "shieldCritical": 0,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        },
+        "1": {
+          "damage": 0,
+          "critical": 0,
+          "conditional": false,
+          "mayCrit": true,
+          "shieldDamage": 0,
+          "shieldCritical": 0,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        },
+        "2": {
+          "damage": 0,
+          "critical": 0,
+          "conditional": false,
+          "mayCrit": true,
+          "shieldDamage": 14,
+          "shieldCritical": 24,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        }
+      },
+      "critChance": 0.05,
+      "guaranteedCrit": false,
+      "projection": {
+        "hpBefore": 62,
+        "normalHp": 62,
+        "criticalHp": 62,
+        "shieldDamage": 14,
+        "shieldCritical": 24,
+        "scope": "direct-hit",
+        "detail": "Только прямой урон карты. Последующие эффекты, питомец и изменения хода могут изменить итог.",
+        "kind": "shield-range",
+        "label": "Щит −14–24"
+      },
+      "incomingLabel": {
+        "label": "Прямой урон после блока ≈34 ОЗ",
+        "kind": "estimate",
+        "detail": "Оценка объявленных прямых ударов с учётом текущей брони, щита и зарезервированной реакции. Периодический урон и последующие изменения хода не учтены."
+      },
+      "intentLabels": [
+        {
+          "index": "0",
+          "label": "12",
+          "kind": "attack"
+        },
+        {
+          "index": "1",
+          "label": "11",
+          "kind": "attack"
+        },
+        {
+          "index": "2",
+          "label": "11",
+          "kind": "attack"
+        }
+      ],
+      "actualAfter": [
+        {
+          "index": 0,
+          "type": "normal",
+          "role": "healer",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 1,
+          "type": "normal",
+          "role": "poison",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 2,
+          "type": "normal",
+          "role": "tank",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 26,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        }
+      ],
+      "actualChoice": false,
+      "previewSnapshotUnchanged": true,
+      "pageErrors": [],
+      "actualFamiliar": {
+        "id": null,
+        "commandUsed": null,
+        "age": null
+      }
+    },
+    {
+      "case": "pet-paid-1-assassin-1434.json",
+      "card": {
+        "id": "strike",
+        "name": "Удар"
+      },
+      "targetIndex": 0,
+      "heroClass": "assassin",
+      "heroLevel": 10,
+      "stage": 1,
+      "enemyBefore": [
+        {
+          "index": 0,
+          "type": "normal",
+          "role": "healer",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 1,
+          "type": "normal",
+          "role": "poison",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 2,
+          "type": "normal",
+          "role": "tank",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 3,
+          "type": "normal",
+          "role": "normal",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        }
+      ],
+      "planByTarget": {
+        "0": {
+          "damage": 14,
+          "critical": 24,
+          "conditional": false,
+          "mayCrit": true,
+          "shieldDamage": 0,
+          "shieldCritical": 0,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        },
+        "1": {
+          "damage": 0,
+          "critical": 0,
+          "conditional": false,
+          "mayCrit": true,
+          "shieldDamage": 0,
+          "shieldCritical": 0,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        },
+        "2": {
+          "damage": 0,
+          "critical": 0,
+          "conditional": false,
+          "mayCrit": true,
+          "shieldDamage": 0,
+          "shieldCritical": 0,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        },
+        "3": {
+          "damage": 0,
+          "critical": 0,
+          "conditional": false,
+          "mayCrit": true,
+          "shieldDamage": 0,
+          "shieldCritical": 0,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        }
+      },
+      "critChance": 0.05,
+      "guaranteedCrit": false,
+      "projection": {
+        "hpBefore": 62,
+        "normalHp": 48,
+        "criticalHp": 38,
+        "shieldDamage": 0,
+        "shieldCritical": 0,
+        "scope": "direct-hit",
+        "detail": "Только прямой урон карты. Последующие эффекты, питомец и изменения хода могут изменить итог. Условный сценарий, не гарантированный диапазон.",
+        "kind": "estimate",
+        "label": "62 → ≈48"
+      },
+      "incomingLabel": {
+        "label": "Прямой урон после блока ≈46 ОЗ",
+        "kind": "estimate",
+        "detail": "Оценка объявленных прямых ударов с учётом текущей брони, щита и зарезервированной реакции. Периодический урон и последующие изменения хода не учтены."
+      },
+      "intentLabels": [
+        {
+          "index": "0",
+          "label": "12",
+          "kind": "attack"
+        },
+        {
+          "index": "1",
+          "label": "11",
+          "kind": "attack"
+        },
+        {
+          "index": "2",
+          "label": "11",
+          "kind": "attack"
+        },
+        {
+          "index": "3",
+          "label": "12",
+          "kind": "attack"
+        }
+      ],
+      "actualAfter": [
+        {
+          "index": 0,
+          "type": "normal",
+          "role": "healer",
+          "hp": 38,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 1,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 1,
+          "type": "normal",
+          "role": "poison",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 1,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 2,
+          "type": "normal",
+          "role": "tank",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 1,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 3,
+          "type": "normal",
+          "role": "normal",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 1,
+          "phase": null,
+          "alive": true
+        }
+      ],
+      "actualChoice": false,
+      "previewSnapshotUnchanged": true,
+      "pageErrors": [],
+      "actualFamiliar": {
+        "id": "owl",
+        "commandUsed": true,
+        "age": 2
+      }
+    },
+    {
+      "case": "strike-1-assassin-1435.json",
+      "card": {
+        "id": "bleed_x_armed",
+        "name": "Выпад из тени"
+      },
+      "targetIndex": 0,
+      "heroClass": "assassin",
+      "heroLevel": 10,
+      "stage": 1,
+      "enemyBefore": [
+        {
+          "index": 0,
+          "type": "normal",
+          "role": "healer",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 1,
+          "type": "normal",
+          "role": "poison",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 2,
+          "type": "normal",
+          "role": "tank",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        }
+      ],
+      "planByTarget": {
+        "0": {
+          "damage": 20,
+          "critical": 36,
+          "conditional": false,
+          "mayCrit": true,
+          "shieldDamage": 0,
+          "shieldCritical": 0,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        },
+        "1": {
+          "damage": 0,
+          "critical": 0,
+          "conditional": false,
+          "mayCrit": true,
+          "shieldDamage": 0,
+          "shieldCritical": 0,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        },
+        "2": {
+          "damage": 0,
+          "critical": 0,
+          "conditional": false,
+          "mayCrit": true,
+          "shieldDamage": 0,
+          "shieldCritical": 0,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        }
+      },
+      "critChance": 0.05,
+      "guaranteedCrit": false,
+      "projection": {
+        "kind": "choice",
+        "label": "Прогноз: —",
+        "detail": "Сначала выбери вариант карты"
+      },
+      "incomingLabel": {
+        "label": "Прямой урон после блока ≈34 ОЗ",
+        "kind": "estimate",
+        "detail": "Оценка объявленных прямых ударов с учётом текущей брони, щита и зарезервированной реакции. Периодический урон и последующие изменения хода не учтены."
+      },
+      "intentLabels": [
+        {
+          "index": "0",
+          "label": "12",
+          "kind": "attack"
+        },
+        {
+          "index": "1",
+          "label": "11",
+          "kind": "attack"
+        },
+        {
+          "index": "2",
+          "label": "11",
+          "kind": "attack"
+        }
+      ],
+      "actualAfter": [
+        {
+          "index": 0,
+          "type": "normal",
+          "role": "healer",
+          "hp": 35,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 1,
+          "type": "normal",
+          "role": "poison",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 2,
+          "type": "normal",
+          "role": "tank",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        }
+      ],
+      "actualChoice": true,
+      "previewSnapshotUnchanged": true,
+      "pageErrors": [],
+      "actualFamiliar": {
+        "id": null,
+        "commandUsed": null,
+        "age": null
+      }
+    },
+    {
+      "case": "strike-1-assassin-1421.json",
+      "card": {
+        "id": "strike",
+        "name": "Удар"
+      },
+      "targetIndex": 0,
+      "heroClass": "assassin",
+      "heroLevel": 10,
+      "stage": 1,
+      "enemyBefore": [
+        {
+          "index": 0,
+          "type": "normal",
+          "role": "healer",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 1,
+          "type": "normal",
+          "role": "poison",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        },
+        {
+          "index": 2,
+          "type": "normal",
+          "role": "tank",
+          "hp": 62,
+          "maxHp": 62,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        }
+      ],
+      "planByTarget": {
+        "0": {
+          "damage": 14,
+          "critical": 24,
+          "conditional": false,
+          "mayCrit": true,
+          "shieldDamage": 0,
+          "shieldCritical": 0,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        },
+        "1": {
+          "damage": 0,
+          "critical": 0,
+          "conditional": false,
+          "mayCrit": true,
+          "shieldDamage": 0,
+          "shieldCritical": 0,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        },
+        "2": {
+          "damage": 0,
+          "critical": 0,
+          "conditional": false,
+          "mayCrit": true,
+          "shieldDamage": 0,
+          "shieldCritical": 0,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        }
+      },
+      "critChance": 0.05,
+      "guaranteedCrit": false,
+      "projection": {
+        "hpBefore": 62,
+        "normalHp": 48,
+        "criticalHp": 38,
+        "shieldDamage": 0,
+        "shieldCritical": 0,
+        "scope": "direct-hit",
+        "detail": "Только прямой урон карты. Последующие эффекты, питомец и изменения хода могут изменить итог. Варианты обычного и критического удара.",
+        "kind": "direct-range",
+        "min": 38,
+        "max": 48,
+        "label": "62 → 38–48"
+      },
+      "incomingLabel": {
+        "label": "Прогноз: —",
+        "kind": "unknown",
+        "detail": "Нет надёжных данных о прямых ударах"
+      },
+      "intentLabels": [
+        {
+          "index": "0",
+          "label": "Лечение",
+          "kind": "heal"
+        },
+        {
+          "index": "1",
+          "label": "11",
+          "kind": "attack"
+        },
+        {
+          "index": "2",
+          "label": "11",
+          "kind": "attack"
+        }
+      ],
+      "actualAfter": [],
+      "actualChoice": false,
+      "previewSnapshotUnchanged": true,
+      "pageErrors": []
+    },
+    {
+      "case": "iron-block-1-assassin-1431.json",
+      "card": {
+        "id": "defend",
+        "name": "Защита"
+      },
+      "targetIndex": 0,
+      "heroClass": "assassin",
+      "heroLevel": 80,
+      "stage": 180,
+      "enemyBefore": [
+        {
+          "index": 0,
+          "type": "normal",
+          "role": "normal",
+          "hp": 2228,
+          "maxHp": 2228,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        }
+      ],
+      "planByTarget": {
+        "0": {
+          "damage": 0,
+          "critical": 0,
+          "conditional": false,
+          "mayCrit": false,
+          "shieldDamage": 0,
+          "shieldCritical": 0,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        }
+      },
+      "critChance": 0,
+      "guaranteedCrit": false,
+      "projection": {
+        "hpBefore": 2228,
+        "normalHp": 2228,
+        "criticalHp": null,
+        "shieldDamage": 0,
+        "shieldCritical": null,
+        "scope": "direct-hit",
+        "detail": "Только прямой урон карты. Последующие эффекты, питомец и изменения хода могут изменить итог.",
+        "kind": "no-direct",
+        "label": "Нет прямого урона"
+      },
+      "incomingLabel": {
+        "label": "Прямой после блока ≈540 ОЗ",
+        "kind": "estimate",
+        "detail": "Оценка объявленных прямых ударов с учётом текущей брони, щита и зарезервированной реакции. Периодический урон и последующие изменения хода не учтены."
+      },
+      "intentLabels": [
+        {
+          "index": "0",
+          "label": "564",
+          "kind": "attack"
+        }
+      ],
+      "actualAfter": [
+        {
+          "index": 0,
+          "type": "normal",
+          "role": "normal",
+          "hp": 2228,
+          "maxHp": 2228,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        }
+      ],
+      "actualChoice": false,
+      "previewSnapshotUnchanged": true,
+      "pageErrors": [],
+      "turn": {
+        "forecastDirectLoss": 524,
+        "hpBefore": 56757,
+        "hpAfter": 56233,
+        "roundAfter": 2,
+        "actualDirectAndDotLogs": [
+          "Вы получили 524 урона"
+        ]
+      },
+      "actualFamiliar": {
+        "id": null,
+        "commandUsed": null,
+        "age": null
+      }
+    },
+    {
+      "case": "blood-block-1-assassin-1432.json",
+      "card": {
+        "id": "defend",
+        "name": "Защита"
+      },
+      "targetIndex": 0,
+      "heroClass": "assassin",
+      "heroLevel": 80,
+      "stage": 180,
+      "enemyBefore": [
+        {
+          "index": 0,
+          "type": "normal",
+          "role": "normal",
+          "hp": 2025,
+          "maxHp": 2025,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        }
+      ],
+      "planByTarget": {
+        "0": {
+          "damage": 0,
+          "critical": 0,
+          "conditional": false,
+          "mayCrit": false,
+          "shieldDamage": 0,
+          "shieldCritical": 0,
+          "armorPartDamage": 0,
+          "armorPartCritical": 0,
+          "anatomyPartDamage": 0,
+          "anatomyPartCritical": 0
+        }
+      },
+      "critChance": 0,
+      "guaranteedCrit": false,
+      "projection": {
+        "hpBefore": 2025,
+        "normalHp": 2025,
+        "criticalHp": null,
+        "shieldDamage": 0,
+        "shieldCritical": null,
+        "scope": "direct-hit",
+        "detail": "Только прямой урон карты. Последующие эффекты, питомец и изменения хода могут изменить итог.",
+        "kind": "no-direct",
+        "label": "Нет прямого урона"
+      },
+      "incomingLabel": {
+        "label": "Прямой после блока ≈475 ОЗ",
+        "kind": "estimate",
+        "detail": "Оценка объявленных прямых ударов с учётом текущей брони, щита и зарезервированной реакции. Периодический урон и последующие изменения хода не учтены."
+      },
+      "intentLabels": [
+        {
+          "index": "0",
+          "label": "499",
+          "kind": "attack"
+        }
+      ],
+      "actualAfter": [
+        {
+          "index": 0,
+          "type": "normal",
+          "role": "normal",
+          "hp": 2025,
+          "maxHp": 2025,
+          "shield": 0,
+          "poison": 0,
+          "bleed": 0,
+          "weak": 0,
+          "phase": null,
+          "alive": true
+        }
+      ],
+      "actualChoice": false,
+      "previewSnapshotUnchanged": true,
+      "pageErrors": [],
+      "turn": {
+        "forecastDirectLoss": 459,
+        "hpBefore": 36892,
+        "hpAfter": 36433,
+        "roundAfter": 2,
+        "actualDirectAndDotLogs": [
+          "Вы получили 459 урона"
+        ]
+      },
+      "actualFamiliar": {
+        "id": null,
+        "commandUsed": null,
+        "age": null
+      }
+    }
+  ]
+}
