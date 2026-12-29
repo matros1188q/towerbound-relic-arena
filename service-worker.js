@@ -852,6 +852,7 @@ const SHELL = [
   './visual-battle-cycle1-pve.css?v=1914',
   './visual-audit-battle-cycle1-bosses.css?v=1914',
   './visual-audit-battle-cycle1-training.css?v=1914',
+  './visual-battle-cycle1-arena.css?v=1914',
   './aaa-beta.js?v=1704',
   './aaa-quality.js?v=1704',
   './aaa-quality.css?v=1704',

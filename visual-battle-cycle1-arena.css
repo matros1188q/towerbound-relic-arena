@@ -1,0 +1,51 @@
+/* Arena-exclusive short touch landscape: battle data stays native.
+   Fighters occupy the left pane; the hand, timer and lock action remain
+   simultaneously visible at the right. Portrait and fine pointer unchanged. */
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse) {
+ html body #tbRpg#tbRpg#tbRpg#tbRpg .tb-at-screen.is-combat {
+  display:grid!important;
+  grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)!important;
+  grid-template-rows:50px 86px 20px minmax(0,1fr) 44px auto!important;
+  grid-template-areas:"head head" "hps turn" "stage plan" "stage hand" "reveal lock" "reveal note"!important;
+  gap:4px 8px!important;
+  max-width:980px!important;
+  width:100%!important;
+  height:100dvh!important;
+  max-height:100dvh!important;
+  min-height:0!important;
+  padding:6px 8px max(6px,env(safe-area-inset-bottom,0px))!important;
+  overflow:hidden!important;
+ }
+ html body #tbRpg#tbRpg#tbRpg#tbRpg .tb-at-screen.is-combat>.tb-at-header {
+  grid-area:head!important;min-height:0!important;height:100%!important;padding:4px 44px!important;margin:0!important;align-content:center!important;
+ }
+ html body #tbRpg#tbRpg#tbRpg#tbRpg .tb-at-screen.is-combat>.tb-at-hps {
+  grid-area:hps!important;min-height:0!important;height:100%!important;margin:0!important;gap:4px!important;
+ }
+ html body #tbRpg#tbRpg#tbRpg#tbRpg .tb-at-screen.is-combat>.tb-at-hps .tb-at-hp {
+  min-height:0!important;padding:3px 4px!important;gap:2px!important;overflow-y:auto!important;grid-auto-rows:max-content!important;align-content:start!important;
+ }
+ html body #tbRpg#tbRpg#tbRpg#tbRpg .tb-at-screen.is-combat>.tb-at-hps .tb-at-hp>b {line-height:1.2!important;}
+ html body #tbRpg#tbRpg#tbRpg#tbRpg .tb-at-screen.is-combat>.tb-at-hps .tb-at-hp>span:empty {display:none!important;}
+ html body #tbRpg#tbRpg#tbRpg#tbRpg .tb-at-screen.is-combat>.tb-at-turn {
+  grid-area:turn!important;min-height:0!important;height:100%!important;margin:0!important;align-items:center!important;padding:2px!important;
+ }
+ html body #tbRpg#tbRpg#tbRpg#tbRpg .tb-at-screen.is-combat>.tb-at-stage {
+  grid-area:stage!important;min-height:0!important;height:100%!important;max-height:none!important;margin:0!important;
+ }
+ html body #tbRpg#tbRpg#tbRpg#tbRpg .tb-at-screen.is-combat> :is(.tb-at-reveal,.tb-at-mini) {
+  grid-area:reveal!important;min-height:0!important;max-height:none!important;height:100%!important;margin:0!important;align-content:center!important;overflow-y:auto!important;
+ }
+ html body #tbRpg#tbRpg#tbRpg#tbRpg .tb-at-screen.is-combat>.tb-at-plan {
+  grid-area:plan!important;min-height:0!important;margin:0!important;padding:0!important;align-items:center!important;
+ }
+ html body #tbRpg#tbRpg#tbRpg#tbRpg .tb-at-screen.is-combat>.tb-at-hand {
+  grid-area:hand!important;height:100%!important;min-height:0!important;padding:2px!important;margin:0!important;
+ }
+ html body #tbRpg#tbRpg#tbRpg#tbRpg .tb-at-screen.is-combat>.tb-at-button[data-at-action="lock"] {
+  grid-area:lock!important;width:100%!important;height:44px!important;min-height:44px!important;margin:0!important;padding:0 12px!important;
+ }
+ html body #tbRpg#tbRpg#tbRpg#tbRpg .tb-at-screen.is-combat>.tb-at-note {
+  grid-area:note!important;min-height:0!important;margin:0!important;font-size:10px!important;line-height:1.15!important;
+ }
+}
