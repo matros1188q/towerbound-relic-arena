@@ -1,0 +1,279 @@
+{
+  "source": "Original ImageGen-created ornament sheet, text-free; reference used for visual style only. No screenshot pixels reused.",
+  "source_git_blob": "2fdc6a4c5b5f6e9fae586797a3286e849407ceb2",
+  "source_sha256": "905dc00b3a86bbfd7a72d86c7785541abcadcf348cf57b06db745896f9c25091",
+  "format": "WebP RGBA, source alpha exactly preserved; optimized lossy RGB q92 only when Gaussian-window SSIM at 2x display ≥0.97, otherwise lossless",
+  "existing_art_reuse": {
+    "draw_deck": "assets/ui/pve-perspective-hud/draw-deck.webp",
+    "hero_enemy_card_background": "preserve existing"
+  },
+  "assets": [
+    {
+      "file": "floor-plaque.webp",
+      "role": "header plaque",
+      "size_px": [
+        535,
+        264
+      ],
+      "recommended_display_css_px": [
+        180,
+        36
+      ],
+      "source_crop_xyxy": [
+        4,
+        30,
+        539,
+        294
+      ],
+      "opaque_or_high_alpha_bbox": [
+        12,
+        12,
+        523,
+        252
+      ],
+      "transparent_pixels": 77923,
+      "sha256": "4d6f78feb7d51c2053060418025099b22b774e7fbe170bd774c25406def5f318",
+      "bytes": 41102,
+      "note": "Keep original art bounds; put actual live text in HTML overlay. Prefer CSS contain or carefully sized nonuniform background for narrow viewport. Do not bake labels.",
+      "format": "quality 92, exact alpha",
+      "ssim_at_2x_display": 0.995127
+    },
+    {
+      "file": "objective-plaque.webp",
+      "role": "goal plaque",
+      "size_px": [
+        480,
+        108
+      ],
+      "recommended_display_css_px": [
+        160,
+        25
+      ],
+      "source_crop_xyxy": [
+        529,
+        120,
+        1009,
+        228
+      ],
+      "opaque_or_high_alpha_bbox": [
+        10,
+        10,
+        470,
+        98
+      ],
+      "transparent_pixels": 11248,
+      "sha256": "d2175e4f190ad0af8c97b01a20728cf0dd93609585a0c89c6b125b40f5ab3a46",
+      "bytes": 17836,
+      "note": "Keep original art bounds; put actual live text in HTML overlay. Prefer CSS contain or carefully sized nonuniform background for narrow viewport. Do not bake labels.",
+      "format": "quality 92, exact alpha",
+      "ssim_at_2x_display": 0.990657
+    },
+    {
+      "file": "end-turn.webp",
+      "role": "command surround",
+      "size_px": [
+        534,
+        230
+      ],
+      "recommended_display_css_px": [
+        220,
+        56
+      ],
+      "source_crop_xyxy": [
+        1002,
+        56,
+        1536,
+        286
+      ],
+      "opaque_or_high_alpha_bbox": [
+        14,
+        14,
+        527,
+        216
+      ],
+      "transparent_pixels": 46826,
+      "sha256": "af03430384c08cb69006d3d863d247ea0a6ace9779d16150f60f250cef4da766",
+      "bytes": 40758,
+      "note": "Keep original art bounds; put actual live text in HTML overlay. Prefer CSS contain or carefully sized nonuniform background for narrow viewport. Do not bake labels.",
+      "format": "quality 92, exact alpha",
+      "ssim_at_2x_display": 0.978451
+    },
+    {
+      "file": "energy-medallion.webp",
+      "role": "energy badge",
+      "size_px": [
+        535,
+        286
+      ],
+      "recommended_display_css_px": [
+        78,
+        44
+      ],
+      "source_crop_xyxy": [
+        6,
+        338,
+        541,
+        624
+      ],
+      "opaque_or_high_alpha_bbox": [
+        32,
+        32,
+        503,
+        254
+      ],
+      "transparent_pixels": 69371,
+      "sha256": "8e0691a7f1a5f3ff9bf5d3dd3bdf6867c6510550ae492c20f39de3e549520c0d",
+      "bytes": 53540,
+      "format": "quality 92, exact alpha",
+      "ssim_at_2x_display": 0.989611
+    },
+    {
+      "file": "icon-frame.webp",
+      "role": "utility and scalable card frame",
+      "size_px": [
+        348,
+        334
+      ],
+      "recommended_display_css_px": [
+        40,
+        40
+      ],
+      "source_crop_xyxy": [
+        594,
+        333,
+        942,
+        667
+      ],
+      "opaque_or_high_alpha_bbox": [
+        13,
+        13,
+        335,
+        321
+      ],
+      "transparent_pixels": 76419,
+      "sha256": "884cd35d7c33b4a5523afec0727dbf811e1620db0ad885c9cd2850e80be3c177",
+      "bytes": 30800,
+      "border_image_slice_px": 48,
+      "note": "Transparent centre; CSS border-image no fill, 48px source slices preserve sculpted corners for 40×40 controls or portrait card frames.",
+      "format": "quality 92, exact alpha",
+      "ssim_at_2x_display": 0.998098
+    },
+    {
+      "file": "cost-diamond.webp",
+      "role": "blue cost diamond",
+      "size_px": [
+        320,
+        324
+      ],
+      "recommended_display_css_px": [
+        24,
+        24
+      ],
+      "source_crop_xyxy": [
+        1107,
+        334,
+        1427,
+        658
+      ],
+      "opaque_or_high_alpha_bbox": [
+        12,
+        12,
+        308,
+        312
+      ],
+      "transparent_pixels": 59839,
+      "sha256": "ebaee6c6d4a70a584c6846fdf53bfe2a8631bbd103fcf9c94e8013571d36d301",
+      "bytes": 29652,
+      "format": "quality 92, exact alpha",
+      "ssim_at_2x_display": 0.992883
+    },
+    {
+      "file": "intent-attack.webp",
+      "role": "attack intent badge",
+      "size_px": [
+        491,
+        261
+      ],
+      "recommended_display_css_px": [
+        80,
+        24
+      ],
+      "source_crop_xyxy": [
+        28,
+        713,
+        519,
+        974
+      ],
+      "opaque_or_high_alpha_bbox": [
+        27,
+        27,
+        464,
+        234
+      ],
+      "transparent_pixels": 47905,
+      "sha256": "5135cecf083280936cdee421f5308418fbe2cf3c0088b79f17bf9370091f5606",
+      "bytes": 34004,
+      "format": "quality 92, exact alpha",
+      "ssim_at_2x_display": 0.989071
+    },
+    {
+      "file": "intent-guard.webp",
+      "role": "guard intent badge",
+      "size_px": [
+        489,
+        265
+      ],
+      "recommended_display_css_px": [
+        80,
+        24
+      ],
+      "source_crop_xyxy": [
+        524,
+        710,
+        1013,
+        975
+      ],
+      "opaque_or_high_alpha_bbox": [
+        27,
+        27,
+        462,
+        238
+      ],
+      "transparent_pixels": 44592,
+      "sha256": "f5ede520770d17c0af3b5e0ebb833f2b14c80c435fbd3b07f9d40a5d1fe575d5",
+      "bytes": 38644,
+      "format": "quality 92, exact alpha",
+      "ssim_at_2x_display": 0.991475
+    },
+    {
+      "file": "selected-ring.webp",
+      "role": "selected target glow",
+      "size_px": [
+        527,
+        215
+      ],
+      "recommended_display_css_px": [
+        80,
+        14
+      ],
+      "source_crop_xyxy": [
+        1004,
+        723,
+        1531,
+        938
+      ],
+      "opaque_or_high_alpha_bbox": [
+        30,
+        30,
+        497,
+        185
+      ],
+      "transparent_pixels": 45060,
+      "sha256": "5fdcd8849620e28a254753a8506b9766367d968af964ff3761f1ae0b69dbccd7",
+      "bytes": 39048,
+      "note": "Scale to actor footprint with object-fit:contain; transform/opacity pulse only, reduced-motion static.",
+      "format": "quality 92, exact alpha",
+      "ssim_at_2x_display": 0.999726
+    }
+  ]
+}
