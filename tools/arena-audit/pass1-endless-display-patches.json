@@ -1,0 +1,58 @@
+{
+  "pve-perspective.js": [
+    {
+      "old": "function preview(arena,title,card,value,detail,projection){",
+      "new": "function localizeForecastText(text,locale=globalThis.TowerboundLocale){\n if(locale?.getLanguage?.()!=='en'||typeof text!=='string')return text;\n const words={'ПРОГНОЗ':'FORECAST','ЦЕЛЬ':'TARGET','Выбери противника':'Choose an enemy','Выбери карту':'Choose a card','Без зелий':'No potions','НЕТ ЗЕЛИЙ':'NO POTIONS','Летальная цена':'Lethal cost','Летальная стоимость':'Lethal cost','Цена: смерть':'Cost: death','БЕЗ УРОНА':'NO DAMAGE','Первый крит гарантирован':'First hit guaranteed critical','первый крит гарантирован':'first hit guaranteed critical','зависит от порядка ударов и эффектов':'depends on hit and effect order'};\n const patterns=[[/^ОЗ цели после удара (≈?[\\d.,]+)$/u,'Target HP after hit $1'],[/^при крите ([\\d.,]+)$/u,'on crit $1'],[/^шанс случайного крита (\\d+)%$/u,'crit chance $1%'],[/^([+−-]\\d+)% урона у атаки сразу после защиты$/u,'$1% attack damage immediately after defense'],[/^(−?[≈\\d.,– ]+(?: \\/ с критами ≈[\\d.,]+)?)( \\(крит\\))? ОЗ$/u,(_,n,c)=>n.replace(' / с критами ≈',' / with crits ≈')+(c?' (crit)':'')+' HP'],[/^([≈\\d.,– ]+(?: \\/ с критами ≈[\\d.,]+)?)( \\(крит\\))?$/u,(_,n,c)=>n.replace(' / с критами ≈',' / with crits ≈')+(c?' (crit)':'')],[/^\\+([\\d.,]+) брони$/u,'+$1 Block'],[/^([\\d.,]+) \\/ ([\\d.,]+) ОЗ$/u,'$1 / $2 HP'],[/^Цена: ([\\d.,]+) энергии, X=([\\d.,]+)$/u,'Cost: $1 energy, X=$2'],[/^−([\\d.,]+) ОЗ \\(летально\\)$/u,'−$1 HP (lethal)'],[/^Оглушение на 1 действие$/u,'Stun for 1 action']];\n return text.split(' · ').map(part=>{const key=part.trim();if(!key)return part;let value=words[key];if(value===undefined){for(const [re,replacement] of patterns){if(re.test(key)){value=key.replace(re,replacement);break;}}}if(value===undefined)value=locale.text?.(key)||key;return part.replace(key,()=>value);}).join(' · ');\n}\nfunction preview(arena,title,card,value,detail,projection){"
+    },
+    {
+      "old": "if(n)n.textContent=v||'';}p.classList.toggle('is-forecast'",
+      "new": "if(n)n.textContent=localizeForecastText(v||'');}p.classList.toggle('is-forecast'"
+    },
+    {
+      "old": "mount,preview,resetPreview,watchEnemyLayout});",
+      "new": "mount,preview,resetPreview,watchEnemyLayout,localizeForecastText});"
+    }
+  ],
+  "rpg-rework-ui.js": [
+    {
+      "old": "const title=String(g.instance.name||\"\");ghost.innerHTML=",
+      "new": "const title=String((window.TowerboundLocale?.card(g.instance)||g.instance).name||\"\");ghost.innerHTML="
+    },
+    {
+      "old": "\"ПРОГНОЗ\",card.name,value,previewEffectSummary(plan,selected)",
+      "new": "\"ПРОГНОЗ\",(window.TowerboundLocale?.card(card)||card).name,value,previewEffectSummary(plan,selected)"
+    },
+    {
+      "old": "const potionBlockReason=battlePotionBlockReason(c);",
+      "new": "const potionBlockReason=battlePotionBlockReason(c);\n  const potionDisplayReason=window.TowerboundPerspectivePvE?.localizeForecastText?.(potionBlockReason)??potionBlockReason;"
+    },
+    {
+      "old": "esc(potionBlockReason||(\"Использовать зелье исцеления, осталось \"+Number(item.quantity)))",
+      "new": "esc(potionDisplayReason||(\"Использовать зелье исцеления, осталось \"+Number(item.quantity)))"
+    },
+    {
+      "old": "esc(potionBlockReason||(\"Зелье исцеления · осталось \"+Number(item.quantity)))",
+      "new": "esc(potionDisplayReason||(\"Зелье исцеления · осталось \"+Number(item.quantity)))"
+    },
+    {
+      "old": "esc(potionBlockReason||\"Лечение\")",
+      "new": "esc(potionDisplayReason||\"Лечение\")"
+    },
+    {
+      "old": "const localized=window.TowerboundLocale?.card(card)||card;const target=(battle.enemies||[]).find(x=>x.index===battle.targetIndex&&x.alive&&x.hp>0),plan=previewCardOutcome(card,target),effects=plan.effects,damage=previewDamageText(plan.byTarget[target?.index]),upgraded=",
+      "new": "const localized=window.TowerboundLocale?.card(card)||card,localize=value=>window.TowerboundPerspectivePvE?.localizeForecastText?.(value)??value;const target=(battle.enemies||[]).find(x=>x.index===battle.targetIndex&&x.alive&&x.hp>0),plan=previewCardOutcome(card,target),effects=plan.effects,damage=localize(previewDamageText(plan.byTarget[target?.index])),upgraded="
+    },
+    {
+      "old": "esc(previewEffectSummary(plan,target))+'</p><p>'",
+      "new": "esc(localize(previewEffectSummary(plan,target)))+'</p><p>'"
+    },
+    {
+      "old": "(plan.conditional?\" · зависит от порядка ударов и эффектов\":\"\")+(plan.guaranteedCrit?\" · первый крит гарантирован\":\"\")+(plan.mayCrit?\" · шанс случайного крита \"+Math.round(plan.critChance*100)+\"%\":\"\")",
+      "new": "(plan.conditional?localize(\" · зависит от порядка ударов и эффектов\"):\"\")+(plan.guaranteedCrit?localize(\" · первый крит гарантирован\"):\"\")+(plan.mayCrit?localize(\" · шанс случайного крита \"+Math.round(plan.critChance*100)+\"%\"):\"\")"
+    },
+    {
+      "old": "preview.textContent=plan.lock?plan.lock:plan.deadFromCost?\"Цена: смерть\":(row?.damage>0||row?.critical>0)?\"−\"+previewDamageText(row)+\" ОЗ\":\"БЕЗ УРОНА\";",
+      "new": "const damageText=plan.lock?plan.lock:plan.deadFromCost?\"Цена: смерть\":(row?.damage>0||row?.critical>0)?\"−\"+previewDamageText(row)+\" ОЗ\":\"БЕЗ УРОНА\";preview.textContent=window.TowerboundPerspectivePvE?.localizeForecastText?.(damageText)??damageText;"
+    }
+  ]
+}
