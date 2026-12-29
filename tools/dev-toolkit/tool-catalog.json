@@ -1,0 +1,197 @@
+{
+  "tools": {
+    "eslint": {
+      "version": "10.17.0",
+      "license": "MIT",
+      "github": "https://github.com/eslint/eslint",
+      "observed_head": "42e4161cddb3195520102ca73fa2932160fa13d9",
+      "status": "installed_and_smoke_tested"
+    },
+    "stylelint": {
+      "version": "18.3.0",
+      "license": "MIT",
+      "github": "https://github.com/stylelint/stylelint",
+      "observed_head": "0f606597b1a4cb7c991c20d1ffcbb9d71b44d12b",
+      "status": "installed_and_smoke_tested"
+    },
+    "fast-check": {
+      "version": "5.0.1",
+      "license": "MIT",
+      "github": "https://github.com/dubzzz/fast-check",
+      "observed_head": "9ea4ff8f5b45b7db23839a09c0cd14f2f5c4405c",
+      "status": "installed_and_smoke_tested"
+    },
+    "ajv": {
+      "version": "8.21.0",
+      "license": "MIT",
+      "github": "https://github.com/ajv-validator/ajv",
+      "observed_head": "192a712305d7f5038108059bc3f626b773615b8f",
+      "status": "installed_and_smoke_tested"
+    },
+    "axe-core": {
+      "version": "4.14.1",
+      "license": "MPL-2.0",
+      "github": "https://github.com/dequelabs/axe-core",
+      "observed_head": "a2d21d2becd4d3c6fe391b5b54f48b71119e744d",
+      "status": "installed_and_smoke_tested"
+    },
+    "pixelmatch": {
+      "version": "8.0.0",
+      "license": "ISC",
+      "github": "https://github.com/mapbox/pixelmatch",
+      "observed_head": "40558aa7a835ce822771b564c88b644b455627df",
+      "status": "installed_and_smoke_tested"
+    },
+    "ssim.js": {
+      "version": "5.0.1",
+      "license": "MIT",
+      "github": "https://github.com/obartra/ssim",
+      "observed_head": "3b21a3c289fb34dc0b243511ac6565a96db5d3c5",
+      "status": "installed_and_smoke_tested"
+    },
+    "sharp": {
+      "version": "0.35.6",
+      "license": "Apache-2.0",
+      "github": "https://github.com/lovell/sharp",
+      "observed_head": "c9234b9b5c8a70b272a5468b008a2c86558039c0",
+      "status": "installed_and_smoke_tested"
+    },
+    "gltf-validator": {
+      "version": "2.0.0-dev.3.10",
+      "license": "Apache-2.0",
+      "github": "https://github.com/KhronosGroup/glTF-Validator",
+      "observed_head": "40a561dad1bfaee4f1adbcb3d0fb0718fdf6b200",
+      "status": "installed_and_smoke_tested"
+    },
+    "@gltf-transform/core": {
+      "version": "4.5.1",
+      "license": "MIT",
+      "github": "https://github.com/donmccurdy/glTF-Transform",
+      "observed_head": "c5cfdeb0d57162b4d920104d2e8c203331f2810b",
+      "status": "installed_and_smoke_tested"
+    },
+    "@resvg/resvg-js": {
+      "version": "2.6.2",
+      "license": "MPL-2.0",
+      "github": "https://github.com/yisibl/resvg-js",
+      "observed_head": "9de8ddd9dd62293006d849dd846a3b91ba992f23",
+      "status": "installed_and_smoke_tested"
+    },
+    "parse5": {
+      "version": "8.1.1",
+      "license": "MIT",
+      "github": "https://github.com/inikulin/parse5",
+      "observed_head": "bac9bc17004ca828ce3886d0a0cde2164338cb27",
+      "status": "installed_and_smoke_tested"
+    },
+    "ImageHash": {
+      "version": "5.0.3",
+      "license": "BSD-2-Clause",
+      "github": "https://github.com/JohannesBuchner/imagehash",
+      "observed_head": "60556dfd72fb9cfc9bb4c48a22ec31e1f5bb6221",
+      "status": "installed_and_smoke_tested"
+    },
+    "trimesh": {
+      "version": "5.2.6",
+      "license": "The MIT License (MIT)",
+      "github": "https://github.com/mikedh/trimesh",
+      "observed_head": "87548dfe8c31cc4d084ebb75873c43290f2bddf4",
+      "status": "installed_and_smoke_tested"
+    },
+    "pyloudnorm": {
+      "version": "0.2.0",
+      "license": "MIT",
+      "github": "https://github.com/csteinmetz1/pyloudnorm",
+      "observed_head": "b8d67bfd3ce5deef872f688fcfa491a0ca69fddd",
+      "status": "installed_and_smoke_tested"
+    },
+    "webrtcvad-wheels": {
+      "version": "2.0.14.post1",
+      "license": "MIT",
+      "github": "https://github.com/daanzu/py-webrtcvad-wheels",
+      "observed_head": "726a8c72ce8b33b2df7ecd292372690fea2bad0c",
+      "status": "installed_and_smoke_tested"
+    },
+    "ruff": {
+      "version": "0.17.8",
+      "license": "MIT",
+      "github": "https://github.com/astral-sh/ruff",
+      "observed_head": "a9021780829f902e04e3ab0f1991c66e1f09c220",
+      "status": "installed_and_smoke_tested"
+    },
+    "sqlfluff": {
+      "version": "4.6.1",
+      "license": "MIT License",
+      "github": "https://github.com/sqlfluff/sqlfluff",
+      "observed_head": "d53fa0649a74096388c561fe9bb7897fabf7d20b",
+      "status": "installed_and_smoke_tested"
+    },
+    "scikit-image": {
+      "version": "0.26.0",
+      "license": "Files: *",
+      "github": "https://github.com/scikit-image/scikit-image",
+      "observed_head": "52119f7c079d200725812d32f4c8cfe7be1d2d74",
+      "status": "installed_and_smoke_tested"
+    },
+    "pysubs2": {
+      "version": "1.9.1",
+      "license": "MIT",
+      "github": "https://github.com/tkarabela/pysubs2",
+      "observed_head": "6371ae8bc2f9fed19aeb51a8e09d920e8bb86ce5",
+      "status": "installed_and_smoke_tested"
+    },
+    "meshoptimizer": {
+      "version": "1.3.0",
+      "license": "MIT",
+      "github": "https://github.com/zeux/meshoptimizer",
+      "observed_head": "67a14bf4845963b35b67f857234ab3baf62260d9",
+      "status": "installed_and_smoke_tested"
+    },
+    "lighthouse": {
+      "version": "13.9.1",
+      "license": "Apache-2.0",
+      "github": "https://github.com/GoogleChrome/lighthouse",
+      "observed_head": "3dcc77118c2b2811b23b09029459e3d0390fab4c",
+      "status": "installed_and_smoke_tested"
+    },
+    "dependency-cruiser": {
+      "version": "18.9.1",
+      "license": "MIT",
+      "github": "https://github.com/sverweij/dependency-cruiser",
+      "observed_head": "dbc274d567c3aeef126d3dc0883892a69cfe0e9f",
+      "status": "installed_and_smoke_tested"
+    },
+    "@gltf-transform/functions": {
+      "version": "4.5.1",
+      "license": "MIT",
+      "github": "https://github.com/donmccurdy/glTF-Transform",
+      "observed_head": "c5cfdeb0d57162b4d920104d2e8c203331f2810b",
+      "status": "installed_and_smoke_tested"
+    },
+    "@sparticuz/chromium": {
+      "version": "158.0.1",
+      "license": "MIT",
+      "github": "https://github.com/Sparticuz/chromium",
+      "observed_head": "3c846b31d319d38bbc381cf01ddaacdf20de8035",
+      "status": "installed_and_smoke_tested"
+    },
+    "Rhubarb Lip Sync": {
+      "release": "v1.14.0",
+      "url": "https://github.com/DanielSWolf/rhubarb-lip-sync/releases/download/v1.14.0/Rhubarb-Lip-Sync-1.14.0-Linux.zip",
+      "source": "https://github.com/DanielSWolf/rhubarb-lip-sync",
+      "observed_tag": "7368d255aada0a35d76b0ee6d1b0a76d91412d1c\trefs/tags/v1.14.0",
+      "sha256_local": "a9a9074862cff47b2d59b8bf399a678a3b0b74f9452ad6ad94cb292913dd8667",
+      "bytes": 87225003,
+      "vendor_digest": null,
+      "license": "MIT (check bundled license for models/third-party components)",
+      "status": "installed_and_tested_on_original_towerbound_voice",
+      "mouth_cues": 16
+    }
+  },
+  "node_audit": {
+    "core": 0,
+    "extras": 0
+  },
+  "python_dependency_check": "PASS",
+  "notes": "Smoke tests verify tool functionality, not full game correctness; Python vulnerability database not certified. Rhubarb local observed hash pinned, no vendor digest returned."
+}

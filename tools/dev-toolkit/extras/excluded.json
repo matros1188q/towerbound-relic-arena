@@ -1,0 +1,9 @@
+{
+  "@stryker-mutator/core": {
+    "version": "10.3.0",
+    "license": "Apache-2.0",
+    "github": "https://github.com/stryker-mutator/stryker-js",
+    "observed_head": "a24f4b4f2a5311f97a1dfde6c30b02952fcdc2a7",
+    "reason": "Known moderate dependency advisories; not enabled or retained"
+  }
+}

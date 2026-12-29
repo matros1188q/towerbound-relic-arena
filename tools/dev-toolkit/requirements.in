@@ -1,0 +1,8 @@
+ImageHash==5.0.3
+trimesh==5.2.6
+pyloudnorm==0.2.0
+webrtcvad-wheels==2.0.14.post1
+ruff==0.17.8
+sqlfluff==4.6.1
+scikit-image==0.26.0
+pysubs2==1.9.1
