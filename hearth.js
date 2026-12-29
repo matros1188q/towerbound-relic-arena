@@ -840,7 +840,8 @@ function init(node){
      const floor=id<100?need(id):tier===5?bossFloors[id%20]:floors[q];
      const canMake=tier===6&&maker&&m.floor>=floor;
      const hint=a?rooms[a[1]]:open?'+'+points[q]+' уюта':canMake?price(id)+' ядер':tier===5?'Босс '+floor:tier===7?'С этажа '+Math.max(1,floor):'Этаж '+floor;
-     html+=button('a'+id,icon(id)+title(id)+'<small>'+hint+'</small>','style="--metal:'+palette[q]+'" '+(!a&&!open&&!canMake?'disabled':chosen===id||recipe===id?'aria-pressed=true':''));
+     const label=title(id),plant=id<100&&id%20===10&&label==='Папоротник';
+     html+=button('a'+id,icon(id)+(plant?'<span style="display:block;overflow-wrap:normal!important;word-break:normal!important;hyphens:manual!important">Па&shy;по&shy;рот&shy;ник</span>':label)+'<small>'+hint+'</small>','style="--metal:'+palette[q]+'" '+(plant?'aria-label="'+esc(label+' '+hint)+'" ':'')+(!a&&!open&&!canMake?'disabled':chosen===id||recipe===id?'aria-pressed=true':''));
     }
     html+='</div>';
    }
