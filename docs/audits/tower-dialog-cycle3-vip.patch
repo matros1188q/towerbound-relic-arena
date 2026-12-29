@@ -1,0 +1,17 @@
+--- a/tower-dialog.js
++++ b/tower-dialog.js
+@@ -63,7 +63,13 @@
+  const heading=node('h2','td-title',tr(title,input?'Edit':'Confirm action'));heading.id='td-title';
+  head.append(emblem,heading);
+  const body=node('div','td-body');body.id='td-message';
+- const [question,...more]=String(message??'').replace(/\\n/g,'\n').split(/\r?\n/);
++ const [rawQuestion,...more]=String(message??'').replace(/\\n/g,'\n').split(/\r?\n/);
++ // Keep the exact premium-currency/random-reward question understandable in EN.
++ // Capture the supplied price; do not change the operation or any generic dialog.
++ const familiarQuestion=english()&&title==='Сундук спутников'&&action==='Открыть'
++  ? /^Открыть сундук за ([0-9]+(?:[ \u00a0][0-9]{3})*) донатных кристаллов\? Выпадет одна случайная награда\.$/.exec(rawQuestion)
++  : null;
++ const question=familiarQuestion?'Open the companion chest for '+familiarQuestion[1]+' premium crystals? You will receive one random reward.':rawQuestion;
+  body.append(node('p','td-question',question));
+  for(const row of more)if(row.trim())body.append(node('p',/×\s*\d+\s*$/.test(row)?'td-item':'td-info',row));
+  const field=input?node('input','td-input'):null;
