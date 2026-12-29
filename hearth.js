@@ -192,7 +192,8 @@ function residents(s,k){
 function init(node){
  const ctx=ui.get(node);if(!ctx)return;
  const {engine,hero,pet,esc,save}=ctx,s=engine.state;
- let room=homeViewByState.get(s)||0,mode='Жители',tier=0,chosen=-1,guest=null,message='',person=-1,talk=0;
+ const priorHomeView=homeViewByState.get(s);
+ let room=priorHomeView?.room||0,mode='Жители',tier=0,chosen=-1,guest=null,message='',person=-1,talk=0;
  if(!valid(room,model(s).rank+1))room=0;
  const defaultRoomZoom=()=>globalThis.matchMedia?.('(orientation: portrait) and (max-width: 700px)').matches?1:0;
  let roomFocus=true,roomZoom=defaultRoomZoom(),roomCenter=true,managementOpen=false;
@@ -329,6 +330,7 @@ function init(node){
   const inventory=model(s);
   if(!pets[petIndex])petIndex=0;
   if(action==='return'){wing='';editing=false;reply='';draw();return}
+  if(kind==='den')homeViewByState.set(s,{room,wing:'den'});
   if(!locked){
    if(/^answer[01]$/.test(action)&&kind==='story'&&!done){
     data.day=day;data.choice=Number(action.slice(-1));data.light=(idx+data.choice)%6;data.colors=(state.colors||0)|(1<<data.light);data.reward=data.light;
@@ -392,6 +394,7 @@ function init(node){
      }else html+='<p>'+(all.length?'Все фамильяры в экспедиции. Дождись их возвращения.':'Пока нет открытых фамильяров. Их комната уже ждёт питомцев.')+'</p>';
     }
    }
+   if(kind==='den'&&s.characters.length>1)html+='<details class="hh-elsewhere"><summary>Выбрать другого героя</summary><div class="hh-row">'+s.characters.filter(h=>h.id!==actor.id).map(h=>'<button type="button" data-pick="'+esc(h.id)+'">'+esc(h.name)+'</button>').join('')+'</div></details>';
    html+=btn('design',editing?'Готово':'Украсить комнату');
    if(editing){
     html+='<small>Копии открытых украшений · без прибавки к уюту</small><div class="hh-row">'+['Слева','Центр','Справа'].map((l,i)=>btn('slot'+i,l,'aria-pressed="'+(slot===i)+'"')).join('')+'</div>'+btn('put-1','Убрать')+'<div class="hh-grid">';
@@ -404,6 +407,7 @@ function init(node){
   node.onclick=e=>{
    const key=e.target.closest('[data-house]')?.dataset.house;
    if(!key?.startsWith('inside-'))return;
+   e.stopPropagation(); // private room writes are explicit below; no duplicate game-root save
    if(owner!==user()||s.activeCharacterId!==actor.id||!s.characters.includes(actor)){wing='';draw();return}
    privatePanel(kind,actor,engine.accountRefugeView().familiars,key.slice(7));
   };
@@ -417,7 +421,7 @@ function init(node){
   const displayed=preview?[...items.filter(a=>a[0]!==preview[0]),preview]:items;
   const local=displayed.filter(a=>a[1]===room),edit=mode==='Мебель'&&!guest;
   const people=residents(s,k),visitTick=Math.floor(Date.now()/ROOM_VISIT_MS),population=roomPopulation(s,k,room,visitTick);
-  if(!guest)homeViewByState.set(s,room);
+  if(!guest)homeViewByState.set(s,{room,wing:''});
   const heroes=guest?[]:s.characters.filter(h=>population[h.id]===room);
   const active=i=>{const task=activities[people[i]?.task];return task&&local.some(a=>a[0]<100&&task[1].includes(a[0]%20))?task:null};
   const v=engine.accountRefugeView(),pets=[]; // Familiars live in their own den, not in the ranked rooms.
@@ -628,6 +632,7 @@ function init(node){
   }
   node.onclick=e=>{
    const key=e.target.closest('[data-house]')?.dataset.house;if(!key)return;
+   e.stopPropagation(); // house state-changing actions commit explicitly; data-pick still bubbles
    if(!guest&&key==='hall'){hall=!hall;message='';draw();return}
    if(!guest&&/^showcase1[01]\d$/.test(key)){
     const id=Number(key.slice(8));if(!m.unlocked(id))return;
@@ -679,7 +684,7 @@ function init(node){
     const denCard=!guest&&maker?'<button type="button" class="hh-plan-card hh-plan-den" data-hh-room="den" aria-label="Комната фамильяров, открыта всегда"><span class="hh-plan-art" style="--room-art:url(hearth-private.webp);--room-size:200% 100%;--room-pos:100% 0" aria-hidden="true"></span><span class="hh-plan-label"><b>Питомник</b><small>Отдельная комната · '+v.familiars.length+'/5 фамильяров</small><em>Войти ›</em></span></button>':'';
     view.innerHTML='<header class="hh-plan-head"><div><small>'+(guest?'В ГОСТЯХ':'ЛИЧНОЕ УБЕЖИЩЕ')+' · '+(k+1)+' / 5 ЗАЛОВ</small><h2>'+houses[k]+'</h2></div><button type="button" data-hh-plan-close aria-label="Закрыть план дома">×</button></header><div class="hh-plan-body"><div class="hh-plan-intro"><b>План дома</b><span>Новые залы открываются с уютом.'+(!guest?' Питомник доступен сразу.':'')+'</span></div><div class="hh-plan-grid">'+rooms.map(card).join('')+denCard+'</div></div><footer><button type="button" data-hh-plan-close>Вернуться в комнату</button></footer>';
     view.addEventListener('click',e=>{
-     const action=e.target.closest('button');if(!action||action.disabled)return;
+     const action=e.target.closest('button');if(!action||action.disabled)return;e.stopPropagation();
      if(action.hasAttribute('data-hh-plan-close')){view.close();return;}
      if(!action.hasAttribute('data-hh-room'))return;
      if(action.dataset.hhRoom==='den'&&!guest&&maker){if(preview){view.close();message='Сначала поставь предмет или отмени размещение';draw();return;}view.close();wing='den';reply='';editing=false;slot=petIndex=mood=0;privatePanel(wing,maker,v.familiars);return;}
@@ -711,7 +716,7 @@ function init(node){
     });
     const close=document.createElement('button');
     close.type='button';close.className='hh-close';close.textContent='Закрыть';
-    close.onclick=()=>view.close();
+    close.onclick=e=>{e.stopPropagation();view.close()};
     view.append(scene,close);node.append(view);
     view.onclose=()=>view.remove();
     view.showModal();
@@ -827,7 +832,8 @@ function init(node){
    };
   };
  }
- draw();
+ const rememberedActor=s.characters.find(h=>h.id===s.activeCharacterId);
+ if(priorHomeView?.wing==='den'&&rememberedActor){wing='den';privatePanel('den',rememberedActor,engine.accountRefugeView().familiars)}else draw();
 }
 const names='Кресло Кровать Стол Шкаф Сундук Камин Зеркало Свечи Статуя Часы Папоротник Ковёр Фонарь Ваза Фонтан Глобус Кристалл Арфа Трон Котёл'.split(' ');
 const title=i=>i<100?names[i%20]:labels[Math.floor(i/20)-5][i%20];
