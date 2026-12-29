@@ -11,10 +11,10 @@
  // All approved images are 576 x 768; landmarks are independently calibrated.
  // [x, y, rx, ry, tilt radians, inner half aperture] in authored pixels.
  const PROFILES=Object.freeze({
-  smirk:{eyes:[[264,195,29,17,.18,6.3],[329,218,23,16,.27,6.8]],mouth:[296,256,37,30,.20,5.4],torso:[322,532,216,192],secondary:[323,551,164,122],shoulders:[239,398,198,90]},
-  laugh:{eyes:[[256,192,29,17,.20,6.8],[321,214,25,17,.31,7.2]],mouth:[288,257,43,34,.31,13],torso:[310,526,217,190],secondary:[314,550,166,123],shoulders:[228,403,199,86],laugh:true},
-  annoyed:{eyes:[[285,223,27,18,.16,7.4],[350,226,25,17,-.28,7.0]],mouth:[312,291,28,29,.09,5.9],torso:[348,531,213,192],secondary:[348,546,165,120],shoulders:[251,415,198,78]},
-  flirt:{eyes:[[288,157,26,15,.20,5.7],[347,168,22,15,.27,5.8]],mouth:[325,210,29,29,.13,5.3],torso:[275,489,173,175],secondary:[267,498,109,110],shoulders:[275,364,158,88]}
+  smirk:{eyes:[[264,195,29,17,.18,6.3],[329,218,23,16,.27,6.8]],mouth:[296,256,37,30,.20,5.4],torso:[322,532,216,192],secondary:[323,551,164,122],shoulders:[239,398,198,90],cape:[[68,655,68,105]]},
+  laugh:{eyes:[[256,192,29,17,.20,6.8],[321,214,25,17,.31,7.2]],mouth:[288,257,43,34,.31,13],torso:[310,526,217,190],secondary:[314,550,166,123],shoulders:[228,403,199,86],cape:[[68,655,68,105]],laugh:true},
+  annoyed:{eyes:[[285,223,27,18,.16,7.4],[350,226,25,17,-.28,7.0]],mouth:[312,291,28,29,.09,5.9],torso:[348,531,213,192],secondary:[348,546,165,120],shoulders:[251,415,198,78],cape:[[72,641,70,111]]},
+  flirt:{eyes:[[288,157,26,15,.20,5.7],[347,168,22,15,.27,5.8]],mouth:[325,210,29,29,.13,5.3],torso:[275,489,173,175],secondary:[267,498,109,110],shoulders:[275,364,158,88],cape:[[100,659,74,103],[497,633,63,118]]}
  });
  const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
  const TAU=Math.PI*2;
@@ -63,13 +63,13 @@
   return {...b,kind,out:new Uint8ClampedArray(b.w*b.h*4)};
  }
  function bodyPatch(profile,width,height,sx,sy){
-  const fields=[profile.torso,profile.secondary,profile.shoulders].map(([x,y,rx,ry])=>[x*sx,y*sy,rx*sx,ry*sy]);
+  const fields=[profile.torso,profile.secondary,profile.shoulders,...profile.cape].map(([x,y,rx,ry])=>[x*sx,y*sy,rx*sx,ry*sy]);
   const x0=Math.min(...fields.map(f=>f[0]-f[2])),y0=Math.min(...fields.map(f=>f[1]-f[3]));
   const x1=Math.max(...fields.map(f=>f[0]+f[2])),y1=Math.max(...fields.map(f=>f[1]+f[3]));
   const p=patch('body',bounds((x0+x1)/2,(y0+y1)/2,(x1-x0)/2,(y1-y0)/2,width,height));
   const n=p.w*p.h;
-  p.dx=new Float32Array(n);p.dy=new Float32Array(n);p.sx=new Float32Array(n);p.sy=new Float32Array(n);p.cx=new Float32Array(n);p.cy=new Float32Array(n);
-  const [a,b,c]=fields;
+  p.dx=new Float32Array(n);p.dy=new Float32Array(n);p.sx=new Float32Array(n);p.sy=new Float32Array(n);p.cx=new Float32Array(n);p.cy=new Float32Array(n);p.clothDx=new Float32Array(n);p.clothDy=new Float32Array(n);
+  const [a,b,c,...cloths]=fields;
   for(let j=0,i=0;j<p.h;j++)for(let k=0;k<p.w;k++,i++){
    const x=p.x+k,y=p.y+j,A=soft(x-a[0],y-a[1],a[2],a[3]),B=soft(x-b[0],y-b[1],b[2],b[3]),C=soft(x-c[0],y-c[1],c[2],c[3]);
    // Inhalation raises the rib cage and shoulders, with mild outward expansion.
@@ -80,6 +80,12 @@
    p.cx[i]=(x-c[0])*.025*C;p.cy[i]=-7.0*sy*C;
    p.sx[i]=(x-b[0])*.012*B;
    p.sy[i]=-4.6*sy*B;
+   // Separate cape folds carry the garment spring outside the rib-cage field.
+   // The edge attenuation keeps every cropped silhouette boundary fixed.
+   const rim=clamp(x/(12*sx))*clamp((width-1-x)/(12*sx))*clamp((height-1-y)/(12*sy));
+   for(const f of cloths){const F=soft(x-f[0],y-f[1],f[2],f[3])*rim;
+    p.clothDx[i]+=2.8*sx*(f[0]<width/2?-1:1)*F;p.clothDy[i]+=5.2*sy*F;
+   }
   }
   return p;
  }
@@ -126,8 +132,8 @@
   for(let j=0,i=0;j<p.h;j++)for(let k=0;k<p.w;k++,i++){
    const x=p.x+k,y=p.y+j;let dx=0,dy=0,cavity=0;
    if(p.kind==='body'){
-    dx=-(p.dx[i]*breath+p.sx[i]*sway+p.cx[i]*shoulder);
-    dy=-(p.dy[i]*breath+p.sy[i]*sway+p.cy[i]*shoulder);
+    dx=-(p.dx[i]*breath+p.sx[i]*sway+p.cx[i]*shoulder+p.clothDx[i]*sway);
+    dy=-(p.dy[i]*breath+p.sy[i]*sway+p.cy[i]*shoulder+p.clothDy[i]*sway);
    }else{
     const X=p.localX[i],Y=p.localY[i];
     if(Math.abs(X)<p.rx&&Math.abs(Y)<p.ry){
