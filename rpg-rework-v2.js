@@ -1926,6 +1926,7 @@
    multiplier*=1+Math.max(0,Number(character.guildDailyBonus?.exp_bonus_percent)||0)/100;
    multiplier*=1+Math.max(0,Number(character.guildBuffs?.experience)||0)*.02;
    multiplier*=1+Math.max(0,accountLevel()-1)*balance.account.xp_silver_bonus_per_level;
+   multiplier*=1+(globalThis.TBHearth?.bonus(state)[0]||0)/100;
    multiplier*=1+(character.progression?.permanentXpBonus||0);
    for(const modifier of runModifiers(character))if(modifier.reward_xp_multiplier)multiplier*=modifier.reward_xp_multiplier;
    if(character.run?.dailyChallengeActive)multiplier*=2;
@@ -2254,7 +2255,7 @@
    function rollLoot(character,enemy,stage,firstClear,automatic,discoverySource="loot"){
      if(automatic||!character?.classId)return[];
      const rules=balance.equipment.drop_rules||{},dropBuff=activeBuff(character,"drop");
-     const dropMultiplier=(dropBuff?dropBuff.multiplier:1)*(1+Math.max(0,Number(character.guildDailyBonus?.drop_bonus_percent)||0)/100)*(1+Math.max(0,Number(character.guildBuffs?.drop)||0)*.02)*runModifiers(character).reduce((v,m)=>v*(enemy?.type==="elite"?(m.elite_loot_multiplier||1):m.normal_loot_multiplier||1),1);
+     const dropMultiplier=(1+(globalThis.TBHearth?.bonus(state)[1]||0)/100)*(dropBuff?dropBuff.multiplier:1)*(1+Math.max(0,Number(character.guildDailyBonus?.drop_bonus_percent)||0)/100)*(1+Math.max(0,Number(character.guildBuffs?.drop)||0)*.02)*runModifiers(character).reduce((v,m)=>v*(enemy?.type==="elite"?(m.elite_loot_multiplier||1):m.normal_loot_multiplier||1),1);
      const floor=Math.max(1,Math.floor(Number(stage)||1)),kind=["normal","elite","boss"].includes(enemy?.type)?enemy.type:"normal";
      character.equipmentGuaranteedAtStage=character.equipmentGuaranteedAtStage&&typeof character.equipmentGuaranteedAtStage==="object"?character.equipmentGuaranteedAtStage:{};
      const order=["godlike","legendary","epic","rare","common"];let chosen=null,guaranteed=false;
@@ -2328,7 +2329,7 @@
    const multiplier=xpMultiplier(character,stage,{speed2:use2x}),quickExpedition=!!stageData.expedition&&stageData.expeditionRoute==="swift";
    const gained=rewardless||quickExpedition&&!stageData.expeditionFinal?{amount:0}:awardXp(character,quickExpedition?Math.max(1,Math.round(enemyXp(enemy,stage)*multiplier*(enemy.type==="boss"?.5:.25))):enemyXp(enemy,stage)*multiplier*(flags.overkillBonus?1.1:1));
    const loot=rewardless||quickExpedition?[]:rollLoot(character,enemy,stage,firstClear,false);
-   const materials=[],dropBuff=activeBuff(character,"drop"),dropMultiplier=(dropBuff?dropBuff.multiplier:1)*(1+Math.max(0,Number(character.guildDailyBonus?.drop_bonus_percent)||0)/100)*(1+Math.max(0,Number(character.guildBuffs?.drop)||0)*.02),eligibility=rewardless||quickExpedition?{chisel:false,enhancementStone:false,craftMaterials:0,refineStone:false,armorScroll:false,weaponScroll:false}:dropEligibility(enemy,stage,character.heroic);
+   const materials=[],dropBuff=activeBuff(character,"drop"),dropMultiplier=(1+(globalThis.TBHearth?.bonus(state)[1]||0)/100)*(dropBuff?dropBuff.multiplier:1)*(1+Math.max(0,Number(character.guildDailyBonus?.drop_bonus_percent)||0)/100)*(1+Math.max(0,Number(character.guildBuffs?.drop)||0)*.02),eligibility=rewardless||quickExpedition?{chisel:false,enhancementStone:false,craftMaterials:0,refineStone:false,armorScroll:false,weaponScroll:false}:dropEligibility(enemy,stage,character.heroic);
    const addMaterial=item=>{
     if(item.type==="craft_material"){
      const chunks=addCraftMaterialStack(character,item.quantity,{foundRunId:character.run.id,bossLoot:item.bossLoot});
@@ -2372,7 +2373,7 @@
     return value;
    },1);
    const silverBase=rewardless?0:stageSilver(stage,enemy.type),firstClearStageBonus=firstClear&&(!stageData.expedition||!!stageData.expeditionFinal)&&stageData.killedIndices.length+1>=stageData.mobs.length?stageSilver(stage,"normal")*Math.max(0,Number(balance.economy?.silver_drop?.first_clear_stage_bonus)||0):0;
-   const silver=Math.round((silverBase+firstClearStageBonus)*accountBonus*(silverBuff?silverBuff.multiplier:1)*rewardMultiplier*relicGoldMultiplier);
+   const silver=Math.round((silverBase+firstClearStageBonus)*accountBonus*(silverBuff?silverBuff.multiplier:1)*rewardMultiplier*relicGoldMultiplier*(1+(globalThis.TBHearth?.bonus(state)[2]||0)/100));
    character.silver+=silver;
    if(enemy.type==="elite"){recordDailyProgress(character.id,"elite_kills",1);recordWeeklyProgress(character,"elite_kills",1);}
    if(enemy.type==="boss")recordWeeklyProgress(character,"boss_kills",1);
