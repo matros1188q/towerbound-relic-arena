@@ -1,0 +1,583 @@
+{
+  "beforeTeleport": {
+    "rotated": [
+      {
+        "label": "Герой assassin",
+        "rect": [
+          37.484375,
+          109.75,
+          113.875,
+          141.3125
+        ],
+        "translate": "none",
+        "moving": false
+      },
+      {
+        "label": "Герой destroyer",
+        "rect": [
+          253.859375,
+          138.84375,
+          113.875,
+          141.3125
+        ],
+        "translate": "none",
+        "moving": false
+      },
+      {
+        "label": "Герой dragonkin",
+        "rect": [
+          157.0625,
+          109.75,
+          113.875,
+          141.3125
+        ],
+        "translate": "none",
+        "moving": false
+      }
+    ],
+    "walkStart": [
+      {
+        "label": "Герой assassin",
+        "rect": [
+          156.974365234375,
+          155.50999450683594,
+          113.875,
+          141.31251525878906
+        ],
+        "translate": "119.49px 45.76px",
+        "moving": true
+      },
+      {
+        "label": "Герой destroyer",
+        "rect": [
+          253.859375,
+          138.84375,
+          113.875,
+          141.3125
+        ],
+        "translate": "none",
+        "moving": false
+      },
+      {
+        "label": "Герой dragonkin",
+        "rect": [
+          157.0625,
+          109.75,
+          113.875,
+          141.3125
+        ],
+        "translate": "none",
+        "moving": false
+      }
+    ],
+    "walkMid": [
+      {
+        "label": "Герой assassin",
+        "rect": [
+          156.974365234375,
+          155.50999450683594,
+          113.875,
+          141.31251525878906
+        ],
+        "translate": "119.49px 45.76px",
+        "moving": true
+      },
+      {
+        "label": "Герой destroyer",
+        "rect": [
+          253.859375,
+          138.84375,
+          113.875,
+          141.3125
+        ],
+        "translate": "none",
+        "moving": false
+      },
+      {
+        "label": "Герой dragonkin",
+        "rect": [
+          157.0625,
+          109.75,
+          113.875,
+          141.3125
+        ],
+        "translate": "none",
+        "moving": false
+      }
+    ],
+    "walkEnd": [
+      {
+        "label": "Герой assassin",
+        "rect": [
+          156.974365234375,
+          155.50999450683594,
+          113.875,
+          141.31251525878906
+        ],
+        "translate": "119.49px 45.76px",
+        "moving": false
+      },
+      {
+        "label": "Герой destroyer",
+        "rect": [
+          253.859375,
+          138.84375,
+          113.875,
+          141.3125
+        ],
+        "translate": "none",
+        "moving": false
+      },
+      {
+        "label": "Герой dragonkin",
+        "rect": [
+          157.0625,
+          109.75,
+          113.875,
+          141.3125
+        ],
+        "translate": "none",
+        "moving": false
+      }
+    ]
+  },
+  "after": {
+    "after-motion-440x956-smooth.json": {
+      "path": {
+        "total": 127.95247111125558,
+        "samples": [
+          {
+            "rect": [
+              37.484375,
+              109.75
+            ],
+            "translate": "0px",
+            "transition": "translate",
+            "duration": "2.16s",
+            "frame": "0%"
+          },
+          {
+            "rect": [
+              48.54887390136719,
+              113.98727416992188
+            ],
+            "translate": "11.0645px 4.23727px",
+            "transition": "translate",
+            "duration": "2.16s",
+            "frame": "33.3333%"
+          },
+          {
+            "rect": [
+              58.688926696777344,
+              117.87051391601562
+            ],
+            "translate": "21.2046px 8.12051px",
+            "transition": "translate",
+            "duration": "2.16s",
+            "frame": "66.6667%"
+          },
+          {
+            "rect": [
+              69.7528076171875,
+              122.1075439453125
+            ],
+            "translate": "32.2684px 12.3576px",
+            "transition": "translate",
+            "duration": "2.16s",
+            "frame": "100%"
+          },
+          {
+            "rect": [
+              79.89286804199219,
+              125.99079895019531
+            ],
+            "translate": "42.4085px 16.2408px",
+            "transition": "translate",
+            "duration": "2.16s",
+            "frame": "0%"
+          },
+          {
+            "rect": [
+              90.95675659179688,
+              130.2278289794922
+            ],
+            "translate": "53.4724px 20.4778px",
+            "transition": "translate",
+            "duration": "2.16s",
+            "frame": "33.3333%"
+          }
+        ],
+        "end": [
+          156.974365234375,
+          155.50999450683594
+        ],
+        "original": [
+          37.484375,
+          109.75
+        ]
+      },
+      "frameTimes": {
+        "n": 67,
+        "p50": 16.700000000000728,
+        "p95": 16.80000000000291,
+        "max": 16.80000000000291
+      },
+      "female": [
+        {
+          "label": "Герой duelist",
+          "src": "./assets/characters/female/duelist.webp",
+          "frame": false,
+          "moving": false,
+          "pos": [
+            "49%",
+            "59%",
+            ""
+          ],
+          "style": {
+            "rect": [
+              157.0625,
+              109.75,
+              113.875,
+              141.3125
+            ],
+            "animation": "none",
+            "play": "running",
+            "transform": "matrix(1, 0, 0, 1, -56.9375, -141.312)",
+            "scale": "none",
+            "translate": "none",
+            "rotate": "none",
+            "opacity": "1",
+            "period": "0s",
+            "iterations": "1",
+            "transitionProperty": "filter, transform, box-shadow, border-color",
+            "transitionDuration": "0.16s, 0.16s, 0.16s, 0.16s",
+            "frameX": "0%"
+          },
+          "img": {
+            "rect": [
+              157.0625,
+              109.53384399414062,
+              113.875,
+              141.54745483398438
+            ],
+            "animation": "hh-breathe",
+            "play": "running",
+            "transform": "matrix(1, 0, 0, 1.00166, 0, 0)",
+            "scale": "none",
+            "translate": "none",
+            "rotate": "none",
+            "opacity": "1",
+            "period": "4.94s",
+            "iterations": "infinite",
+            "transitionProperty": "all",
+            "transitionDuration": "0s",
+            "frameX": "0%"
+          },
+          "frameStyle": null
+        }
+      ],
+      "modal": {
+        "inert": true,
+        "cloneAnimations": [],
+        "roomAnimations": [
+          "paused",
+          "paused",
+          "paused"
+        ]
+      },
+      "hiddenAnimations": [
+        {
+          "name": "hhDenBreath",
+          "state": "paused",
+          "time": 100.04299999998167
+        },
+        {
+          "name": "hhPetBreath",
+          "state": "paused",
+          "time": 100.04299999998167
+        },
+        {
+          "name": "hhPetHover",
+          "state": "paused",
+          "time": 100.04299999998167
+        },
+        {
+          "name": "hhPetBatHover",
+          "state": "paused",
+          "time": 100.04299999998167
+        },
+        {
+          "name": "hhPetStoneGlow",
+          "state": "paused",
+          "time": 100.04299999998167
+        },
+        {
+          "name": "hhPetHover",
+          "state": "paused",
+          "time": 100.04299999998167
+        }
+      ],
+      "offscreenAnimations": [
+        {
+          "name": "hhDenBreath",
+          "state": "paused",
+          "time": 200.0959999999381
+        },
+        {
+          "name": "hhPetBreath",
+          "state": "paused",
+          "time": 200.0959999999381
+        },
+        {
+          "name": "hhPetHover",
+          "state": "paused",
+          "time": 200.0959999999381
+        },
+        {
+          "name": "hhPetBatHover",
+          "state": "paused",
+          "time": 200.0959999999381
+        },
+        {
+          "name": "hhPetStoneGlow",
+          "state": "paused",
+          "time": 200.0959999999381
+        },
+        {
+          "name": "hhPetHover",
+          "state": "paused",
+          "time": 200.0959999999381
+        }
+      ],
+      "reducedAnimations": [],
+      "detached": {
+        "oldStageConnected": false,
+        "oldStageReady": false,
+        "oldStagePaused": false,
+        "oldReaction": false,
+        "oldGlow": false
+      },
+      "errors": []
+    },
+    "after-motion-375x812-webkit-smooth.json": {
+      "path": {
+        "total": 109.04011891695137,
+        "samples": [
+          {
+            "rect": [
+              32.265625,
+              95.390625
+            ],
+            "translate": "0px",
+            "transition": "translate",
+            "duration": "2.16s",
+            "frame": "0%"
+          },
+          {
+            "rect": [
+              42.59208297729492,
+              99.33870697021484
+            ],
+            "translate": "10.326458px 3.948083px",
+            "transition": "translate",
+            "duration": "2.16s",
+            "frame": "33.333302%"
+          },
+          {
+            "rect": [
+              52.116943359375,
+              102.98031616210938
+            ],
+            "translate": "19.898472px 7.607722px",
+            "transition": "translate",
+            "duration": "2.16s",
+            "frame": "66.666702%"
+          },
+          {
+            "rect": [
+              62.207637786865234,
+              106.83826446533203
+            ],
+            "translate": "29.942013px 11.447639px",
+            "transition": "translate",
+            "duration": "2.16s",
+            "frame": "100%"
+          },
+          {
+            "rect": [
+              70.93090057373047,
+              110.17340087890625
+            ],
+            "translate": "38.665276px 14.782777px",
+            "transition": "translate",
+            "duration": "2.16s",
+            "frame": "0%"
+          },
+          {
+            "rect": [
+              79.8427734375,
+              113.58065032958984
+            ],
+            "translate": "47.577152px 18.190027px",
+            "transition": "translate",
+            "duration": "2.16s",
+            "frame": "33.333302%"
+          }
+        ],
+        "end": [
+          134.11563110351562,
+          134.33062744140625
+        ],
+        "original": [
+          32.265625,
+          95.390625
+        ]
+      },
+      "frameTimes": {
+        "n": 67,
+        "p50": 16,
+        "p95": 18,
+        "max": 34
+      },
+      "female": [
+        {
+          "label": "Герой duelist",
+          "src": "./assets/characters/female/duelist.webp",
+          "frame": false,
+          "moving": false,
+          "pos": [
+            "49%",
+            "59%",
+            ""
+          ],
+          "style": {
+            "rect": [
+              134.09375,
+              95.390625,
+              96.96875,
+              120.34375
+            ],
+            "animation": "none",
+            "play": "running",
+            "transform": "matrix(1, 0, 0, 1, -48.484375, -120.34375)",
+            "scale": "none",
+            "translate": "none",
+            "rotate": "none",
+            "opacity": "1",
+            "period": "0s",
+            "iterations": "1",
+            "transitionProperty": "filter, transform, box-shadow, border-color",
+            "transitionDuration": "0.16s, 0.16s, 0.16s, 0.16s",
+            "frameX": "0%"
+          },
+          "img": {
+            "rect": [
+              134.09375,
+              95.20086669921875,
+              96.96875,
+              120.55059814453125
+            ],
+            "animation": "hh-breathe",
+            "play": "running",
+            "transform": "matrix(1, 0, 0, 1.001719, 0, 0)",
+            "scale": "none",
+            "translate": "none",
+            "rotate": "none",
+            "opacity": "1",
+            "period": "4.94s",
+            "iterations": "infinite",
+            "transitionProperty": "all",
+            "transitionDuration": "0s",
+            "frameX": "0%"
+          },
+          "frameStyle": null
+        }
+      ],
+      "modal": {
+        "inert": true,
+        "cloneAnimations": [],
+        "roomAnimations": [
+          "paused",
+          "paused",
+          "paused"
+        ]
+      },
+      "hiddenAnimations": [
+        {
+          "name": "hhDenBreath",
+          "state": "paused",
+          "time": 132
+        },
+        {
+          "name": "hhPetBreath",
+          "state": "paused",
+          "time": 132
+        },
+        {
+          "name": "hhPetHover",
+          "state": "paused",
+          "time": 132
+        },
+        {
+          "name": "hhPetBatHover",
+          "state": "paused",
+          "time": 132
+        },
+        {
+          "name": "hhPetStoneGlow",
+          "state": "paused",
+          "time": 132
+        },
+        {
+          "name": "hhPetHover",
+          "state": "paused",
+          "time": 132
+        }
+      ],
+      "offscreenAnimations": [
+        {
+          "name": "hhDenBreath",
+          "state": "paused",
+          "time": 242
+        },
+        {
+          "name": "hhPetBreath",
+          "state": "paused",
+          "time": 242
+        },
+        {
+          "name": "hhPetHover",
+          "state": "paused",
+          "time": 242
+        },
+        {
+          "name": "hhPetBatHover",
+          "state": "paused",
+          "time": 242
+        },
+        {
+          "name": "hhPetStoneGlow",
+          "state": "paused",
+          "time": 242
+        },
+        {
+          "name": "hhPetHover",
+          "state": "paused",
+          "time": 242
+        }
+      ],
+      "reducedAnimations": [],
+      "detached": {
+        "oldStageConnected": false,
+        "oldStageReady": false,
+        "oldStagePaused": false,
+        "oldReaction": false,
+        "oldGlow": false
+      },
+      "errors": []
+    }
+  },
+  "css": "1fc87a5c8bfa0b0993767d0b6926528cdf464d7d",
+  "js": "ddb570c41b9c8be6da867c7b79ab09330e1d0c1f",
+  "cause": "Generic #tbRpg .tb-v2 :where(button) transition uses transform, not individual translate. More specific genuine Hearth walking selector now sets translate duration; reduced/offscreen/modal none!important remains."
+}
