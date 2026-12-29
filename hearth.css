@@ -298,3 +298,30 @@ tb-hearth .hh-gifting i{max-width:70px;margin:auto}
 #tbRpg .tb-v2 tb-hearth .hh-room-management[open]>summary:after{content:"−"}
 #tbRpg .tb-v2 tb-hearth .hh-room-management>summary span{font:600 14px/1.2 Georgia}
 #tbRpg .tb-v2 tb-hearth .hh-room-management>summary small{font-size:10px;color:#c9ad84;margin-left:auto;text-align:right}
+
+/* The den is its own room, not a rank or an extra comfort-slot pool. */
+#tbRpg .tb-v2 tb-hearth .hh-den-scene .hh-den-hero{
+ position:absolute;left:50%;top:60%;width:21%;height:36%;
+ transform:translate(-50%,-100%);object-fit:contain;z-index:64;
+ filter:drop-shadow(0 3px 2px #090606b0);pointer-events:none;
+}
+#tbRpg .tb-v2 tb-hearth .hh-den-scene .hh-pet{
+ width:14%;min-width:44px!important;transform:translate(-50%,-92%)!important;
+}
+#tbRpg .tb-v2 tb-hearth .hh-den-scene .hh-pet img{
+ transform:scale(1.13);transform-origin:50% 81%;filter:drop-shadow(0 3px 2px #080506b0);
+}
+#tbRpg .tb-v2 tb-hearth .hh-plan-grid>.hh-plan-den{
+ grid-column:1/-1;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:auto;
+}
+#tbRpg .tb-v2 tb-hearth .hh-elsewhere{margin:5px 6px;border:1px solid #6c5034;border-radius:8px;background:#171214}
+#tbRpg .tb-v2 tb-hearth .hh-elsewhere>summary{min-height:44px;padding:8px;cursor:pointer;color:#eacb96;text-align:left;box-sizing:border-box}
+#tbRpg .tb-v2 tb-hearth .hh-elsewhere .hh-row button{min-height:44px;min-width:84px;white-space:normal;overflow-wrap:anywhere}
+#tbRpg .tb-v2 tb-hearth .hh-elsewhere .hh-row small{font-size:10px;color:#d9bd87}
+@media(max-height:500px) and (orientation:landscape) and (pointer:coarse){
+ #tbRpg .tb-v2 tb-hearth .hh-plan-grid>.hh-plan-den{grid-column:auto;grid-template-columns:1fr;grid-template-rows:auto 1fr}
+}
+
+@media(max-height:500px) and (orientation:landscape) and (pointer:coarse){
+ #tbRpg .tb-v2 tb-hearth .hh-private .hh-den-scene{width:min(100%,calc((100dvh - 106px)*1.369863));margin-inline:auto}
+}
