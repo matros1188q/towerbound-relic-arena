@@ -1,0 +1,7 @@
+/* Cycle 5: keep the player's own ranking plaque large enough for a legal nickname. */
+@layer citadel {
+  html body #socPanel#socPanel#socPanel#socPanel[data-tab="leaderboard"] .tb-cit-rank-mine {
+    height:auto!important;
+    min-height:56px!important;
+  }
+}

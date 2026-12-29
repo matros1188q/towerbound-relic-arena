@@ -1,0 +1,71 @@
+/* Short touch landscape: keep the original six-icon artwork, natural aspect
+   ratio, labels and hit areas. Only transparent artwork margins are cropped.
+   Portrait, fine-pointer desktop and all modal visibility rules are unchanged. */
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  :root {
+    --tb-landscape-dock: 68px;
+    --tb-landscape-reserve: calc(var(--tb-landscape-dock) + env(safe-area-inset-bottom,0px));
+    --tb-roadmap6-dock-height: var(--tb-landscape-dock) !important;
+    --tb-roadmap6-dock-reserve: var(--tb-landscape-reserve) !important;
+  }
+  html body #tbGlobalBottomNav#tbGlobalBottomNav.tb-bottom-nav.tb-bottom-nav {
+    width:324px!important;
+    max-width:calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))!important;
+    height:var(--tb-landscape-dock)!important;
+    max-height:var(--tb-landscape-dock)!important;
+    background-size:100% auto!important;
+    background-position:center center!important;
+  }
+  html body #tbGlobalBottomNav#tbGlobalBottomNav.tb-bottom-nav.tb-bottom-nav > button[data-nav-tab] {
+    min-height:44px!important;
+    min-width:44px!important;
+  }
+  html body #tbGlobalBottomNav#tbGlobalBottomNav.tb-bottom-nav.tb-bottom-nav > button[data-nav-tab] > small {
+    font-size:9px!important;
+    bottom:4px!important;
+    letter-spacing:-.02em!important;
+    line-height:1!important;
+  }
+  /* Match the live artwork hitbox wherever the prior dock reserve was used. */
+  html body.rpg-open { --tb-phone-dock:var(--tb-landscape-reserve)!important; }
+  html body:has(#tbRpg .tb-v2[data-screen="map"] .tb-home-reference-screen) {
+    --tb-home-dock:var(--tb-landscape-dock)!important;
+    --tb-home-overlap:0px!important;
+  }
+  html body #tbRpg#tbRpg#tbRpg .tb-v2:not(:has(.new-battle-wrap)):not(:has(.tb-tower-map-overlay)):not([data-screen="characters"]) {
+    padding-bottom:calc(var(--tb-landscape-reserve) + 14px)!important;
+  }
+  html body #tbRpg#tbRpg#tbRpg .tb-shop-overlay {
+    bottom:var(--tb-landscape-reserve)!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+  }
+  html body.rpg-open #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="profile"]:is(:has(.tb-account-settings),:has(.tb-tn-screen)) {
+    bottom:var(--tb-landscape-reserve)!important;
+    height:auto!important;min-height:0!important;max-height:none!important;
+    box-shadow:0 var(--tb-landscape-reserve) 0 0 #0a0807!important;
+  }
+  html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"]:is(:has(>.tb-profile.tb-sheet-tab-shell):not(:has(.tb-account-settings)),:has(>.tb-hero-sheet),:has(>.tb-tn-screen)) {
+    --pf-dock:var(--tb-landscape-reserve)!important;
+    --pf-overlap:0px!important;
+  }
+  html body #socPanel {--tb-reference-dock:var(--tb-landscape-reserve)!important;}
+  html body #socPanel#socPanel .soc-window[data-soc-tab] {--tb-citadel-live-dock:var(--tb-landscape-reserve)!important;}
+  html body #tbProgressionOverlay .tbp-modal.tbp-meta {padding-bottom:var(--tb-landscape-reserve)!important;}
+  html.v210-foundation body :is([data-v210-light],[data-v210-veiling]) {bottom:var(--tb-landscape-reserve)!important;}
+}
+/* The legacy mobileReview layer uses important typography and therefore wins
+   against ordinary important declarations. Match the layer, keeping labels
+   complete within their 54px native hit targets. */
+@layer mobileReview {
+ @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  html body #tbGlobalBottomNav#tbGlobalBottomNav.tb-bottom-nav.tb-bottom-nav > button[data-nav-tab] > small {
+    font:600 10px/1.05 system-ui,sans-serif!important;
+    letter-spacing:-.025em!important;
+    overflow:visible!important;
+    text-overflow:clip!important;
+    white-space:nowrap!important;
+  }
+ }
+}

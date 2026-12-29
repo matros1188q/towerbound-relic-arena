@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1912';
+const CACHE = 'towerbound-v1913';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -421,7 +421,7 @@ const SHELL = [
   './locale-canon.js?v=1768',
   './locale-flow.css?v=1707',
   './aaa-card-locale-en.js?v=1766',
-  './locale-social.js?v=1910',
+  './locale-social.js?v=1913',
   './aaa-menu-standard.js?v=1707',
   './aaa-menu-standard.css?v=1707',
 
@@ -844,6 +844,11 @@ const SHELL = [
   './visual-audit-cycle4-map-world.css?v=1912',
   './visual-audit-cycle4-shop-account.css?v=1912',
   './visual-audit-cycle4-lira.css?v=1912',
+  './visual-audit-cycle5-character.css?v=1913',
+  './visual-audit-cycle5-combat.css?v=1913',
+  './visual-cycle5-community.css?v=1913',
+  './visual-audit-cycle5-map-world.css?v=1913',
+  './visual-audit-cycle5-shop-account.css?v=1913',
   './aaa-beta.js?v=1704',
   './aaa-quality.js?v=1704',
   './aaa-quality.css?v=1704',

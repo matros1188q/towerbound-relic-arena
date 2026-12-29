@@ -1,0 +1,13 @@
+/* Standard-mode narrow portrait stats: keep three columns and familiar
+   icon/value pairs, but give each label the full tile width above the value. */
+@media (max-width:399px) and (orientation:portrait) {
+ html body.rpg-open:not(.tb-aaa-large-text) #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="profile"]>.tb-hero-sheet.tb-stats-screen .tb-hs-main .tb-approved-stat-grid>.tb-hs-row>span {
+  grid-column:1/-1!important;grid-row:1!important;min-width:0!important;overflow-wrap:anywhere!important;
+ }
+ html body.rpg-open:not(.tb-aaa-large-text) #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="profile"]>.tb-hero-sheet.tb-stats-screen .tb-hs-main .tb-approved-stat-grid>.tb-hs-row>i {
+  grid-column:1!important;grid-row:2!important;align-self:center!important;
+ }
+ html body.rpg-open:not(.tb-aaa-large-text) #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="profile"]>.tb-hero-sheet.tb-stats-screen .tb-hs-main .tb-approved-stat-grid>.tb-hs-row>b {
+  grid-column:2!important;grid-row:2!important;min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important;
+ }
+}

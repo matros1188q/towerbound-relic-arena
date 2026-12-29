@@ -1,0 +1,19 @@
+/* Dense initiative rows on narrow portrait screens must not extend underneath
+   the separate card-history disclosure. Retain every original token and its
+   order/title; noninteractive portraits compact only in this state. */
+@media (max-width:419px) and (orientation:portrait){
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat.tb-dense-enemies .new-battle-top .tb-initiative-row{
+  gap:3px!important;
+ }
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat.tb-dense-enemies .new-battle-top .tb-initiative-token{
+  flex:0 0 28px!important;width:28px!important;min-width:28px!important;max-width:28px!important;height:28px!important;min-height:28px!important;max-height:28px!important;
+ }
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat.tb-dense-enemies .new-battle-top .tb-initiative-token.is-active{
+  flex:0 0 31px!important;width:31px!important;min-width:31px!important;max-width:31px!important;height:29px!important;min-height:29px!important;max-height:29px!important;
+ }
+ /* Summons can grow the queue further. Keep a trailing scroll-space so the
+    final token can scroll fully left of the overlaid History control. */
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat.tb-dense-enemies .new-battle-top .tb-initiative-row::after{
+  content:""!important;display:block!important;flex:0 0 84px!important;width:84px!important;height:1px!important;pointer-events:none!important;
+ }
+}
