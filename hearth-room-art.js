@@ -70,7 +70,7 @@ function drag(entry,x,y,dx,dy){
  return [clamp(Math.round(cx),14,86),clamp(Math.round(cy),38,92)];
 }
 function stageStyle(entry){
- return entry?'background-image:url('+entry.path+');background-size:100% 100%;background-position:50% 50%;aspect-ratio:'+entry.width+'/'+entry.height+';--hh-art-aspect-number:'+entry.aspect.toFixed(7)+';':'';
+ return entry?'background-image:url('+entry.path+');background-size:100% 100%;background-position:50% 50%;aspect-ratio:'+entry.width+'/'+entry.height+';--hh-art-aspect-number:'+entry.aspect.toFixed(7)+';--hh-art-native-width:'+entry.width+'px;':'';
 }
 function planStyle(entry){
  return entry?'--room-art:url('+entry.path+');--room-size:contain;--room-pos:50% 50%;':'';

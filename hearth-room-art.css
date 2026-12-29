@@ -29,3 +29,21 @@
 #tbRpg .tb-v2 tb-hearth .hh-den-scene[data-hh-rank-art]>.hh-den-hero {
   height:calc(36% * var(--hh-art-aspect-number) / 1.369863);
 }
+/* Desktop default shows the actual source fidelity, not a stretched-up room.
+   Very tall natural rooms also fit the usable stage height; zoom remains explicit. */
+@media(min-width:900px) and (hover:hover) and (pointer:fine){
+ #tbRpg .tb-v2 tb-hearth .hh-stage[data-hh-rank-art]{
+  --hh-desktop-fit-width:min(var(--hh-art-native-width),calc(max(240px,100dvh - 340px) * var(--hh-art-aspect-number)));
+ }
+ #tbRpg .tb-v2 tb-hearth>.hh-stage[data-hh-rank-art],
+ #tbRpg .tb-v2 tb-hearth .hh-room-scroll>.hh-stage[data-hh-rank-art],
+ #tbRpg .tb-v2 tb-hearth .hh-private .hh-den-scene[data-hh-rank-art]{
+  width:min(100%,var(--hh-desktop-fit-width));margin-inline:auto;
+ }
+ #tbRpg .tb-v2 tb-hearth .hh-room-scroll[data-zoom="1"]>.hh-stage[data-hh-rank-art]{
+  width:min(130%,calc(var(--hh-desktop-fit-width) * 1.3));
+ }
+ #tbRpg .tb-v2 tb-hearth .hh-room-scroll[data-zoom="2"]>.hh-stage[data-hh-rank-art]{
+  width:min(160%,calc(var(--hh-desktop-fit-width) * 1.6));
+ }
+}
