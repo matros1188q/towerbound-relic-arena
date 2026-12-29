@@ -38,5 +38,13 @@
   [
     "  if([\"Tab\",\"Enter\"].includes(event.key)||/^[1-9]$/.test(event.key))stopAutoReplay();",
     "  if(event.target?.closest?.('.tb-redesign-combat :is(button,summary,[role=\"button\"],a[href])')&&[\"Tab\",\"Enter\",\" \"].includes(event.key))return;\n  if([\"Tab\",\"Enter\"].includes(event.key)||/^[1-9]$/.test(event.key))stopAutoReplay();"
+  ],
+  [
+    "cardGestureReceipt={time:Date.now(),x:Number(event.clientX)||0,y:Number(event.clientY)||0};",
+    "cardGestureReceipt={time:Date.now(),x:Number(event.clientX)||0,y:Number(event.clientY)||0,touch:!!g.touch,card:g.card};"
+  ],
+  [
+    "root.addEventListener(\"focusin\",event=>{const card=event.target?.closest?.(\"[data-card-play]\");if(!cardDragState?.touch&&card&&root.contains(card))showCardDamagePreview(Number(card.dataset.cardPlay));});",
+    "root.addEventListener(\"focusin\",event=>{const card=event.target?.closest?.(\"[data-card-play]\"),touchReturn=card?.closest(\".tb-redesign-combat\")&&cardGestureReceipt?.touch&&cardGestureReceipt.card===card&&Date.now()-cardGestureReceipt.time<700;if(!touchReturn&&!cardDragState?.touch&&card&&root.contains(card))showCardDamagePreview(Number(card.dataset.cardPlay));});"
   ]
 ]
