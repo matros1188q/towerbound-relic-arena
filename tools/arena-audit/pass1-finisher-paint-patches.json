@@ -1,0 +1,14 @@
+{
+  "pve-cinema.js": [
+    {
+      "old": " d.body.append(node);live.set(node,w.setTimeout(()=>remove(node),(options.ms||650)+100));stats.peak=Math.max(stats.peak,live.size);return node;",
+      "new": " // Keep the specialization receipt bounded, but don't spend its visual\n // lifetime inside the synchronous hit/rebuild. Wait for the browser's real\n // animationstart event; a watchdog also handles hidden/slow/detached views.\n const paintTicket=kind==='finisher'&&typeof w.requestAnimationFrame==='function',lifetime=(options.ms||650)+100,issued=Date.now();\n if(paintTicket){let started=false;node.dataset.cinePending='true';node.addEventListener('animationstart',event=>{\n  if(started||event.target!==node||event.animationName!=='tbCineFinisher'||event.pseudoElement||!live.has(node))return;\n  started=true;if(!node.isConnected||blocked()||Date.now()-issued>=2000){remove(node);return;}\n  // In a late first frame the CSS clock can already be fading the effect.\n  // Rebase that clock once to an early authored pose, including its pseudos.\n  // Normal frame timing is untouched; no synthetic event or extra node.\n  const animation=node.getAnimations?.().find(a=>a.animationName==='tbCineFinisher'),elapsed=Number(animation?.currentTime);\n  if(Number.isFinite(elapsed)&&elapsed>180)node.style.setProperty('--cine-finisher-delay',Math.min(1200,Math.max(0,elapsed-100))+'ms');\n  w.clearTimeout(live.get(node));live.set(node,w.setTimeout(()=>remove(node),lifetime));\n });}\n d.body.append(node);live.set(node,w.setTimeout(()=>remove(node),paintTicket?2000:lifetime));stats.peak=Math.max(stats.peak,live.size);\n if(paintTicket)w.requestAnimationFrame(()=>{\n  if(!live.has(node))return;\n  if(!node.isConnected||blocked()||Date.now()-issued>=2000){remove(node);return;}\n  delete node.dataset.cinePending;\n });\n return node;"
+    }
+  ],
+  "pve-cinema.css": [
+    {
+      "old": ".tb-cine-finisher::after{inset:30%;background:var(--cine-finisher-glyph) center/contain no-repeat;opacity:0;animation-name:tbCineFinisherGlyph;}",
+      "new": ".tb-cine-finisher::after{inset:30%;background:var(--cine-finisher-glyph) center/contain no-repeat;opacity:0;animation-name:tbCineFinisherGlyph;}\n/* Synchronize all authored finisher keyframes if the first paint was late. */\n.tb-cine-finisher,.tb-cine-finisher::before,.tb-cine-finisher::after{animation-delay:var(--cine-finisher-delay,0ms)}\n.tb-cine-finisher[data-cine-pending]{opacity:0;animation-name:none!important}\n.tb-cine-finisher[data-cine-pending]::before,.tb-cine-finisher[data-cine-pending]::after{animation-name:none!important}"
+    }
+  ]
+}
