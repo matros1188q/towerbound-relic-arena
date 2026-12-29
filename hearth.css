@@ -42,3 +42,7 @@ tb-hearth .hh-stage .hh-called{filter:drop-shadow(0 0 4px #fbc376);z-index:106}
 tb-hearth .hh-live .hh-called img{animation:hh-greet .6s ease-out}
 @keyframes hh-greet{50%{transform:translateY(-13%) rotate(5deg)}}
 @media(prefers-reduced-motion:reduce){tb-hearth .hh-live .hh-hero{transition:none}tb-hearth .hh-live .hh-called img{animation:none}}
+tb-hearth .hh-notes{display:grid;gap:6px;padding:8px;max-height:38dvh;overflow:auto;overflow-wrap:anywhere}
+tb-hearth .hh-notes button{text-align:left;white-space:normal}
+tb-hearth .hh-notes strong{color:#ffd988;padding:9px}
+tb-hearth p{overflow-wrap:anywhere;padding-inline:8px}

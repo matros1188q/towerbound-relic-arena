@@ -132,6 +132,63 @@ function init(node){
  const {engine,hero,pet,esc,save}=ctx,s=engine.state;
  let room=0,mode='Жители',tier=0,chosen=-1,guest=null,message='',person=-1,talk=0;
  const button=(key,label,attr='')=>'<button type="button" data-house="'+key+'" '+attr+'>'+label+'</button>';
+ const phrases=['Как уютно у тебя дома!','Хочу такой же камин!','Отличная коллекция трофеев!','Спасибо за тёплый приём!','Заглядывай ко мне в гости!','Удачи в Башне!'];
+ const user=()=>globalThis.TowerboundCloud?.session?.user?.id;
+ const owner=user();
+ let social=null,visiting=null,busy=false,warning='',confirmHide=false,request=0;
+ function online(){return !!owner&&owner===user()&&!!globalThis.TowerboundCloud?.client}
+ function socialPanel(){
+  if(!online())return '<p>Для визитов к друзьям войди в аккаунт.</p>';
+  if(busy)return '<p role="status">Обновляем…</p>';
+  const err=warning?'<p role="status">'+esc(warning)+'</p>':'';
+  if(visiting){
+   const {nickname,liked,note}=visiting;
+   return err+'<p>'+esc(nickname)+'</p>'+button(liked?'net-unlike':'net-like',liked?'♥ Убрать лайк':'♡ Нравится')+
+    '<p>Запись для хозяина · новая заменит предыдущую</p><div class="hh-notes">'+phrases.map((p,i)=>button('net-note'+(i+1),p,'aria-pressed="'+(i+1===note)+'"')).join('')+'</div>'+(note?button('net-erase','Удалить запись'):'');
+  }
+  if(!social)return err+button('net-list','Загрузить дома друзей');
+  const shared=social.board.some(x=>x.id===owner);
+  const controls=confirmHide?'<p>Закрыть дом и удалить все лайки и записи гостей?</p>'+button('net-hide','Да, закрыть')+button('keep','Отмена'):
+   '<p>Друзья увидят только снимок расстановки. После перестановки обнови его вручную.</p>'+button('net-publish',shared?'Обновить снимок':'Открыть дом друзьям')+(shared?button('hideAsk','Закрыть дом'):'');
+  let rank=0;
+  const rows=social.board.map((u,i)=>{
+   if(!i||u.likes!==social.board[i-1].likes)rank=i+1;
+   const text=rank+'. '+(u.id===owner?'Мой дом':esc(u.nickname))+' · ♥ '+Number(u.likes);
+   return u.id===owner?'<strong>'+text+'</strong>':button('net-open'+i,text+' · Войти');
+  });
+  return err+controls+'<h3>Дома друзей · рейтинг недели</h3><small>С понедельника по UTC · только открытые дома</small><div class="hh-notes">'+(rows.join('')||'Пока никто не открыл дом')+'</div>'+button('net-list','Обновить список')+
+   '<h3>Моя гостевая книга</h3>'+(social.book.map(x=>'<p><b>'+esc(x.nickname)+'</b> · '+phrases[x.note-1]+'</p>').join('')||'Пока нет записей');
+ }
+ async function network(key){
+  if(!online()||busy)return;
+  const token=++request;
+  const [,action,num]=/^net-([a-z]+)(\d*)$/.exec(key);
+  const target=action==='open'?social?.board[Number(num)]:visiting;
+  const args={p_user:owner,p_action:action};
+  if(target)args.p_host=target.id;
+  if(action==='note')args.p_note=Number(num);
+  if(action==='publish'){
+   const {rank,items}=model(s);args.p_layout={rank,items};
+  }
+  busy=true;warning='';confirmHide=false;draw();
+  try{
+   const {data,error}=await globalThis.TowerboundCloud.client.rpc('tb_hearth_social',args);
+   if(token!==request||!node.isConnected||!online())return;
+   if(error||!data)throw error||Error();
+   if(target){
+    const g=data.layout;
+    if(!valid(g?.rank,5)||!Array.isArray(g.items)||model(s,g).items.length!==g.items.length)throw Error();
+    visiting={id:target.id,nickname:target.nickname,liked:data.liked,note:data.note};
+    guest=g;if(action==='open')room=0;
+   }else social=data;
+  }catch(e){
+   if(token!==request)return;
+   warning='Не удалось обновить данные. Проверь соединение и доступ к дому.';
+   if(['CLOSED','FRIENDS_ONLY'].includes(e?.message)){guest=visiting=social=null;room=0}
+  }finally{
+   if(token===request){busy=false;if(node.isConnected)draw()}
+  }
+ }
  let recipe=-1,undo=null,turn=0,companion=-1,paused=false;
  const positionsById=new Map();
  function commit(rank,items,people,remember=false){
@@ -149,6 +206,7 @@ function init(node){
  }
  function draw(){
   stopLife(node);
+  if(owner!==user()){visiting=social=null;guest=null;room=0}
   const m=model(s,guest),{rank:k,items,score,bonus:b}=m;
   const maker=s.characters.find(h=>h.id===s.activeCharacterId);
   const local=items.filter(a=>a[1]===room),edit=mode==='Мебель'&&!guest;
@@ -181,7 +239,7 @@ function init(node){
    });
   }
   html+='</div>';
-  if(guest)html+='В гостях · '+button('exit','Домой')+row([], '',0);
+  if(guest)html+='В гостях · '+button('exit','Домой')+(visiting?socialPanel():'');
   else{
    html+='<nav>'+['Жители','Мебель','Дом','Гости'].map(t=>button(t,t,'aria-pressed="'+(mode===t)+'"')).join('')+'</nav>';
    html+='<div role="status">'+esc(message)+'</div>';
@@ -235,7 +293,7 @@ function init(node){
     html+='Лучший этаж аккаунта · '+m.floor+'<br>Уют дают только расставленные предметы. Бонусы с эпического ранга растут до заполнения шкалы.';
     if(k<4)html+='<p>'+houses[k+1]+' · этаж '+floors[k+1]+' · уют '+levels[k+1]+'</p>'+button('upgrade','Улучшить дом',m.floor>=floors[k+1]&&score>=levels[k+1]?'':'disabled');
    }
-   if(mode==='Гости')html+='<p>Поделись обстановкой без данных аккаунта. Гости увидят копию дома.</p><textarea aria-label="Код дома" placeholder="Вставь код друга"></textarea>'+button('share','Мой код')+button('visit','В гости');
+   if(mode==='Гости')html+=socialPanel()+'<p>Поделись обстановкой без данных аккаунта. Гости увидят копию дома.</p><textarea aria-label="Код дома" placeholder="Вставь код друга"></textarea>'+button('share','Мой код')+button('visit','В гости');
   }
   const scrolls=Array.from(node.querySelectorAll?.('.hh-row')||[],el=>el.scrollLeft);
   const grid=node.querySelector?.('.hh-grid'),offset=grid?.scrollTop||0;
@@ -271,6 +329,11 @@ function init(node){
    const key=e.target.closest('[data-house]')?.dataset.house;if(!key)return;
    if(key==='Мебель'||key.startsWith('job')||key.startsWith('live'))positionsById.clear();
    message='';const n=Number(key.slice(1));
+   if(key.startsWith('net-'))return network(key);
+   if(key==='hideAsk'||key==='keep'){confirmHide=key==='hideAsk';draw();return}
+   if(key==='exit'||['Жители','Дом','Мебель','Гости'].includes(key)){
+    request++;busy=confirmHide=false;warning='';visiting=null;
+   }
    const pending=recipe;recipe=-1;
    if(/^r[0-4]$|^live|^h[0-9]|^l$|^Жители$|^Дом$|^Мебель$|^Гости$/.test(key))companion=-1;
    if(key==='quiet'&&life){paused=!paused}
@@ -288,10 +351,10 @@ function init(node){
     const f=pets[companion];
     message=f.name+' '+(petLines[f.id]||['радуется','играет'])[key==='pat'?0:1]+'.';
    }
-   else if(key==='exit'){guest=null;room=0;mode='Жители'}
+   else if(key==='exit'){guest=null;room=0;mode='Гости';if(online())return network('net-list')}
    else if(/^r\d/.test(key)){room=n;person=chosen=-1}
    else if(guest)return;
-   else if(['Жители','Мебель','Дом','Гости'].includes(key)){mode=key;person=chosen=-1}
+   else if(['Жители','Мебель','Дом','Гости'].includes(key)){mode=key;person=chosen=-1;if(key==='Гости'&&online())return network('net-list')}
    else if(key==='undo'&&undo){room=undo.room;chosen=-1;return commit(k,undo.items,undo.people)}
    else if(/^live[0-4]$/.test(key)&&people[person]){
     const target=Number(key.slice(4));if(target>k)return;
@@ -314,7 +377,7 @@ function init(node){
    else if(key==='remove'){const rest=items.filter(a=>a[0]!==chosen);chosen=-1;return commit(k,rest,null,true)}
    else if(key==='share'){
     const box=node.querySelector('textarea');box.value='TBH1-'+btoa(JSON.stringify({rank:k,items}));box.select();navigator.clipboard?.writeText(box.value).catch(()=>{});return;
-   }else if(key==='visit'){
+   }else if(key==='visit'){request++;busy=false;visiting=null;
     try{const code=node.querySelector('textarea').value.trim();if(!code.startsWith('TBH1-')||code.length>2500)throw Error();
      const g=JSON.parse(atob(code.slice(5)));if(!valid(g.rank,5)||!Array.isArray(g.items)||model(s,g).items.length!==g.items.length)throw Error();
      guest=g;room=0;chosen=-1;
