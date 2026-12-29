@@ -72,3 +72,8 @@
  html body.rpg-open.tb-battle-lock>.tb-card-inspect-overlay[data-tb-hand-docked][data-tb-hand-docked][data-tb-hand-docked][data-tb-hand-placement="field-narrow"]>.tb-card-inspect-modal>.v2-card{grid-column:1!important;grid-row:auto!important}
  html body.rpg-open.tb-battle-lock>.tb-card-inspect-overlay[data-tb-hand-docked][data-tb-hand-docked][data-tb-hand-docked][data-tb-hand-placement="field-narrow"]>.tb-card-inspect-modal>p{grid-column:1!important}
 }
+
+/* Tall portrait cards retain a type badge; keep the drag indicator clear of it. */
+@media (orientation:portrait) and (max-width:759px) and (pointer:coarse) and (min-height:801px){
+ html body .tb-redesign-combat.tb-hand-list-mode #cardHand .card-img-wrapper::after{top:1px;bottom:auto}
+}
