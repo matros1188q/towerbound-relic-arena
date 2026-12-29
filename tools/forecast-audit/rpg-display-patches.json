@@ -1,0 +1,32 @@
+[
+  {
+    "file": "rpg-rework-ui.js",
+    "old": "   return '<div class=\"new-enemy-item",
+    "new": "   const compactIntent=window.TowerboundCombatForecastDisplay?.intent({enemy:target,nonAttack:!!window.TowerboundCombatDepth?.NON_ATTACK?.has(target.intent?.type),en:window.TowerboundLocale?.getLanguage()===\"en\"});\n   return '<div class=\"new-enemy-item"
+  },
+  {
+    "file": "rpg-rework-ui.js",
+    "old": "+'\" data-enemy-role=\"'+esc(target.role||\"normal\")+'\" data-enemy-id=\"'+esc(animationEnemyId(target)",
+    "new": "+'\" data-enemy-role=\"'+esc(target.role||\"normal\")+'\" data-pve-intent-kind=\"'+esc(compactIntent?.kind||\"unknown\")+'\" data-pve-intent-label=\"'+esc(compactIntent?.label||\"—\")+'\" data-enemy-id=\"'+esc(animationEnemyId(target)"
+  },
+  {
+    "file": "rpg-rework-ui.js",
+    "old": "  const forecastBadge=battle.enemies.some(e=>e.alive&&e.intent?.bossFatal)?\"ЯРОСТЬ\":directLoss>=c.run.playerHp&&directLoss>0?\"ОПАСНО\":directLoss>0?\"≈−\"+Math.ceil(directLoss)+\" ОЗ\":\"\";",
+    "new": "  const forecastBadge=battle.enemies.some(e=>e.alive&&e.intent?.bossFatal)?\"ЯРОСТЬ\":directLoss>=c.run.playerHp&&directLoss>0?\"ОПАСНО\":directLoss>0?\"≈−\"+Math.ceil(directLoss)+\" ОЗ\":\"\";\n  // Read-only redesign metadata; the existing end-turn decision and damage rules remain untouched.\n  const forecastDisplay=window.TowerboundCombatForecastDisplay,forecastEn=window.TowerboundLocale?.getLanguage()===\"en\",forecastTargets=battle.enemies.filter(e=>e.alive&&e.hp>0&&!(e.type==='boss'&&!(Number(e.breakRestUntil)>=battle.round)&&battle.bossBreak>=e.maxHp*.2));\n  const forecastReady=!!forecastDisplay&&!battle.guildRaid&&battle.actor?.type===\"player\"&&!battle.busy&&!battle.paused&&!battle.isCardAnimating&&!battle.enemyQueueState;\n  const forecastMissing=forecastTargets.some(e=>{const intent=forecastDisplay?.intent({enemy:e,nonAttack:!!window.TowerboundCombatDepth?.NON_ATTACK?.has(e.intent?.type),en:forecastEn});return !intent||intent.kind===\"unknown\"||e.role===\"saboteur\"&&Number(e.intent?.damage)>0||e.role===\"healer\"&&e.provoked&&!e.intent?.adaptive&&e.intent?.type!==\"attack\";});\n  const forecastPure=forecastReady&&!forecastMissing?tacticalForecast(forecastTargets,Number(battle.cardBlock)||0,Number(battle.nextDamageShield)||0,e=>e.intent?.hits||[],Number(battle.reservedReaction?.block)||0):null;\n  const incomingProjection=forecastDisplay?.incoming({forecast:forecastPure,missingIntents:forecastMissing,available:forecastReady,fatal:battle.enemies.some(e=>e.alive&&e.hp>0&&e.intent?.bossFatal),en:forecastEn});"
+  },
+  {
+    "file": "rpg-rework-ui.js",
+    "old": "+(perspective?\" tb-perspective-pve\":\"\")+'\" style=\"--tb-arena-background:url",
+    "new": "+(perspective?\" tb-perspective-pve\":\"\")+'\" data-pve-incoming-kind=\"'+esc(incomingProjection?.kind||\"unknown\")+'\" data-pve-incoming-label=\"'+esc(incomingProjection?.label||\"\")+'\" data-pve-incoming-detail=\"'+esc(incomingProjection?.detail||\"\")+'\" style=\"--tb-arena-background:url"
+  },
+  {
+    "file": "rpg-rework-ui.js",
+    "old": "  window.TowerboundPerspectivePvE?.preview(root.querySelector(\".tb-perspective-pve\"),\"ПРОГНОЗ\",card.name,value,previewEffectSummary(plan,selected).replace(/^ · /,\"\")||selected?.name||\"\");",
+    "new": "  const projectTarget=target=>window.TowerboundCombatForecastDisplay?.projectTarget({hp:target?.hp,row:plan.byTarget[target?.index],lock:plan.lock,deadFromCost:plan.deadFromCost,choiceRequired:cardChoiceOptions(card,c,target,battle).length>1,conditional:!!plan.conditional||Number(plan.effects?.hits)>1||Number(plan.effects?.damageAll)>0,downstreamUncertain:!!(commandPet(c)&&!commandPet(c).commandUsed&&Number(plan.price?.cost)>0||activeGuard()||campaignSeal(c,target)),en:window.TowerboundLocale?.getLanguage()===\"en\"});\n  const projection=projectTarget(selected);\n  window.TowerboundPerspectivePvE?.preview(root.querySelector(\".tb-perspective-pve\"),\"ПРОГНОЗ\",card.name,value,previewEffectSummary(plan,selected).replace(/^ · /,\"\")||selected?.name||\"\",projection);"
+  },
+  {
+    "file": "rpg-rework-ui.js",
+    "old": "const row=plan.byTarget[target.index],choices=cardChoiceOptions(card,c,target,battle);if(choices.length>1)",
+    "new": "const row=plan.byTarget[target.index],choices=cardChoiceOptions(card,c,target,battle),targetProjection=projectTarget(target);if(targetProjection){preview.dataset.pveProjection=targetProjection.label;preview.dataset.pveProjectionKind=targetProjection.kind;preview.dataset.pveProjectionDetail=targetProjection.detail||\"\";}if(choices.length>1)"
+  }
+]
