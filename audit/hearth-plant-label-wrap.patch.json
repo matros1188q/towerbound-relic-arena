@@ -1,0 +1,6 @@
+[
+  {
+    "old": "     html+=button('a'+id,icon(id)+title(id)+'<small>'+hint+'</small>','style=\"--metal:'+palette[q]+'\" '+(!a&&!open&&!canMake?'disabled':chosen===id||recipe===id?'aria-pressed=true':''));",
+    "new": "     const label=title(id),plant=id<100&&id%20===10&&label==='Папоротник';\n     html+=button('a'+id,icon(id)+(plant?'<span style=\"display:block;overflow-wrap:normal!important;word-break:normal!important;hyphens:manual!important\">Па&shy;по&shy;рот&shy;ник</span>':label)+'<small>'+hint+'</small>','style=\"--metal:'+palette[q]+'\" '+(plant?'aria-label=\"'+esc(label+' '+hint)+'\" ':'')+(!a&&!open&&!canMake?'disabled':chosen===id||recipe===id?'aria-pressed=true':''));"
+  }
+]
