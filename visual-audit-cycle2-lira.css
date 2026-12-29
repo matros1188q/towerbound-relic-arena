@@ -1,0 +1,6 @@
+/* Native large-text preference now also covers Lira. Standard mode unchanged. */
+html body.tb-aaa-large-text .tb-lira-pop[data-mood] .tb-lira-message .tb-lira-bubble{font-size:17px!important;line-height:1.5!important}
+html body.tb-aaa-large-text .tb-lira-pop[data-mood] .tb-lira-panel header{font-size:12px!important;line-height:1.35!important}
+@media(max-width:380px){html body.tb-aaa-large-text .tb-lira-pop[data-mood] .tb-lira-message .tb-lira-bubble{font-size:16px!important}}
+/* Layered mobileReview important declarations otherwise outrank unlayered rules. */
+@layer mobileReview{html body.tb-aaa-large-text .tb-lira-pop[data-mood] .tb-lira-options button.tb-lira-choice{font:15px/1.4 system-ui!important}}
