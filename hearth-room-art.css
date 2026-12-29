@@ -21,3 +21,11 @@
   width:min(160%,calc((100dvh - 106px)*var(--hh-art-aspect-number)*1.6));
  }
 }
+/* Maintain original hero scale relative to room width, including taller early
+   rank images; retain the existing approved sprites and transform anchors. */
+#tbRpg .tb-v2 tb-hearth .hh-stage[data-hh-rank-art]:not(.hh-private-scene)>.hh-hero {
+  height:calc(34% * var(--hh-art-aspect-number) / 1.369863);
+}
+#tbRpg .tb-v2 tb-hearth .hh-den-scene[data-hh-rank-art]>.hh-den-hero {
+  height:calc(36% * var(--hh-art-aspect-number) / 1.369863);
+}

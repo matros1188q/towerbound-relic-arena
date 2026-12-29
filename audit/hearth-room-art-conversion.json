@@ -1,0 +1,331 @@
+{
+  "quality": "q96 unless exact-lossless required",
+  "method": 6,
+  "all_native_dimensions_preserved": true,
+  "source_png_bytes": 9871537,
+  "webp_bytes": 6204122,
+  "min_ssim_luma": 0.994529,
+  "min_psnr_rgb_db": 36.186,
+  "files": [
+    {
+      "encoding": "q96",
+      "file": "ordinary-living.webp",
+      "size": [
+        825,
+        776
+      ],
+      "source_bytes": 932348,
+      "webp_bytes": 220058,
+      "ssim_luma": 0.994725,
+      "psnr_rgb_db": 37.669,
+      "dark_mae": 0.25,
+      "dark_max": 39,
+      "source_sha256": "8ef29589ba12aa8e8062f5b3aff998d0d950d13904dd9a0105adba683e6a29a0",
+      "webp_sha256": "05e8f3954bb448e6af5318226f374acbdd0f3f03541c59030873214350d576ad"
+    },
+    {
+      "encoding": "q96",
+      "file": "ordinary-pets.webp",
+      "size": [
+        827,
+        776
+      ],
+      "source_bytes": 911033,
+      "webp_bytes": 213384,
+      "ssim_luma": 0.994529,
+      "psnr_rgb_db": 38.87,
+      "dark_mae": 0.218,
+      "dark_max": 35,
+      "source_sha256": "c98657ee8c8da00bbda991ba786dc200f83d1ea78aa95441973302e7cce9680c",
+      "webp_sha256": "8d3460b986fe114f9042b6dec96116d5137c9ae9b69d57a23de6890140ede066"
+    },
+    {
+      "encoding": "lossless",
+      "file": "rare-living.webp",
+      "size": [
+        599,
+        587
+      ],
+      "source_bytes": 514616,
+      "webp_bytes": 377426,
+      "ssim_luma": 1.0,
+      "psnr_rgb_db": 999,
+      "dark_mae": 0.0,
+      "dark_max": 12,
+      "source_sha256": "f2287439ca6f3875ca60bdb9f797743eaa77f8bc491fe3eec766497493cfa727",
+      "webp_sha256": "46a90240a1bd608456b80d46baa9aa72f195877387dbe74fcb7ee4020a0a27e5"
+    },
+    {
+      "encoding": "q96",
+      "file": "rare-bedroom.webp",
+      "size": [
+        603,
+        588
+      ],
+      "source_bytes": 499526,
+      "webp_bytes": 119850,
+      "ssim_luma": 0.994753,
+      "psnr_rgb_db": 36.186,
+      "dark_mae": 0.265,
+      "dark_max": 34,
+      "source_sha256": "c5d892c7c1d7d94e8051bbad5cb168fb611381638a6e72af03fc6a87cd954cce",
+      "webp_sha256": "2ef270509d5603ebb190b50060ab1fa69aedb77e29da021eca88b927602236e6"
+    },
+    {
+      "encoding": "lossless",
+      "file": "rare-pets.webp",
+      "size": [
+        598,
+        587
+      ],
+      "source_bytes": 522538,
+      "webp_bytes": 376944,
+      "ssim_luma": 1.0,
+      "psnr_rgb_db": 999,
+      "dark_mae": 0.0,
+      "dark_max": 12,
+      "source_sha256": "45effafe888f49114b611c7e2f72305a9b0bf101fba4b5f71ef7250773471c4b",
+      "webp_sha256": "17a5a80e68e35df196ce6c50b22cee68a204bd8733d16ca10ca6eaad4e254069"
+    },
+    {
+      "encoding": "lossless",
+      "file": "epic-living.webp",
+      "size": [
+        680,
+        476
+      ],
+      "source_bytes": 520442,
+      "webp_bytes": 391626,
+      "ssim_luma": 1.0,
+      "psnr_rgb_db": 999,
+      "dark_mae": 0.0,
+      "dark_max": 12,
+      "source_sha256": "1c362c597477ec199bd5e27bfbe0e46649a070f83281e0a2a3846111d54eb720",
+      "webp_sha256": "0fd99cf030c6156f65dcb25a0dad3f661b8a98c1f2a41185810207dd828c3681"
+    },
+    {
+      "encoding": "lossless",
+      "file": "epic-bedroom.webp",
+      "size": [
+        683,
+        476
+      ],
+      "source_bytes": 493560,
+      "webp_bytes": 368820,
+      "ssim_luma": 1.0,
+      "psnr_rgb_db": 999,
+      "dark_mae": 0.0,
+      "dark_max": 12,
+      "source_sha256": "0e8741a66c9b65f03db56eedb22cee6243124ce700c97107bf246a4463f4a17b",
+      "webp_sha256": "8684a9d7277e69f86064d9d9cb567ceb654154f63ee0e3ebdc9fc3e7b560c748"
+    },
+    {
+      "encoding": "lossless",
+      "file": "epic-library.webp",
+      "size": [
+        679,
+        483
+      ],
+      "source_bytes": 543242,
+      "webp_bytes": 408602,
+      "ssim_luma": 1.0,
+      "psnr_rgb_db": 999,
+      "dark_mae": 0.0,
+      "dark_max": 12,
+      "source_sha256": "b0904013cdfe9b8c0878fc9c43d034e4e7138d88e28b9f96fc9235cc83c8d98d",
+      "webp_sha256": "d66253fac194913233606c13adcf67c6dc721c6d6176fd7663c0863234dd5041"
+    },
+    {
+      "encoding": "lossless",
+      "file": "epic-pets.webp",
+      "size": [
+        685,
+        483
+      ],
+      "source_bytes": 544367,
+      "webp_bytes": 402308,
+      "ssim_luma": 1.0,
+      "psnr_rgb_db": 999,
+      "dark_mae": 0.0,
+      "dark_max": 12,
+      "source_sha256": "d8cfc2e5e20c3f428cbaf0b9e6e7e14873960762e6b22def40e033901030192f",
+      "webp_sha256": "53314b93e7e9ed33b606e20789dd102f4e7b9653e776e55a9a393d072aac2579"
+    },
+    {
+      "encoding": "lossless",
+      "file": "legendary-living.webp",
+      "size": [
+        581,
+        432
+      ],
+      "source_bytes": 407288,
+      "webp_bytes": 312280,
+      "ssim_luma": 1.0,
+      "psnr_rgb_db": 999,
+      "dark_mae": 0.0,
+      "dark_max": 12,
+      "source_sha256": "7e233bf490eb94af095ec2f4d63790e1dec7a1c548f815bfbc5d03cfcfac7f37",
+      "webp_sha256": "f3613704626a34585c04794b61df7c2de0b22012cd5b91a45e5877c4e2a218ab"
+    },
+    {
+      "encoding": "lossless",
+      "file": "legendary-bedroom.webp",
+      "size": [
+        584,
+        430
+      ],
+      "source_bytes": 403107,
+      "webp_bytes": 306590,
+      "ssim_luma": 1.0,
+      "psnr_rgb_db": 999,
+      "dark_mae": 0.0,
+      "dark_max": 12,
+      "source_sha256": "ac7e770b0e0d9d99d329ddd2851ccf5cd078dff539a459950039973abe0975b0",
+      "webp_sha256": "999c925d5795d6e64c672b9de78024904304ed530a95065110fab3eece476ab8"
+    },
+    {
+      "encoding": "lossless",
+      "file": "legendary-library.webp",
+      "size": [
+        590,
+        430
+      ],
+      "source_bytes": 426764,
+      "webp_bytes": 326340,
+      "ssim_luma": 1.0,
+      "psnr_rgb_db": 999,
+      "dark_mae": 0.0,
+      "dark_max": 12,
+      "source_sha256": "064f0027b5f6fe7bdeeb1e1113ddab0828f8d36432d80c10cd3ee96279f54416",
+      "webp_sha256": "e25e39bf165b5db77df210a2a0a9d9ea3ffbea9d5fa6816bc4599c1d5df9ef71"
+    },
+    {
+      "encoding": "lossless",
+      "file": "legendary-hall.webp",
+      "size": [
+        582,
+        433
+      ],
+      "source_bytes": 409035,
+      "webp_bytes": 315496,
+      "ssim_luma": 1.0,
+      "psnr_rgb_db": 999,
+      "dark_mae": 0.0,
+      "dark_max": 12,
+      "source_sha256": "1ccafa216b8e8ebf211e5eb95de1b560bd95b2081e6ed5bee501bdefbc842b5a",
+      "webp_sha256": "810419a8946145605ac2e3b37553a9433d37b6e49b388f03ca7c273672d9fc48"
+    },
+    {
+      "encoding": "lossless",
+      "file": "legendary-pets.webp",
+      "size": [
+        582,
+        432
+      ],
+      "source_bytes": 427738,
+      "webp_bytes": 327038,
+      "ssim_luma": 1.0,
+      "psnr_rgb_db": 999,
+      "dark_mae": 0.0,
+      "dark_max": 12,
+      "source_sha256": "32c583a7bb71f2d682f8a6bf3c56be32f3d47b92e99f2a1b94156f45c88f26cc",
+      "webp_sha256": "8cd333cbb01dfff5589dd21679adf6aad15f7910592197b6714d4bf5e350a206"
+    },
+    {
+      "encoding": "lossless",
+      "file": "godlike-living.webp",
+      "size": [
+        566,
+        407
+      ],
+      "source_bytes": 371733,
+      "webp_bytes": 278062,
+      "ssim_luma": 1.0,
+      "psnr_rgb_db": 999,
+      "dark_mae": 0.0,
+      "dark_max": 12,
+      "source_sha256": "39570f680cdfddb9448807acc7a356b521b88c6e963d5b47a280a7df37cf66b5",
+      "webp_sha256": "f8aed0cd5235a157752e4a4e5780eb8eaa495d3e3118efa2b0367e867588c441"
+    },
+    {
+      "encoding": "lossless",
+      "file": "godlike-bedroom.webp",
+      "size": [
+        565,
+        401
+      ],
+      "source_bytes": 368798,
+      "webp_bytes": 276524,
+      "ssim_luma": 1.0,
+      "psnr_rgb_db": 999,
+      "dark_mae": 0.0,
+      "dark_max": 12,
+      "source_sha256": "031eeb8fa9ddb756e0d334f31fc337cf4bf80d70e8899b0386ce0ac55f61f45e",
+      "webp_sha256": "4ad950e1b4ee560a7dd9d43498aa03dedad0292be25b1ab068fcb8a8089ef9f3"
+    },
+    {
+      "encoding": "lossless",
+      "file": "godlike-library.webp",
+      "size": [
+        565,
+        407
+      ],
+      "source_bytes": 366705,
+      "webp_bytes": 275128,
+      "ssim_luma": 1.0,
+      "psnr_rgb_db": 999,
+      "dark_mae": 0.0,
+      "dark_max": 12,
+      "source_sha256": "021925607dbfe3f1eecdff57b6ca9de3424e326408b84f52689dc871dba0021b",
+      "webp_sha256": "22b7d35f3d5bdd7b860115de9cacd10defa3b73c23cca459845ca31074c478b4"
+    },
+    {
+      "encoding": "lossless",
+      "file": "godlike-hall.webp",
+      "size": [
+        567,
+        421
+      ],
+      "source_bytes": 387922,
+      "webp_bytes": 290616,
+      "ssim_luma": 1.0,
+      "psnr_rgb_db": 999,
+      "dark_mae": 0.0,
+      "dark_max": 12,
+      "source_sha256": "41c293c54851ebd704b0df393a3626339b0a2a2bd87aca23b98c69bbe104e52f",
+      "webp_sha256": "431d0c377e5e76a251bc445ca037b6b803a07af843076b7f33416cbe2c7f4cf2"
+    },
+    {
+      "encoding": "lossless",
+      "file": "godlike-observatory.webp",
+      "size": [
+        566,
+        421
+      ],
+      "source_bytes": 396506,
+      "webp_bytes": 298816,
+      "ssim_luma": 1.0,
+      "psnr_rgb_db": 999,
+      "dark_mae": 0.0,
+      "dark_max": 12,
+      "source_sha256": "5f1b953646594bc49219199fe33ba69f69d1e5ccbd58f37d51241cc1cacd2485",
+      "webp_sha256": "7daf0328c9f0f41271de8ad2e9a35d581a7f0fcf72cdc8f3151a5406cdf4d384"
+    },
+    {
+      "encoding": "lossless",
+      "file": "godlike-pets.webp",
+      "size": [
+        573,
+        421
+      ],
+      "source_bytes": 424269,
+      "webp_bytes": 318214,
+      "ssim_luma": 1.0,
+      "psnr_rgb_db": 999,
+      "dark_mae": 0.0,
+      "dark_max": 12,
+      "source_sha256": "9b6398fe882f11b643acf0174a5fc66b63d4b3d3fe489e52c4021966412b54d6",
+      "webp_sha256": "f047d81465ccc0240f4df789015ca9e425f7161cd970f2394c22684ec5fb4a07"
+    }
+  ]
+}

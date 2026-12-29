@@ -1,0 +1,768 @@
+{
+  "schema": "towerbound-hearth-room-art-concept-v1",
+  "sourceCommit": "37ff2c28bd3bbe63a127296e818dfaa2717f22d3",
+  "originalSheetCommit": "246da15bba661805ab40f8c819eac16829b2196c",
+  "notes": "Generated concept art, not runtime. Pixels cropped, never squashed. Safe interior floor quadrilateral is visually estimated from actual artwork; order left,rear,right,front. Verify placement and object footprints visually in game before integration. All art is independent of furnishings, characters and pets; integrated hearth/shelves/niches belong to walls. Black surrounding field retained.",
+  "rooms": [
+    {
+      "rank": "ordinary",
+      "rankRu": "ОБЫЧНЫЙ",
+      "room": "living",
+      "roomRu": "Гостиная",
+      "file": "ordinary-living.png",
+      "size": [
+        825,
+        776
+      ],
+      "naturalAspect": 1.063144,
+      "sourceSheet": "ordinary.png",
+      "sourceCrop": [
+        32,
+        48,
+        857,
+        824
+      ],
+      "safeFloorPolygonNormalized": {
+        "left": [
+          0.0752,
+          0.7152
+        ],
+        "rear": [
+          0.4994,
+          0.5206
+        ],
+        "right": [
+          0.9236,
+          0.7152
+        ],
+        "front": [
+          0.4982,
+          0.9407
+        ]
+      },
+      "sha256": "8ef29589ba12aa8e8062f5b3aff998d0d950d13904dd9a0105adba683e6a29a0"
+    },
+    {
+      "rank": "ordinary",
+      "rankRu": "ОБЫЧНЫЙ",
+      "room": "pets",
+      "roomRu": "Комната питомцев",
+      "file": "ordinary-pets.png",
+      "size": [
+        827,
+        776
+      ],
+      "naturalAspect": 1.065722,
+      "sourceSheet": "ordinary.png",
+      "sourceCrop": [
+        917,
+        48,
+        1744,
+        824
+      ],
+      "safeFloorPolygonNormalized": {
+        "left": [
+          0.0653,
+          0.7165
+        ],
+        "rear": [
+          0.4994,
+          0.5258
+        ],
+        "right": [
+          0.9359,
+          0.7216
+        ],
+        "front": [
+          0.4994,
+          0.9394
+        ]
+      },
+      "sha256": "c98657ee8c8da00bbda991ba786dc200f83d1ea78aa95441973302e7cce9680c"
+    },
+    {
+      "rank": "rare",
+      "rankRu": "РЕДКИЙ",
+      "room": "living",
+      "roomRu": "Гостиная",
+      "file": "rare-living.png",
+      "size": [
+        599,
+        587
+      ],
+      "naturalAspect": 1.020443,
+      "sourceSheet": "rare.png",
+      "sourceCrop": [
+        14,
+        15,
+        613,
+        602
+      ],
+      "safeFloorPolygonNormalized": {
+        "left": [
+          0.0551,
+          0.7291
+        ],
+        "rear": [
+          0.5025,
+          0.5588
+        ],
+        "right": [
+          0.9432,
+          0.7308
+        ],
+        "front": [
+          0.5025,
+          0.937
+        ]
+      },
+      "sha256": "f2287439ca6f3875ca60bdb9f797743eaa77f8bc491fe3eec766497493cfa727"
+    },
+    {
+      "rank": "rare",
+      "rankRu": "РЕДКИЙ",
+      "room": "bedroom",
+      "roomRu": "Спальня",
+      "file": "rare-bedroom.png",
+      "size": [
+        603,
+        588
+      ],
+      "naturalAspect": 1.02551,
+      "sourceSheet": "rare.png",
+      "sourceCrop": [
+        640,
+        14,
+        1243,
+        602
+      ],
+      "safeFloorPolygonNormalized": {
+        "left": [
+          0.058,
+          0.7279
+        ],
+        "rear": [
+          0.4975,
+          0.5748
+        ],
+        "right": [
+          0.942,
+          0.7296
+        ],
+        "front": [
+          0.4975,
+          0.9371
+        ]
+      },
+      "sha256": "c5d892c7c1d7d94e8051bbad5cb168fb611381638a6e72af03fc6a87cd954cce"
+    },
+    {
+      "rank": "rare",
+      "rankRu": "РЕДКИЙ",
+      "room": "pets",
+      "roomRu": "Комната питомцев",
+      "file": "rare-pets.png",
+      "size": [
+        598,
+        587
+      ],
+      "naturalAspect": 1.018739,
+      "sourceSheet": "rare.png",
+      "sourceCrop": [
+        14,
+        642,
+        612,
+        1229
+      ],
+      "safeFloorPolygonNormalized": {
+        "left": [
+          0.0535,
+          0.7308
+        ],
+        "rear": [
+          0.5,
+          0.5792
+        ],
+        "right": [
+          0.9398,
+          0.7342
+        ],
+        "front": [
+          0.5,
+          0.937
+        ]
+      },
+      "sha256": "45effafe888f49114b611c7e2f72305a9b0bf101fba4b5f71ef7250773471c4b"
+    },
+    {
+      "rank": "epic",
+      "rankRu": "ЭПИЧЕСКИЙ",
+      "room": "living",
+      "roomRu": "Гостиная",
+      "file": "epic-living.png",
+      "size": [
+        680,
+        476
+      ],
+      "naturalAspect": 1.428571,
+      "sourceSheet": "epic.png",
+      "sourceCrop": [
+        22,
+        26,
+        702,
+        502
+      ],
+      "safeFloorPolygonNormalized": {
+        "left": [
+          0.0676,
+          0.6954
+        ],
+        "rear": [
+          0.5176,
+          0.5756
+        ],
+        "right": [
+          0.9397,
+          0.6954
+        ],
+        "front": [
+          0.5176,
+          0.9265
+        ]
+      },
+      "sha256": "1c362c597477ec199bd5e27bfbe0e46649a070f83281e0a2a3846111d54eb720"
+    },
+    {
+      "rank": "epic",
+      "rankRu": "ЭПИЧЕСКИЙ",
+      "room": "bedroom",
+      "roomRu": "Спальня",
+      "file": "epic-bedroom.png",
+      "size": [
+        683,
+        476
+      ],
+      "naturalAspect": 1.434874,
+      "sourceSheet": "epic.png",
+      "sourceCrop": [
+        742,
+        26,
+        1425,
+        502
+      ],
+      "safeFloorPolygonNormalized": {
+        "left": [
+          0.0688,
+          0.6849
+        ],
+        "rear": [
+          0.5095,
+          0.5945
+        ],
+        "right": [
+          0.9297,
+          0.687
+        ],
+        "front": [
+          0.5095,
+          0.9286
+        ]
+      },
+      "sha256": "0e8741a66c9b65f03db56eedb22cee6243124ce700c97107bf246a4463f4a17b"
+    },
+    {
+      "rank": "epic",
+      "rankRu": "ЭПИЧЕСКИЙ",
+      "room": "library",
+      "roomRu": "Библиотека",
+      "file": "epic-library.png",
+      "size": [
+        679,
+        483
+      ],
+      "naturalAspect": 1.405797,
+      "sourceSheet": "epic.png",
+      "sourceCrop": [
+        25,
+        560,
+        704,
+        1043
+      ],
+      "safeFloorPolygonNormalized": {
+        "left": [
+          0.0574,
+          0.7122
+        ],
+        "rear": [
+          0.514,
+          0.5714
+        ],
+        "right": [
+          0.9367,
+          0.7122
+        ],
+        "front": [
+          0.514,
+          0.9193
+        ]
+      },
+      "sha256": "b0904013cdfe9b8c0878fc9c43d034e4e7138d88e28b9f96fc9235cc83c8d98d"
+    },
+    {
+      "rank": "epic",
+      "rankRu": "ЭПИЧЕСКИЙ",
+      "room": "pets",
+      "roomRu": "Комната питомцев",
+      "file": "epic-pets.png",
+      "size": [
+        685,
+        483
+      ],
+      "naturalAspect": 1.418219,
+      "sourceSheet": "epic.png",
+      "sourceCrop": [
+        742,
+        558,
+        1427,
+        1041
+      ],
+      "safeFloorPolygonNormalized": {
+        "left": [
+          0.0701,
+          0.7143
+        ],
+        "rear": [
+          0.5036,
+          0.5735
+        ],
+        "right": [
+          0.9358,
+          0.7143
+        ],
+        "front": [
+          0.5051,
+          0.9234
+        ]
+      },
+      "sha256": "d8cfc2e5e20c3f428cbaf0b9e6e7e14873960762e6b22def40e033901030192f"
+    },
+    {
+      "rank": "legendary",
+      "rankRu": "ЛЕГЕНДАРНЫЙ",
+      "room": "living",
+      "roomRu": "Гостиная",
+      "file": "legendary-living.png",
+      "size": [
+        581,
+        432
+      ],
+      "naturalAspect": 1.344907,
+      "sourceSheet": "legendary.png",
+      "sourceCrop": [
+        8,
+        4,
+        589,
+        436
+      ],
+      "safeFloorPolygonNormalized": {
+        "left": [
+          0.0775,
+          0.7477
+        ],
+        "rear": [
+          0.5146,
+          0.5926
+        ],
+        "right": [
+          0.9277,
+          0.7477
+        ],
+        "front": [
+          0.5112,
+          0.9167
+        ]
+      },
+      "sha256": "7e233bf490eb94af095ec2f4d63790e1dec7a1c548f815bfbc5d03cfcfac7f37"
+    },
+    {
+      "rank": "legendary",
+      "rankRu": "ЛЕГЕНДАРНЫЙ",
+      "room": "bedroom",
+      "roomRu": "Спальня",
+      "file": "legendary-bedroom.png",
+      "size": [
+        584,
+        430
+      ],
+      "naturalAspect": 1.35814,
+      "sourceSheet": "legendary.png",
+      "sourceCrop": [
+        604,
+        6,
+        1188,
+        436
+      ],
+      "safeFloorPolygonNormalized": {
+        "left": [
+          0.0788,
+          0.7233
+        ],
+        "rear": [
+          0.5137,
+          0.5488
+        ],
+        "right": [
+          0.9349,
+          0.7233
+        ],
+        "front": [
+          0.5103,
+          0.914
+        ]
+      },
+      "sha256": "ac7e770b0e0d9d99d329ddd2851ccf5cd078dff539a459950039973abe0975b0"
+    },
+    {
+      "rank": "legendary",
+      "rankRu": "ЛЕГЕНДАРНЫЙ",
+      "room": "library",
+      "roomRu": "Библиотека",
+      "file": "legendary-library.png",
+      "size": [
+        590,
+        430
+      ],
+      "naturalAspect": 1.372093,
+      "sourceSheet": "legendary.png",
+      "sourceCrop": [
+        1203,
+        5,
+        1793,
+        435
+      ],
+      "safeFloorPolygonNormalized": {
+        "left": [
+          0.0797,
+          0.7302
+        ],
+        "rear": [
+          0.5017,
+          0.586
+        ],
+        "right": [
+          0.9271,
+          0.7279
+        ],
+        "front": [
+          0.5034,
+          0.9186
+        ]
+      },
+      "sha256": "064f0027b5f6fe7bdeeb1e1113ddab0828f8d36432d80c10cd3ee96279f54416"
+    },
+    {
+      "rank": "legendary",
+      "rankRu": "ЛЕГЕНДАРНЫЙ",
+      "room": "hall",
+      "roomRu": "Зал славы",
+      "file": "legendary-hall.png",
+      "size": [
+        582,
+        433
+      ],
+      "naturalAspect": 1.344111,
+      "sourceSheet": "legendary.png",
+      "sourceCrop": [
+        8,
+        439,
+        590,
+        872
+      ],
+      "safeFloorPolygonNormalized": {
+        "left": [
+          0.0704,
+          0.7159
+        ],
+        "rear": [
+          0.5241,
+          0.582
+        ],
+        "right": [
+          0.9313,
+          0.7229
+        ],
+        "front": [
+          0.5189,
+          0.9192
+        ]
+      },
+      "sha256": "1ccafa216b8e8ebf211e5eb95de1b560bd95b2081e6ed5bee501bdefbc842b5a"
+    },
+    {
+      "rank": "legendary",
+      "rankRu": "ЛЕГЕНДАРНЫЙ",
+      "room": "pets",
+      "roomRu": "Комната питомцев",
+      "file": "legendary-pets.png",
+      "size": [
+        582,
+        432
+      ],
+      "naturalAspect": 1.347222,
+      "sourceSheet": "legendary.png",
+      "sourceCrop": [
+        605,
+        439,
+        1187,
+        871
+      ],
+      "safeFloorPolygonNormalized": {
+        "left": [
+          0.0722,
+          0.7269
+        ],
+        "rear": [
+          0.5086,
+          0.5926
+        ],
+        "right": [
+          0.9347,
+          0.7315
+        ],
+        "front": [
+          0.512,
+          0.919
+        ]
+      },
+      "sha256": "32c583a7bb71f2d682f8a6bf3c56be32f3d47b92e99f2a1b94156f45c88f26cc"
+    },
+    {
+      "rank": "godlike",
+      "rankRu": "БОГОПОДОБНЫЙ",
+      "room": "living",
+      "roomRu": "Гостиная",
+      "file": "godlike-living.png",
+      "size": [
+        566,
+        407
+      ],
+      "naturalAspect": 1.390663,
+      "sourceSheet": "godlike.png",
+      "sourceCrop": [
+        23,
+        9,
+        589,
+        416
+      ],
+      "safeFloorPolygonNormalized": {
+        "left": [
+          0.0618,
+          0.7322
+        ],
+        "rear": [
+          0.5035,
+          0.6069
+        ],
+        "right": [
+          0.9311,
+          0.7322
+        ],
+        "front": [
+          0.5035,
+          0.9214
+        ]
+      },
+      "sha256": "39570f680cdfddb9448807acc7a356b521b88c6e963d5b47a280a7df37cf66b5"
+    },
+    {
+      "rank": "godlike",
+      "rankRu": "БОГОПОДОБНЫЙ",
+      "room": "bedroom",
+      "roomRu": "Спальня",
+      "file": "godlike-bedroom.png",
+      "size": [
+        565,
+        401
+      ],
+      "naturalAspect": 1.408978,
+      "sourceSheet": "godlike.png",
+      "sourceCrop": [
+        616,
+        14,
+        1181,
+        415
+      ],
+      "safeFloorPolygonNormalized": {
+        "left": [
+          0.0708,
+          0.7232
+        ],
+        "rear": [
+          0.5027,
+          0.586
+        ],
+        "right": [
+          0.9345,
+          0.7232
+        ],
+        "front": [
+          0.5027,
+          0.9102
+        ]
+      },
+      "sha256": "031eeb8fa9ddb756e0d334f31fc337cf4bf80d70e8899b0386ce0ac55f61f45e"
+    },
+    {
+      "rank": "godlike",
+      "rankRu": "БОГОПОДОБНЫЙ",
+      "room": "library",
+      "roomRu": "Библиотека",
+      "file": "godlike-library.png",
+      "size": [
+        565,
+        407
+      ],
+      "naturalAspect": 1.388206,
+      "sourceSheet": "godlike.png",
+      "sourceCrop": [
+        1207,
+        9,
+        1772,
+        416
+      ],
+      "safeFloorPolygonNormalized": {
+        "left": [
+          0.0673,
+          0.7273
+        ],
+        "rear": [
+          0.5009,
+          0.5921
+        ],
+        "right": [
+          0.9345,
+          0.7273
+        ],
+        "front": [
+          0.5009,
+          0.9165
+        ]
+      },
+      "sha256": "021925607dbfe3f1eecdff57b6ca9de3424e326408b84f52689dc871dba0021b"
+    },
+    {
+      "rank": "godlike",
+      "rankRu": "БОГОПОДОБНЫЙ",
+      "room": "hall",
+      "roomRu": "Зал славы",
+      "file": "godlike-hall.png",
+      "size": [
+        567,
+        421
+      ],
+      "naturalAspect": 1.346793,
+      "sourceSheet": "godlike.png",
+      "sourceCrop": [
+        24,
+        416,
+        591,
+        837
+      ],
+      "safeFloorPolygonNormalized": {
+        "left": [
+          0.06,
+          0.7221
+        ],
+        "rear": [
+          0.4991,
+          0.5724
+        ],
+        "right": [
+          0.9312,
+          0.7268
+        ],
+        "front": [
+          0.4991,
+          0.9145
+        ]
+      },
+      "sha256": "41c293c54851ebd704b0df393a3626339b0a2a2bd87aca23b98c69bbe104e52f"
+    },
+    {
+      "rank": "godlike",
+      "rankRu": "БОГОПОДОБНЫЙ",
+      "room": "observatory",
+      "roomRu": "Обсерватория",
+      "file": "godlike-observatory.png",
+      "size": [
+        566,
+        421
+      ],
+      "naturalAspect": 1.344418,
+      "sourceSheet": "godlike.png",
+      "sourceCrop": [
+        614,
+        416,
+        1180,
+        837
+      ],
+      "safeFloorPolygonNormalized": {
+        "left": [
+          0.0671,
+          0.7173
+        ],
+        "rear": [
+          0.5053,
+          0.5629
+        ],
+        "right": [
+          0.9399,
+          0.7173
+        ],
+        "front": [
+          0.5071,
+          0.9145
+        ]
+      },
+      "sha256": "5f1b953646594bc49219199fe33ba69f69d1e5ccbd58f37d51241cc1cacd2485"
+    },
+    {
+      "rank": "godlike",
+      "rankRu": "БОГОПОДОБНЫЙ",
+      "room": "pets",
+      "roomRu": "Комната питомцев",
+      "file": "godlike-pets.png",
+      "size": [
+        573,
+        421
+      ],
+      "naturalAspect": 1.361045,
+      "sourceSheet": "godlike.png",
+      "sourceCrop": [
+        1204,
+        416,
+        1777,
+        837
+      ],
+      "safeFloorPolygonNormalized": {
+        "left": [
+          0.0663,
+          0.715
+        ],
+        "rear": [
+          0.5044,
+          0.5582
+        ],
+        "right": [
+          0.9354,
+          0.7173
+        ],
+        "front": [
+          0.5044,
+          0.9145
+        ]
+      },
+      "sha256": "9b6398fe882f11b643acf0174a5fc66b63d4b3d3fe489e52c4021966412b54d6"
+    }
+  ]
+}
