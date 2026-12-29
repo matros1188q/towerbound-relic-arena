@@ -4121,7 +4121,7 @@ function beginStage(){
    case "tactical-puzzle-1":startTactical("puzzle-1");break;
    case "tactical-puzzle-2":startTactical("puzzle-2");break;
    case "training-exit":finishTraining("abort");break;
-   case "bottom-map":activeNavSection="map";if(battle){clearPendingTurnTimer();battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;battle.paused=true;}screen="map";selectedStage=live()?.progress?.currentStage||selectedStage||1;render();save();break;
+   case "bottom-map":if(towerFloorSession?.challengeOriginalEngine){finishChallengeTowerFloor(false,{abort:true,silent:true});activeNavSection="map";screen="map";selectedStage=live()?.progress?.currentStage||selectedStage||1;renderTrainingReturn();break;}activeNavSection="map";if(battle){clearPendingTurnTimer();battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;battle.paused=true;}screen="map";selectedStage=live()?.progress?.currentStage||selectedStage||1;render();save();break;
    case "open-discoveries":if(window.TowerboundProgression?.openDiscoveries)window.TowerboundProgression.openDiscoveries(t.dataset.collectionBookClass||undefined);else notify("Книга открытий ещё загружается");break;
    case "open-workshop":if(window.TowerboundProgression?.openWorkshop)window.TowerboundProgression.openWorkshop();else notify("Мастерская временно недоступна");break;
    case "open-camp":{const c=live(),stage=Number(selectedStage);if(c&&engine.canUseCampStop(c.id,stage))renderCampStopOverlay(stage,"home");else notify("Привал на этом этапе уже использован или недоступен");break;}
