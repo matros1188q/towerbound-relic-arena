@@ -1,0 +1,26 @@
+[
+  {
+    "old": "const MAX_MEDIA_PENDING = 6;",
+    "new": "const MAX_MEDIA_PENDING = 6;\n// The fixed root hearth atlases are all below 512 KiB. Reserve only bounded\n// extra slots for already requested images in a densely furnished room.\nconst HEARTH_ROOT_MEDIA = new Set(['decor.webp','decor-1.webp','decor-2.webp','decor-3.webp','decor-4.webp','decor-5.webp','decor-6.webp','decor-7.webp','hearth-private.webp','hearth-rest.webp','hearth-walk.webp','hearth-wings.webp','rooms.webp']);\nconst MAX_HEARTH_BYTES = 512 * 1024;\nconst MAX_HEARTH_PENDING = HEARTH_ROOT_MEDIA.size;\nconst hearthMediaPending = new Set();"
+  },
+  {
+    "old": "return { hash, key: key.href };",
+    "new": "return { hash, key: key.href, hearthAtlas: HEARTH_ROOT_MEDIA.has(path) };"
+  },
+  {
+    "old": "async function boundedMediaBytes(response) {\n  const length = Number(response.headers.get('content-length'));\n  if (length > MAX_MEDIA_OBJECT) return null;\n  // Avoid allocating an unbounded body, even if the transfer omits Content-Length.\n  if (!response.body?.getReader) {\n    const blob = await response.blob();\n    return blob.size <= MAX_MEDIA_OBJECT ? new Uint8Array(await blob.arrayBuffer()) : null;\n  }\n  const reader = response.body.getReader(), chunks = [];\n  let size = 0;\n  try {\n    while (true) {\n      const { value, done } = await reader.read();\n      if (done) break;\n      size += value.byteLength;\n      if (size > MAX_MEDIA_OBJECT) { reader.cancel().catch(() => {}); return null; }",
+    "new": "async function boundedMediaBytes(response, limit = MAX_MEDIA_OBJECT) {\n  const length = Number(response.headers.get('content-length'));\n  if (length > limit) return null;\n  // Avoid allocating an unbounded body, even if the transfer omits Content-Length.\n  if (!response.body?.getReader) {\n    // Overflow must never allocate an unbounded body on implementations\n    // without streaming access. Generic media keeps its legacy fallback.\n    if (limit === MAX_HEARTH_BYTES) return null;\n    const blob = await response.blob();\n    return blob.size <= limit ? new Uint8Array(await blob.arrayBuffer()) : null;\n  }\n  const reader = response.body.getReader(), chunks = [];\n  let size = 0;\n  try {\n    while (true) {\n      const { value, done } = await reader.read();\n      if (done) break;\n      size += value.byteLength;\n      if (size > limit) { reader.cancel().catch(() => {}); return null; }"
+  },
+  {
+    "old": "const bytes = await boundedMediaBytes(response);",
+    "new": "const bytes = await boundedMediaBytes(response, identity.hearthAtlas ? MAX_HEARTH_BYTES : MAX_MEDIA_OBJECT);"
+  },
+  {
+    "old": "function queueMediaWrite(identity, response) {\n  // A cache quota failure must not block rendering or game progression.\n  mediaPending++;\n  const work = mediaWrites.then(() => saveMedia(identity, response));\n  mediaWrites = work.catch(() => {}).finally(() => { mediaPending--; });\n  return mediaWrites;\n}",
+    "new": "function canQueueMediaWrite(identity, response) {\n  if (!response?.ok || (identity.hearthAtlas && hearthMediaPending.has(identity.key))) return false;\n  if (mediaPending < MAX_MEDIA_PENDING) return true;\n  // Preserve the generic cap. Only an already fetched, small, exact root\n  // hearth atlas can use the bounded additional slots; no prefetch/retries.\n  if (!identity.hearthAtlas || response.status !== 200 || response.redirected ||\n      hearthMediaPending.size >= MAX_HEARTH_PENDING ||\n      mediaPending >= MAX_MEDIA_PENDING + MAX_HEARTH_PENDING) return false;\n  const length = Number(response.headers.get('content-length'));\n  return Number.isSafeInteger(length) && length > 0 && length <= MAX_HEARTH_BYTES;\n}\n\nfunction queueMediaWrite(identity, response) {\n  // A cache quota failure must not block rendering or game progression.\n  mediaPending++;\n  if (identity.hearthAtlas) hearthMediaPending.add(identity.key);\n  const work = mediaWrites.then(() => saveMedia(identity, response));\n  mediaWrites = work.catch(() => {}).finally(() => {\n    mediaPending--;\n    if (identity.hearthAtlas) hearthMediaPending.delete(identity.key);\n  });\n  return mediaWrites;\n}"
+  },
+  {
+    "old": "const write = response.ok && mediaPending < MAX_MEDIA_PENDING ? queueMediaWrite(identity, response.clone()) : Promise.resolve();",
+    "new": "const write = canQueueMediaWrite(identity, response) ? queueMediaWrite(identity, response.clone()) : Promise.resolve();"
+  }
+]
