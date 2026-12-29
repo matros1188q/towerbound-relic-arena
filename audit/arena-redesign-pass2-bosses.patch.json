@@ -1,0 +1,16 @@
+{
+  "base_commit": "c64cb846811f78d9edf6a6bbe85a1b42bd6b800a",
+  "files": {
+    "pve-cinema.js": {
+      "base_sha": "ca51d574d00af0dc8f7f9e6e714f9f74e20eccb0",
+      "candidate_sha": "1c22d4a39db31f26ba2bb9908f0bfa27beb210c2",
+      "replacements": [
+        {
+          "old": "const raid=actor.dataset.guildRaid==='true',title=d.createElement('h2');title.textContent=raid?(w.TowerboundLocale?.text?.(enemy.name)||enemy.name||'Враг'):(actor.querySelector('.new-enemy-name')?.textContent||enemy.name||'Враг');",
+          "new": "const raid=actor.dataset.guildRaid==='true',title=d.createElement('h2'),renderedName=actor.querySelector('.new-enemy-img')?.getAttribute('alt')||enemy.name||'Враг';title.textContent=raid?(w.TowerboundLocale?.text?.(enemy.name)||enemy.name||'Враг'):(w.TowerboundLocale?.text?.(renderedName)||renderedName);"
+        }
+      ]
+    }
+  },
+  "scope": "Read-only canonical target-dialog title from actual rendered enemy image alt; avoid decorative resistance/weakness suffix. Raid title and all combat mechanics unchanged."
+}
