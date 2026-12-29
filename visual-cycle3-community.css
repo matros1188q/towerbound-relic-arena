@@ -1,0 +1,17 @@
+/* Cycle 3: reveal destructive friend action in its own row, without covering duel/gift. */
+@layer citadel {
+  #socPanel#socPanel#socPanel#socPanel[data-tab="duels"] .tbct-social-pane .tbct-friend-more[open] {
+    position:static!important;
+    grid-column:1/-1!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    width:100%!important;
+    height:auto!important;
+    gap:4px!important;
+  }
+  #socPanel#socPanel#socPanel#socPanel[data-tab="duels"] .tbct-social-pane .tbct-friend-more[open] .tbct-remove-friend {
+    position:static!important;
+    flex:0 0 46px!important;
+  }
+}
