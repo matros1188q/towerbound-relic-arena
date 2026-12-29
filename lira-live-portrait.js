@@ -121,7 +121,7 @@
  }
  function renderPatch(p,rig,motion){
   const dest=p.out,breath=clamp(motion.breath||0),sway=clamp(motion.sway||0,-1,1),blink=clamp(motion.blink||0),mouth=clamp(motion.mouth||0),spread=clamp(motion.spread||0,-1,1);
-  const speaking=!!motion.speaking||mouth>.015;
+  const speaking=!!motion.speaking||mouth>.015,gaze=clamp(motion.gaze||0,-1,1);
   for(let j=0,i=0;j<p.h;j++)for(let k=0;k<p.w;k++,i++){
    const x=p.x+k,y=p.y+j;let dx=0,dy=0,cavity=0;
    if(p.kind==='body'){
@@ -132,6 +132,7 @@
     if(Math.abs(X)<p.rx&&Math.abs(Y)<p.ry){
      const edge=(1-(X/p.rx)**2)**2;
      let Y2=Y,X2=X;
+     if(p.kind==='eye'&&gaze){X2=X-2.8*(rig.width/576)*gaze*(1-blink)*soft(X,Y,p.rx*.58,p.inner*.95);}
      if(p.kind==='eye'&&blink>0){
       // Real eyelids converge: the actual painted eye opening compresses
       // while nearby cheek and brow pixels follow the outer fixed boundary.
@@ -197,15 +198,15 @@
   return {p,x,y,w:w0,h:h0,...b,drawX:x,drawY:y,drawW:w0,drawH:h0,base:r.ctx.getImageData(b.x,b.y,b.w,b.h)};
  }
  function fallbackViseme(p){if(!p?.speaking)return null;if(p.kind!=='pcm')return 'X';return p.level>.64?'D':p.level>.32?'C':p.level>.08?'B':'X';}
- function paintAtlas(r,pose,blink){
+ function paintAtlas(r,pose,blink,gaze){
   if(!atlas||!r.atlasRegion)return false;
   const sh=pose?.speaking&&(ATLAS_COLS.includes(pose.viseme||'?')?pose.viseme:fallbackViseme(pose));
   const key=sh||null;
-  if(r.lastAtlasShape===key&&blink===r.blink)return false;
+  if(r.lastAtlasShape===key&&blink===r.blink&&gaze===r.gaze)return false;
   const b=r.atlasRegion;r.ctx.putImageData(b.base,b.x,b.y);
   // Recompose the overlapping face rectangles in layer order. The atlas has
   // transparent edges; painting whole eye ImageData last erases live lips.
-  if(blink>0||r.blink>0){const motion={blink};paint(r,r.rig.patches[1],motion);paint(r,r.rig.patches[2],motion);}
+  if(blink>0||r.blink>0||gaze||r.gaze){const motion={blink,gaze};paint(r,r.rig.patches[1],motion);paint(r,r.rig.patches[2],motion);}
   if(key){const col=ATLAS_COLS.indexOf(key);if(col>=0)r.ctx.drawImage(atlas,col*ATLAS_W,b.p[0]*ATLAS_H,ATLAS_W,ATLAS_H,b.drawX,b.drawY,b.drawW,b.drawH);}
   if(r.lastAtlasShape!==key)r.mouthPaints++;r.lastAtlasShape=key;return true;
  }
@@ -282,7 +283,7 @@
   if(!r.rig||moodFromSource(r.img.currentSrc||r.img.src)!==r.mood){release(r);sync(r);return;}
   // Use only the browser's frame clock; older WebKit/WPE environments
   // need not share performance.now()'s time origin with RAF timestamps.
-  if(r.started==null){r.started=ms;r.nextPaint=ms;r.nextBlink=ms+1400+Math.random()*1400;}
+  if(r.started==null){r.started=ms;r.nextPaint=ms;r.nextBlink=ms+1400+Math.random()*1400;r.gazeFrom=0;r.gazeTarget=0;r.gazeStart=ms;r.nextGaze=ms+700+Math.random()*600;}
   const dt=ms-(r.last||ms-42);
   let pose;try{pose=w.TowerboundSpeech?.getLiraSpeechPose?.(r.panel);}catch(_){}
   // Exact viseme cue boundaries use the audio clock directly on every RAF.
@@ -308,9 +309,11 @@
     paint(r,r.rig.patches[0],motion);
     r.breath=motion.breath;r.last=ms;r.frames++;
    }
-   const composited=paintAtlas(r,pose,blink);
-   if(!composited&&blink!==r.blink){const motion={blink};paint(r,r.rig.patches[1],motion);paint(r,r.rig.patches[2],motion);}
-   r.blink=blink;
+   if(ms>=r.nextGaze){r.gazeFrom=r.gaze;r.gazeTarget=(Math.random()-.5)*1.5;r.gazeStart=ms;r.nextGaze=ms+1800+Math.random()*2200;}
+   const gt=clamp((ms-r.gazeStart)/140),gaze=Math.round((r.gazeFrom+(r.gazeTarget-r.gazeFrom)*gt*gt*(3-2*gt))*32)/32;
+   const composited=paintAtlas(r,pose,blink,gaze);
+   if(!composited&&(blink!==r.blink||gaze!==r.gaze)){const motion={blink,gaze};paint(r,r.rig.patches[1],motion);paint(r,r.rig.patches[2],motion);}
+   r.blink=blink;r.gaze=gaze;
   }catch(_){release(r);return;}
   r.raf=w.requestAnimationFrame(t=>frame(r,t));
  }
@@ -320,7 +323,7 @@
   if(!build(r))return;
   saveStyle(r);layout(r);
   if(!r.raf){
-   r.started=null;r.fabric={x:0,v:0};r.last=0;r.nextPaint=0;r.nextBlink=0;r.blinkStart=null;r.speechBreath=0;r.blink=0;r.mouth=0;r.speaking=false;r.spread=0;
+   r.started=null;r.fabric={x:0,v:0};r.last=0;r.nextPaint=0;r.nextBlink=0;r.blinkStart=null;r.gaze=0;r.speechBreath=0;r.blink=0;r.mouth=0;r.speaking=false;r.spread=0;
    // Repaint at neutral on each reactivation, so no frozen mid-blink frame.
    r.ctx.drawImage(r.img,0,0,r.canvas.width,r.canvas.height);r.lastAtlasShape=null;
    for(const p of r.rig.patches)paint(r,p,{breath:0,sway:0,blink:0,mouth:0,spread:0,speaking:false});
@@ -355,6 +358,6 @@
   }
   sync(r);return true;
  }
- function status(){const r=current;return {mounted:!!r,running:!!r?.raf,mood:r?.mood||null,frames:r?.frames||0,blinks:r?.blinks||0,blink:r?.blink||0,mouth:r?.mouth||0,speaking:!!r?.speaking,viseme:r?.viseme||null,breath:r?.breath||0,atlasReady:!!atlas,mouthPaints:r?.mouthPaints||0,mouthShape:r?.lastAtlasShape||null};}
+ function status(){const r=current;return {mounted:!!r,running:!!r?.raf,mood:r?.mood||null,frames:r?.frames||0,blinks:r?.blinks||0,blink:r?.blink||0,gaze:r?.gaze||0,mouth:r?.mouth||0,speaking:!!r?.speaking,viseme:r?.viseme||null,breath:r?.breath||0,atlasReady:!!atlas,mouthPaints:r?.mouthPaints||0,mouthShape:r?.lastAtlasShape||null};}
  return Object.freeze({PROFILES,moodFromSource,idleMotion,stepSpring,blinkAmount,makeRig,renderPatch,mount,unmount,status,ready});
 });
