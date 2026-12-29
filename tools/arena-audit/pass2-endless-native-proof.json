@@ -1,0 +1,1384 @@
+{
+  "blood-2-568x320-ru-large-loss-pass2.json": {
+    "mode": {
+      "mode": "blood",
+      "floor": 2,
+      "outcome": "loss",
+      "width": 568,
+      "height": 320,
+      "large": true
+    },
+    "pre": {
+      "battle": {
+        "round": 1,
+        "actor": "player",
+        "energy": 3,
+        "enemyHp": 2106,
+        "enemies": [
+          {
+            "index": 0,
+            "name": "Проклятый страж",
+            "type": "normal",
+            "role": "normal",
+            "hp": 2106,
+            "maxHp": 2106,
+            "alive": true,
+            "poison": 0,
+            "bleed": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "intent": {
+              "type": "attack",
+              "turn": 1,
+              "label": "⚔ 675",
+              "damage": 675,
+              "hits": [
+                675
+              ]
+            },
+            "phase": 1
+          }
+        ],
+        "busy": false,
+        "paused": false
+      },
+      "heroHp": 1,
+      "hand": [
+        "defend",
+        "defend",
+        "dash",
+        "dash",
+        "strike"
+      ],
+      "incoming": "Прямой урон после блока ≈675 ОЗ",
+      "forecast": [
+        [
+          "title",
+          "ЦЕЛЬ"
+        ],
+        [
+          "card",
+          "Проклятый страж"
+        ],
+        [
+          "value",
+          "2106 / 2106 ОЗ"
+        ],
+        [
+          "detail",
+          " 675"
+        ]
+      ]
+    },
+    "restore": {
+      "sameEngine": true,
+      "sameState": true,
+      "sameSave": true,
+      "trial": {
+        "active": false,
+        "mode": null,
+        "floor": 1,
+        "hp": 0,
+        "records": {
+          "iron": 0,
+          "fury": 0,
+          "hollow": 0,
+          "blood": 0
+        },
+        "pending": null,
+        "seasonId": null,
+        "seasonModifier": null
+      },
+      "tower": {
+        "record": 0,
+        "floor": 1,
+        "active": false,
+        "rewards": {
+          "diamonds": 0,
+          "xp": 0,
+          "silver": 0
+        },
+        "hp": 0,
+        "seasonId": null,
+        "seasonModifier": null
+      },
+      "callbacks": [
+        {
+          "k": "towerFloorResult",
+          "args": [
+            false,
+            0,
+            {
+              "characterId": "tb-my7wgphc-c3x4hd",
+              "floor": 2,
+              "challenge": "blood",
+              "author": "local"
+            }
+          ]
+        }
+      ],
+      "info": {
+        "floor": 2,
+        "name": "Проклятый страж",
+        "kind": "normal",
+        "hp": 2106,
+        "damage": 1290,
+        "playerHp": 1,
+        "bossNoPotion": true,
+        "challenge": "blood",
+        "attempt": {
+          "characterId": "tb-my7wgphc-c3x4hd",
+          "floor": 2,
+          "challenge": "blood",
+          "author": "local"
+        }
+      },
+      "hearth": [
+        0,
+        0,
+        0
+      ]
+    },
+    "postPaused": null,
+    "errors": [],
+    "missingArt": []
+  },
+  "hollow-10-440x770-en-large-abort-pass2.json": {
+    "mode": {
+      "mode": "hollow",
+      "floor": 10,
+      "outcome": "abort",
+      "width": 440,
+      "height": 770,
+      "lang": "en",
+      "large": true
+    },
+    "pre": {
+      "battle": {
+        "round": 1,
+        "actor": "player",
+        "energy": 3,
+        "enemyHp": 4122,
+        "enemies": [
+          {
+            "index": 0,
+            "name": "Звёздный разрушитель",
+            "type": "boss",
+            "role": "normal",
+            "hp": 4122,
+            "maxHp": 4122,
+            "alive": true,
+            "poison": 0,
+            "bleed": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "intent": {
+              "type": "boss_double",
+              "turn": 1,
+              "phaseSurge": false,
+              "label": "⚔ Двойной · 1386+832",
+              "bossPhase": 1,
+              "bossPhaseChange": false,
+              "bossUncertain": false,
+              "bossFatal": false,
+              "bossDetails": "Тактика: Два удара. Сохрани достаточно брони на оба.",
+              "damage": 2218,
+              "hits": [
+                1386,
+                832
+              ]
+            },
+            "phase": 1
+          }
+        ],
+        "busy": false,
+        "paused": false
+      },
+      "heroHp": 56757,
+      "hand": [
+        "defend",
+        "defend",
+        "dash",
+        "dash",
+        "strike"
+      ],
+      "incoming": "Direct damage after block ≈2218 HP",
+      "forecast": [
+        [
+          "title",
+          "TARGET"
+        ],
+        [
+          "card",
+          "Starbreaker"
+        ],
+        [
+          "value",
+          "4122 / 4122 HP"
+        ],
+        [
+          "detail",
+          " Двойной · 1386+832"
+        ]
+      ]
+    },
+    "restore": {
+      "sameEngine": true,
+      "sameState": true,
+      "sameSave": true,
+      "trial": {
+        "active": false,
+        "mode": null,
+        "floor": 1,
+        "hp": 0,
+        "records": {
+          "iron": 0,
+          "fury": 0,
+          "hollow": 0,
+          "blood": 0
+        },
+        "pending": null,
+        "seasonId": null,
+        "seasonModifier": null
+      },
+      "tower": {
+        "record": 0,
+        "floor": 1,
+        "active": false,
+        "rewards": {
+          "diamonds": 0,
+          "xp": 0,
+          "silver": 0
+        },
+        "hp": 0,
+        "seasonId": null,
+        "seasonModifier": null
+      },
+      "callbacks": [
+        {
+          "k": "towerFloorAbort",
+          "args": [
+            56757,
+            {
+              "characterId": "tb-my7wgphc-c3x4hd",
+              "floor": 10,
+              "challenge": "hollow",
+              "author": "local"
+            }
+          ]
+        }
+      ],
+      "info": {
+        "floor": 10,
+        "name": "Звёздный разрушитель",
+        "kind": "boss",
+        "hp": 4122,
+        "damage": 2295,
+        "playerHp": 56757,
+        "bossNoPotion": true,
+        "challenge": "hollow",
+        "attempt": {
+          "characterId": "tb-my7wgphc-c3x4hd",
+          "floor": 10,
+          "challenge": "hollow",
+          "author": "local"
+        }
+      },
+      "hearth": [
+        0,
+        0,
+        0
+      ]
+    },
+    "postPaused": null,
+    "errors": [],
+    "missingArt": []
+  },
+  "tower-5-375x812-en-large-abort-pass2.json": {
+    "mode": {
+      "mode": "tower",
+      "floor": 5,
+      "outcome": "abort",
+      "width": 375,
+      "height": 812,
+      "lang": "en",
+      "large": true
+    },
+    "pre": {
+      "battle": {
+        "round": 1,
+        "actor": "player",
+        "energy": 3,
+        "enemyHp": 2724,
+        "enemies": [
+          {
+            "index": 0,
+            "name": "Рыцарь-истязатель",
+            "type": "elite",
+            "role": "normal",
+            "hp": 2724,
+            "maxHp": 2724,
+            "alive": true,
+            "poison": 0,
+            "bleed": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "intent": {
+              "type": "attack",
+              "turn": 1,
+              "label": "⚔ 818",
+              "enemyCardId": "enemy_ch4_01",
+              "enemyCardCost": 1,
+              "damage": 818,
+              "hits": [
+                818
+              ]
+            },
+            "phase": 1
+          }
+        ],
+        "busy": false,
+        "paused": false
+      },
+      "heroHp": 56757,
+      "hand": [
+        "defend",
+        "dash",
+        "strike",
+        "dash",
+        "strike"
+      ],
+      "incoming": "Direct damage after block ≈818 HP",
+      "forecast": [
+        [
+          "title",
+          "TARGET"
+        ],
+        [
+          "card",
+          "Torment Knight"
+        ],
+        [
+          "value",
+          "2724 / 2724 HP"
+        ],
+        [
+          "detail",
+          " 818"
+        ]
+      ]
+    },
+    "restore": {
+      "sameEngine": true,
+      "sameState": false,
+      "sameSave": true,
+      "trial": {
+        "active": false,
+        "mode": null,
+        "floor": 1,
+        "hp": 0,
+        "records": {
+          "iron": 0,
+          "fury": 0,
+          "hollow": 0,
+          "blood": 0
+        },
+        "pending": null,
+        "seasonId": null,
+        "seasonModifier": null
+      },
+      "tower": {
+        "record": 4,
+        "floor": 5,
+        "active": true,
+        "rewards": {
+          "diamonds": 0,
+          "xp": 0,
+          "silver": 0
+        },
+        "hp": 56757,
+        "seasonId": null,
+        "seasonModifier": null,
+        "battle": null
+      },
+      "callbacks": [],
+      "info": {
+        "floor": 5,
+        "name": "Рыцарь-истязатель",
+        "kind": "elite",
+        "hp": 2724,
+        "damage": 1452,
+        "playerHp": 56757,
+        "bossNoPotion": false,
+        "attempt": {
+          "characterId": "tb-my7wgphc-c3x4hd",
+          "floor": 5,
+          "author": "local"
+        }
+      },
+      "hearth": [
+        0,
+        0,
+        0
+      ]
+    },
+    "postPaused": true,
+    "errors": [],
+    "missingArt": []
+  },
+  "blood-1-440x770-en-large-abort-pass2.json": {
+    "mode": {
+      "mode": "blood",
+      "floor": 1,
+      "outcome": "abort",
+      "width": 440,
+      "height": 770,
+      "lang": "en",
+      "large": true,
+      "gesture": true
+    },
+    "pre": {
+      "battle": {
+        "round": 1,
+        "actor": "player",
+        "energy": 3,
+        "enemyHp": 2025,
+        "enemies": [
+          {
+            "index": 0,
+            "name": "Костяной палач",
+            "type": "normal",
+            "role": "normal",
+            "hp": 2025,
+            "maxHp": 2025,
+            "alive": true,
+            "poison": 0,
+            "bleed": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "intent": {
+              "type": "attack",
+              "turn": 1,
+              "label": "⚔ 650",
+              "damage": 650,
+              "hits": [
+                650
+              ]
+            },
+            "phase": 1
+          }
+        ],
+        "busy": false,
+        "paused": false
+      },
+      "heroHp": 36892,
+      "hand": [
+        "defend",
+        "dash",
+        "dash",
+        "strike",
+        "strike"
+      ],
+      "incoming": "Direct damage after block ≈650 HP",
+      "forecast": [
+        [
+          "title",
+          "TARGET"
+        ],
+        [
+          "card",
+          "Bone Executioner"
+        ],
+        [
+          "value",
+          "2025 / 2025 HP"
+        ],
+        [
+          "detail",
+          " 650"
+        ]
+      ]
+    },
+    "restore": {
+      "sameEngine": true,
+      "sameState": true,
+      "sameSave": true,
+      "trial": {
+        "active": false,
+        "mode": null,
+        "floor": 1,
+        "hp": 0,
+        "records": {
+          "iron": 0,
+          "fury": 0,
+          "hollow": 0,
+          "blood": 0
+        },
+        "pending": null,
+        "seasonId": null,
+        "seasonModifier": null
+      },
+      "tower": {
+        "record": 0,
+        "floor": 1,
+        "active": false,
+        "rewards": {
+          "diamonds": 0,
+          "xp": 0,
+          "silver": 0
+        },
+        "hp": 0,
+        "seasonId": null,
+        "seasonModifier": null
+      },
+      "callbacks": [
+        {
+          "k": "towerFloorAbort",
+          "args": [
+            36254,
+            {
+              "characterId": "tb-my7wgphc-c3x4hd",
+              "floor": 1,
+              "challenge": "blood",
+              "author": "local"
+            }
+          ]
+        }
+      ],
+      "info": {
+        "floor": 1,
+        "name": "Костяной палач",
+        "kind": "normal",
+        "hp": 2025,
+        "damage": 1241,
+        "playerHp": 36892,
+        "bossNoPotion": true,
+        "challenge": "blood",
+        "attempt": {
+          "characterId": "tb-my7wgphc-c3x4hd",
+          "floor": 1,
+          "challenge": "blood",
+          "author": "local"
+        }
+      },
+      "hearth": [
+        0,
+        0,
+        0
+      ]
+    },
+    "postPaused": null,
+    "errors": [],
+    "missingArt": [],
+    "gesture": {
+      "list": {
+        "enemyHp": 2025,
+        "energy": 3,
+        "hand": [
+          "defend",
+          "dash",
+          "dash",
+          "strike",
+          "strike"
+        ],
+        "projection": "",
+        "aim": 0,
+        "display": {
+          "forecast": [
+            [
+              "title",
+              "TARGET"
+            ],
+            [
+              "card",
+              "Bone Executioner"
+            ],
+            [
+              "value",
+              "2025 / 2025 HP"
+            ],
+            [
+              "detail",
+              " 650"
+            ]
+          ],
+          "potion": "No potions"
+        }
+      },
+      "row": {
+        "enemyHp": 2025,
+        "energy": 3,
+        "hand": [
+          "defend",
+          "dash",
+          "dash",
+          "strike",
+          "strike"
+        ],
+        "projection": "",
+        "aim": 0,
+        "display": {
+          "forecast": [
+            [
+              "title",
+              "TARGET"
+            ],
+            [
+              "card",
+              "Bone Executioner"
+            ],
+            [
+              "value",
+              "2025 / 2025 HP"
+            ],
+            [
+              "detail",
+              " 650"
+            ]
+          ],
+          "potion": "No potions"
+        }
+      },
+      "before": {
+        "enemyHp": 2025,
+        "energy": 3,
+        "hand": [
+          "defend",
+          "dash",
+          "dash",
+          "strike",
+          "strike"
+        ],
+        "projection": "",
+        "aim": 0,
+        "display": {
+          "forecast": [
+            [
+              "title",
+              "TARGET"
+            ],
+            [
+              "card",
+              "Bone Executioner"
+            ],
+            [
+              "value",
+              "2025 / 2025 HP"
+            ],
+            [
+              "detail",
+              " 650"
+            ]
+          ],
+          "potion": "No potions"
+        }
+      },
+      "hold": {
+        "enemyHp": 2025,
+        "energy": 3,
+        "hand": [
+          "defend",
+          "dash",
+          "dash",
+          "strike",
+          "strike"
+        ],
+        "projection": "Direct hit: 2025 → 554–1184",
+        "aim": 1,
+        "display": {
+          "forecast": [
+            [
+              "title",
+              "FORECAST"
+            ],
+            [
+              "card",
+              "Strike"
+            ],
+            [
+              "value",
+              "−841–1471 (crit) HP"
+            ],
+            [
+              "detail",
+              "Target HP after hit 1184 · on crit 554"
+            ]
+          ],
+          "potion": "No potions",
+          "damageBadge": "−841–1471 (crit) HP",
+          "inspector": "HOLD · RELEASE TO CLOSE\n1\nStrike\nCOMMON\n\nDeal 6 damage\n\nNow: Damage: 841–1471 (crit) · Target HP after hit 1184 · on crit 554\n\nDamage to selected target: 841–1471 (crit) · crit chance 8%"
+        }
+      },
+      "release": {
+        "enemyHp": 2025,
+        "energy": 3,
+        "hand": [
+          "defend",
+          "dash",
+          "dash",
+          "strike",
+          "strike"
+        ],
+        "projection": "",
+        "aim": 0,
+        "display": {
+          "forecast": [
+            [
+              "title",
+              "TARGET"
+            ],
+            [
+              "card",
+              "Bone Executioner"
+            ],
+            [
+              "value",
+              "2025 / 2025 HP"
+            ],
+            [
+              "detail",
+              " 650"
+            ]
+          ],
+          "potion": "No potions"
+        }
+      },
+      "drag": {
+        "enemyHp": 2025,
+        "energy": 3,
+        "hand": [
+          "defend",
+          "dash",
+          "dash",
+          "strike",
+          "strike"
+        ],
+        "projection": "Direct hit: 2025 → 554–1184",
+        "aim": 1,
+        "display": {
+          "forecast": [
+            [
+              "title",
+              "FORECAST"
+            ],
+            [
+              "card",
+              "Strike"
+            ],
+            [
+              "value",
+              "−841–1471 (crit) HP"
+            ],
+            [
+              "detail",
+              "Target HP after hit 1184 · on crit 554"
+            ]
+          ],
+          "potion": "No potions",
+          "damageBadge": "−841–1471 (crit) HP",
+          "ghost": "Strike\nDamage: 841–1471 (crit)"
+        }
+      },
+      "dragRelease": {
+        "enemyHp": 1184,
+        "energy": 2,
+        "hand": [
+          "defend",
+          "dash",
+          "dash",
+          "strike"
+        ],
+        "projection": "",
+        "aim": 0,
+        "display": {
+          "forecast": [
+            [
+              "title",
+              "TARGET"
+            ],
+            [
+              "card",
+              "Bone Executioner"
+            ],
+            [
+              "value",
+              "1184 / 2025 HP"
+            ],
+            [
+              "detail",
+              " 650"
+            ]
+          ],
+          "potion": "No potions"
+        }
+      }
+    }
+  },
+  "fury-1-440x956-en-normal-abort-pass2.json": {
+    "mode": {
+      "mode": "fury",
+      "floor": 1,
+      "outcome": "abort",
+      "width": 440,
+      "height": 956,
+      "lang": "en"
+    },
+    "pre": {
+      "battle": {
+        "round": 1,
+        "actor": "player",
+        "energy": 3,
+        "enemyHp": 2025,
+        "enemies": [
+          {
+            "index": 0,
+            "name": "Костяной палач",
+            "type": "normal",
+            "role": "normal",
+            "hp": 2025,
+            "maxHp": 2025,
+            "alive": true,
+            "poison": 0,
+            "bleed": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "intent": {
+              "type": "attack",
+              "turn": 1,
+              "label": "⚔ 621",
+              "damage": 621,
+              "hits": [
+                621
+              ]
+            },
+            "phase": 1
+          }
+        ],
+        "busy": false,
+        "paused": false
+      },
+      "heroHp": 56757,
+      "hand": [
+        "defend",
+        "defend",
+        "dash",
+        "dash",
+        "strike"
+      ],
+      "incoming": "Direct damage after block ≈621 HP",
+      "forecast": [
+        [
+          "title",
+          "TARGET"
+        ],
+        [
+          "card",
+          "Bone Executioner"
+        ],
+        [
+          "value",
+          "2025 / 2025 HP"
+        ],
+        [
+          "detail",
+          " 621"
+        ]
+      ]
+    },
+    "restore": {
+      "sameEngine": true,
+      "sameState": true,
+      "sameSave": true,
+      "trial": {
+        "active": false,
+        "mode": null,
+        "floor": 1,
+        "hp": 0,
+        "records": {
+          "iron": 0,
+          "fury": 0,
+          "hollow": 0,
+          "blood": 0
+        },
+        "pending": null,
+        "seasonId": null,
+        "seasonModifier": null
+      },
+      "tower": {
+        "record": 0,
+        "floor": 1,
+        "active": false,
+        "rewards": {
+          "diamonds": 0,
+          "xp": 0,
+          "silver": 0
+        },
+        "hp": 0,
+        "seasonId": null,
+        "seasonModifier": null
+      },
+      "callbacks": [
+        {
+          "k": "towerFloorAbort",
+          "args": [
+            56136,
+            {
+              "characterId": "tb-my7wgphc-c3x4hd",
+              "floor": 1,
+              "challenge": "fury",
+              "author": "local"
+            }
+          ]
+        }
+      ],
+      "info": {
+        "floor": 1,
+        "name": "Костяной палач",
+        "kind": "normal",
+        "hp": 2025,
+        "damage": 1187,
+        "playerHp": 56757,
+        "bossNoPotion": true,
+        "challenge": "fury",
+        "attempt": {
+          "characterId": "tb-my7wgphc-c3x4hd",
+          "floor": 1,
+          "challenge": "fury",
+          "author": "local"
+        }
+      },
+      "hearth": [
+        0,
+        0,
+        0
+      ]
+    },
+    "postPaused": null,
+    "errors": [],
+    "missingArt": []
+  },
+  "iron-1-375x812-ru-normal-win-pass2.json": {
+    "mode": {
+      "mode": "iron",
+      "floor": 1,
+      "outcome": "win",
+      "width": 375,
+      "height": 812
+    },
+    "pre": {
+      "battle": {
+        "round": 1,
+        "actor": "player",
+        "energy": 3,
+        "enemyHp": 2228,
+        "enemies": [
+          {
+            "index": 0,
+            "name": "Костяной палач",
+            "type": "normal",
+            "role": "normal",
+            "hp": 2228,
+            "maxHp": 2228,
+            "alive": true,
+            "poison": 0,
+            "bleed": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "intent": {
+              "type": "attack",
+              "turn": 1,
+              "label": "⚔ 564",
+              "damage": 564,
+              "hits": [
+                564
+              ]
+            },
+            "phase": 1
+          }
+        ],
+        "busy": false,
+        "paused": false
+      },
+      "heroHp": 56757,
+      "hand": [
+        "defend",
+        "defend",
+        "dash",
+        "strike",
+        "strike"
+      ],
+      "incoming": "Прямой урон после блока ≈564 ОЗ",
+      "forecast": [
+        [
+          "title",
+          "ЦЕЛЬ"
+        ],
+        [
+          "card",
+          "Костяной палач"
+        ],
+        [
+          "value",
+          "2228 / 2228 ОЗ"
+        ],
+        [
+          "detail",
+          " 564"
+        ]
+      ]
+    },
+    "restore": {
+      "sameEngine": true,
+      "sameState": true,
+      "sameSave": true,
+      "trial": {
+        "active": true,
+        "mode": "iron",
+        "floor": 2,
+        "hp": 56757,
+        "records": {
+          "iron": 1,
+          "fury": 0,
+          "hollow": 0,
+          "blood": 0
+        },
+        "pending": null,
+        "seasonId": 693,
+        "seasonModifier": null
+      },
+      "tower": {
+        "record": 0,
+        "floor": 1,
+        "active": false,
+        "rewards": {
+          "diamonds": 0,
+          "xp": 0,
+          "silver": 0
+        },
+        "hp": 0,
+        "seasonId": null,
+        "seasonModifier": null
+      },
+      "callbacks": [
+        {
+          "k": "towerFloorResult",
+          "args": [
+            true,
+            56201,
+            {
+              "characterId": "tb-my7wgphc-c3x4hd",
+              "floor": 1,
+              "challenge": "iron",
+              "author": "local"
+            }
+          ]
+        }
+      ],
+      "info": {
+        "floor": 1,
+        "name": "Костяной палач",
+        "kind": "normal",
+        "hp": 2228,
+        "damage": 1079,
+        "playerHp": 56757,
+        "bossNoPotion": true,
+        "challenge": "iron",
+        "attempt": {
+          "characterId": "tb-my7wgphc-c3x4hd",
+          "floor": 1,
+          "challenge": "iron",
+          "author": "local"
+        }
+      },
+      "hearth": [
+        0,
+        0,
+        0
+      ]
+    },
+    "postPaused": null,
+    "errors": [],
+    "missingArt": []
+  },
+  "tower-1-440x956-ru-normal-win-pass2.json": {
+    "mode": {
+      "mode": "tower",
+      "floor": 1,
+      "outcome": "win",
+      "width": 440,
+      "height": 956
+    },
+    "pre": {
+      "battle": {
+        "round": 1,
+        "actor": "player",
+        "energy": 3,
+        "enemyHp": 2025,
+        "enemies": [
+          {
+            "index": 0,
+            "name": "Костяной палач",
+            "type": "normal",
+            "role": "normal",
+            "hp": 2025,
+            "maxHp": 2025,
+            "alive": true,
+            "poison": 0,
+            "bleed": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "intent": {
+              "type": "attack",
+              "turn": 1,
+              "label": "⚔ 564",
+              "enemyCardId": "enemy_ch4_01",
+              "enemyCardCost": 1,
+              "damage": 564,
+              "hits": [
+                564
+              ]
+            },
+            "phase": 1
+          }
+        ],
+        "busy": false,
+        "paused": false
+      },
+      "heroHp": 56757,
+      "hand": [
+        "dash",
+        "strike",
+        "defend",
+        "defend",
+        "strike"
+      ],
+      "incoming": "Прямой урон после блока ≈564 ОЗ",
+      "forecast": [
+        [
+          "title",
+          "ЦЕЛЬ"
+        ],
+        [
+          "card",
+          "Костяной палач"
+        ],
+        [
+          "value",
+          "2025 / 2025 ОЗ"
+        ],
+        [
+          "detail",
+          " 564"
+        ]
+      ]
+    },
+    "restore": {
+      "sameEngine": true,
+      "sameState": false,
+      "sameSave": false,
+      "trial": {
+        "active": false,
+        "mode": null,
+        "floor": 1,
+        "hp": 0,
+        "records": {
+          "iron": 0,
+          "fury": 0,
+          "hollow": 0,
+          "blood": 0
+        },
+        "pending": null,
+        "seasonId": null,
+        "seasonModifier": null
+      },
+      "tower": {
+        "record": 1,
+        "floor": 2,
+        "active": true,
+        "rewards": {
+          "diamonds": 0,
+          "xp": 39,
+          "silver": 125
+        },
+        "hp": 56757,
+        "seasonId": 693,
+        "seasonModifier": null,
+        "battle": null
+      },
+      "callbacks": [
+        {
+          "k": "towerFloorResult",
+          "args": [
+            true,
+            56203,
+            {
+              "characterId": "tb-my7wgphc-c3x4hd",
+              "floor": 1,
+              "author": "local"
+            }
+          ]
+        }
+      ],
+      "info": {
+        "floor": 1,
+        "name": "Костяной палач",
+        "kind": "normal",
+        "hp": 2025,
+        "damage": 1079,
+        "playerHp": 56757,
+        "bossNoPotion": false,
+        "attempt": {
+          "characterId": "tb-my7wgphc-c3x4hd",
+          "floor": 1,
+          "author": "local"
+        }
+      },
+      "hearth": [
+        0,
+        0,
+        0
+      ]
+    },
+    "postPaused": null,
+    "errors": [],
+    "missingArt": []
+  },
+  "tower-10-440x770-ru-normal-abort-pass2.json": {
+    "mode": {
+      "mode": "tower",
+      "floor": 10,
+      "outcome": "abort",
+      "width": 440,
+      "height": 770
+    },
+    "pre": {
+      "battle": {
+        "round": 1,
+        "actor": "player",
+        "energy": 3,
+        "enemyHp": 3747,
+        "enemies": [
+          {
+            "index": 0,
+            "name": "Звёздный разрушитель",
+            "type": "boss",
+            "role": "normal",
+            "hp": 3747,
+            "maxHp": 3747,
+            "alive": true,
+            "poison": 0,
+            "bleed": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "intent": {
+              "type": "boss_double",
+              "turn": 1,
+              "phaseSurge": false,
+              "label": "⚔ Двойной · 1205+723",
+              "bossMiniPhase": 1,
+              "enemyCardId": "enemy_ch4_03",
+              "enemyCardCost": 2,
+              "bossPhase": 1,
+              "bossPhaseChange": false,
+              "bossUncertain": false,
+              "bossFatal": false,
+              "bossDetails": "Тактика: Два удара. Сохрани достаточно брони на оба. · Колода фазы 1: Двойной разлом · 3 в руке, 2 в доборе · Прерывание · ослабляющая карта вместо слабости и добора, 1 раз за бой по этой цели.",
+              "damage": 1928,
+              "hits": [
+                1205,
+                723
+              ]
+            },
+            "phase": 1
+          }
+        ],
+        "busy": false,
+        "paused": false
+      },
+      "heroHp": 56757,
+      "hand": [
+        "dash",
+        "strike",
+        "defend",
+        "defend",
+        "strike"
+      ],
+      "incoming": "Прямой урон после блока ≈1928 ОЗ",
+      "forecast": [
+        [
+          "title",
+          "ЦЕЛЬ"
+        ],
+        [
+          "card",
+          "Звёздный разрушитель"
+        ],
+        [
+          "value",
+          "3747 / 3747 ОЗ"
+        ],
+        [
+          "detail",
+          " Двойной · 1205+723"
+        ]
+      ]
+    },
+    "restore": {
+      "sameEngine": true,
+      "sameState": false,
+      "sameSave": true,
+      "trial": {
+        "active": false,
+        "mode": null,
+        "floor": 1,
+        "hp": 0,
+        "records": {
+          "iron": 0,
+          "fury": 0,
+          "hollow": 0,
+          "blood": 0
+        },
+        "pending": null,
+        "seasonId": null,
+        "seasonModifier": null
+      },
+      "tower": {
+        "record": 9,
+        "floor": 10,
+        "active": true,
+        "rewards": {
+          "diamonds": 0,
+          "xp": 0,
+          "silver": 0
+        },
+        "hp": 56757,
+        "seasonId": null,
+        "seasonModifier": null,
+        "battle": null
+      },
+      "callbacks": [],
+      "info": {
+        "floor": 10,
+        "name": "Звёздный разрушитель",
+        "kind": "boss",
+        "hp": 3747,
+        "damage": 1996,
+        "playerHp": 56757,
+        "bossNoPotion": false,
+        "attempt": {
+          "characterId": "tb-my7wgphc-c3x4hd",
+          "floor": 10,
+          "author": "local"
+        }
+      },
+      "hearth": [
+        0,
+        0,
+        0
+      ]
+    },
+    "postPaused": true,
+    "errors": [],
+    "missingArt": []
+  }
+}
