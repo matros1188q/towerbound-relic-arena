@@ -174,18 +174,41 @@ function init(node){
  const owner=user();
  let social=null,visiting=null,busy=false,warning='',confirmHide=false,request=0;
  function online(){return !!owner&&owner===user()&&!!globalThis.TowerboundCloud?.client}
+ const souvenirs=[['Роза',157],['Звезда',158],['Древо',159]];
+ function present(kind){
+  const gift=souvenirs[kind-1];
+  return gift?icon(gift[1])+gift[0]:'';
+ }
+ function club(shared){
+  const medals=social.medals||[],world=social.world||[],presents=social.presents||[];
+  const worldRows=world.map(u=>'<div class="hh-result"><b>'+Number(u.place)+'</b><span>'+esc(u.nickname)+(u.mine?' · вы':'')+'</span><b>♥ '+Number(u.votes)+'</b></div>').join('');
+  const awards=medals.map(x=>{
+   const n=Number(x.place);
+   return '<div class="hh-result"><span>'+icon(n===1?109:n<=3?108:104)+'</span><span>'+['','Золотая','Серебряная','Бронзовая'][n<=3?n:0]+(n<=3?' медаль':'Медаль десятки')+'<small>Неделя с '+esc(x.week_start)+'</small></span><b>№ '+n+'</b></div>';
+  }).join('');
+  return '<section class="hh-club"><h3>Общий рейтинг · топ-50</h3>'+
+   '<p>Считаются лайки друзей с понедельника, 03:00 МСК. При равном счёте место общее. За места 1–10 с хотя бы одним лайком — памятная медаль.</p>'+
+   (social.place?'<strong>Ваше место · '+Number(social.place)+'</strong> '+button('net-leave','Выйти из рейтинга'):
+    shared?'<p>Другие игроки увидят ник, место и лайки. Дом останется доступен только друзьям.</p>'+button('net-join','Участвовать'):'Сначала открой дом друзьям, чтобы участвовать.')+
+   '<details><summary>Участники</summary>'+(worldRows||'Участников пока нет')+'</details>'+
+   '<details><summary>Мои медали · '+medals.length+'</summary>'+(awards||'Итоги подводятся автоматически каждую неделю.')+'</details>'+
+   '<details><summary>Подарки друзей · '+presents.length+'</summary><small>Последние 30 сувениров. Остаются в альбоме и не влияют на уют.</small>'+
+   presents.map(x=>'<div class="hh-result"><span>'+present(x.kind)+'</span><span>'+esc(x.nickname)+'</span><small>'+esc(x.day)+'</small></div>').join('')+'</details></section>';
+ }
  function socialPanel(){
   if(!online())return '<p>Для визитов к друзьям войди в аккаунт.</p>';
   if(busy)return '<p role="status">Обновляем…</p>';
   const err=warning?'<p role="status">'+esc(warning)+'</p>':'';
   if(visiting){
-   const {nickname,liked,note}=visiting;
+   const {nickname,liked,note,sent}=visiting;
+   const gifting=sent?'<p>Сегодня отправлено · '+souvenirs[sent-1][0]+'</p>':
+    '<p>Бесплатный сувенир в альбом · один в день этому другу</p><div class="hh-gifting">'+souvenirs.map((g,i)=>button('net-gift'+(i+1),present(i+1))).join('')+'</div>';
    return err+'<p>'+esc(nickname)+'</p>'+button(liked?'net-unlike':'net-like',liked?'♥ Убрать лайк':'♡ Нравится')+
-    '<p>Запись для хозяина · новая заменит предыдущую</p><div class="hh-notes">'+phrases.map((p,i)=>button('net-note'+(i+1),p,'aria-pressed="'+(i+1===note)+'"')).join('')+'</div>'+(note?button('net-erase','Удалить запись'):'');
+    '<p>Запись для хозяина · новая заменит предыдущую</p><div class="hh-notes">'+phrases.map((p,i)=>button('net-note'+(i+1),p,'aria-pressed="'+(i+1===note)+'"')).join('')+'</div>'+(note?button('net-erase','Удалить запись'):'')+gifting;
   }
   if(!social)return err+button('net-list','Загрузить дома друзей');
   const shared=social.board.some(x=>x.id===owner);
-  const controls=confirmHide?'<p>Закрыть дом и удалить все лайки и записи гостей?</p>'+button('net-hide','Да, закрыть')+button('keep','Отмена'):
+  const controls=confirmHide?'<p>Закрыть дом, выйти из рейтинга и удалить лайки и записи гостей? Медали и подарки сохранятся.</p>'+button('net-hide','Да, закрыть')+button('keep','Отмена'):
    '<p>Друзья увидят только снимок расстановки. После перестановки обнови его вручную.</p>'+button('net-publish',shared?'Обновить снимок':'Открыть дом друзьям')+(shared?button('hideAsk','Закрыть дом'):'');
   let rank=0;
   const rows=social.board.map((u,i)=>{
@@ -193,7 +216,7 @@ function init(node){
    const text=rank+'. '+(u.id===owner?'Мой дом':esc(u.nickname))+' · ♥ '+Number(u.likes);
    return u.id===owner?'<strong>'+text+'</strong>':button('net-open'+i,text+' · Войти');
   });
-  return err+controls+'<h3>Дома друзей · рейтинг недели</h3><small>С понедельника по UTC · только открытые дома</small><div class="hh-notes">'+(rows.join('')||'Пока никто не открыл дом')+'</div>'+button('net-list','Обновить список')+
+  return err+controls+club(shared)+'<h3>Дома друзей · рейтинг недели</h3><small>С понедельника по UTC · только открытые дома</small><div class="hh-notes">'+(rows.join('')||'Пока никто не открыл дом')+'</div>'+button('net-list','Обновить список')+
    '<h3>Моя гостевая книга</h3>'+(social.book.map(x=>'<p><b>'+esc(x.nickname)+'</b> · '+phrases[x.note-1]+'</p>').join('')||'Пока нет записей');
  }
  async function network(key){
@@ -203,19 +226,19 @@ function init(node){
   const target=action==='open'?social?.board[Number(num)]:visiting;
   const args={p_user:owner,p_action:action};
   if(target)args.p_host=target.id;
-  if(action==='note')args.p_note=Number(num);
+  if(action==='note'||action==='gift')args.p_note=Number(num);
   if(action==='publish'){
    const {rank,items}=model(s);args.p_layout={rank,items};
   }
   busy=true;warning='';confirmHide=false;draw();
   try{
-   const {data,error}=await globalThis.TowerboundCloud.client.rpc('tb_hearth_social',args);
+   const {data,error}=await globalThis.TowerboundCloud.client.rpc('tb_hearth_club',args);
    if(token!==request||!node.isConnected||!online())return;
    if(error||!data)throw error||Error();
    if(target){
     const g=data.layout;
     if(!valid(g?.rank,5)||!Array.isArray(g.items)||model(s,g).items.length!==g.items.length)throw Error();
-    visiting={id:target.id,nickname:target.nickname,liked:data.liked,note:data.note};
+    visiting={id:target.id,nickname:target.nickname,liked:data.liked,note:data.note,sent:data.sent};
     guest=g;if(action==='open')room=0;
    }else social=data;
   }catch(e){

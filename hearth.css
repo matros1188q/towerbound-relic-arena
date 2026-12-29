@@ -146,3 +146,11 @@ tb-hearth .hh-still:not(.hh-climate) .hh-weather:before,tb-hearth .hh-still:not(
 tb-hearth .hh-hall,tb-hearth .hh-sets{margin:8px;padding:8px;border:1px solid #6c5034;background:#140f10;border-radius:10px}
 tb-hearth .hh-hall summary,tb-hearth .hh-sets summary{cursor:pointer;line-height:24px;padding:10px 0;color:#ffdc94}
 tb-hearth .hh-hall p,tb-hearth .hh-sets p{font-size:13px;text-align:left;border-top:1px solid #ab834033;padding:7px;margin:0}
+tb-hearth .hh-club{margin:10px 6px;padding:10px 7px;border:1px solid #735438;border-radius:12px;background:#100e10}
+tb-hearth .hh-club p{font-size:13px;margin:6px auto}
+tb-hearth .hh-club summary{padding:12px 6px;cursor:pointer;border-top:1px solid #55432e;color:#ffe1a3}
+tb-hearth .hh-club details{max-height:42dvh;overflow:auto}
+tb-hearth .hh-result{display:grid;grid-template-columns:58px 1fr auto;gap:8px;align-items:center;text-align:left;overflow-wrap:anywhere;border-top:1px solid #493726;padding:6px;font-size:13px}
+tb-hearth .hh-result b{color:#ffd47b}
+tb-hearth .hh-gifting{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:6px}
+tb-hearth .hh-gifting i{max-width:70px;margin:auto}
