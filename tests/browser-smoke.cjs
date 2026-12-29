@@ -215,9 +215,9 @@ async function closeNativeCardHistory(page){
  }
 }
 function nativeHistoryFits(rail,{width,height}){
- const r=rail.getBoundingClientRect(),panel=rail.closest('.tb-redesign-more-panel'),p=panel?.getBoundingClientRect();
+ const r=rail.getBoundingClientRect(),panel=rail.closest('.tb-redesign-more-panel'),p=panel?.getBoundingClientRect(),disclosure=rail.closest('.tb-reference-history'),d=disclosure?.getBoundingClientRect();
  return r.left>=0&&r.right<=width+2&&r.top>=0&&r.bottom<=height+2&&r.width>0&&r.height>0&&
-  (p?r.left>=p.left-1&&r.right<=p.right+1&&r.width>=p.width*.75&&panel.closest('details').open:r.right>=width*.75);
+  (p?r.left>=p.left-1&&r.right<=p.right+1&&d&&r.left>=d.left-1&&r.right<=d.right+1&&r.width>=d.width*.75&&panel.closest('details').open&&disclosure.open:r.right>=width*.75);
 }
 async function activateTouchAwareControl(page,selector,name){const target=page.locator(selector),webkit=String(name).startsWith('WebKit'),mobile=(page.viewportSize()?.width||999)<500;if(webkit&&mobile){const box=await target.boundingBox();assert.ok(box&&box.width>0&&box.height>0,name+' Lira control has a touchable hit box');await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);}else if(webkit)await target.evaluate(element=>element.click());else await target.click();}
 async function auditLiraCloseHit(page,name){
