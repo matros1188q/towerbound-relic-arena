@@ -33,7 +33,7 @@
    Very tall natural rooms also fit the usable stage height; zoom remains explicit. */
 @media(min-width:900px) and (hover:hover) and (pointer:fine){
  #tbRpg .tb-v2 tb-hearth .hh-stage[data-hh-rank-art]{
-  --hh-desktop-fit-width:min(var(--hh-art-native-width),calc(max(240px,100dvh - 340px) * var(--hh-art-aspect-number)));
+  --hh-desktop-fit-width:min(var(--hh-art-native-width),calc(max(240px,100dvh - 400px) * var(--hh-art-aspect-number)));
  }
  #tbRpg .tb-v2 tb-hearth>.hh-stage[data-hh-rank-art],
  #tbRpg .tb-v2 tb-hearth .hh-room-scroll>.hh-stage[data-hh-rank-art],
