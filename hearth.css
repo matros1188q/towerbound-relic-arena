@@ -321,3 +321,7 @@ tb-hearth .hh-gifting i{max-width:70px;margin:auto}
 @media(max-height:500px) and (orientation:landscape) and (pointer:coarse){
  #tbRpg .tb-v2 tb-hearth .hh-plan-grid>.hh-plan-den{grid-column:auto;grid-template-columns:1fr;grid-template-rows:auto 1fr}
 }
+
+@media(max-height:500px) and (orientation:landscape) and (pointer:coarse){
+ #tbRpg .tb-v2 tb-hearth .hh-private .hh-den-scene{width:min(100%,calc((100dvh - 106px)*1.369863));margin-inline:auto}
+}
