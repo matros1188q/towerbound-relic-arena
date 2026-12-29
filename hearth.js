@@ -61,7 +61,7 @@ function model(s,guest){
   if(!Array.isArray(a))continue;
   const [id,r,x,y]=a;
   if(!valid(id,160)||(!guest&&id>=100&&!unlocked(id))||seen.has(id)||!valid(r,rank+1)||!valid(x,101)||!valid(y,101)||items.length>=caps[rank]||items.filter(i=>i[1]===r).length>=slots(rank,r))continue;
-  seen.add(id);items.push([id,r,x,y]);
+  seen.add(id);items.push(a[4]===1?[id,r,x,y,1]:[id,r,x,y]);
  }
  const score=items.reduce((v,[i])=>v+points[quality(i)],0);
  const bonus=max[rank].map(v=>Math.floor(v*Math.min(1,score/goals[rank])*100)/100);
@@ -113,12 +113,15 @@ const positions=[[24,65],[76,65],[50,84],[50,60],[35,76],[65,76],[15,72],[85,72]
 function freeSpot(items){
  return positions.find(([x,y])=>!items.some(a=>Math.abs(a[2]-x)<7&&Math.abs(a[3]-y)<6))||[50,70];
 }
+const spriteRows=['assassin','destroyer','bishop','shaman','duelist','dragonkin','elemental'];
 const activities=[
  ['У камина',[5,7,12],'«В такой вечер можно и отложить поход до утра.»'],
  ['За чтением',[3],'«Здесь на полях кто-то нарисовал карту Башни.»'],
  ['За столом',[2],'«Садись. Я как раз собирался рассказать о последнем походе.»'],
  ['Музыка',[17],'«Слышишь? Даже эхо в этих стенах звучит иначе.»'],
- ['Алхимия',[19,16],'«Только не трогай колбу. В прошлый раз пришлось менять потолок.»']
+ ['Алхимия',[19,16],'«Только не трогай колбу. В прошлый раз пришлось менять потолок.»'],
+ ['Отдохнуть',[0,18],'«Наконец-то можно снять сапоги.»'],
+ ['Спать',[1],'«Если Башня опять позовёт, скажи, что меня нет.»']
 ];
 function residents(s,k){
  const list=s.account.hearth1?.residents;
@@ -189,6 +192,11 @@ function init(node){
    if(token===request){busy=false;if(node.isConnected)draw()}
   }
  }
+ let preview=null;
+ const wallY=x=>Math.round(51+Math.abs(50-x)*.47);
+ function validSpot(item,items){
+  return !items.some(a=>a[0]!==item[0]&&a[1]===item[1]&&Math.abs(a[2]-item[2])<8&&Math.abs(a[3]-item[3])<7);
+ }
  let recipe=-1,undo=null,turn=0,companion=-1,paused=false;
  const positionsById=new Map();
  function commit(rank,items,people,remember=false){
@@ -209,7 +217,8 @@ function init(node){
   if(owner!==user()){visiting=social=null;guest=null;room=0}
   const m=model(s,guest),{rank:k,items,score,bonus:b}=m;
   const maker=s.characters.find(h=>h.id===s.activeCharacterId);
-  const local=items.filter(a=>a[1]===room),edit=mode==='Мебель'&&!guest;
+  const displayed=preview?[...items.filter(a=>a[0]!==preview[0]),preview]:items;
+  const local=displayed.filter(a=>a[1]===room),edit=mode==='Мебель'&&!guest;
   const people=residents(s,k);
   const heroes=guest?[]:s.characters.filter((h,i)=>people[i].room===room);
   const active=i=>{const task=activities[people[i]?.task];return task&&local.some(a=>a[0]<100&&task[1].includes(a[0]%20))?task:null};
@@ -233,18 +242,26 @@ function init(node){
    '<div class="hh-meter">Уют <progress aria-label="Уют" max="'+goals[k]+'" value="'+Math.min(score,goals[k])+'"></progress><b>'+score+' / '+goals[k]+'</b></div></div>';
   if(k>=2)html+='<div class="hh-gains">Опыт +'+b[0]+'%'+(k>=3?' · Добыча +'+b[1]+'%':'')+(k===4?' · Серебро +'+b[2]+'%':'')+'</div>';
   if(k)html+='<div class="hh-row">'+row(rooms.slice(0,k+1),'r',room)+'</div>';
-  html+='<div class="hh-stage '+(walking?'hh-live':'hh-still')+'" style="--metal:'+accent+';background-position:'+k%2*100+'% '+Math.floor(k/2)*50+'%">';
-  local.forEach(([id,r,x,y])=>{
+  const sky=room?'background-image:url(hearth-wings.webp);background-size:200% 200%;background-position:'+((room-1)%2*100)+'% '+(room>2?100:0)+'%;':'';
+  html+='<div class="hh-stage '+(walking?'hh-live':'hh-still')+'" style="--metal:'+accent+';background-position:'+k%2*100+'% '+Math.floor(k/2)*50+'%;'+sky+'">';
+  local.forEach(([id,r,x,y,mirror])=>{
    const type=id%20,flat=id<100&&type===11;
    const scale=id>=100?17:[18,26,23,23,16,24,17,13,16,17,15,28,12,12,21,15,14,18,21,16][type];
    const lit=id<100&&[5,7,12,14,16,19].includes(type);
    const attrs='aria-label="'+name(id)+'" class="hh-object '+(edit?'hh-move ':'')+
-    (chosen===id?'hh-on ':'')+(flat?'hh-rug ':'')+(lit?'hh-light':'')+
+    (chosen===id?'hh-on ':'')+(mirror?'hh-mirror ':'')+(preview?.[0]===id?'hh-draft ':'')+(flat?'hh-rug ':'')+(lit?'hh-light':'')+
     '" style="left:'+x+'%;top:'+y+'%;--size:'+scale+'%;--tone:'+palette[quality(id)]+';z-index:'+(flat?1:y+2)+'"';
    html+=button('i'+id,icon(id),attrs);
   });
   if(!edit){
-   heroes.forEach((h,i)=>html+=button('h'+s.characters.indexOf(h),'<img src="'+esc(hero(h))+'" alt="'+esc(h.name)+'">','class="hh-hero '+(selected===i?'hh-current ':'')+(active(s.characters.indexOf(h))?'hh-busy':'')+'" style="left:'+coords[i][0]+'%;top:'+coords[i][1]+'%;z-index:'+(coords[i][1]+3)+'"'));
+   heroes.forEach((h,i)=>{
+    const id=s.characters.indexOf(h),task=active(id)?people[id].task:-1;
+    const sprite=h.gender==='female'?-1:spriteRows.indexOf(h.classId);
+    const pose=sprite<0?'':({1:'hh-reading',5:'hh-sitting',6:'hh-sleeping'}[task]||'');
+    const attr='class="hh-hero '+(selected===i?'hh-current ':'')+(task>=0?'hh-busy ':'')+pose+
+     '" style="--row:'+Math.max(0,sprite)*100/6+'%;left:'+coords[i][0]+'%;top:'+coords[i][1]+'%;z-index:'+(coords[i][1]+3)+'"';
+    html+=button('h'+id,'<img src="'+esc(hero(h))+'" alt="'+esc(h.name)+'">'+(sprite>=0?'<span class="hh-frame" aria-hidden="true"></span>':''),attr);
+   });
    pets.forEach((f,i)=>{
     const called=i===companion&&selected>=0, [x,y]=called?coords[selected]:[22+i*14,71+i%2*4];
     html+=button('p'+i,'<img alt="'+esc(f.name)+'" src="'+esc(pet(f))+'">','class="hh-pet '+(called?'hh-called':'')+'" style="left:'+(called?x+(x>50?-11:11):x)+'%;top:'+Math.min(94,y+9)+'%;animation-delay:-'+i+'s"');
@@ -273,10 +290,14 @@ function init(node){
    }
    if(edit){
     html+='<div>'+rooms[room]+' · '+local.length+'/'+slots(k,room)+' · Перетащи предмет пальцем</div>';
-    if(undo)html+=button('undo','Отменить');
-    if(chosen>=0&&items.some(a=>a[0]===chosen)){
+    if(preview){
+     html+='<div class="hh-controls">'+button('place','Поставить',validSpot(preview,items)?'':'disabled')+button('flip','Развернуть')+button('wall','К стене')+button('cancelPlace','Отмена')+'</div>';
+     html+=validSpot(preview,items)?title(chosen)+' · Предпросмотр':'Здесь уже стоит мебель';
+    }
+    if(!preview&&undo)html+=button('undo','Отменить');
+    if(!preview&&chosen>=0&&items.some(a=>a[0]===chosen)){
      if(k)html+='<div class="hh-row">'+rooms.slice(0,k+1).map((t,i)=>i===room?'':button('move'+i,'В комнату · '+t)).join('')+'</div>';
-     html+=name(chosen)+' · +'+points[quality(chosen)]+' '+button('remove','Убрать');}
+     html+=button('flip','Развернуть')+button('wall','К стене')+name(chosen)+' · +'+points[quality(chosen)]+' '+button('remove','Убрать');}
     html+='<div class="hh-row">'+row(collections.slice(5),'tExtra',tier-5)+'</div><div class="hh-row">'+row(ranks,'t',tier)+'</div>';
     if(tier>=5){
      const count=Array.from({length:20},(_,i)=>i+tier*20).filter(m.unlocked).length;
@@ -325,6 +346,11 @@ function init(node){
       !local.some(f=>Math.abs(f[2]-u)<10&&Math.abs(f[3]-v)<9));
      const dest=choices[step%choices.length],el=node.querySelector('.hh-hero[data-house="h'+id+'"]');
      if(dest&&el){
+      if(el.querySelector?.('.hh-frame')){
+       el.classList.toggle('hh-left',dest[0]<x);
+       el.classList.add('hh-moving');
+       setTimeout(()=>el.classList.remove('hh-moving'),2400);
+      }
       el.style.zIndex=String(dest[1]+3);coords[i]=dest;positionsById.set(id,{room,xy:dest});
       el.style.translate=((dest[0]-parseFloat(el.style.left))*el.parentElement.clientWidth/100)+'px '+((dest[1]-parseFloat(el.style.top))*el.parentElement.clientHeight/100)+'px';
 
@@ -339,6 +365,23 @@ function init(node){
   }
   node.onclick=e=>{
    const key=e.target.closest('[data-house]')?.dataset.house;if(!key)return;
+   if(key==='cancelPlace'){preview=null;chosen=-1;message='';draw();return}
+   if(edit&&(key==='flip'||key==='wall')){
+    const current=preview||items.find(a=>a[0]===chosen);if(!current)return;
+    preview=current.slice();
+    if(key==='flip'){if(preview[4])preview.pop();else preview.push(1)}
+    else preview[3]=wallY(preview[2]);
+    draw();return;
+   }
+   if(key==='place'&&edit&&preview&&validSpot(preview,items)){
+    const ready=displayed;preview=null;message='';return commit(k,ready,null,true);
+   }
+   if(preview&&key!=='panorama'){
+    if(key.startsWith('i')||key.startsWith('a')||key.startsWith('t')||key.startsWith('make')){
+     message='Сначала поставь предмет или отмени размещение';draw();return;
+    }
+    preview=null;chosen=-1;
+   }
    if(key==='panorama'){
     const view=document.createElement('dialog');
     view.className='hh-view';
@@ -346,7 +389,7 @@ function init(node){
     const scene=node.querySelector('.hh-stage').cloneNode(true);
     scene.inert=true;scene.classList.remove('hh-live');scene.classList.add('hh-still');
     scene.querySelectorAll('button').forEach(el=>{
-     el.disabled=true;el.removeAttribute('data-house');el.classList.remove('hh-move','hh-on','hh-current');
+     el.disabled=true;el.removeAttribute('data-house');el.classList.remove('hh-move','hh-on','hh-current','hh-moving');
     });
     const close=document.createElement('button');
     close.type='button';close.className='hh-close';close.textContent='Закрыть';
@@ -431,7 +474,7 @@ function init(node){
     else if(local.length>=slots(k,room))message='Комната заполнена. Убери предмет или выбери другую комнату.';
     else if(m.unlocked(n)){
      const pos=freeSpot(local);
-     chosen=n;return commit(k,items.concat([[n,room,...pos]]),null,true);
+     chosen=n;preview=[n,room,...pos];
     }
    }
    draw();
@@ -443,13 +486,12 @@ function init(node){
    el.onpointermove=p=>{
     const dx=Math.round((p.clientX-x)*100/box.width),dy=Math.round((p.clientY-y)*100/box.height);
     if(Math.hypot(p.clientX-x,p.clientY-y)<5){el.style.left=a[2]+'%';el.style.top=a[3]+'%';return}
-    el.style.left=Math.min(86,Math.max(14,a[2]+dx))+'%';el.style.top=Math.min(91,Math.max(38,a[3]+dy))+'%';
+    el.style.left=Math.min(86,Math.max(14,a[2]+dx))+'%';el.style.top=Math.min(92,Math.max(38,a[3]+dy))+'%';
    };
    el.onpointercancel=draw;
    el.onpointerup=()=>{el.onpointermove=null;const x=parseInt(el.style.left),y=parseInt(el.style.top);if(a[2]===x&&a[3]===y)return;
     chosen=a[0];
-    if(local.some(other=>other!==a&&Math.abs(other[2]-x)<7&&Math.abs(other[3]-y)<6)){message='Здесь уже стоит мебель';draw();return}
-    a[2]=x;a[3]=y;return commit(k,items,null,true)};
+    preview=a.slice();preview[2]=x;preview[3]=Math.abs(y-wallY(x))<=3?wallY(x):y;message='';draw()};
   };
  }
  draw();

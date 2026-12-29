@@ -92,3 +92,19 @@ tb-hearth .hh-view .hh-stage button:disabled{opacity:1}
 tb-hearth .hh-view .hh-close{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));z-index:130;width:auto;padding-inline:16px}
 tb-hearth .hh-view::backdrop{background:black}
 @media(prefers-reduced-motion:reduce){tb-hearth .hh-stage .hh-light:after{animation:none}}
+tb-hearth .hh-mirror i{transform:scaleX(-1)}
+tb-hearth .hh-stage .hh-draft{outline:2px dashed #ffdc88;z-index:114!important;opacity:.9}
+tb-hearth .hh-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:5px}
+tb-hearth .hh-controls button:first-child{background:linear-gradient(#80501b,#543617);border-color:#ffcb78}
+tb-hearth .hh-frame{display:none;pointer-events:none;position:absolute;bottom:2%;left:50%;height:100%;width:auto;aspect-ratio:1;transform:translateX(-50%);background:url(hearth-rest.webp) 0 var(--row)/400% 700% no-repeat;filter:drop-shadow(0 2px 2px #0009)}
+tb-hearth .hh-hero:is(.hh-moving,.hh-reading,.hh-sitting,.hh-sleeping) img{opacity:0}
+tb-hearth .hh-hero:is(.hh-moving,.hh-reading,.hh-sitting,.hh-sleeping) .hh-frame{display:block}
+tb-hearth .hh-moving .hh-frame{background-image:url(hearth-walk.webp);animation:hh-stride .8s steps(1,end) 3}
+tb-hearth .hh-moving.hh-left .hh-frame{transform:translateX(-50%) scaleX(-1)}
+tb-hearth .hh-reading .hh-frame{background-position-x:33.3333%;animation:hh-page 5s steps(1,end) infinite}
+tb-hearth .hh-sitting .hh-frame{height:80%}
+tb-hearth .hh-sleeping .hh-frame{background-position-x:66.6667%;height:82%;animation:hh-rest 3s ease-in-out infinite alternate;transform-origin:bottom}
+@keyframes hh-stride{0%{background-position-x:0}25%{background-position-x:33.3333%}50%{background-position-x:66.6667%}75%{background-position-x:100%}}
+@keyframes hh-page{0%,95%{background-position-x:33.3333%}80%{background-position-x:100%}}
+@keyframes hh-rest{to{transform:translateX(-50%) scaleY(1.03)}}
+@media(prefers-reduced-motion:reduce){tb-hearth .hh-stage .hh-frame{animation:none}}
