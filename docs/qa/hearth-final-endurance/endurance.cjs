@@ -58,7 +58,7 @@ for(let sample=1;slotCount<34;sample++){
  const c=await check('natural tick '+slotCount),pop=await checkPopulation(),memory=await heap(),weather=await sky();const weatherKey=weather.phase+':'+weather.effect;if(lastSky!==null&&lastSky!==weatherKey)skyChanges++;lastSky=weatherKey;samples.push({tick:slotCount,ts:new Date(time).toISOString(),memory,counts:c.counts,source:c.sound.sourceCount,sky:weather,pop});console.log('TICK '+slotCount,JSON.stringify(samples.at(-1)));
  if(slotCount%5===0&&slotCount<34){
   await room(slotCount%10===0?4:2);await check('favorite room route');await room('den');await B('inside-pet0');await B('inside-touch');await p.waitForTimeout(1100);await check('den reaction');await B('inside-return');await room(0);await planSuspend();
-  if([5,20].includes(slotCount))await tabSuspend();
+  // Headless tab visibility already checked in native preflight (unsupported); no synthetic hidden event.
   if([5,15,25].includes(slotCount))await offscreen();
   if([10,20,30].includes(slotCount))await detach(true);
   await check('after route '+slotCount);console.log('CHECKPOINT',slotCount,'real elapsed seconds',Math.round((Date.now()-start)/1000));

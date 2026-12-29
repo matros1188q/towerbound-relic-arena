@@ -1,0 +1,16 @@
+START real clock 2026-12-29T22:40:45.481Z slot 19984267 {
+  Documents: 5,
+  JSEventListeners: 441,
+  Nodes: 3081,
+  JSHeapUsedSize: 13594572
+} { interval: 2, timeout: 2, io: 2, mo: 1 } sound fire
+TICK 1 {"tick":1,"ts":"2026-12-29T22:42:08.015Z","memory":{"Documents":5,"JSEventListeners":441,"Nodes":3071,"JSHeapUsedSize":13840136},"counts":{"interval":2,"timeout":1,"io":2,"mo":1},"source":1,"sky":{"utc":"2026-12-29T22:42:08.074Z","local":"Wed Dec 30 2026 01:42:08 GMT+0300 (Москва, стандартное время)","phase":4,"effect":3,"actualPhase":4,"actualEffect":3,"ms":1798584128074},"pop":{"tick":19984268,"ids":["h0"],"actual":["h0"],"auto":[],"expected":[]}}
+TICK 2 {"tick":2,"ts":"2026-12-29T22:43:38.005Z","memory":{"Documents":5,"JSEventListeners":441,"Nodes":3073,"JSHeapUsedSize":13994728},"counts":{"interval":2,"timeout":1,"io":2,"mo":1},"source":1,"sky":{"utc":"2026-12-29T22:43:38.069Z","local":"Wed Dec 30 2026 01:43:38 GMT+0300 (Москва, стандартное время)","phase":4,"effect":3,"actualPhase":4,"actualEffect":3,"ms":1798584218069},"pop":{"tick":19984269,"ids":["h0","h4"],"actual":["h0","h4"],"auto":[],"expected":[]}}
+TICK 3 {"tick":3,"ts":"2026-12-29T22:45:08.006Z","memory":{"Documents":5,"JSEventListeners":441,"Nodes":3076,"JSHeapUsedSize":13544348},"counts":{"interval":2,"timeout":1,"io":2,"mo":1},"source":1,"sky":{"utc":"2026-12-29T22:45:08.067Z","local":"Wed Dec 30 2026 01:45:08 GMT+0300 (Москва, стандартное время)","phase":4,"effect":3,"actualPhase":4,"actualEffect":3,"ms":1798584308067},"pop":{"tick":19984270,"ids":["h0","h1","h5"],"actual":["h0","h1","h5"],"auto":[["h1",5,0]],"expected":[["h1",5,0]]}}
+TICK 4 {"tick":4,"ts":"2026-12-29T22:46:38.033Z","memory":{"Documents":5,"JSEventListeners":441,"Nodes":3075,"JSHeapUsedSize":13602480},"counts":{"interval":2,"timeout":1,"io":2,"mo":1},"source":1,"sky":{"utc":"2026-12-29T22:46:38.084Z","local":"Wed Dec 30 2026 01:46:38 GMT+0300 (Москва, стандартное время)","phase":4,"effect":3,"actualPhase":4,"actualEffect":3,"ms":1798584398084},"pop":{"tick":19984271,"ids":["h0","h1"],"actual":["h0","h1"],"auto":[["h1",5,0]],"expected":[["h1",5,0]]}}
+TICK 5 {"tick":5,"ts":"2026-12-29T22:48:08.033Z","memory":{"Documents":5,"JSEventListeners":441,"Nodes":3071,"JSHeapUsedSize":13777440},"counts":{"interval":2,"timeout":1,"io":2,"mo":1},"source":1,"sky":{"utc":"2026-12-29T22:48:08.097Z","local":"Wed Dec 30 2026 01:48:08 GMT+0300 (Москва, стандартное время)","phase":4,"effect":3,"actualPhase":4,"actualEffect":3,"ms":1798584488097},"pop":{"tick":19984272,"ids":["h0"],"actual":["h0"],"auto":[],"expected":[]}}
+ACTUAL PLAN PAUSE/RESUME { motion: false, sources: 0 } { motion: true, sources: 1 }
+Error: Please use browser.newContext()
+    at _BrowserContext.newPage (/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core/lib/coreBundle.js:62018:17)
+    at tabSuspend (/workspace/scratch/2e126b864e1c/hearth-endurance-v1930/endurance.cjs:49:54)
+    at /workspace/scratch/2e126b864e1c/hearth-endurance-v1930/endurance.cjs:61:39
