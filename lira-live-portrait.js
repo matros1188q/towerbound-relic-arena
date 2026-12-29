@@ -11,10 +11,10 @@
  // All approved images are 576 x 768; landmarks are independently calibrated.
  // [x, y, rx, ry, tilt radians, inner half aperture] in authored pixels.
  const PROFILES=Object.freeze({
-  smirk:{eyes:[[264,195,29,17,.18,6.3],[329,218,23,16,.27,6.8]],mouth:[296,256,37,30,.20,5.4],torso:[322,532,216,192],secondary:[323,551,164,122],shoulders:[239,398,198,90],cape:[[68,655,68,105]]},
-  laugh:{eyes:[[256,192,29,17,.20,6.8],[321,214,25,17,.31,7.2]],mouth:[288,257,43,34,.31,13],torso:[310,526,217,190],secondary:[314,550,166,123],shoulders:[228,403,199,86],cape:[[68,655,68,105]],laugh:true},
-  annoyed:{eyes:[[285,223,27,18,.16,7.4],[350,226,25,17,-.28,7.0]],mouth:[312,291,28,29,.09,5.9],torso:[348,531,213,192],secondary:[348,546,165,120],shoulders:[251,415,198,78],cape:[[72,641,70,111]]},
-  flirt:{eyes:[[288,157,26,15,.20,5.7],[347,168,22,15,.27,5.8]],mouth:[325,210,29,29,.13,5.3],torso:[275,489,173,175],secondary:[267,498,109,110],shoulders:[275,364,158,88],cape:[[100,659,74,103],[497,633,63,118]]}
+  smirk:{eyes:[[264,195,29,17,.18,6.3],[329,218,23,16,.27,6.8]],mouth:[296,256,37,30,.20,5.4],torso:[322,532,216,192],secondary:[323,551,164,122],shoulders:[239,398,198,90],cape:[[68,655,68,105]],hair:[[54,435,48,88]]},
+  laugh:{eyes:[[256,192,29,17,.20,6.8],[321,214,25,17,.31,7.2]],mouth:[288,257,43,34,.31,13],torso:[310,526,217,190],secondary:[314,550,166,123],shoulders:[228,403,199,86],cape:[[68,655,68,105]],hair:[[54,435,48,88]],laugh:true},
+  annoyed:{eyes:[[285,223,27,18,.16,7.4],[350,226,25,17,-.28,7.0]],mouth:[312,291,28,29,.09,5.9],torso:[348,531,213,192],secondary:[348,546,165,120],shoulders:[251,415,198,78],cape:[[72,641,70,111]],hair:[[73,435,62,92],[479,456,45,77]]},
+  flirt:{eyes:[[288,157,26,15,.20,5.7],[347,168,22,15,.27,5.8]],mouth:[325,210,29,29,.13,5.3],torso:[275,489,173,175],secondary:[267,498,109,110],shoulders:[275,364,158,88],cape:[[100,659,74,103],[497,633,63,118]],hair:[[76,450,54,94],[487,443,47,83]]}
  });
  const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
  const TAU=Math.PI*2;
@@ -63,13 +63,13 @@
   return {...b,kind,out:new Uint8ClampedArray(b.w*b.h*4)};
  }
  function bodyPatch(profile,width,height,sx,sy){
-  const fields=[profile.torso,profile.secondary,profile.shoulders,...profile.cape].map(([x,y,rx,ry])=>[x*sx,y*sy,rx*sx,ry*sy]);
+  const fields=[profile.torso,profile.secondary,profile.shoulders,...profile.cape,...profile.hair].map(([x,y,rx,ry])=>[x*sx,y*sy,rx*sx,ry*sy]);
   const x0=Math.min(...fields.map(f=>f[0]-f[2])),y0=Math.min(...fields.map(f=>f[1]-f[3]));
   const x1=Math.max(...fields.map(f=>f[0]+f[2])),y1=Math.max(...fields.map(f=>f[1]+f[3]));
   const p=patch('body',bounds((x0+x1)/2,(y0+y1)/2,(x1-x0)/2,(y1-y0)/2,width,height));
   const n=p.w*p.h;
-  p.dx=new Float32Array(n);p.dy=new Float32Array(n);p.sx=new Float32Array(n);p.sy=new Float32Array(n);p.cx=new Float32Array(n);p.cy=new Float32Array(n);p.clothDx=new Float32Array(n);p.clothDy=new Float32Array(n);
-  const [a,b,c,...cloths]=fields;
+  p.dx=new Float32Array(n);p.dy=new Float32Array(n);p.sx=new Float32Array(n);p.sy=new Float32Array(n);p.cx=new Float32Array(n);p.cy=new Float32Array(n);p.clothDx=new Float32Array(n);p.clothDy=new Float32Array(n);p.hairDx=new Float32Array(n);p.hairDy=new Float32Array(n);
+  const [a,b,c]=fields,cloths=fields.slice(3,3+profile.cape.length),hairs=fields.slice(3+profile.cape.length);
   for(let j=0,i=0;j<p.h;j++)for(let k=0;k<p.w;k++,i++){
    const x=p.x+k,y=p.y+j,A=soft(x-a[0],y-a[1],a[2],a[3]),B=soft(x-b[0],y-b[1],b[2],b[3]),C=soft(x-c[0],y-c[1],c[2],c[3]);
    // Inhalation raises the rib cage and shoulders, with mild outward expansion.
@@ -85,6 +85,10 @@
    const rim=clamp(x/(12*sx))*clamp((width-1-x)/(12*sx))*clamp((height-1-y)/(12*sy));
    for(const f of cloths){const F=soft(x-f[0],y-f[1],f[2],f[3])*rim;
     p.clothDx[i]+=2.8*sx*(f[0]<width/2?-1:1)*F;p.clothDy[i]+=5.2*sy*F;
+   }
+   // Only the lower loose locks: no head, hairline, eye or mouth movement.
+   for(const f of hairs){const H=soft(x-f[0],y-f[1],f[2],f[3])*rim;
+    p.hairDx[i]+=3.4*sx*(f[0]<width/2?-1:1)*H;p.hairDy[i]+=-2.3*sy*H;
    }
   }
   return p;
@@ -128,12 +132,12 @@
  }
  function renderPatch(p,rig,motion){
   const dest=p.out,breath=clamp(motion.breath||0),sway=clamp(motion.sway||0,-1,1),blink=clamp(motion.blink||0),mouth=clamp(motion.mouth||0),spread=clamp(motion.spread||0,-1,1);
-  const speaking=!!motion.speaking||mouth>.015,gaze=clamp(motion.gaze||0,-1,1),shoulder=clamp(motion.shoulder??breath);
+  const speaking=!!motion.speaking||mouth>.015,gaze=clamp(motion.gaze||0,-1,1),shoulder=clamp(motion.shoulder??breath),hair=clamp(motion.hair||0,-1,1);
   for(let j=0,i=0;j<p.h;j++)for(let k=0;k<p.w;k++,i++){
    const x=p.x+k,y=p.y+j;let dx=0,dy=0,cavity=0;
    if(p.kind==='body'){
-    dx=-(p.dx[i]*breath+p.sx[i]*sway+p.cx[i]*shoulder+p.clothDx[i]*sway);
-    dy=-(p.dy[i]*breath+p.sy[i]*sway+p.cy[i]*shoulder+p.clothDy[i]*sway);
+    dx=-(p.dx[i]*breath+p.sx[i]*sway+p.cx[i]*shoulder+p.clothDx[i]*sway+p.hairDx[i]*hair);
+    dy=-(p.dy[i]*breath+p.sy[i]*sway+p.cy[i]*shoulder+p.clothDy[i]*sway+p.hairDy[i]*hair);
    }else{
     const X=p.localX[i],Y=p.localY[i];
     if(Math.abs(X)<p.rx&&Math.abs(Y)<p.ry){
@@ -331,6 +335,8 @@
     // The upper shoulder girdle follows the rib cage with its own inertia.
     r.shoulder+=(motion.breath-r.shoulder)*(1-Math.exp(-step/.19));
     motion.shoulder=r.shoulder;
+    r.hair+=(r.shoulder-r.hair)*(1-Math.exp(-step/.32));
+    motion.hair=clamp((r.hair-r.shoulder)*2.1,-.5,.5);
     paint(r,r.rig.patches[0],motion);
     r.breath=motion.breath;r.last=ms;r.frames++;
    }
@@ -348,7 +354,7 @@
   if(!build(r))return;
   saveStyle(r);layout(r);
   if(!r.raf){
-   r.started=null;r.fabric={x:0,v:0};r.last=0;r.nextPaint=0;r.nextBlink=0;r.blinkStart=null;r.gaze=0;r.speechBreath=0;r.respPhase=null;r.speechGate=0;r.shoulder=0;r.blink=0;r.mouth=0;r.speaking=false;r.spread=0;
+   r.started=null;r.fabric={x:0,v:0};r.last=0;r.nextPaint=0;r.nextBlink=0;r.blinkStart=null;r.gaze=0;r.speechBreath=0;r.respPhase=null;r.speechGate=0;r.shoulder=0;r.hair=0;r.blink=0;r.mouth=0;r.speaking=false;r.spread=0;
    // Repaint at neutral on each reactivation, so no frozen mid-blink frame.
    r.ctx.drawImage(r.img,0,0,r.canvas.width,r.canvas.height);r.lastAtlasShape=null;
    for(const p of r.rig.patches)paint(r,p,{breath:0,sway:0,blink:0,mouth:0,spread:0,speaking:false});
