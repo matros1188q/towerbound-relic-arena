@@ -316,7 +316,13 @@
    // Blinks are slightly more likely at a conversational pause. Never hold
    // a blink longer than 360 ms waiting for a suitable speech boundary.
    const inWord=r.speaking&&r.viseme&&r.viseme!=='X';
-   if(ms>=r.nextBlink&&(!inWord||ms-r.nextBlink>=360)){r.blinkStart=ms;r.blinks++;r.nextBlink=ms+2400+Math.random()*3200;}
+   if(ms>=r.nextBlink&&(!inWord||ms-r.nextBlink>=360||r.doubleBlink)){
+    r.blinkStart=ms;r.blinks++;
+    // A rare pair of blinks is more human than a strictly periodic loop.
+    // The pair is never recursive; a normal long interval always follows.
+    if(!r.doubleBlink&&Math.random()<.12){r.doubleBlink=true;r.nextBlink=ms+380+Math.random()*80;}
+    else{r.doubleBlink=false;r.nextBlink=ms+2400+Math.random()*3200;}
+   }
    const blink=blinkAmount(r.blinkStart==null?210:ms-r.blinkStart);
    let bodyPainted=false;
    if(ms>=r.nextPaint){
@@ -369,7 +375,7 @@
   if(!build(r))return;
   saveStyle(r);layout(r);
   if(!r.raf){
-   r.started=null;r.fabric={x:0,v:0};r.last=0;r.nextPaint=0;r.nextBlink=0;r.blinkStart=null;r.gaze=0;r.jaw=0;r.lastJaw=0;r.cheek=0;r.lastCheek=0;r.lastFace=0;r.speechBreath=0;r.respPhase=null;r.speechGate=0;r.shoulder=0;r.hair=0;r.blink=0;r.mouth=0;r.speaking=false;r.spread=0;
+   r.started=null;r.fabric={x:0,v:0};r.last=0;r.nextPaint=0;r.nextBlink=0;r.blinkStart=null;r.doubleBlink=false;r.gaze=0;r.jaw=0;r.lastJaw=0;r.cheek=0;r.lastCheek=0;r.lastFace=0;r.speechBreath=0;r.respPhase=null;r.speechGate=0;r.shoulder=0;r.hair=0;r.blink=0;r.mouth=0;r.speaking=false;r.spread=0;
    // Repaint at neutral on each reactivation, so no frozen mid-blink frame.
    r.ctx.drawImage(r.img,0,0,r.canvas.width,r.canvas.height);r.lastAtlasShape=null;
    for(const p of r.rig.patches)paint(r,p,{breath:0,sway:0,blink:0,mouth:0,spread:0,speaking:false});
