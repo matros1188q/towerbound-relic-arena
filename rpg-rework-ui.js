@@ -4856,7 +4856,7 @@ function openPocketEditor(c){
  if(document.getElementById("tbPocket")||live()!==c||screen!=="profile"||profileTab!=="skills")return;
  const d=ensureCardDecks(c),box=document.createElement("dialog"),origin=engine,author=actionAuthor();
  box.id="tbPocket";box.lang="ru";box.setAttribute("aria-label","Сборка колоды");
- const css="#tbPocket{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(100vw,590px);height:100vh;height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:radial-gradient(ellipse at 45% -15%,#45262a,transparent 55%),#110e13;color:#f7e6c8;font:14px/1.3 system-ui,sans-serif;overflow:hidden;overscroll-behavior:contain;color-scheme:dark;-webkit-tap-highlight-color:transparent}\n#tbPocket::backdrop{background:#08060bea}\n#tbPocket *{box-sizing:border-box;min-width:0}\n#tbPocket :is(button,select,input){font:600 14px system-ui;color:inherit;background:#281d21;border:1px solid #71543d;border-radius:8px;padding:6px;min-height:44px;margin:0;box-shadow:none;touch-action:manipulation}\n#tbPocket button{cursor:pointer;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}\n#tbPocket button:active{filter:brightness(1.32)}\n#tbPocket button:disabled{opacity:.52}\n#tbPocket button[aria-pressed=true],#tbPocket .pk-primary{background:linear-gradient(#873734,#54181f);border-color:#d6ab68;color:#fff2d1}\n#tbPocket .pk-shell{height:100%;display:flex;flex-direction:column;gap:6px;padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}\n#tbPocket :is(header,nav,footer>div,.pk-title){display:flex;gap:5px;align-items:center;flex:none}\n#tbPocket header{position:static;background:none;padding:0;border:none}\n#tbPocket header b{color:#ffdc91;padding:0 4px;font-size:16px}\n#tbPocket header select{flex:1;text-overflow:ellipsis;font:bold 17px Georgia,serif}\n#tbPocket header button,#tbPocket .pk-title button{width:44px;font-size:18px}\n#tbPocket .pk-slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}\n#tbPocket .pk-slot{position:relative;overflow:hidden;height:clamp(44px,6.4dvh,64px);padding:0;font-size:22px;color:#f6d68f}\n#tbPocket img{display:block;object-fit:cover;object-position:center 33%;pointer-events:none;-webkit-user-drag:none}\n#tbPocket .pk-slot img{width:100%;height:100%}\n#tbPocket .pk-slot span{position:absolute;bottom:0;left:0;right:0;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px 2px 0;color:#fff2d6;background:linear-gradient(transparent,#100a0cf5 35%);font-size:11px}\n#tbPocket :is(.pk-slot,.pk-face)>b{display:grid;place-items:center;position:absolute;left:1px;top:1px;border-radius:50%;width:20px;height:20px;background:#21152c;border:1px solid #e6c780;color:#fff2d9;font-size:13px}\n#tbPocket .empty{background:#1d171a;border:1px dashed #8b6a49}\n#tbPocket .pk-summary{background:#241a1c;color:#efca91;border:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(11px,3vw,14px);min-height:31px;flex:none}\n#tbPocket nav{position:static;padding:0;background:none;box-shadow:none}\n#tbPocket nav button{flex:1;padding:3px;font-size:clamp(12px,3.32vw,15px)}\n#tbPocket .pk-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:3px 1px 10px;-webkit-overflow-scrolling:touch}\n#tbPocket .pk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}\n#tbPocket .pk-tile{position:relative;--edge:#887053}\n#tbPocket .rare{--edge:#59a9e3}#tbPocket .epic{--edge:#b286ea}#tbPocket .legendary{--edge:#ffbb42}\n#tbPocket .pk-face{position:relative;width:100%;height:100%;display:flex;flex-direction:column;padding:0 0 6px;overflow:hidden;background:linear-gradient(#25181c,#17131c);border:1px solid var(--edge);touch-action:pan-y}\n#tbPocket .pk-face img{width:100%;aspect-ratio:1.06;height:auto;border-bottom:1px solid var(--edge)}\n#tbPocket .pk-face>b{width:26px;height:26px;top:4px;left:4px;font-size:16px}\n#tbPocket .pk-face strong,#tbPocket .pk-face small{display:-webkit-box;width:100%;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-align:center;padding:0 3px;overflow-wrap:anywhere}\n#tbPocket .pk-face strong{font:bold 14px/1.1 Georgia,serif;margin:5px auto 3px;min-height:31px}\n#tbPocket .pk-face small{font:11px/1.2 system-ui;color:#d7b787}\n#tbPocket .pk-tags{position:absolute;top:0;left:0;width:100%;aspect-ratio:1.06;display:flex;gap:2px;align-content:flex-end;align-items:end;flex-wrap:wrap;padding:3px;pointer-events:none;overflow:hidden}\n#tbPocket .pk-tags i{font:700 10px/15px system-ui;color:#ffeeac;background:#1d131afa;border-radius:3px;padding:0 3px}\n#tbPocket i[data-cat=poison]{color:#a2f788}#tbPocket i[data-cat=bleed]{color:#ff8989}#tbPocket i[data-cat=guard]{color:#8fdfff}#tbPocket i[data-cat=draw]{color:#85f3d2}#tbPocket i[data-cat=resource]{color:#d2a5ff}#tbPocket i[data-cat=combo]{color:#ffa7d4}#tbPocket i[data-cat=power]{color:#ffaa6b}\n#tbPocket .pk-grip{position:absolute;top:0;right:0;touch-action:none;width:42px;min-height:42px;background:#160e19d9;border:1px solid var(--edge);font-size:15px;color:#ffdaa1}\n#tbPocket .pk-ghost{pointer-events:none;position:fixed;z-index:20;transform:translate(-50%,-110%);padding:10px;border-radius:8px;background:#3d2024;border:1px solid gold}\n#tbPocket .pk-drop,#tbPocket .picked{outline:2px solid #ffda71;outline-offset:-2px;filter:brightness(1.28)}\n#tbPocket footer{flex:none;position:static;display:grid;gap:5px;text-align:center;padding:0;background:none}\n#tbPocket footer small{font:12px/1.25 system-ui;color:#e5c6a0}\n#tbPocket footer button:first-child{width:44px;font-size:22px}\n#tbPocket footer .pk-primary{flex:1}\n#tbPocket .pk-toast{position:absolute;z-index:25;left:6%;right:6%;bottom:calc(84px + env(safe-area-inset-bottom));border:1px solid #c99355;background:#210f17f5;padding:10px;border-radius:8px;pointer-events:none;text-align:center}\n#tbPocket .pk-cover{position:absolute;z-index:10;inset:0;display:flex;align-items:end;background:#08060bd1}\n#tbPocket .pk-panel{width:100%;max-height:90%;overflow:auto;overscroll-behavior:contain;border-top:2px solid #bc925e;border-radius:18px 18px 0 0;background:#21171c;padding:0 16px calc(18px + env(safe-area-inset-bottom));font-size:15px}\n#tbPocket .pk-title{position:sticky;top:0;justify-content:space-between;background:#21171c;padding:8px 0;z-index:1}\n#tbPocket .pk-title h3{font:bold 21px Georgia;margin:0;color:#ffda99}\n#tbPocket .pk-panel :is(button,select,input){width:100%;margin-bottom:5px;font-size:16px}\n#tbPocket .pk-title button{width:44px;flex:none}\n#tbPocket .pk-panel label{display:grid;grid-template-columns:1fr 1.6fr;gap:6px;align-items:center}\n#tbPocket .pk-panel label:has(meter){grid-template-columns:34px 1fr 30px}\n#tbPocket meter{width:100%;height:20px}\n#tbPocket .pk-preview{display:grid;grid-template-columns:35% 1fr;gap:12px;margin-bottom:10px}\n#tbPocket .pk-preview img{width:100%;border-radius:8px}\n#tbPocket .pk-panel article{padding:12px;margin:8px 0;background:#160f13;border:1px solid #72533d;border-radius:10px}\n@media(max-height:560px){#tbPocket .pk-shell{overflow-y:auto;display:block}#tbPocket .pk-scroll{height:65dvh}#tbPocket footer{position:sticky;bottom:0;background:#110e13}#tbPocket .pk-summary{width:100%}}\n";
+ const css="#tbPocket .pk-panel label:has(meter):has(meter[max='100']){grid-template-columns:100px 1fr 32px}#tbPocket .pk-grid.dense .pk-tags i{font-size:10px}"+"#tbPocket .pk-five,#tbPocket .pk-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}\n#tbPocket .pk-five{grid-template-columns:repeat(5,minmax(0,1fr));font-size:11px;overflow-wrap:anywhere}\n#tbPocket .pk-five img{width:100%;aspect-ratio:.8;border-radius:6px}\n#tbPocket .pk-panel label:has(meter){grid-template-columns:100px 1fr 32px}\n#tbPocket .pk-slot.pinned{outline:2px solid #edc16b;outline-offset:-2px}\n#tbPocket .pinned:after{content:\"◆\";position:absolute;top:0;right:0;font-size:14px;background:#27151b;color:#ffd580;padding:0 3px}\n#tbPocket .pk-tile.faded{opacity:.37}\n#tbPocket .pk-tile[data-link] .pk-face{border:2px solid #ffc86d}\n#tbPocket .pk-tile[data-link=poison] .pk-face{border-color:#97ed77}\n#tbPocket .pk-tile[data-link=bleed] .pk-face{border-color:#ff6c75}\n#tbPocket .pk-tile[data-link=guard] .pk-face{border-color:#72c6ff}\n#tbPocket .pk-tile[data-link=combo] .pk-face,#tbPocket .pk-tile[data-link=resource] .pk-face{border-color:#ca8bff}\n#tbPocket .pk-tile[data-link=energy] .pk-face,#tbPocket .pk-tile[data-link=draw] .pk-face{border-color:#6fe8dc}\n#tbPocket .pk-grid.dense{gap:4px}\n#tbPocket .dense .pk-face strong{font-size:12px;min-height:27px}\n#tbPocket .dense .pk-grip{min-height:30px;width:31px;font-size:11px;padding:0}\n#tbPocket .dense .pk-face>b{width:19px;height:19px;left:1px;top:1px;font-size:12px}\n#tbPocket .dense .pk-face small,#tbPocket .dense .pk-tags i:not(:first-child){display:none}\n#tbPocket .pk-panel summary{padding:10px 0;color:#efc986;cursor:pointer}\n#tbPocket .pk-panel details p{font-size:14px}\n#tbPocket .pk-tools button{font-size:14px}\n"+"#tbPocket{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(100vw,590px);height:100vh;height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:radial-gradient(ellipse at 45% -15%,#45262a,transparent 55%),#110e13;color:#f7e6c8;font:14px/1.3 system-ui,sans-serif;overflow:hidden;overscroll-behavior:contain;color-scheme:dark;-webkit-tap-highlight-color:transparent}\n#tbPocket::backdrop{background:#08060bea}\n#tbPocket *{box-sizing:border-box;min-width:0}\n#tbPocket :is(button,select,input){font:600 14px system-ui;color:inherit;background:#281d21;border:1px solid #71543d;border-radius:8px;padding:6px;min-height:44px;margin:0;box-shadow:none;touch-action:manipulation}\n#tbPocket button{cursor:pointer;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}\n#tbPocket button:active{filter:brightness(1.32)}\n#tbPocket button:disabled{opacity:.52}\n#tbPocket button[aria-pressed=true],#tbPocket .pk-primary{background:linear-gradient(#873734,#54181f);border-color:#d6ab68;color:#fff2d1}\n#tbPocket .pk-shell{height:100%;display:flex;flex-direction:column;gap:6px;padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}\n#tbPocket :is(header,nav,footer>div,.pk-title){display:flex;gap:5px;align-items:center;flex:none}\n#tbPocket header{position:static;background:none;padding:0;border:none}\n#tbPocket header b{color:#ffdc91;padding:0 4px;font-size:16px}\n#tbPocket header select{flex:1;text-overflow:ellipsis;font:bold 17px Georgia,serif}\n#tbPocket header button,#tbPocket .pk-title button{width:44px;font-size:18px}\n#tbPocket .pk-slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}\n#tbPocket .pk-slot{position:relative;overflow:hidden;height:clamp(44px,6.4dvh,64px);padding:0;font-size:22px;color:#f6d68f}\n#tbPocket img{display:block;object-fit:cover;object-position:center 33%;pointer-events:none;-webkit-user-drag:none}\n#tbPocket .pk-slot img{width:100%;height:100%}\n#tbPocket .pk-slot span{position:absolute;bottom:0;left:0;right:0;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px 2px 0;color:#fff2d6;background:linear-gradient(transparent,#100a0cf5 35%);font-size:11px}\n#tbPocket :is(.pk-slot,.pk-face)>b{display:grid;place-items:center;position:absolute;left:1px;top:1px;border-radius:50%;width:20px;height:20px;background:#21152c;border:1px solid #e6c780;color:#fff2d9;font-size:13px}\n#tbPocket .empty{background:#1d171a;border:1px dashed #8b6a49}\n#tbPocket .pk-summary{background:#241a1c;color:#efca91;border:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(11px,3vw,14px);min-height:31px;flex:none}\n#tbPocket nav{position:static;padding:0;background:none;box-shadow:none}\n#tbPocket nav button{flex:1;padding:3px;font-size:clamp(12px,3.32vw,15px)}\n#tbPocket .pk-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:3px 1px 10px;-webkit-overflow-scrolling:touch}\n#tbPocket .pk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}\n#tbPocket .pk-tile{position:relative;--edge:#887053}\n#tbPocket .rare{--edge:#59a9e3}#tbPocket .epic{--edge:#b286ea}#tbPocket .legendary{--edge:#ffbb42}\n#tbPocket .pk-face{position:relative;width:100%;height:100%;display:flex;flex-direction:column;padding:0 0 6px;overflow:hidden;background:linear-gradient(#25181c,#17131c);border:1px solid var(--edge);touch-action:pan-y}\n#tbPocket .pk-face img{width:100%;aspect-ratio:1.06;height:auto;border-bottom:1px solid var(--edge)}\n#tbPocket .pk-face>b{width:26px;height:26px;top:4px;left:4px;font-size:16px}\n#tbPocket .pk-face strong,#tbPocket .pk-face small{display:-webkit-box;width:100%;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-align:center;padding:0 3px;overflow-wrap:anywhere}\n#tbPocket .pk-face strong{font:bold 14px/1.1 Georgia,serif;margin:5px auto 3px;min-height:31px}\n#tbPocket .pk-face small{font:11px/1.2 system-ui;color:#d7b787}\n#tbPocket .pk-tags{position:absolute;top:0;left:0;width:100%;aspect-ratio:1.06;display:flex;gap:2px;align-content:flex-end;align-items:end;flex-wrap:wrap;padding:3px;pointer-events:none;overflow:hidden}\n#tbPocket .pk-tags i{font:700 10px/15px system-ui;color:#ffeeac;background:#1d131afa;border-radius:3px;padding:0 3px}\n#tbPocket i[data-cat=poison]{color:#a2f788}#tbPocket i[data-cat=bleed]{color:#ff8989}#tbPocket i[data-cat=guard]{color:#8fdfff}#tbPocket i[data-cat=draw]{color:#85f3d2}#tbPocket i[data-cat=resource]{color:#d2a5ff}#tbPocket i[data-cat=combo]{color:#ffa7d4}#tbPocket i[data-cat=power]{color:#ffaa6b}\n#tbPocket .pk-grip{position:absolute;top:0;right:0;touch-action:none;width:42px;min-height:42px;background:#160e19d9;border:1px solid var(--edge);font-size:15px;color:#ffdaa1}\n#tbPocket .pk-ghost{pointer-events:none;position:fixed;z-index:20;transform:translate(-50%,-110%);padding:10px;border-radius:8px;background:#3d2024;border:1px solid gold}\n#tbPocket .pk-drop,#tbPocket .picked{outline:2px solid #ffda71;outline-offset:-2px;filter:brightness(1.28)}\n#tbPocket footer{flex:none;position:static;display:grid;gap:5px;text-align:center;padding:0;background:none}\n#tbPocket footer small{font:12px/1.25 system-ui;color:#e5c6a0}\n#tbPocket footer button:first-child{width:44px;font-size:22px}\n#tbPocket footer .pk-primary{flex:1}\n#tbPocket .pk-toast{position:absolute;z-index:25;left:6%;right:6%;bottom:calc(84px + env(safe-area-inset-bottom));border:1px solid #c99355;background:#210f17f5;padding:10px;border-radius:8px;pointer-events:none;text-align:center}\n#tbPocket .pk-cover{position:absolute;z-index:10;inset:0;display:flex;align-items:end;background:#08060bd1}\n#tbPocket .pk-panel{width:100%;max-height:90%;overflow:auto;overscroll-behavior:contain;border-top:2px solid #bc925e;border-radius:18px 18px 0 0;background:#21171c;padding:0 16px calc(18px + env(safe-area-inset-bottom));font-size:15px}\n#tbPocket .pk-title{position:sticky;top:0;justify-content:space-between;background:#21171c;padding:8px 0;z-index:1}\n#tbPocket .pk-title h3{font:bold 21px Georgia;margin:0;color:#ffda99}\n#tbPocket .pk-panel :is(button,select,input){width:100%;margin-bottom:5px;font-size:16px}\n#tbPocket .pk-title button{width:44px;flex:none}\n#tbPocket .pk-panel label{display:grid;grid-template-columns:1fr 1.6fr;gap:6px;align-items:center}\n#tbPocket .pk-panel label:has(meter){grid-template-columns:34px 1fr 30px}\n#tbPocket meter{width:100%;height:20px}\n#tbPocket .pk-preview{display:grid;grid-template-columns:35% 1fr;gap:12px;margin-bottom:10px}\n#tbPocket .pk-preview img{width:100%;border-radius:8px}\n#tbPocket .pk-panel article{padding:12px;margin:8px 0;background:#160f13;border:1px solid #72533d;border-radius:10px}\n@media(max-height:560px){#tbPocket .pk-shell{overflow-y:auto;display:block}#tbPocket .pk-scroll{height:65dvh}#tbPocket footer{position:sticky;bottom:0;background:#110e13}#tbPocket .pk-summary{width:100%}}\n";
  const empty=()=>({type:"all",cost:"all",effect:"all",branch:"all",query:"",sort:"cost",availability:"open"});
  let localFailed=false,filters=empty(),best=false,pending=null,modal=null,stack=[],model,deck,saved,metric,rows,stamp,toastTimer,press,ghost;
  const btn=(op,label,attr="")=>'<button type="button" data-pk="'+op+'" '+attr+'>'+label+'</button>';
@@ -4867,6 +4867,104 @@ function openPocketEditor(c){
  function tell(msg){const el=box.querySelector(".pk-toast");if(!el)return;el.textContent=msg;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,2600);}
  function persist(){save();localFailed=diagnosticLocalSaveFailed;return !localFailed;}
  function close(){clearTimeout(toastTimer);cancelPress();box.close();box.remove();if(live()===c&&screen==="profile"&&profileTab==="skills")renderWithScrollSave();}
+ // Deck lab. Pin individual copies, including duplicates, only in this editing session.
+ const perDeck=new Map();let pins=new Set(),focusId=null,proposal=null,mode="",special="all",columns=3;
+ const prefsKey="tb-deck-ui-v1/"+encodeURIComponent(author)+"/"+encodeURIComponent(c.id);
+ let favorites=new Set();
+ try{const prefs=JSON.parse(localStorage.getItem(prefsKey)||"{}");if([3,4,5].includes(prefs.cols))columns=prefs.cols;if(Array.isArray(prefs.fav))favorites=new Set(prefs.fav);}catch{}
+ function keepPrefs(){try{localStorage.setItem(prefsKey,JSON.stringify({cols:columns,fav:[...favorites]}));}catch{tell("Настройки действуют до закрытия редактора");}}
+ const branchId=typeof c.branch==="object"?(c.branch?.id||c.branch?.branchId):c.branch;
+ const pairInfo=(x,ids)=>window.TowerboundDeckPairSynergy?.forCard(x,ids,CARD_DATABASE,model.owned,c.classId,branchId)||{count:0,pairs:[],categories:[]};
+ const price=x=>deckCardCost(x)==="X"?2:deckCardCost(x);
+ const amount=(x,k)=>Math.max(0,Number(x.effects?.[k])||0);
+ const strike=x=>amount(x,"damage")*Math.max(1,amount(x,"hits"))+amount(x,"damageAll");
+ const guard=x=>amount(x,"block")+amount(x,"shield");
+ const total=(ids,f)=>ids.reduce((n,id)=>n+f(CARD_DATABASE[id]),0);
+ const named=id=>CARD_DATABASE[id]?.name||id;
+ function profile(ids){
+  const pairs=new Map(),links={};
+  for(const id of new Set(ids)){
+   links[id]=pairInfo(CARD_DATABASE[id],ids);
+   for(const p of links[id].pairs){
+    const key=JSON.stringify([id,p.sourceId].sort());
+    if(!pairs.has(key))pairs.set(key,p.relations[0]?.text||named(id)+" + "+named(p.sourceId));
+   }
+  }
+  const m=pocketAnalysis(ids,CARD_DATABASE,links);
+  const damage=total(ids,strike),block=total(ids,guard),draw=total(ids,x=>amount(x,"draw")),cheap=total(ids,x=>Number(price(x)<=1));
+  const clamp=n=>Math.min(100,Math.max(0,Math.round(n)));
+  const ratings=[clamp(8*m.attacks+damage*.45),clamp(12*m.guards+block*.75),clamp(10*pairs.size),clamp(110-25*Math.max(0,total(ids,price)/Math.max(1,ids.length)-1)-5*m.x),clamp(cheap*4+draw*14)];
+  return {damage,block,pairs,ratings,score:Math.round(ratings.reduce((a,b)=>a+b,0)/5),avg:m.avg,x:m.x};
+ }
+ const delta=n=>(n>0?"+":"")+Number(n.toFixed(2));
+ function difference(a,b,verbose=false){
+  const list=(x,y)=>[...x].filter(([id])=>!y.has(id)).map(([,name])=>name);
+  const plus=list(b.pairs,a.pairs),minus=list(a.pairs,b.pairs);
+  const show=(label,values)=>values.length?'<details><summary>'+label+' · '+values.length+'</summary>'+values.map(x=>'<p>'+esc(x)+'</p>').join("")+'</details>':"";
+  return '<p>Урон '+delta(b.damage-a.damage)+' · Блок '+delta(b.block-a.block)+' · Ø энергии '+delta(b.avg-a.avg)+(a.x!==b.x?' · X '+delta(b.x-a.x):'')+'<br>Связки +'+plus.length+' / −'+minus.length+'</p>'+show("Новые пары",plus)+show("Потерянные пары",minus)+(verbose?'<small>Суммы базовых значений по одной цели без усилений, статусов и условных эффектов. X не входит в среднее.</small>':"");
+ }
+ function quality(){
+  const p=profile(deck.cards);
+  return '<h4>Оценка · '+p.score+'/100</h4>'+["Урон","Защита","Синергия","Энергия","Добор"].map((n,i)=>'<label>'+n+' <meter min="0" max="100" value="'+p.ratings[i]+'"></meter> '+p.ratings[i]+'</label>').join("")+'<small>Ориентир по составу, базовым значениям, числу пар, цене и добору. Итог — среднее пяти оценок. Это не шанс победы.</small>';
+ }
+ function recommend(slot){
+  const id=deck.cards[slot],rest=deck.cards.filter((_,i)=>i!==slot),base=profile(deck.cards);
+  const options=model.allCards.filter(x=>model.owned.has(x.id)&&x.id!==id&&(model.inDeck[x.id]||0)<deckCardLimit(x)).map(x=>{
+   const r=pocketRank(x,metric,pairInfo(x,rest));
+   const linkLoss=base.pairs.size-profileForCount(rest,x);
+   return {x,r,score:r.score-2*linkLoss+(strike(x)+guard(x))/Math.max(1,price(x))*.18};
+  }).sort((a,b)=>b.score-a.score).slice(0,4);
+  function profileForCount(ids,x){return base.pairs.size-(ids.includes(id)?0:pairInfo(CARD_DATABASE[id],ids).count)+(ids.includes(x.id)?0:pairInfo(x,ids).count);}
+  sheet("Вместо «"+named(id)+"»",'<small>Базовый урон и блок за колоду, стоимость одной карты и изменение связок</small>'+ (options.map(({x,r})=>'<article><b>'+esc(x.name)+'</b> · '+deckCardCost(CARD_DATABASE[id])+' → '+deckCardCost(x)+' эн.'+difference(base,profile(rest.concat(x.id)))+'<small>'+esc(r.reasons.join(" · "))+'</small>'+btn("swap","Заменить",attr(x.id)+' data-slot="'+slot+'"')+'</article>').join("")||'<p>Нет доступных вариантов.</p>'));
+ }
+ function compare(left="draft",right=""){
+  const entries=[{key:"draft",name:"Сейчас · "+deck.name,cards:deck.cards},...d.list.map(x=>({key:"saved-"+x.id,name:"Сохранено · "+x.name,cards:x.cards}))];
+  const a=entries.find(x=>x.key===left)||entries[0],b=entries.find(x=>x.key===right)||entries.find(x=>x.key!=="draft"&&x.key!=="saved-"+d.active)||entries[1];
+  const select=(key,item)=>'<select aria-label="'+key+'" data-compare="'+key+'">'+entries.map(x=>'<option value="'+esc(x.key)+'" '+(item===x?'selected':'')+'>'+esc(x.name)+'</option>').join("")+'</select>';
+  const changes=[...new Set([...a.cards,...b.cards])].map(id=>[id,b.cards.filter(x=>x===id).length-a.cards.filter(x=>x===id).length]).filter(([,n])=>n);
+  const before=profile(a.cards),after=profile(b.cards);
+  sheet("Сравнение",select("Из",a)+'<p>↓</p>'+select("В",b)+'<h4>Оценка '+before.score+' → '+after.score+'</h4>'+difference(before,after,true)+'<h4>Карты</h4>'+(changes.map(([id,n])=>'<p>'+delta(n)+' · '+esc(named(id))+'</p>').join("")||'Состав совпадает'));
+ }
+ function opening(ids){
+  const hand=ids.slice();
+  for(let i=hand.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[hand[i],hand[j]]=[hand[j],hand[i]];}
+  hand.length=Math.min(5,hand.length);
+  const combos=new Map();
+  for(const id of new Set(hand))for(const p of pairInfo(CARD_DATABASE[id],hand).pairs)for(const r of p.relations){
+   const costs=[r.first,r.second].map(key=>deckCardCost(CARD_DATABASE[key])),sum=costs.reduce((n,x)=>n+(x==="X"?0:x),0);
+   if(sum+(costs.includes("X")?1:0)>3||costs[0]==="X"&&costs[1]!==0)continue;
+   combos.set(r.text,costs.includes("X")?"X + "+sum:sum);
+  }
+  sheet("Пробная рука",'<div class="pk-five">'+hand.map(id=>'<div>'+image(CARD_DATABASE[id])+'<b>'+deckCardCost(CARD_DATABASE[id])+' · '+esc(named(id))+'</b></div>').join("")+'</div>'+btn("hand","Пересдать",'class="pk-primary"')+'<h4>Пары на 3 энергии</h4><small>Пять случайных карт из текущего состава. Учитывается базовая цена. Условия эффектов и скидки зависят от боя.</small>'+([...combos].map(([t,n])=>'<article><b>'+n+' эн.</b> · '+esc(t)+'</article>').join("")||'<p>Подходящих пар в этой руке нет.</p>'));
+ }
+ const styles={balanced:"Баланс",attack:"Урон",guard:"Выживаемость",branch:"Специализация"};
+ function autoMenu(){
+  sheet("Автосборка",'<p>Закрепление действует, пока редактор открыт. Оставлю закреплённые карты ('+pins.size+'), остальные подберу заново. До подтверждения состав не изменится.</p>'+btn("pinMode","Выбрать закреплённые карты")+Object.entries(styles).map(([key,title])=>btn("build",title+(key==="branch"?" · "+esc((classData(c).branches||[]).find(x=>x.id===branchId)?.name||"выбери ветку"):""),attr(key)+(key==="branch"&&!branchId?" disabled":""))).join(""));
+ }
+ function build(style){
+  const out=Array(DECK_MAX).fill(null),counts=new Map();
+  for(const i of pins){const id=deck.cards[i];if(!id||!model.owned.has(id))return tell("Проверь закреплённые карты");out[i]=id;counts.set(id,(counts.get(id)||0)+1);}
+  const pool=model.allCards.filter(x=>model.owned.has(x.id));
+  for(let i=0;i<out.length;i++){
+   if(out[i])continue;
+   const ids=out.filter(Boolean),guards=total(ids,x=>Number(guard(x)>0||deckCardGroup(x)==="defense")),attacks=total(ids,x=>Number(deckCardGroup(x)==="attack"));
+   const choice=pool.filter(x=>(counts.get(x.id)||0)<deckCardLimit(x)).map(x=>{
+    const attack=deckCardGroup(x)==="attack",def=guard(x)>0||deckCardGroup(x)==="defense";
+    const links=pairInfo(x,ids).count,affinity=branchId&&deckCardBranch(x)===branchId;
+    const rate=1+price(x)*.7;
+    const strength=(Math.min(40,strike(x))*(style==="attack"?2:1)+Math.min(40,guard(x)+amount(x,"heal"))*(style==="guard"?2:1))/rate;
+    const utility=amount(x,"draw")*2+amount(x,"energy")*2+Math.min(4,amount(x,"poison")+amount(x,"bleed")+amount(x,"burn"));
+    const priority=def&&guards<(style==="guard"?6:style==="attack"?3:4)?20:attack&&attacks<(style==="attack"?8:5)?18:0;
+    return {x,value:priority+strength+utility+Math.min(8,links*1.5)+(affinity?(style==="branch"?14:2):0)-3*(counts.get(x.id)||0)-(price(x)>1&&total(ids,price)>ids.length*1.5?7:0)};
+   }).sort((a,b)=>b.value-a.value)[0]?.x;
+   if(!choice)return tell("Не хватает открытых карт для 15 слотов");
+   out[i]=choice.id;counts.set(choice.id,(counts.get(choice.id)||0)+1);
+  }
+  const check=validateCardDeck(c,{...deck,cards:out});if(!check.valid)return tell(check.reason);
+  proposal=out;
+  const after=profile(out),hint={attack:"Сначала разыгрывай усиления, затем сильные атаки.",guard:"Начни с блока под удар врага, оставь энергию на ответ.",balanced:"Чередуй защиту и атаки по намерениям врага.",branch:"Начни с карт, которые готовят эффект специализации."};
+  sheet(styles[style]+" · 15 карт",'<p>'+hint[style]+'</p>'+difference(profile(deck.cards),after,true)+'<p>'+[...counts].map(([id,n])=>esc(named(id))+" ×"+n).join(" · ")+'</p><h4>Примеры порядка карт</h4>'+([...after.pairs.values()].slice(0,3).map(t=>'<p>'+esc(t)+'</p>').join("")||"Нет парных эффектов")+btn("accept","В черновик",'class="pk-primary"')+btn("auto","Другой стиль"));
+ }
  function paint(message="",reset=false){
   if(!active()){box.remove();return;}
   const scroll=reset?0:box.querySelector(".pk-scroll")?.scrollTop||0;
@@ -4875,24 +4973,35 @@ function openPocketEditor(c){
   const valid=deckDraftValidation(c,d,deck),chosen=!localFailed&&!deckDraft(d,d.active)&&engine.selectedDeckMatches(c,saved);
   rows=filterDeckCards(c,model.allCards,model.owned,filters).map(card=>({card,...pocketRank(card,metric,model.synergyById[card.id])}));
   if(best)rows=rows.filter(x=>model.owned.has(x.card.id)&&(model.inDeck[x.card.id]||0)<deckCardLimit(x.card)).sort((a,b)=>b.score-a.score);
+  if(special==="fav")rows=rows.filter(o=>favorites.has(o.card.id));
+  if(special==="unused"){
+   const used=new Set((window.TowerboundPlayerInsights?.stats?.(engine.state.account)?.rows||[]).filter(x=>x.played>0).map(x=>x.id));
+   rows=rows.filter(o=>model.owned.has(o.card.id)&&!used.has(o.card.id));
+  }
+  if(special==="recent"){
+   const book=engine.state.account.discoveryBook?.cards||{};
+   const date=o=>Math.max(...["obtained","accessed"].map(k=>{const r=book[o.card.id]?.[k];return r?.source==="restored_owned"?0:Number(r?.firstAt)||0;}));
+   rows=rows.filter(o=>model.owned.has(o.card.id)&&date(o)>0).sort((a,b)=>date(b)-date(a)).slice(0,15);
+  }
   const slots=Array.from({length:DECK_MAX},(_,i)=>{
    const card=CARD_DATABASE[deck.cards[i]];
    return btn("slot",card?image(card)+'<b>'+deckCardCost(card)+'</b><span>'+esc(card.name)+'</span>':'+',
-    'data-slot="'+i+'" class="pk-slot '+(!card?'empty':'')+'" aria-label="'+esc(card?(pending?'Заменить ':'Убрать ')+card.name:'Показать подходящие карты')+'"');
+    'data-slot="'+i+'" class="pk-slot '+(!card?'empty':pins.has(i)?'pinned':'')+'" aria-label="'+esc(card?(pending?'Заменить ':'Убрать ')+card.name:'Показать подходящие карты')+'"');
   }).join("");
   const summary='Атака '+metric.attacks+' · Защита '+metric.guards+' · Ø '+metric.avg.toFixed(1)+' · Связки '+metric.pairs;
   const tiles=rows.map(({card:x,reasons})=>{
-   const id=x.id,owned=model.owned.has(id),n=model.inDeck[id]||0,info=model.synergyById[id];
+   const id=x.id,owned=model.owned.has(id),n=model.inDeck[id]||0,info=focusId?pairInfo(x,[focusId]):model.synergyById[id];
    const chips=(info?.categories||[]).map(cat=>'<i data-cat="'+esc(cat.id)+'">'+esc(cat.short)+' '+cat.count+'</i>').join("");
-   return '<div class="pk-tile '+esc(x.rarity||"common")+(pending===id?' picked':'')+'">'+btn("card",image(x)+'<b>'+deckCardCost(x)+'</b><span class="pk-tags">'+chips+'</span><strong>'+esc(owned?x.name:"Не открыта")+'</strong><small>'+esc(!owned?"Закрыто":best&&reasons.length?reasons[0]:["Атака","Защита","Навык","Особая"][["attack","defense","skill","special"].indexOf(deckCardGroup(x))])+'</small>',attr(id)+' class="pk-face"')+
+   return '<div class="pk-tile '+esc(x.rarity||"common")+(pending===id||focusId===id?' picked':'')+(focusId&&focusId!==id&&!info?.count?' faded':'')+'"'+(focusId&&info?.count?' data-link="'+esc(info.categories[0]?.id||"combo")+'"':'')+'>'+btn("card",image(x)+'<b>'+deckCardCost(x)+'</b><span class="pk-tags">'+chips+'</span><strong>'+esc(owned?(favorites.has(id)?"★ ":"")+x.name:"Не открыта")+'</strong><small>'+esc(!owned?"Закрыто":best&&reasons.length?reasons[0]:["Атака","Защита","Навык","Особая"][["attack","defense","skill","special"].indexOf(deckCardGroup(x))])+'</small>',attr(id)+' class="pk-face"')+
     (owned?btn("grip",n?n+"/"+deckCardLimit(x):"⠿",attr(id)+' class="pk-grip" aria-label="Перетащить для замены или открыть описание"'):"")+'</div>';
   }).join("");
-  const count=Object.keys(filters).filter(k=>filters[k]!==empty()[k]).length;
+  const banner=mode==="pin"?"Закрепи карты сверху · Готово":mode==="swap"?"Выбери слот для замены · Отмена":focusId?"Связи · "+named(focusId)+" ×":special!=="all"?({fav:"Избранное",unused:"Без розыгрышей",recent:"Недавние"})[special]+" ×":"";
+  const count=Number(special!=="all")+Object.keys(filters).filter(k=>filters[k]!==empty()[k]).length;
   box.innerHTML='<style>'+css+'</style><section class="pk-shell"><header>'+btn("close","‹",'aria-label="Вернуться к расширенным настройкам колоды"')+
    '<select aria-label="Выбор колоды" data-switch>'+d.list.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===d.active?'selected':'')+'>'+esc((deckDraft(d,x.id)||x).name)+(deckDraft(d,x.id)?' •':'')+'</option>').join("")+'</select><b>'+deck.cards.length+'/15</b>'+btn("menu","•••",'aria-label="Управление колодой"')+'</header>'+
-   '<div class="pk-slots">'+slots+'</div>'+btn(pending?"cancel":"analysis",pending?'Замени карту на «'+esc(CARD_DATABASE[pending].name)+'» · Отмена':summary,'class="pk-summary"')+
+   '<div class="pk-slots">'+slots+'</div>'+btn(mode==="pin"?"auto":pending||banner?"cancel":"analysis",pending?'Замени карту на «'+esc(CARD_DATABASE[pending].name)+'» · Отмена':esc(banner||summary),'class="pk-summary"')+
    '<nav>'+btn("all","Коллекция",'aria-pressed="'+!best+'"')+btn("best","Подходящие",'aria-pressed="'+best+'"')+btn("filter","Фильтры"+(count?' · '+count:''),'aria-pressed="'+!!count+'"')+'</nav>'+
-   '<div class="pk-scroll">'+(tiles?'<div class="pk-grid">'+tiles+'</div>':'<p>Нет карт по этим условиям.</p>'+btn("reset","Показать все доступные"))+'</div>'+
+   '<div class="pk-scroll">'+(tiles?'<div class="pk-grid '+(columns>3?'dense':'')+'" style="grid-template-columns:repeat('+columns+',minmax(0,1fr))">'+tiles+'</div>':'<p>Нет карт по этим условиям.</p>'+btn("reset","Показать все доступные"))+'</div>'+
    '<footer><small '+(localFailed?'data-pk="retry" role="button" tabindex="0"':'')+'>'+(localFailed?'Ошибка записи. Нажми здесь, чтобы повторить.':pending?'Нажми на миниатюру сверху для замены':chosen?'Выбрана для следующего забега':deck.cards.length<DECK_MAX?'Ещё '+(DECK_MAX-deck.cards.length)+' карт · Удерживай карту для деталей':valid.valid?'Нажми на карту внизу, чтобы заменить одну сверху':esc(valid.reason))+'</small><div>'+
     btn("undo","↶",'aria-label="Отменить последнее изменение" '+(!stack.length?'disabled':''))+btn("analysis","Анализ")+btn("apply",chosen?"Выбрана":"Сохранить и выбрать",'class="pk-primary" '+(!valid.valid||chosen?'disabled':''))+'</div></footer></section><div class="pk-toast" role="status" hidden></div>';
   box.querySelector(".pk-scroll").scrollTop=scroll;
@@ -4911,12 +5020,13 @@ function openPocketEditor(c){
   sheet(card.name,'<div class="pk-preview">'+image(card)+'<div><b>Энергия · '+deckCardCost(card)+'</b><p>'+esc(cardDescriptionWithTraits(card)||card.description||"")+'</p></div></div>'+
    (rank.reasons.length?'<p>'+esc(rank.reasons.join(" · "))+'</p>':'')+
    (slot!=null?btn("slot","Убрать из колоды",'data-slot="'+slot+'"'):btn("card",deck.cards.length===DECK_MAX?"Выбрать замену":"Добавить в колоду",attr(id)+' class="pk-primary"'))+
+   '<div class="pk-tools">'+btn("favorite",favorites.has(id)?"★ Убрать":"☆ В избранное",attr(id))+btn("focus","Синергии",attr(id))+(slot!=null?btn("pin",pins.has(slot)?"Открепить":"Закрепить",'data-slot="'+slot+'"')+btn("replace","Варианты замены",'data-slot="'+slot+'"'):"")+'</div>'+
    deckPairDetailMarkup(info)+(card.upgradedDescription?'<h4>После улучшения</h4><p>'+esc(card.upgradedDescription)+'</p>':""));
  }
  function analysis(){
   const m=metric;
   const notes=[m.attacks<5?"Мало атак. Попробуй добавить дешёвый удар.":"",m.guards<4?"Мало защиты. Добавь карту с блоком.":"",m.avg>1.6?"Высокая стоимость. Попробуй карты за 0–1 энергии.":"",!m.pairs?"Нет известных парных связок.":"",m.x?"Карты X не входят в среднее.":""].filter(Boolean);
-  sheet("Анализ колоды",'<p>Атак · '+m.attacks+'　Защиты · '+m.guards+'　Пар · '+m.pairs+'</p><p>Средняя стоимость · '+m.avg.toFixed(1)+'</p>'+notes.map(n=>'<p>'+n+'</p>').join("")+
+  sheet("Анализ колоды",quality()+'<div class="pk-tools">'+btn("auto","Автосборка")+btn("hand","Пробная рука")+btn("compare","Сравнить")+btn("swapMode","Умная замена")+'</div>'+'<p>Атак · '+m.attacks+'　Защиты · '+m.guards+'　Пар · '+m.pairs+'</p><p>Средняя стоимость · '+m.avg.toFixed(1)+'</p>'+notes.map(n=>'<p>'+n+'</p>').join("")+
    '<small>Ориентиры для колоды из 15 карт. Оценивай их с учётом своей специализации.</small>'+btn("suggest","Предложить улучшения",'class="pk-primary"')+
    '<h4>Стоимость карт</h4>'+[0,1,2,"3+","X"].map(k=>{const n=deck.cards.filter(id=>{const cost=deckCardCost(CARD_DATABASE[id]);return k==="3+"?cost>=3:k===cost;}).length;return '<label>'+k+' <meter min="0" max="15" value="'+n+'"></meter> '+n+'</label>';}).join(""));
  }
@@ -4924,7 +5034,7 @@ function openPocketEditor(c){
   const options=[],seen=new Set(),pair=window.TowerboundDeckPairSynergy;
   const branch=typeof c.branch==="object"?(c.branch?.id||c.branch?.branchId):c.branch;
   for(const [slot,id] of deck.cards.entries()){
-   if(seen.has(id))continue;seen.add(id);
+   if(pins.has(slot)||seen.has(id))continue;seen.add(id);
    const rest=deck.cards.filter((_,i)=>i!==slot);
    const base={...metric,attacks:metric.attacks-Number(deckCardGroup(CARD_DATABASE[id])==="attack"),guards:metric.guards-Number(deckCardGroup(CARD_DATABASE[id])==="defense"||Number(CARD_DATABASE[id].effects?.block)>0)};
    const rank=x=>pocketRank(x,base,pair?.forCard(x,rest,CARD_DATABASE,model.owned,c.classId,branch));
@@ -4942,8 +5052,8 @@ function openPocketEditor(c){
   sheet("Варианты замены",list.length?list.map(o=>'<article><b>'+esc(CARD_DATABASE[deck.cards[o.slot]].name)+' → '+esc(o.x.name)+'</b><p>'+esc(o.why)+'</p>'+btn("swap","Заменить в черновике",attr(o.x.id)+' data-slot="'+o.slot+'"')+'</article>').join(""):'<p>По текущим критериям явных улучшений нет.</p>');
  }
  function filterSheet(){
-  const select=(k,title,values)=>'<label>'+title+'<select name="'+k+'">'+Object.entries(values).map(([v,t])=>'<option value="'+esc(v)+'" '+(v===filters[k]?'selected':'')+'>'+esc(t)+'</option>').join("")+'</select></label>';
-  sheet("Фильтры",'<form><input type="search" aria-label="Поиск карт" name="query" placeholder="Название или эффект" maxlength="100" value="'+esc(filters.query)+'">'+
+  const select=(k,title,values)=>'<label>'+title+'<select name="'+k+'">'+Object.entries(values).map(([v,t])=>'<option value="'+esc(v)+'" '+(v===(k==="special"?special:filters[k])?'selected':'')+'>'+esc(t)+'</option>').join("")+'</select></label>';
+  sheet("Фильтры",'<form>'+select("special","Подборка",{all:"Все",fav:"Избранное",recent:"15 последних",unused:"Без розыгрышей"})+'<small>По записям открытий и завершённых боёв аккаунта.</small>'+ '<input type="search" aria-label="Поиск карт" name="query" placeholder="Название или эффект" maxlength="100" value="'+esc(filters.query)+'">'+
    select("type","Тип",{all:"Все",attack:"Атака",defense:"Защита",skill:"Навык",special:"Особая"})+
    select("cost","Энергия",{all:"Любая",0:"0",1:"1",2:"2",3:"3", "4plus":"4+",x:"X"})+
    select("effect","Эффект",{all:"Все",...DECK_EFFECT_LABELS})+select("branch","Ветка",{all:"Все",current:"Текущая и общие",general:"Общие",...Object.fromEntries((classData(c).branches||[]).map(b=>[b.id,b.name]))})+
@@ -4952,18 +5062,21 @@ function openPocketEditor(c){
    '<button type="submit" class="pk-primary">Показать карты</button>'+btn("reset","Сбросить фильтры")+'</form>');
  }
  function edit(slot,id){
+  if(pins.has(slot))return tell("Сначала открепи карту");
   if(!active()||stamp!==key())return;
   const x=id==null?null:CARD_DATABASE[id];
   if(id!=null&&(!x||!deckCardAllowed(c,x)))return;
   const cards=pocketEdit(deck.cards,slot,x,deckOwnedIds(c));
-  stack.push({cards:deck.cards.slice(),draft:!!deckDraft(d,d.active)});if(stack.length>40)stack.shift();
+  rememberDraft();
+  if(!x)pins=new Set([...pins].map(i=>i>slot?i-1:i));
   startDeckDraft(d,saved).cards=cards;pending=null;modal=null;
   const ok=persist();
   paint(!ok?"Не удалось сохранить на устройстве":slot!=null&&id?"Замена · "+x.name:id?"Добавлено · "+x.name:"Карта убрана");
  }
+ function rememberDraft(){stack.push({cards:deck.cards.slice(),draft:!!deckDraft(d,d.active),pins:[...pins]});if(stack.length>40)stack.shift();}
  function fresh(){
   if(!active()){box.remove();return false;}
-  if(key()!==stamp){pending=null;modal=null;stack=[];paint("Колода изменилась. Проверь состав.");return false;}
+  if(key()!==stamp){pending=null;modal=null;stack=[];pins.clear();mode="";paint("Колода изменилась. Проверь состав.");return false;}
   return true;
  }
  function act(el){
@@ -4971,16 +5084,36 @@ function openPocketEditor(c){
   const op=el.dataset.pk,id=el.dataset.id,slot=Number(el.dataset.slot);
   if(op==="back")return hideSheet();
   if(op==="close")return close();
-  if(op==="menu")return sheet("Управление",'<p>Нажми на карту в коллекции, чтобы добавить. Нажми сверху, чтобы убрать. Удерживай для описания и комбинаций.</p><p>Для замены потяни за метку справа вверху карты. Изменения остаются в черновике до выбора колоды.</p>'+btn("close","Все настройки и тренировка")+(d.list.length<DECK_SLOTS?btn("new","Создать колоду"):"")+(deckDraft(d,d.active)?btn("discard","Отменить черновик"):""));
+  if(op==="menu")return sheet("Управление",'<div class="pk-tools">'+btn("auto","Автосборка")+btn("pinMode","Закрепить · "+pins.size)+btn("swapMode","Умная замена")+btn("hand","Пробная рука")+btn("compare","Сравнить")+btn("filter","Подборки")+'</div><h4>Карт в ряду</h4><div class="pk-tools">'+[3,4,5].map(n=>btn("cols",n+" в ряд",attr(n)+' aria-pressed="'+(columns===n)+'"')).join("")+'</div>'+'<p>Нажми на карту в коллекции, чтобы добавить. Нажми сверху, чтобы убрать. Удерживай для описания, избранного и режима синергий. В режиме «Умная замена» нажми на слот для сравнения вариантов.</p><p>Для замены потяни за метку справа вверху карты. Изменения остаются в черновике до выбора колоды.</p>'+btn("close","Все настройки и тренировка")+(d.list.length<DECK_SLOTS?btn("new","Создать колоду"):"")+(deckDraft(d,d.active)?btn("discard","Отменить черновик"):""));
+  if(op==="cols"){columns=Number(id);keepPrefs();hideSheet();paint();return;}
+  if(op==="favorite"){if(favorites.has(id))favorites.delete(id);else favorites.add(id);hideSheet();paint();keepPrefs();return;}
+  if(op==="focus"){focusId=id;mode="";pending=null;filters=empty();special="all";best=false;hideSheet();paint("Яркие карты образуют пару. Удерживай для описания.",true);return;}
+  if(op==="hand")return opening(deck.cards);
+  if(op==="compare")return compare();
+  if(op==="auto"){if(mode){mode="";paint();}autoMenu();return;}
+  if(op==="build")return build(id);
+  if(op==="accept"&&proposal){
+   const check=validateCardDeck(c,{...deck,cards:proposal});
+   if(!check.valid)return tell(check.reason);
+   rememberDraft();startDeckDraft(d,saved).cards=proposal.slice();pending=proposal=null;mode="";hideSheet();paint(persist()?"Сборка в черновике":"Не удалось записать");return;
+  }
+  if(op==="pinMode"||op==="swapMode"){mode=op==="pinMode"?"pin":"swap";pending=null;hideSheet();paint();return;}
+  if(op==="pin"||op==="slot"&&mode==="pin"&&slot<deck.cards.length){
+   if(pins.has(slot))pins.delete(slot);else pins.add(slot);
+   hideSheet();paint();return;
+  }
+  if(op==="replace"||op==="slot"&&mode==="swap"&&slot<deck.cards.length){
+   if(pins.has(slot))return tell("Сначала открепи карту");mode="";return recommend(slot);
+  }
   if(op==="new"){close();pocketOwner=null;return deckAction({dataset:{deckNew:"1",deckOwner:String(c.id)}});}
   if(op==="discard")return sheet("Отменить все правки?",btn("discardYes","Вернуться к сохранённой колоде")+btn("back","Оставить черновик"));
-  if(op==="discardYes"){d.drafts=d.drafts.filter(x=>x.id!==d.active);stack=[];pending=null;hideSheet();paint(persist()?"Черновик отменён":"Не удалось сохранить");return;}
+  if(op==="discardYes"){pins.clear();mode="";d.drafts=d.drafts.filter(x=>x.id!==d.active);stack=[];pending=null;hideSheet();paint(persist()?"Черновик отменён":"Не удалось сохранить");return;}
   if(op==="analysis")return analysis();
   if(op==="suggest")return suggest();
   if(op==="filter")return filterSheet();
   if(op==="grip")return details(id);
   if(op==="undo"&&stack.length){
-   const prior=stack.pop();
+   const prior=stack.pop();pins=new Set(prior.pins);
    if(prior.draft)startDeckDraft(d,saved).cards=prior.cards;else d.drafts=d.drafts.filter(x=>x.id!==d.active);
    pending=null;paint(persist()?"Изменение отменено":"Не удалось сохранить");return;
   }
@@ -4990,6 +5123,7 @@ function openPocketEditor(c){
    paint(persist()?"Колода выбрана для следующего забега":"Не удалось записать выбор на устройство");return;
   }
   if(op==="card"){
+   mode="";
    if(!model.owned.has(id))return tell("Сначала открой карту");
    if((model.inDeck[id]||0)>=deckCardLimit(CARD_DATABASE[id]))return tell("Достигнут предел копий");
    if(deck.cards.length>=DECK_MAX){pending=pending===id?null:id;hideSheet();paint();return;}
@@ -4998,6 +5132,7 @@ function openPocketEditor(c){
   if(op==="swap")return edit(slot,id);
   if(op==="slot"&&slot<deck.cards.length)return edit(slot,modal?null:pending);
   if(["slot","all","best","reset","cancel"].includes(op)){
+   mode="";focusId=null;special="all";
    if(op==="slot"||op==="reset")filters=empty();
    if(op!=="cancel")best=op==="best"||op==="slot";
    if(best)filters.availability="open";
@@ -5005,11 +5140,12 @@ function openPocketEditor(c){
   }
  }
  box.addEventListener("change",e=>{
+  if(e.target.hasAttribute("data-compare")&&fresh())return compare(...Array.from(box.querySelectorAll("[data-compare]"),x=>x.value));
   if(!e.target.hasAttribute("data-switch")||!fresh())return;
   if(!d.list.some(x=>x.id===e.target.value))return;
-  d.active=e.target.value;stack=[];pending=null;best=false;filters=empty();paint(persist()?"":"Не удалось сохранить",true);
+  perDeck.set(d.active,{pins,stack,stamp});d.active=e.target.value;mode="";focusId=null;special="all";const old=perDeck.get(d.active);pins=old?.stamp===key()?old.pins:new Set();stack=old?.stamp===key()?old.stack:[];pending=null;best=false;filters=empty();paint(persist()?"":"Не удалось сохранить",true);
  });
- box.addEventListener("submit",e=>{e.preventDefault();if(!fresh())return;filters={...empty(),...Object.fromEntries(new FormData(e.target))};hideSheet();paint("",true);});
+ box.addEventListener("submit",e=>{e.preventDefault();if(!fresh())return;filters={...empty(),...Object.fromEntries(new FormData(e.target))};special=filters.special||"all";delete filters.special;hideSheet();paint("",true);});
  function cancelPress(){
   if(press)clearTimeout(press.timer);press=null;ghost?.remove();ghost=null;
   box.querySelector(".pk-drop")?.classList.remove("pk-drop");
