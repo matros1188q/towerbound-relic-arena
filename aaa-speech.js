@@ -64,27 +64,27 @@ function poseFromMedia(audio){
  // HTMLAudio fallback remains authoritative. Never interfere with its sound.
  // Approximate articulation only while media is actually advancing.
  if(!audio||audio.paused||audio.ended||audio.seeking||audio.readyState<3||!Number.isFinite(audio.currentTime)||audio.currentTime<=0||(Number.isFinite(audio.duration)&&audio.currentTime>=audio.duration))return SILENT_POSE;
- const t=audio.currentTime,pulse=Math.pow(.5+.5*Math.sin(t*24+Math.sin(t*10)*1.4),1.4);
- return {speaking:true,level:.13+.54*pulse,spread:.45*Math.sin(t*12),kind:'media-clock'};
+ return {speaking:true,level:0,spread:0,kind:'media-clock'};
 }
 // Original recording hash + media clock choose offline phonetic cues.
-const VISEMES=Object.freeze({X:[0,0],A:[0,0],B:[.20,.36],C:[.52,.35],D:[1,.10],E:[.61,-.47],F:[.32,-.90],G:[.14,.35],H:[.43,.25]});
+const VISEMES=Object.freeze({X:[0,0],A:[0,0],B:[.20,.36],C:[.52,.35],D:[1,.10],E:[.61,-.47],F:[.32,-.90],G:[.14,.35],H:[.43,.25],I:[.27,.78]});
 const VISEME_FILE=/assets\/voice\/lira\/([a-z0-9_-]+)\.mp3\?v=[a-z0-9_-]+-([a-f0-9]{12})$/i;
 const cueBuckets=new Map(),cuePending=new Map(),cueRetry=new Map();
 // Only fetch the small hash bucket(s) for the active original recording(s).
 // They load in parallel with speech, never during app startup or while muted.
 function warmVisemes(paths){
- if(typeof w.fetch!=='function')return;
- for(const path of paths||[]){
+ if(typeof w.fetch!=='function')return Promise.resolve();
+ const jobs=[];for(const path of paths||[]){
   const m=String(path).match(VISEME_FILE);if(!m)continue;
-  const key=m[2][0].toLowerCase();if(cueBuckets.has(key)||cuePending.has(key)||(cueRetry.get(key)||0)>Date.now())continue;
-  const load=w.fetch('./assets/voice/lira/visemes-'+key+'.json?v=1',{credentials:'same-origin'})
+  const key=m[2][0].toLowerCase();if(cueBuckets.has(key)||(cueRetry.get(key)||0)>Date.now())continue;if(cuePending.has(key)){jobs.push(cuePending.get(key));continue;}
+  const load=w.fetch('./assets/voice/lira/visemes-'+key+'.json?v=2',{credentials:'same-origin'})
    .then(r=>{if(!r.ok)throw new Error('Viseme HTTP');return r.json();})
    .then(data=>{if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('Invalid visemes');cueBuckets.set(key,data);cueRetry.delete(key);})
    .catch(()=>cueRetry.set(key,Date.now()+10000))
    .finally(()=>cuePending.delete(key));
-  cuePending.set(key,load);
+  cuePending.set(key,load);jobs.push(load);
  }
+ return Promise.all(jobs);
 }
 function poseFromViseme(path,seconds,fallback){
  const m=String(path||'').match(VISEME_FILE);
@@ -95,8 +95,9 @@ function poseFromViseme(path,seconds,fallback){
  let lo=0,hi=cues.length-1;while(lo<hi){const mid=(lo+hi+1)>>1;if(cues[mid][0]<=t)lo=mid;else hi=mid-1;}
  const current=cues[lo],next=cues[lo+1],shape=VISEMES[current?.[1]];
  if(!shape)return fallback;
- const ahead=next&&VISEMES[next[1]],mix=ahead?Math.max(0,Math.min(1,(t-(next[0]-3.5))/3.5)):0;
- return {speaking:!!fallback.speaking,level:shape[0]+((ahead?.[0]??shape[0])-shape[0])*mix,spread:shape[1]+((ahead?.[1]??shape[1])-shape[1])*mix,kind:'phonetic',viseme:current[1]};
+ // Do not blend through a required bilabial closure: it must be visible
+ // at its true audio time. Atlas shapes are pre-calibrated and compact.
+ return {speaking:!!fallback.speaking,level:shape[0],spread:shape[1],kind:'phonetic',viseme:current[1],source:entry[3]||'legacy',seconds};
 }
 function getLiraSpeechPose(panel){
  const a=active;if(!a?.lira||a.panel!==panel||!validLira(a)||!liraEnabled||liraVolume()<=0)return SILENT_POSE;
@@ -175,7 +176,7 @@ function mountLira(panel,text,mood,id,language='ru'){
  function start(){
   clearLiraRetry(a);if(!liraEnabled||!validLira(a)||!a.path||typeof w.Audio!=='function')return;if(liraVolume()<=0){status.textContent=language==='en'?'Game sound is off':'Звук игры отключён';return;}
   cancel();try{w.TowerboundCharacterVoice?.cancel?.();}catch(_){}
-  const run={};a.run=run;active=a;warmVisemes(a.paths);a.audio=null;a.sources=[];a.gain=null;a.abort=null;status.textContent=language==='en'?'Lira · speaking':'Лира · говорит';watch(a);syncScore();
+  const run={};a.run=run;active=a;const cueReady=warmVisemes(a.paths);const artReady=w.TowerboundLiraLive?.ready?.();const prepared=Promise.race([Promise.all([cueReady,artReady]).catch(()=>{}),new Promise(resolve=>w.setTimeout(resolve,450))]);a.audio=null;a.sources=[];a.gain=null;a.abort=null;status.textContent=language==='en'?'Lira · speaking':'Лира · говорит';watch(a);syncScore();
   const current=()=>active===a&&a.run===run&&validLira(a)&&liraEnabled&&liraVolume()>0;
   const failed=(err)=>{if(active!==a||a.run!==run)return;cancel();if(err?.name==='NotAllowedError'&&validLira(a)&&liraEnabled){status.textContent=language==='en'?'Voice will start after a tap':'Голос начнётся после касания';a.retry=ev=>{if(ev.isTrusted===false||ev.target===button||!validLira(a))return;clearLiraRetry(a);start();};doc.addEventListener?.('click',a.retry);doc.addEventListener?.('touchend',a.retry);}else status.textContent=language==='en'?'Recording unavailable':'Запись недоступна';};
   function media(buffers=[]){
@@ -190,8 +191,8 @@ function mountLira(panel,text,mood,id,language='ru'){
    try{
     if(typeof w.AbortController==='function')a.abort=new w.AbortController();
     const resume=ctx.state==='running'?Promise.resolve():Promise.resolve(ctx.resume());
-    Promise.all([resume,...a.paths.map(path=>w.fetch(path,{credentials:'same-origin',...(a.abort?{signal:a.abort.signal}:{})}).then(r=>{if(!r.ok)throw new Error('Voice HTTP');return r.arrayBuffer();}).then(data=>ctx.decodeAudioData(data)))])
-     .then(([, ...buffers])=>{if(!current())return;if(ctx.state!=='running'){media(buffers);return;}
+    Promise.all([resume,prepared,...a.paths.map(path=>w.fetch(path,{credentials:'same-origin',...(a.abort?{signal:a.abort.signal}:{})}).then(r=>{if(!r.ok)throw new Error('Voice HTTP');return r.arrayBuffer();}).then(data=>ctx.decodeAudioData(data)))])
+     .then(([, , ...buffers])=>{if(!current())return;if(ctx.state!=='running'){media(buffers);return;}
       a.gain=ctx.createGain();a.gain.gain.value=liraVolume();a.gain.connect(ctx.destination);a.voiceCtx=ctx;a.timeline=[];let start=ctx.currentTime+.025;
       for(let i=0;i<buffers.length;i++){const source=ctx.createBufferSource();source.buffer=buffers[i];source.connect(a.gain);a.sources.push(source);a.timeline.push({start,buffer:buffers[i],path:a.paths[i]});if(i===buffers.length-1)source.onended=()=>{if(current())finish(a);};source.start(start);start+=buffers[i].duration+.07;}
      }).catch(()=>{if(current())media();});return;
