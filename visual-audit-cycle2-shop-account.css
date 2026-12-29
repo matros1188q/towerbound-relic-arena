@@ -1,0 +1,46 @@
+/* Reward landing: remove stacked legacy text margins on small screens so
+   the achievement heading is not hidden by the floating chat control.
+   Original image, claim action, orb/dock position and scrolling live unchanged. */
+@media (max-width: 480px) {
+  html body #tbRpg#tbRpg#tbRpg .tb-activity-rewards .tb-gates-activity-feature {
+    gap: 6px !important;
+  }
+  html body #tbRpg#tbRpg#tbRpg .tb-activity-rewards .tb-gates-activity-feature > h2 {
+    margin: 3px 0 !important;
+  }
+  html body #tbRpg#tbRpg#tbRpg .tb-activity-rewards .tb-gates-activity-feature > p {
+    margin: 0 !important;
+  }
+  html body #tbRpg#tbRpg#tbRpg .tb-activity-rewards .tb-gates-activity-feature > .tb-feature-primary {
+    margin-top: 6px !important;
+  }
+}
+@media (max-width: 480px) and (max-height: 850px) {
+  html body #tbRpg#tbRpg#tbRpg .tb-activity-rewards .tb-gates-activity-art {
+    height: clamp(170px,24dvh,240px) !important;
+  }
+}
+@media (max-width: 480px) {
+  html body #tbRpg#tbRpg#tbRpg .tb-activity-rewards .tb-feature-info .tb-feature-metrics {
+    justify-content: center !important;
+    margin-top: 12px !important;
+  }
+}
+@media (max-width: 480px) {
+  /* The floating bottom bar can be as tall as 147px on the 440px
+     viewport. Leave actual scroll runway below the final statistics. */
+  html body #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-activity-screen.tb-activity-rewards {
+    padding-bottom: calc(164px + env(safe-area-inset-bottom,0px)) !important;
+    scroll-padding-bottom: calc(164px + env(safe-area-inset-bottom,0px)) !important;
+  }
+}
+@media (max-width: 480px) and (max-height: 790px) {
+  /* On landscape-ish short phone viewports, the description can meet the
+     two floating controls. Center only its text inside their safe corridor. */
+  html body #tbRpg#tbRpg#tbRpg .tb-activity-rewards .tb-feature-info > p {
+    width: 100% !important;
+    max-width: calc(100% - 80px) !important;
+    margin-inline: auto !important;
+    text-align: center !important;
+  }
+}
