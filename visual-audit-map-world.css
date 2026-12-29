@@ -1,0 +1,12 @@
+/* TowerBound visual audit: reserve independent space for a locked-floor seal.
+   Scope the existing art to the floor grid only; current/unlocked floors remain unchanged. */
+html body #tbRpg#tbRpg .tb-v2[data-screen="map"] .tb-tower-map-overlay .tb-approved-floor-grid>.tb-tower-floor-node:disabled:not(.is-cleared)::after {
+  top:3px!important;
+  right:4px!important;
+  bottom:auto!important;
+  width:clamp(12px,3.8vw,16px)!important;
+  aspect-ratio:1;
+  opacity:.9;
+  pointer-events:none;
+}
+/* Living Tower route confirmation: the existing chevron has a reserved edge slot,
