@@ -27,3 +27,26 @@
     overflow-wrap: anywhere !important;
   }
 }
+
+/* The seven hero slots stay in one row on narrow devices; enlarge their actual
+   hitboxes instead of growing the whole panel or introducing horizontal scroll. */
+@media (max-width: 400px) {
+  html body #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-character-select-shell > .tb-hero-roster-section {
+    padding-inline: 3px !important;
+  }
+  html body #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="characters"] .tb-character-select-shell .tb-hero-roster {
+    gap: 2px !important;
+  }
+}
+
+/* The current Russian text-size value was clipped by a 90px native select.
+   Preserve the setting's semantics and give it room for the option plus arrow. */
+@media (max-width: 480px) {
+  html body #tbRpg#tbRpg#tbRpg .tb-v2 .tb-account-settings select[data-setting="aaa_text_size"] {
+    box-sizing: border-box !important;
+    flex: 0 0 112px !important;
+    width: 112px !important;
+    min-width: 112px !important;
+    min-height: 44px !important;
+  }
+}
