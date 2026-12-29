@@ -1,0 +1,25 @@
+/* Short touch landscape rewards must have exactly one scroll viewport. The map scroll
+   can be nonzero when the user reaches Rewards; clipping only the outer
+   rewards host prevents that previous scroll from hiding the sticky header.
+   Normal map, desktop and portrait layouts retain existing scroll. */
+@media (min-width: 481px) and (max-height: 480px) and (orientation: landscape) and (pointer: coarse) {
+  html body #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="map"]:has(> .tb-activity-rewards) {
+    overflow: clip !important;
+  }
+  html body #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="map"] > .tb-activity-rewards {
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    padding-bottom: 18px !important;
+    scroll-padding-bottom: 18px !important;
+  }
+  /* The inherited 78px sticky header can cover an entire short reward viewport.
+     Let it scroll away so the reward claim and statistics can actually be reached. */
+  html body #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="map"] > .tb-activity-rewards .tb-activity-header {
+    position: relative !important;
+    top: auto !important;
+  }
+  html body #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="map"] > .tb-activity-rewards .tb-feature-primary {
+    justify-self: center !important;
+  }
+}
