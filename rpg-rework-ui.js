@@ -6344,6 +6344,10 @@ function esc(value){return String(value===undefined||value===null?"":value).repl
  function fullBody(id){const file=heroFullBody[id]||heroFullBody.assassin;return "./assets/characters/heroes/"+encodeURIComponent(file).replace(/%28/g,"(").replace(/%29/g,")");}
  function wardenArt(id){return CHARACTER_ART_ROOT+"wardens/"+id.split("-")[1].padStart(2,"0")+".webp";}
  function enemyPortrait(target){
+  // Named champion transformations inherit the floor mobId for combat state.
+  // The actual Phantom Duelist has an approved canonical portrait; its
+  // original floor creature art must not override its explicit identity.
+  if(target?.champion===true&&target?.mechanic==="teleport"&&target?.name==="Призрачный Дуэлянт")return CHARACTER_ART_ROOT+mobPortraits["phantom-duelist"];
   if(target?.type==="boss"&&engine.gateFor?.(target,battle?.stage))return wardenArt(target.mobId);
   if(target?.type!=="boss"&&!target?.champion&&/^sentry-(?:[0-9]|1[0-9])$/.test(target?.mobId))return wardenArt(target.mobId);
   const key=String(target?.fusionArtId||target?.mobId||target?.id||target?.name||"").toLowerCase().replace(/_/g,"-");
