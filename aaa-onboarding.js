@@ -22,6 +22,15 @@ function unanswered(source,lines){
  return (Array.isArray(lines)?lines:[]).filter(l=>sceneFloor(l?.id)!=null&&l.options?.length&&seen.has(l.id)&&!own(source?.choiceReceipts,l.id)&&!own(source?.choices,l.id)).sort((a,b)=>sceneFloor(a.id)-sceneFloor(b.id))[0]||null;
 }
 function storyReply(line,reply){if(!reply)return null;if((sceneFloor(line?.id)!=null||/^lira_bond_\d+$/.test(line?.id||''))&&reply.event==='branch'&&!reply.options?.length)return {...reply,end:true};return reply;}
+// Read-only milestone copy for the first ascent; never assigns rewards or changes progress.
+function firstAscentCue(hero,en=false){
+ const highest=hero?.progress?.highestEver,floor=hero?.progress?.currentStage;
+ if(!Number.isInteger(highest)||highest<0||highest>=10||!Number.isInteger(floor)||floor<1||floor>Math.min(10,highest+1))return null;
+ const target=highest<5?5:10;
+ if(floor>target)return null;
+ return {target,label:en?(target===5?'GUARDIAN · FLOOR 5':'CHECKPOINT · FLOOR 10'):(target===5?'ХРАНИТЕЛЬ · ЭТАЖ 5':'РУБЕЖ · ЭТАЖ 10'),
+ title:en?(target===5?'Defeat the first guardian on floor 5.':'Reach the first checkpoint on floor 10.')+' Floors cleared: '+highest+' of '+target+'.':(target===5?'Победи первого хранителя на 5-м этаже.':'Дойди до первого контрольного рубежа на 10-м этаже.')+' Пройдено этажей: '+highest+' из '+target+'.'};
+}
 function firstGateReward(hero,stage,firstClear,gateFor){
  if(!hero||!stage||typeof gateFor!=='function'||firstClear!==true||Number(stage.stage)!==5||Number(hero.progress?.highestEver)>=5||hero.campaignFirstGateReward||!hero.run?.active||hero.run?.id==='training'||hero.run?.dailyChallengeActive||stage.temporaryEncounterType||stage.autoReplay||stage.encounterResolution||!stage.expedition||!stage.expeditionFinal||!Array.isArray(stage.mobs)||!stage.mobs.length||!Array.isArray(stage.killedIndices))return null;
  const killed=new Set(stage.killedIndices);if(!stage.mobs.every((_,i)=>killed.has(i))||!stage.mobs.some(m=>m?.type==='boss'&&gateFor(m,5)))return null;
@@ -64,5 +73,5 @@ function renderJournal(host,view,onClose){
  const finale=d.createElement('section');finale.className='tb-aaa-promises';const ftitle=d.createElement('h3');ftitle.textContent='Финал · четыре пути';finale.append(ftitle);for(const p of view.endings){const line=d.createElement('div'),label=d.createElement('b'),status=d.createElement('small');label.textContent=p.status==='chosen'||p.status==='eligible'?(win.TowerboundLiraName?.conceal(p.label)??p.label):'Запечатанный путь';status.textContent=statusLabel[p.status]||p.status;line.append(label,status);finale.append(line);}scroll.append(finale);
  pane.append(header,stats,next,scroll);const old=d.activeElement,card=host.querySelector('.tb-lira-card');host.classList.add('tb-aaa-campaign-open');if(card){card.inert=true;card.setAttribute('aria-hidden','true');}const close=()=>{pane.remove();host.classList.remove('tb-aaa-campaign-open');if(card){card.inert=false;card.removeAttribute('aria-hidden');}if(old?.isConnected)old.focus({preventScroll:true});onClose?.();};header.querySelector('button').addEventListener('click',close);pane.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close();}});win.TowerboundLocaleFlow?.translate(pane);host.append(pane);header.querySelector('button').focus({preventScroll:true});return true;
 }
-return Object.freeze({campaign,choiceOptions,unanswered,storyReply,firstGateReward,showGuide,renderJournal});
+return Object.freeze({campaign,choiceOptions,unanswered,storyReply,firstAscentCue,firstGateReward,showGuide,renderJournal});
 });
