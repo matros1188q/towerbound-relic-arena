@@ -75,6 +75,11 @@ function detail(actor,enemy,panel){
  const eyebrow=d.createElement("small");eyebrow.textContent=t("ОСОБЕННОСТЬ СТРАЖА","GUARDIAN IDENTITY");
  const phase=d.createElement("b");phase.className="tb-boss-identity-phase";phase.textContent=t("ФАЗА ","PHASE ")+m.phase+"/4";
  const head=d.createElement("header");head.append(eyebrow,phase);section.append(head,title);
+ const phaseSource=actor.querySelector(".tb-boss-phase"),deadline=phaseSource?.querySelector(".tb-aaa-deadline")?.textContent?.trim();
+ if(deadline){
+  const limit=d.createElement("p");limit.className="tb-boss-identity-deadline";limit.dataset.urgent=phaseSource.dataset.bossUrgent==="true"?"true":"false";
+  limit.textContent=deadline;section.append(limit);
+ }
  // Do not guess translation of mechanical predicates or invent behavior.
  // Current English locale falls back to original exact mechanical rule.
  if(m.signature){
