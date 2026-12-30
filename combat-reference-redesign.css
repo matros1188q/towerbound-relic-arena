@@ -209,3 +209,46 @@
     the 44px menu detail control; its invisible enlargement stays local. */
  html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-redesign-combat:has(.new-enemies-side[data-perspective-count="5"],.new-enemies-side[data-perspective-count="6"],.new-enemies-side[data-perspective-count="7"],.new-enemies-side[data-perspective-count="8"]) .tb-cine-target-info::after{inset:-4px!important}
 }
+
+/* Only the two live battle pile controls: center the original art/count as a
+   bounded stack instead of letting legacy deck-button padding push it below the clip. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .tb-reference-piles>.tb-reference-deck{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;place-items:center!important;gap:0!important;padding:2px!important;align-content:center!important;box-sizing:border-box!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .tb-reference-piles .tb-reference-draw,
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .tb-reference-piles>.tb-reference-discard{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto 12px!important;align-content:center!important;justify-items:center!important;align-items:center!important;gap:2px!important;box-sizing:border-box!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .tb-reference-piles .tb-reference-draw{
+ width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;position:static!important;inset:auto!important;margin:0!important;padding:0!important;transform:none!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .tb-reference-piles>.tb-reference-discard{padding:2px!important}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .tb-reference-piles img.tb-perspective-hud-art{
+ position:static!important;inset:auto!important;transform:none!important;margin:0!important;object-fit:contain!important;flex:none!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .tb-reference-piles :is(#deckCount,#discardCount){
+ display:block!important;position:static!important;inset:auto!important;transform:none!important;margin:0!important;padding:0!important;height:12px!important;min-height:12px!important;max-height:12px!important;line-height:12px!important;white-space:nowrap!important;width:auto!important;
+}
+@media (orientation:portrait) and (max-width:759px) and (pointer:coarse){
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-redesign-combat .tb-redesign-commandbar>.new-hero-potions{
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:0!important;padding:0!important;box-sizing:border-box!important;border:1px solid #c69a55!important;border-radius:4px!important;background:#130b0d!important;overflow:visible!important;
+ }
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-redesign-combat .tb-redesign-commandbar>.new-hero-potions>.tb-battle-potion{
+  display:flex!important;justify-content:center!important;align-items:center!important;position:relative!important;inset:auto!important;width:48px!important;min-width:48px!important;max-width:48px!important;height:44px!important;min-height:44px!important;max-height:44px!important;margin:0!important;padding:0 0 7px!important;background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important;transform:none!important;
+ }
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-redesign-combat .tb-redesign-commandbar>.new-hero-potions .tb-potion-icon{
+  display:block!important;position:static!important;inset:auto!important;width:30px!important;min-width:30px!important;max-width:30px!important;height:30px!important;min-height:30px!important;max-height:30px!important;object-fit:contain!important;transform:none!important;translate:none!important;margin:0!important;padding:0!important;
+ }
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-redesign-combat .tb-redesign-commandbar>.new-hero-potions .tb-potion-cooldown{
+  display:block!important;position:absolute!important;inset:auto 2px 2px 2px!important;width:auto!important;max-width:none!important;height:10px!important;min-height:10px!important;max-height:10px!important;margin:0!important;padding:0!important;font:700 8px/10px system-ui,sans-serif!important;color:#ead1a8!important;text-align:center!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;pointer-events:none!important;transform:none!important;
+ }
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-redesign-combat .tb-redesign-commandbar>.new-hero-potions .tb-potion-label{display:none!important}
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-redesign-combat .tb-redesign-commandbar>.new-hero-potions .tb-battle-potion>b{
+  display:block!important;position:absolute!important;inset:2px 0 auto auto!important;width:auto!important;min-width:13px!important;height:13px!important;min-height:13px!important;max-height:13px!important;box-sizing:border-box!important;margin:0!important;padding:0 2px!important;background:#20110d!important;color:#fff1b1!important;border-radius:3px!important;font:700 10px/13px Georgia,serif!important;transform:none!important;z-index:3!important;
+ }
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-redesign-combat .tb-redesign-commandbar>.new-hero-potions.tb-potion-blocked .tb-potion-cooldown{display:none!important}
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-redesign-combat .tb-redesign-commandbar>.new-hero-potions.tb-potion-blocked .tb-potion-label{
+  display:grid!important;position:absolute!important;inset:2px 2px 10px!important;place-items:center!important;margin:0!important;padding:0!important;width:auto!important;height:auto!important;white-space:normal!important;text-align:center!important;overflow-wrap:anywhere!important;font:700 9px/1.05 system-ui,sans-serif!important;color:#ffd2ca!important;text-shadow:0 1px 2px #000!important;pointer-events:none!important;z-index:2!important;
+ }
+ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-redesign-combat .tb-redesign-commandbar>.new-hero-potions .tb-no-potions{display:flex!important;place-items:center!important;justify-content:center!important;margin:0!important;padding:0!important;height:auto!important;width:100%!important}
+}
