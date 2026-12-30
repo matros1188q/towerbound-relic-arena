@@ -244,6 +244,20 @@ function polishTop(arena){
 // nodes, not their data or handlers. On rotation, restore their exact anchors
 // and inline styles, then reapply the already-verified landscape formation.
 let portraitWatch=null;
+// Special champion status spans are not the numeric status buttons. Keep their
+// full rule accessible in both existing disclosures and shorten only the portrait chip.
+const CHAMPION_RULE_COPY=Object.freeze({
+ 'Отражает 15% урона':['Отражает 15% урона','Reflects 15% of damage','Отражение 15%','Reflect 15%'],
+ 'Уклонится от следующего удара':['Уклонится от следующего удара','Will evade the next hit','Уклон: 1 удар','Evade 1 hit'],
+ 'Готовит призыв прислужников':['Готовит призыв прислужников','Preparing to summon minions','Готовит призыв','Summoning'],
+ 'Ярость при здоровье ниже 30%':['Ярость при здоровье ниже 30%','Enrages below 30% health','Ярость <30%','Rage <30%'],
+ 'Ядовитые атаки':['Ядовитые атаки','Poisonous attacks','Ядовитые атаки','Poison attacks']
+});
+function prepareChampionRule(node,english){
+ const text=[...node.childNodes].find(n=>n.nodeType===3&&n.nodeValue.trim());if(!text)return;
+ const words=CHAMPION_RULE_COPY[node.getAttribute('data-tb-rule-source')||text.nodeValue.trim()];if(!words)return;
+ node.dataset.tbRuleSource=words[0];node.dataset.tbRuleCompact=words[english?3:2];const full=words[english?1:0];text.nodeValue=' '+full;node.title=full;node.setAttribute('role','img');node.setAttribute('aria-label',full);
+}
 function setupPortraitRedesign(arena,b,form){
  if(portraitWatch?.arena===arena)return;
  portraitWatch?.dispose();
@@ -310,7 +324,7 @@ function setupPortraitRedesign(arena,b,form){
    const art=actor.querySelector('.new-enemy-img');if(art){attr(actor,'role',null);attr(actor,'tabindex',null);attr(actor,'aria-pressed',null);attr(art,'role','button');attr(art,'tabindex','0');attr(art,'aria-pressed',actor.classList.contains('selected')?'true':'false');attr(art,'aria-label',t('Выбрать цель: ','Select target: ')+(art.alt||e.name||''));const activate=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();art.click();}};art.addEventListener('keydown',activate);cleanup.push(()=>art.removeEventListener('keydown',activate));}
    const hp=actor.querySelector('.new-enemy-hp-bar'),hpText=actor.querySelector('.new-enemy-hp-text'),statuses=actor.querySelector('.new-enemy-statuses'),name=actor.querySelector('.new-enemy-name');const vitals=add(actor,'tb-redesign-enemy-vitals');if(name){for(const token of name.querySelectorAll('span[aria-label]'))attr(token,'role','img');move(name,vitals);}
    if(hpText){texts.push([hpText,hpText.textContent,hpText.getAttribute('aria-label'),hpText.getAttribute('title')]);hpText.textContent=Math.ceil(Math.max(0,Number(e.hp)||0))+'/'+Math.ceil(Math.max(1,Number(e.maxHp)||1));hpText.setAttribute('aria-label',t('Здоровье ','Health ')+hpText.textContent);hpText.classList.add('tb-redesign-enemy-hp');move(hpText,vitals);}
-   if(hp)move(hp,vitals);if(statuses?.children.length&&actor.classList.contains('selected'))move(statuses,vitals);
+   if(hp)move(hp,vitals);if(statuses?.children.length&&actor.classList.contains('selected')){move(statuses,vitals);for(const rule of statuses.querySelectorAll('span.new-enemy-status[data-tb-rule-compact]')){const text=[...rule.childNodes].find(n=>n.nodeType===3&&n.nodeValue.trim());if(text){const raw=text.nodeValue;text.nodeValue=' '+rule.dataset.tbRuleCompact;cleanup.push(()=>{text.nodeValue=raw;});}}}
    const intent=actor.querySelector('.new-enemy-intent');if(intent&&actor.dataset.pveIntentLabel){const label=add(intent,'tb-redesign-intent-label','span');label.textContent=actor.dataset.pveIntentLabel;}
   }
   positionActors(enemies,form,true);alignEnemyPlates([...enemies.querySelectorAll(':scope>.new-enemy-item')]);
@@ -361,6 +375,7 @@ function mount(arena,b,location){
  // that point the legacy HUD contains controls no longer present in battle.
  positionActors(enemies,form);
  anchorEnemyPlates([...enemies.querySelectorAll(':scope>.new-enemy-item')]);
+ for(const rule of enemies.querySelectorAll('.new-enemy-item .new-enemy-statuses>span.new-enemy-status'))prepareChampionRule(rule,d.defaultView?.TowerboundLocale?.getLanguage()==='en');
  const selected=enemies.querySelector('.new-enemy-item.selected'),top=arena.querySelector('.new-battle-top');
  if(selected&&top){const details=el(d,'tb-reference-target-detail','details'),summary=d.createElement('summary');summary.textContent='Подробнее о цели';details.append(summary);const panel=el(d,'tb-reference-target-content');for(const selector of ['.new-enemy-threat','.new-enemy-tactic','.new-enemy-countdown','.tb-boss-phase','.tb-boss-break-meter','.new-enemy-statuses','.tb-announced-card']){const node=selected.querySelector(selector);if(node&&node.textContent.trim()){
    // Compact actor styling deliberately hides labels and shrinks the boss
