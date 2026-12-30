@@ -11,9 +11,12 @@ test('all 30 real profiles have unique bilingual identity and bounded color',()=
 });
 test('signature and phase repertoire come from current actual game definitions',()=>{
  for(const id of Object.keys(D.BOSS_REACTIONS)){
-  const reaction=D.BOSS_REACTIONS[id],enemy={type:'boss',bossArchetype:id,phase:2,enemyCardDeck:{bossMini:{profile:id,phase:2}},intent:{type:'boss_heavy',bossMiniPhase:2}};
-  const m=api.model({enemy,id,phaseText:'Фаза 2 · '+reaction.name+': '+reaction.hint,reactions:D.BOSS_REACTIONS,enemyCards:E});
-  assert.equal(m.signature.name,reaction.name);assert.equal(m.signature.hint,reaction.hint);assert.deepEqual(m.repertoire,E.bossPhaseGuide(id,2,enemy.intent).planned);assert.equal(m.phase,2);
+  for(const phase of [1,2,3,4]){
+   const reaction=D.BOSS_REACTIONS[id],enemy={type:'boss',bossArchetype:id,phase,enemyCardDeck:{bossMini:{profile:id,phase}},intent:{type:'boss_heavy',bossMiniPhase:phase}};
+   const original=JSON.stringify(enemy),m=api.model({enemy,id,phaseText:'Фаза '+phase+' · '+reaction.name+': '+reaction.hint,reactions:D.BOSS_REACTIONS,enemyCards:E});
+   if(phase<4){assert.equal(m.signature.name,reaction.name);assert.equal(m.signature.hint,reaction.hint);}else assert.equal(m.signature,null);
+   assert.deepEqual(m.repertoire,E.bossPhaseGuide(id,phase,enemy.intent).planned);assert.equal(m.phase,phase);assert.equal(JSON.stringify(enemy),original);
+  }
  }
 });
 test('raid, unknown, ordinary enemies and unavailable counter rules do not lie',()=>{
