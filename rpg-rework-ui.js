@@ -6352,6 +6352,9 @@ function esc(value){return String(value===undefined||value===null?"":value).repl
    if(direct)return CHARACTER_ART_ROOT+direct;
    return CHARACTER_ART_ROOT+(bossPortraitsById[archetype.id]||bossPortraits[0]);
   }
+  // Only an accepted Ash fusion uses the existing fiery alternate cutout.
+  // Ordinary imps retain their approved portrait; mob-motion already profiles ash-imp.png.
+  if(target?.fusedEnemy===true&&target.fusionArtId==="ash-imp")return CHARACTER_ART_ROOT+"enemies/ash-imp.png";
   if(mobPortraits[key])return CHARACTER_ART_ROOT+mobPortraits[key];
   const role=target?.role||"normal";
   return CHARACTER_ART_ROOT+(rolePortraits[role]||rolePortraits.normal);
