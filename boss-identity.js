@@ -105,6 +105,14 @@ function detail(actor,enemy,panel){
  if(image&&primary.length>=2){
   const overview=d.createElement("div"),stats=d.createElement("div");
   overview.className="tb-boss-identity-overview";stats.className="tb-boss-identity-current";
+  // Keep the announced action/damage/effects first; detailed guidance
+  // remains visible further down, verbatim, not hidden behind a toggle.
+  const announced=primary[1].textContent,separator=announced.indexOf(" · Тактика:");
+  if(separator>0){
+   const guidance=d.createElement("p");guidance.className="tb-boss-identity-action-guidance";
+   guidance.textContent=announced.slice(separator+3);primary[1].textContent=announced.slice(0,separator);
+   section.append(guidance);
+  }
   image.before(overview);overview.append(image,stats);stats.append(primary[0],primary[1]);overview.after(section);
  }else if(primary.length>=2)primary[1].after(section);else if(image)image.after(section);else panel.prepend(section);
  panel.classList.add("tb-boss-identity-panel");return true;
