@@ -37,6 +37,7 @@ jobs:
           node --check aaa-boss-audio-loader.js
           node --check aaa-gameplay-sfx.js
           node --check lira-companion.js
+          node --check pve-perspective.js
           node --test tests/lazy-boss-audio.test.cjs
           node tests/aaa-audio-wave2-contract.test.cjs
           node --test tests/ash-fusion-art.cjs
@@ -140,7 +141,7 @@ jobs:
             fi
             sleep 5
           done
-          for asset in rpg-rework-v2.js rpg-rework-ui.js aaa-boss-audio-loader.js aaa-gameplay-sfx.js lira-companion.js battle-aaa-rebuild.css inventory-shop-equipment-polish.css towerbound-engine.js native-pwa.css styles.css specialization-panel.css talent-tree-mobile.css towerbound-cloud.js service-worker.js manifest.json media-hashes.js; do
+          for asset in rpg-rework-v2.js rpg-rework-ui.js aaa-boss-audio-loader.js aaa-gameplay-sfx.js lira-companion.js pve-perspective.js combat-reference-redesign.css battle-aaa-rebuild.css inventory-shop-equipment-polish.css towerbound-engine.js native-pwa.css styles.css specialization-panel.css talent-tree-mobile.css towerbound-cloud.js service-worker.js manifest.json media-hashes.js; do
             # Compare actual served bytes to this run's artifact, not unminified source files.
             # When present, keep the exact versioned URL requested by the game shell.
             ref=$(grep -oE "${asset//./\.}\?v=[0-9]+" dist/index.html | tail -1 || true)
