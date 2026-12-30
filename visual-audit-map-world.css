@@ -178,3 +178,21 @@ html body #tbProgressionOverlay .tbp-discovery-modal .tb-discovery-cell.is-locke
 html body #tbProgressionOverlay .tbpx-calendar-strip:has(>.tbpx-claim.tb-way-mark:not(:disabled))>.tbpx-calendar-summary.tb-way-mark>.tb-way-dot{
   display:none!important;
 }
+
+/* Destructive roster preview is a real top-layer modal. Its scrollable contents
+   stay usable on short phones and the backdrop prevents background navigation. */
+html body #tbRpg#tbRpg .tb-v2[data-screen="characters"] dialog.tb-delete-hero-panel{
+  width:min(720px,calc(100vw - 24px))!important;max-width:none!important;
+  height:max-content!important;max-height:calc(100dvh - 24px)!important;
+  inset:0!important;margin:auto!important;box-sizing:border-box!important;
+  align-content:start!important;overflow:auto!important;overscroll-behavior:contain;
+  background:linear-gradient(145deg,#241718,#160f13)!important;
+  box-shadow:0 12px 50px #000b!important;
+}
+html body #tbRpg#tbRpg dialog.tb-delete-hero-panel:not([open]){display:none!important}
+html body #tbRpg#tbRpg dialog.tb-delete-hero-panel::backdrop{background:#050305c9}
+html body #tbRpg#tbRpg dialog.tb-delete-hero-panel>.tb-toast{
+  position:relative!important;inset:auto!important;transform:none!important;
+  width:auto!important;max-width:100%!important;margin:0!important;grid-column:1/-1;
+}
+html body #tbRpg#tbRpg dialog.tb-delete-hero-panel>.tb-toast:not(.show){display:none!important}

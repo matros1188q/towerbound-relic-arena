@@ -173,20 +173,21 @@ function alignEnemyPlates(actors){
   const plate=actor.querySelector('.tb-perspective-enemy-plate'),art=actor.querySelector('.new-enemy-img');
   if(!plate||!art)continue;
   const height=actor.offsetHeight,vitals=actor.querySelector('.tb-redesign-enemy-vitals'),portrait=!!vitals,wide=portrait&&actor.parentElement?.dataset.perspectiveCount==='3'&&art.naturalWidth>0&&art.naturalHeight>0&&art.naturalWidth/art.naturalHeight>=.78;
-  const clearance=portrait?Math.min(Math.max(20,plate.offsetHeight+3),Math.max(20,height*.43)):Math.min(30,Math.max(20,height*.2));
+  const desktop=actor.ownerDocument.defaultView?.matchMedia('(min-width:900px) and (hover:hover) and (pointer:fine)').matches&&!portrait,side=desktop&&!actor.classList.contains('tb-boss-enemy')&&actor.offsetWidth>=300&&Number(actor.parentElement?.dataset.perspectiveCount)>=6;
+  const clearance=portrait?Math.min(Math.max(20,plate.offsetHeight+3),Math.max(20,height*.43)):side?Math.min(12,Math.max(4,height*.1)):desktop?Math.min(Math.max(30,plate.offsetHeight+3),Math.max(30,height*.43)):Math.min(30,Math.max(20,height*.2));
   const lower=portrait?Math.min(Math.max(18,vitals.offsetHeight+6),Math.max(18,height*.4)):5;
   const status=compact&&vitals.querySelector('.new-enemy-statuses')?.children.length;
-  entries.push({actor,plate,art,height,clearance,lower,vitals,wide,compact,status,wideIntent,landscape,landscapeWide});
+  actor.classList.toggle('tb-desktop-side-plate',!!side);entries.push({actor,plate,art,height,clearance,lower,vitals,wide,compact,status,wideIntent,landscape,landscapeWide,desktop,side});
  }
  for(const {art,height,clearance,lower,wide,compact,status,wideIntent,landscape,landscapeWide} of entries)setLayout(art,{left:'0',width:landscape?'32%':compact?'35%':'100%',top:landscape?(landscapeWide?'22px':'0'):compact?(wideIntent?'23px':'0'):clearance+'px',bottom:'auto',height:Math.max(15,landscape?height-(landscapeWide?22:0)-1:compact?height-(status?20:1)-(wideIntent?23:0):height-clearance-lower)+'px','object-position':wide?'center center':'center bottom'});
- const anchors=entries.map(({actor,plate,art,vitals,wide,compact,wideIntent,landscape,landscapeWide})=>{
+ const anchors=entries.map(({actor,plate,art,vitals,wide,compact,wideIntent,landscape,landscapeWide,desktop,side})=>{
   const width=art.offsetWidth,artHeight=art.offsetHeight,bounds=silhouetteBounds(art)||{minX:0,maxX:1,minY:0,maxY:1,footX:.5};
   const ratio=art.naturalWidth&&art.naturalHeight?Math.min(width/art.naturalWidth,artHeight/art.naturalHeight):1;
   const w=art.naturalWidth?art.naturalWidth*ratio:width,h=art.naturalHeight?art.naturalHeight*ratio:artHeight;
   const x=art.offsetLeft+(width-w)/2,y=art.offsetTop+(artHeight-h)*(wide ? 0.5 : 1);
   const footX=x+w*bounds.footX,footY=y+h*bounds.maxY,headY=y+h*bounds.minY;
-  const aboveHead=actor.classList.contains('tb-boss-enemy')?Math.max(29,plate.offsetHeight+4):29;
-  return {actor,plate,vitals,footX,footY,compact,wideIntent,landscape,landscapeWide,ring:Math.max(23,Math.min(110,w*(bounds.maxX-bounds.minX)*.8)),top:Math.max(0,headY-aboveHead),left:plateCenter(footX,actor.offsetWidth,plate.offsetWidth)};
+  const aboveHead=desktop||actor.classList.contains('tb-boss-enemy')?Math.max(29,plate.offsetHeight+4):29;
+  return {actor,plate,vitals,footX,footY,compact,wideIntent,landscape,landscapeWide,ring:Math.max(23,Math.min(110,w*(bounds.maxX-bounds.minX)*.8)),top:side?Math.max(0,(actor.offsetHeight-plate.offsetHeight)/2):Math.max(0,headY-aboveHead),left:side?Math.min(footX+w*(bounds.maxX-bounds.minX)/2+8,actor.offsetWidth-plate.offsetWidth-3):plateCenter(footX,actor.offsetWidth,plate.offsetWidth)};
  });
  for(const {actor,plate,vitals,footX,footY,ring,top,left,compact,wideIntent,landscape,landscapeWide} of anchors){
   actor.style.setProperty('--tb-foot-x',footX+'px');actor.style.setProperty('--tb-foot-y',footY+'px');actor.style.setProperty('--tb-ring-w',ring+'px');
@@ -342,7 +343,7 @@ function mount(arena,b,location){
  const round=arena.querySelector('.new-round-label');if(round&&location&&!round.querySelector('.tb-perspective-location')){const label=el(d,'tb-perspective-location','small'),name=el(d,'tb-perspective-round','b');label.textContent=b.guildRaid?'РЕЙД ГИЛЬДИИ':b.dailyBoss?'СТРАЖ ДНЯ':b.towerFloor?'БАШНЯ · ЭТАЖ '+b.towerFloor:'ЭТАЖ '+Number(b.stage||1)+' · '+location;name.textContent=round.textContent;round.replaceChildren(label,name);setLayout(round,{'display':'flex','flex-direction':'column','justify-content':'center','align-items':'center','gap':'2px','height':'36px','min-height':'36px','max-height':'36px','padding':'2px 4px','overflow':'hidden','line-height':'1.1'});}
  polishTop(arena);const form=formation(b?.enemies);enemies.dataset.perspectiveCount=String(form.count);
  for(const actor of enemies.querySelectorAll(':scope>.new-enemy-item')){
-  actor.dataset.perspectiveSlot=form.slots[Number(actor.dataset.target)]||'main';const enemyState=b?.enemies?.find(x=>x.index===Number(actor.dataset.target));actor.dataset.worldEnemyScale=String(arena.ownerDocument.defaultView?.TowerboundPveWorldArt?.scaleEnemy(enemyState)||100);
+  actor.dataset.perspectiveSlot=form.slots[Number(actor.dataset.target)]||'main';const enemyState=b?.enemies?.find(x=>x.index===Number(actor.dataset.target));if(enemyState&&d.defaultView?.matchMedia('(min-width:900px) and (hover:hover) and (pointer:fine)').matches){const hp=actor.querySelector('.new-enemy-hp-text');if(hp){hp.textContent=Math.ceil(Math.max(0,Number(enemyState.hp)||0))+'/'+Math.ceil(Math.max(1,Number(enemyState.maxHp)||1));hp.setAttribute('aria-label',(d.defaultView?.TowerboundLocale?.getLanguage()==='en'?'Health ':'Здоровье ')+hp.textContent);}}actor.dataset.worldEnemyScale=String(arena.ownerDocument.defaultView?.TowerboundPveWorldArt?.scaleEnemy(enemyState)||100);
   if(!actor.querySelector('.tb-perspective-enemy-meta')){
    const meta=el(d,'tb-perspective-enemy-meta'),intent=el(d,'tb-perspective-enemy-plan');
    for(const node of [...actor.children]){if(node.matches('.new-enemy-img,.v2-damage-preview'))continue;if(node.matches('.new-enemy-intent,.new-enemy-countdown,.tb-announced-card'))intent.append(node);else meta.append(node);}

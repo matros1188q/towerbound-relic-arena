@@ -132,7 +132,7 @@ function render(){
  clock();for(const b of panel.querySelectorAll('header button,nav button,[data-market-action=refresh]'))b.disabled=busy;if(busy)for(const b of panel.querySelectorAll('button,input'))b.disabled=true;
 }
 async function load(){if(!panel)return;status(ui("Проверяем рынок…"));model=await rpc('tb_player_market_state');serverTime=Date.parse(model.server_time);origin=performance.now();render();status('');}
-function ask(action,params,message){if(!panel||busy)return;confirmation={action,params};const box=panel.querySelector('[data-market-confirm]');box.replaceChildren(node('p',message),btn(ui("Подтвердить"),'yes'),btn(ui("Назад"),'no'));box.hidden=false;box.querySelector('button').focus();}
+function ask(action,params,message,source){if(!panel||busy)return;confirmation={action,params,source};const box=panel.querySelector('[data-market-confirm]');box.replaceChildren(node('p',message),btn(ui("Подтвердить"),'yes'),btn(ui("Назад"),'no'));box.hidden=false;box.querySelector('[data-market-action=no]').focus();}
 function clear(){confirmation=null;const box=panel?.querySelector('[data-market-confirm]');if(box){box.hidden=true;box.replaceChildren();}}
 async function operation(action,args){if(!current()||busy)return;clear();busy=true;render();status(ui("Выполняем операцию на сервере…"));let ok=false;
  try{
@@ -145,21 +145,23 @@ async function operation(action,args){if(!current()||busy)return;clear();busy=tr
   await rpc('tb_player_market_'+action,{...args,p_request_id:uuid()});
   if(action==='redeem'){try{await context.cloud.refreshFromServer();if(!current())throw Error('CHARACTER_SCOPE');}catch(e){throw Error('Сервер принял доставку. Синхронизируй облако; не повторяй операцию. '+explain(e));}}
   ok=true;await load();status(ui("Готово."));
- }catch(e){status(explain(e));}finally{busy=false;if(!current()){close();return;}render();if(!ok)panel?.querySelector('[data-market-status]')?.focus();}
+ }catch(e){status(explain(e));}finally{busy=false;if(!current()){close();return;}render();if(!ok){if(action==='list'){const price=Array.from(panel?.querySelectorAll('[data-market-price]')||[]).find(x=>x.dataset.marketPrice===args.p_asset_id);if(price)price.value=String(args.p_price);}panel?.querySelector('[data-market-status]')?.focus();}}
 }
 function click(e){const b=e.target.closest('button');if(!b||busy)return;
+ if(confirmation&&!['yes','no','close'].includes(b.dataset.marketAction))return;
+ const askFrom=(...args)=>ask(...args,b);
  if(b.dataset.marketTab){clear();tab=b.dataset.marketTab;render();return;}
  const action=b.dataset.marketAction,id=b.dataset.marketId;if(!action)return;
  if(action==='close'){close();return;}if(action==='weekly'){close();w.TowerboundReworkUI?.openGuildLeaguePractice?.();return;}if(action==='refresh'){clear();load().catch(x=>status(explain(x)));return;}
  if(action==='yes'){const c=confirmation;if(c)operation(c.action,c.params);return;}
- if(action==='no'){clear();return;}
- if(action==='claim'){ask('claim',{p_character_id:context.cid},ui("Получить набор за проверенную победу недели? Один раз на весь аккаунт. Кольцо класса выбранного героя."));return;}
+ if(action==='no'){const source=confirmation?.source;clear();if(source?.isConnected)source.focus();return;}
+ if(action==='claim'){askFrom('claim',{p_character_id:context.cid},ui("Получить набор за проверенную победу недели? Один раз на весь аккаунт. Кольцо класса выбранного героя."));return;}
  const a=(model?.listings||[]).find(x=>x.id===id),s=(model?.assets||[]).find(x=>x.id===id),t=(model?.transactions||[]).find(x=>x.id===id);
- if(action==='buy'&&a)ask('buy',{p_listing_id:id,p_character_id:context.cid},ui("Купить ")+label(a)+ui(" за ")+amount(a.price)+ui(" торгового серебра? Продавец может отменить продажу 10 минут, пока оба ресурса доступны."));
- if(action==='cancel'&&a)ask('cancel',{p_listing_id:id},ui("Снять лот и вернуть его на торговый склад?"));
- if(action==='list'&&s){const field=Array.from(panel.querySelectorAll('[data-market-price]')).find(x=>x.dataset.marketPrice===id),price=Number(field?.value);if(!Number.isInteger(price)||price<1||price>1000000){status(ui("Укажи целую цену от 1 до 1 000 000."));field?.focus();return;}const fee=Math.min(price-1,Math.ceil(price*.05));ask('list',{p_asset_id:id,p_price:price},ui("Выставить ")+label(s)+ui(" за ")+amount(price)+ui("? После продажи получишь ")+amount(price-fee)+ui(" (комиссия 5%, округляется вверх)."));}
- if(action==='redeem'&&s)ask('redeem',{p_asset_id:id,p_character_id:context.cid},ui("Забрать ")+label(s)+ui(" в рюкзак выбранного героя? Обратного переноса на рынок нет."));
- if(action==='reverse'&&t)ask('reverse',{p_transaction_id:id},ui("Отменить продажу и вернуть предмет, если товар у покупателя и хватает серебра для возврата?"));
+ if(action==='buy'&&a)askFrom('buy',{p_listing_id:id,p_character_id:context.cid},ui("Купить ")+label(a)+ui(" за ")+amount(a.price)+ui(" торгового серебра? Продавец может отменить продажу 10 минут, пока оба ресурса доступны."));
+ if(action==='cancel'&&a)askFrom('cancel',{p_listing_id:id},ui("Снять лот и вернуть его на торговый склад?"));
+ if(action==='list'&&s){const field=Array.from(panel.querySelectorAll('[data-market-price]')).find(x=>x.dataset.marketPrice===id),price=Number(field?.value);if(!Number.isInteger(price)||price<1||price>1000000){status(ui("Укажи целую цену от 1 до 1 000 000."));field?.focus();return;}const fee=Math.min(price-1,Math.ceil(price*.05));askFrom('list',{p_asset_id:id,p_price:price},ui("Выставить ")+label(s)+ui(" за ")+amount(price)+ui("? После продажи получишь ")+amount(price-fee)+ui(" (комиссия 5%, округляется вверх)."));}
+ if(action==='redeem'&&s)askFrom('redeem',{p_asset_id:id,p_character_id:context.cid},ui("Забрать ")+label(s)+ui(" в рюкзак выбранного героя? Обратного переноса на рынок нет."));
+ if(action==='reverse'&&t)askFrom('reverse',{p_transaction_id:id},ui("Отменить продажу и вернуть предмет, если товар у покупателя и хватает серебра для возврата?"));
 }
 function close(){if(busy)return;clearInterval(timer);timer=null;try{panel?.close();}catch(_){}panel?.remove();panel=null;model=null;context=null;confirmation=null;if(opener?.isConnected)opener.focus();opener=null;}
 function open(prepare,source){if(panel)return;opener=source||d.activeElement;panel=node('dialog',null,'tb-player-market');panel.setAttribute('aria-label',ui("Рынок игроков"));

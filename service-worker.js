@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1937';
+const CACHE = 'towerbound-v1938';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -805,7 +805,7 @@ const SHELL = [
   './chronicle-shop-art.css?v=1937',
   './combat-forecast-display.js?v=1917',
   './combat-hand-modes.js?v=1918',
-  './pve-perspective.js?v=1937',
+  './pve-perspective.js?v=1938',
   './mob-motion.js?v=1880',
   './mob-motion.css?v=1812',
   './boss-motion.js?v=1880',
@@ -850,7 +850,7 @@ const SHELL = [
   './visual-audit-character.css?v=1908',
   './visual-audit-combat.css?v=1908',
   './visual-audit-shop-account.css?v=1908',
-  './visual-audit-map-world.css?v=1937',
+  './visual-audit-map-world.css?v=1938',
   './visual-audit-community.css?v=1908',
   './visual-audit-cycle1-character.css?v=1909',
   './visual-audit-cycle1-combat.css?v=1909',
@@ -889,7 +889,7 @@ const SHELL = [
   './visual-audit-battle-cycle3-bosses.css?v=1916',
   './visual-audit-battle-cycle3-training.css?v=1916',
   './visual-audit-battle-cycle3-portal.css?v=1916',
-  './combat-reference-redesign.css?v=1936',
+  './combat-reference-redesign.css?v=1938',
   './combat-hand-modes.css?v=1920',
   './combat-reference-arena.css?v=1918',
   './arena-redesign-bosses.css?v=1917',
@@ -931,7 +931,7 @@ const SHELL = [
   './aaa-tower-ambience.js?v=1754',
   './aaa-boss-audio-loader.js?v=1934',
   './aaa-gameplay-sfx.js?v=1934',
-  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1872', './day-chain.css?v=1891', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1892', './rpg-rework-ui.js?v=1937',
+  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1872', './day-chain.css?v=1891', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1892', './rpg-rework-ui.js?v=1938',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',
@@ -955,7 +955,7 @@ const SHELL = [
   './citadel-guild-friends.css?v=1893',
   './citadel-pass-rating.css?v=1790',
   './citadel-endgame-tower.css?v=1770',
-  './arena-page-redesign.css?v=1827',
+  './arena-page-redesign.css?v=1938',
   './map-gates-redesign.css?v=1830',
   './equipment-forge-exact.css?v=1886',
   './development-workshop-ref.css?v=1795',
@@ -969,11 +969,11 @@ const SHELL = [
   './endgame-systems.js?v=1916',
   './juice-pwa.js?v=1821',
   './supabase-config.js?v=1',
-  './towerbound-cloud.js?v=1894', './towerbound-player-market.js?v=1912', './towerbound-player-market.css?v=1876', './towerbound-inventory-undo.js?v=1875', './towerbound-inventory-undo.css?v=1875',
+  './towerbound-cloud.js?v=1894', './towerbound-player-market.js?v=1938', './towerbound-player-market.css?v=1938', './towerbound-inventory-undo.js?v=1875', './towerbound-inventory-undo.css?v=1875',
   './towerbound-online.js?v=1854',
   './towerbound-guild.css?v=8',
   './fortress.css?v=1',
-  './towerbound-guild.js?v=1908', './guild-league-season-vote.js?v=1893', './guild-league-season-vote.css?v=1874',
+  './towerbound-guild.js?v=1908', './guild-league-season-vote.js?v=1938', './guild-league-season-vote.css?v=1938',
   './towerbound-chat.css?v=1882',
   './towerbound-chat.js?v=1911',
   './configs/talents_tree.json',
