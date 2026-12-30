@@ -6356,6 +6356,9 @@ function esc(value){return String(value===undefined||value===null?"":value).repl
    if(direct)return CHARACTER_ART_ROOT+direct;
    return CHARACTER_ART_ROOT+(bossPortraitsById[archetype.id]||bossPortraits[0]);
   }
+  // Only an accepted Ash fusion uses the existing fiery alternate cutout.
+  // Ordinary imps retain their approved portrait; mob-motion already profiles ash-imp.png.
+  if(target?.fusedEnemy===true&&target.fusionArtId==="ash-imp")return CHARACTER_ART_ROOT+"enemies/ash-imp.png";
   if(mobPortraits[key])return CHARACTER_ART_ROOT+mobPortraits[key];
   const role=target?.role||"normal";
   return CHARACTER_ART_ROOT+(rolePortraits[role]||rolePortraits.normal);
@@ -9302,11 +9305,11 @@ function deckCardDetailMarkup(c,pick,model){
  function profileScreen(){
   const c=live();if(!c)return characterList();
   if(profileTab==="account-refuge")return heroProfileTopBar(c)+accountRefugeMarkup(c);
-  if(profileTab==="account")return heroProfileTopBar(c)+accountAuthPanel()+'<button type="button" class="tb-refuge-entry" data-tab="account-refuge"><img src="./assets/ui/hero-hall/trophy.webp" alt=""><span><b>Личное убежище</b><small>Общий дом героев аккаунта</small></span></button>'+accountSettingsMarkup();
+  if(profileTab==="account")return heroProfileTopBar(c)+accountAuthPanel()+'<button type="button" class="tb-refuge-entry" data-tab="account-refuge"><img src="./assets/hearth/rank-rooms/ordinary-living.webp" alt=""><span><b>Личное убежище</b><small>Общий дом героев аккаунта</small></span></button>'+accountSettingsMarkup();
   const def=classData(c),branch=(def.branches||[]).find(b=>b.id===c.branch),stats=balance.classes.base_stats,combatStats=engine.getCombatStats(c),gearSlotNames=["Оружие","Броня","Шлем","Ботинки","Перчатки","Ожерелье","Вторая рука","Кольцо","Пояс"],gearSlotKeys=["weapon","chest","head","boots","hands","amulet","offhand","ring","belt"];
   const equippedSetState=engine.getSetBonuses(c.id)||{complete:false,rarity:null},rarityFrame=equippedSetState.complete?({"Эпическая":"tb-rarity-frame-epic","Легендарная":"tb-rarity-frame-legendary","Богоподобная":"tb-rarity-frame-godlike"}[equippedSetState.rarity]||""):"";
   const treeBranches=classData(c).branches||[];const treeState=ensureTalentTreeState(c),spent=Object.values(treeState.ranks).reduce((a,b)=>a+b,0),free=Math.max(0,treePointsEarned(c.level)-spent);
-  if(profileTab==="talents"){return renderTalentTiers(c);}
+  if(profileTab==="talents"){return heroProfileTopBar(c)+renderTalentTiers(c);}
  
   if(profileTab==="stats"){
    const gear=(c.gear||[]).filter(Boolean),gearCount=gear.length,combat=engine.getCombatStats(c),resists=combat.resists||{};

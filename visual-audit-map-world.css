@@ -132,3 +132,42 @@ html body>.tb-quick-deck-overlay>.tb-quick-deck-modal:has(.tb-quick-card:nth-chi
   min-height:84px!important;
   height:auto!important;
 }
+
+/* The full-floor atlas hides the global dock but keeps both floating contacts
+   available. Reserve their own small bottom strip instead of letting an orb
+   intercept the left/right floor tiles. Other map and modal screens unchanged. */
+html body:has(#tbRpg .tb-tower-map-overlay) :is(.tb-chat-orb,.tb-lira-orb){
+  --tb-home-orb-offset:10px!important;
+  --tb-floor-modal-lira-left:auto;
+  --tb-floor-modal-lira-top:auto;
+  --tb-floor-modal-lira-right:12px;
+  --tb-floor-modal-lira-bottom:calc(10px + env(safe-area-inset-bottom,0px));
+}
+html body #tbRpg#tbRpg .tb-tower-map-overlay .tb-tower-map-scroll{
+  margin-bottom:calc(72px + env(safe-area-inset-bottom,0px))!important;
+}
+/* Lock status should be legible independently of the muted silhouette or
+   rarity glow. Retain the actual art, grid sizes, accessibility and state. */
+html body #tbProgressionOverlay .tbp-discovery-modal .tb-discovery-cell.is-locked .tb-discovery-lock{
+  width:20px!important;
+  height:20px!important;
+  box-sizing:border-box!important;
+  padding:2px!important;
+  border-radius:5px!important;
+  background:#18120ef2!important;
+  color:#f5ddaa!important;
+  border:1px solid #bca16c!important;
+}
+/* The dialog header already names the active speaker. In a one-line-history
+   Lira conversation, the repeated tiny label was partially scrolled away.
+   Hide only that redundant label; multi-message speaker labels remain. */
+html body .tb-lira-pop[data-mood] .tb-lira-conversation>.tb-lira-message.is-lira:only-child>small:first-child{
+  display:none!important;
+}
+/* A tile's bottom strip is its title (unlike the gear matrix). A corner
+   lock on that title used to cover "Неоткрытая карта". Keep it on the art. */
+html body #tbProgressionOverlay .tbp-discovery-modal .tb-discovery-cell.is-locked:is([data-discovery-kind="cards"],[data-discovery-kind="relics"]) .tb-discovery-lock{
+  inset-block-start:5px!important;
+  inset-block-end:auto!important;
+  inset-inline-end:5px!important;
+}

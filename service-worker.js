@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1934';
+const CACHE = 'towerbound-v1935';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -395,7 +395,7 @@ const SHELL = [
   './wayfinder.css?v=1797',
   './alert-badges.js?v=1839',
   './lira-live-portrait.js?v=1907',
-  './lira-companion.js?v=1912',
+  './lira-companion.js?v=1935',
   './assets/companions/lira/lira-main.svg',
   './assets/companions/lira/lira-smirk.svg',
   './assets/companions/lira/lira-laugh.svg',
@@ -850,7 +850,7 @@ const SHELL = [
   './visual-audit-character.css?v=1908',
   './visual-audit-combat.css?v=1908',
   './visual-audit-shop-account.css?v=1908',
-  './visual-audit-map-world.css?v=1908',
+  './visual-audit-map-world.css?v=1935',
   './visual-audit-community.css?v=1908',
   './visual-audit-cycle1-character.css?v=1909',
   './visual-audit-cycle1-combat.css?v=1909',
@@ -875,7 +875,7 @@ const SHELL = [
   './visual-audit-cycle4-lira.css?v=1912',
   './visual-audit-cycle5-character.css?v=1913',
   './visual-audit-cycle5-combat.css?v=1913',
-  './visual-cycle5-community.css?v=1913',
+  './visual-cycle5-community.css?v=1935',
   './visual-audit-cycle5-map-world.css?v=1913',
   './visual-audit-cycle5-shop-account.css?v=1913',
   './visual-battle-cycle1-pve.css?v=1914',
@@ -931,12 +931,12 @@ const SHELL = [
   './aaa-tower-ambience.js?v=1754',
   './aaa-boss-audio-loader.js?v=1934',
   './aaa-gameplay-sfx.js?v=1934',
-  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1872', './day-chain.css?v=1891', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1892', './rpg-rework-ui.js?v=1934',
+  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1872', './day-chain.css?v=1891', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1892', './rpg-rework-ui.js?v=1935',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',
   './approved-audit.js?v=1918',
-  './talent-schools.css?v=1852',
+  './talent-schools.css?v=1935',
   './pve-gestures.css?v=1803',
   './community-astral.css?v=1702',
   './portrait-fit.css?v=1',
