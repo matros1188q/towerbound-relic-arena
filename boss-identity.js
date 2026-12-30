@@ -101,7 +101,12 @@ function detail(actor,enemy,panel){
   section.append(caption,list);
  }
  // Keep health and the actual announced next move above the dossier.
- const primary=panel.querySelectorAll(":scope > p");if(primary.length>=2)primary[1].after(section);else {const image=panel.querySelector("img");if(image)image.after(section);else panel.prepend(section);}
+ const primary=panel.querySelectorAll(":scope > p"),image=panel.querySelector(":scope > img");
+ if(image&&primary.length>=2){
+  const overview=d.createElement("div"),stats=d.createElement("div");
+  overview.className="tb-boss-identity-overview";stats.className="tb-boss-identity-current";
+  image.before(overview);overview.append(image,stats);stats.append(primary[0],primary[1]);overview.after(section);
+ }else if(primary.length>=2)primary[1].after(section);else if(image)image.after(section);else panel.prepend(section);
  panel.classList.add("tb-boss-identity-panel");return true;
 }
 return Object.freeze({identity,model,decorate,detail});
