@@ -1313,9 +1313,12 @@ async function specialBattleJourney(browser,name,url){
     const selectors=['.new-hero-stage-img','.new-enemy-img','#cardHand','.tb-perspective-footer .new-end-turn'];
     if(redesigned){
      selectors.push('.tb-redesign-commandbar','.tb-redesign-incoming','.tb-redesign-commandbar .tb-energy-orb','.tb-redesign-enemy-vitals .new-enemy-hp-text');
-     if(arena.querySelector('.new-hero-potions'))selectors.push('.new-battle-top>.new-hero-potions');
+     if(arena.querySelector('.new-hero-potions'))selectors.push('.tb-redesign-commandbar>.new-hero-potions');
     }else selectors.push('.tb-perspective-forecast','.tb-perspective-footer .new-hero-potions');
-    return {redesigned,geometry:Object.fromEntries(selectors.map(sel=>{
+    const potion=arena.querySelector('.tb-redesign-commandbar>.new-hero-potions'),energyOrb=arena.querySelector('.tb-redesign-commandbar .tb-energy-orb'),toggleButton=arena.querySelector('.tb-redesign-hand-toggle button'),potionButton=potion?.querySelector('.tb-battle-potion'),potionIcon=potion?.querySelector('.tb-potion-icon');
+     const box=el=>{const r=el?.getBoundingClientRect();return r&&[r.left,r.top,r.right,r.bottom,r.width,r.height]};
+     const draw=arena.querySelector('.tb-reference-piles>.tb-reference-deck'),count=draw?.querySelector('#deckCount'),art=draw?.querySelector('img.tb-perspective-hud-art');
+     return {redesigned,potionLayout:potion?{holder:box(potion),energy:box(energyOrb),toggle:box(toggleButton),icon:box(potionIcon),button:box(potionButton),disabled:potionButton?.disabled,hit:potionButton?(()=>{const r=potionButton.getBoundingClientRect();return potionButton.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})():null}:null,drawLayout:draw&&count&&art?{holder:box(draw),count:box(count),art:box(art)}:null,geometry:Object.fromEntries(selectors.map(sel=>{
      const el=arena.querySelector(sel),r=el?.getBoundingClientRect();return [sel,r&&[r.top,r.bottom,r.width]];
     })),incoming:arena.querySelector('.tb-redesign-incoming')?.textContent,
      expectedIncoming:arena.dataset.pveIncomingLabel,energy:arena.querySelector('.tb-energy-orb-value')?.textContent,
@@ -1333,6 +1336,8 @@ async function specialBattleJourney(browser,name,url){
     assert.match(layout.enemyHP,/\d+\s*\/\s*\d+/,mode+' shows live numeric enemy HP');
     assert.ok(layout.target!==undefined&&layout.visibleEnemies.every(e=>e.loaded&&e.hit),mode+' every loaded enemy is a genuine touch target');
     assert(geometry['.tb-redesign-commandbar'][1]<=geometry['#cardHand'][0]+2,mode+' command strip above hand');
+     if(layout.potionLayout){const p=layout.potionLayout;assert(p.energy&&p.holder[0]>=p.energy[2]-1,mode+' potion sits to the right of energy');if(p.toggle)assert(p.holder[2]<=p.toggle[0]+1,mode+' potion does not overlap hand toggle');if(p.button){assert(p.button[4]>=44&&p.button[5]>=44,mode+' potion touch target retained');if(!p.disabled)assert(p.hit,mode+' potion is a genuine touch target');}if(p.icon&&p.icon[4]>0&&p.icon[5]>0)assert(p.icon[0]>=p.holder[0]-1&&p.icon[2]<=p.holder[2]+1&&p.icon[1]>=p.holder[1]-1&&p.icon[3]<=p.holder[3]+1,mode+' potion icon fits its holder');}
+     if(layout.drawLayout){const {holder,count,art}=layout.drawLayout;for(const r of [count,art])assert(r[0]>=holder[0]-1&&r[2]<=holder[2]+1&&r[1]>=holder[1]-1&&r[3]<=holder[3]+1,mode+' draw deck art and count fit');}
    }
    if(mode==='guildRaid'){assert.equal(await page.locator('#endturn').count(),0);assert.match(await page.locator('.tb-perspective-footer .tb-raid-card-count').innerText(),/0\s*\/\s*3/);}
    if(mode==='portal'){
