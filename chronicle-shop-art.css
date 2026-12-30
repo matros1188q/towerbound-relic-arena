@@ -73,13 +73,13 @@ html.v210-foundation body #tbRpg#tbRpg#tbRpg .tb-shop-overlay.tb-chronicle-shop 
 /* Regular/VIP exhibit the same inherited atlas-position error. Match their
    original product families; keep the healing flask and all geometry unchanged. */
 html.v210-foundation body #tbRpg#tbRpg#tbRpg .tb-shop-overlay:not(.tb-chronicle-shop) .tb-shop-group:has([data-shop-buy^="xp_"]) .tb-shop-group-heading h3[data-v210-icon]::before{
- background:url('./assets/ui/visual210/rewards/potion-xp-20.webp') center/contain no-repeat!important;
+ background:url('./assets/ui/visual210/rewards/category-xp.webp') center/contain no-repeat!important;
 }
 html.v210-foundation body #tbRpg#tbRpg#tbRpg .tb-shop-overlay:not(.tb-chronicle-shop) .tb-shop-group:has([data-shop-buy^="drop_"],[data-shop-buy="pity_token"]) .tb-shop-group-heading h3[data-v210-icon]::before{
- background:url('./assets/ui/visual210/rewards/potion-drop-50.webp') center/contain no-repeat!important;
+ background:url('./assets/ui/visual210/rewards/category-drop.webp') center/contain no-repeat!important;
 }
 html.v210-foundation body #tbRpg#tbRpg#tbRpg .tb-shop-overlay:not(.tb-chronicle-shop) .tb-shop-group:has([data-shop-buy^="refine_"],[data-shop-buy="stone_cache"],[data-shop-buy="extra_socket"]) .tb-shop-group-heading h3[data-v210-icon]::before{
- background:url('./assets/ui/visual210/hero/material-refine.webp') center/contain no-repeat!important;
+ background:url('./assets/ui/visual210/rewards/category-forge.webp') center/contain no-repeat!important;
 }
 html.v210-foundation body #tbRpg#tbRpg#tbRpg .tb-shop-overlay:not(.tb-chronicle-shop) .tb-shop-group:has([data-shop-buy="repair_kit"],[data-shop-buy="potion_case"],[data-shop-buy="silver_charm"],[data-shop-buy="megaphone"]) .tb-shop-group-heading h3[data-v210-icon]::before{
  background:url('./assets/ui/visual210/rewards/category-trip.webp') center/contain no-repeat!important;
