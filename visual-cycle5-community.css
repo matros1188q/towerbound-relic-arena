@@ -24,3 +24,59 @@
   }
  }
 }
+
+/* Keep names on the original stone podium plaque, including short multiword
+   nicknames that formerly vanished under the painted border. Two readable lines;
+   the complete title and full ranking row remain present for very long names. */
+@layer citadel {
+ html body #socPanel#socPanel#socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-plinth>strong {
+  display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  white-space:normal!important;overflow-wrap:anywhere!important;
+  min-height:32px!important;height:32px!important;padding:3px 6px!important;
+  font:700 clamp(11px,3vw,14px)/1.1 Georgia,serif!important;line-height:1.1!important;
+ }
+ html body #socPanel#socPanel#socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-plinth::before {bottom:29px!important;}
+ html body #socPanel#socPanel#socPanel#socPanel .soc-window[data-soc-tab="leaderboard"] .tb-rank-footnote {
+  color:#d5c7b1!important;font:500 12px/1.45 system-ui,sans-serif!important;
+ }
+}
+
+/* On touch/compact screens give the existing chat entry a protected space in
+   the social page masthead, instead of leaving it on top of a tab or field.
+   No global orb position, desktop modal dimensions, or click handlers changed. */
+@media (max-width:899px), (pointer:coarse) {
+ @layer citadel {
+  html body #socPanel#socPanel#socPanel#socPanel .soc-window[data-soc-tab]>.cit-head {
+   padding-right:55px!important;
+  }
+  html body #socPanel#socPanel#socPanel#socPanel .soc-window[data-soc-tab]>.cit-head>h2 {
+   font-size:clamp(16px,5.1vw,23px)!important;white-space:normal!important;
+   line-height:1.08!important;overflow-wrap:normal!important;
+  }
+ }
+ html body:has(#socPanel[data-tab]) .tb-chat-orb.tb-chat-orb {
+  /* Inline game styles anchor left:12px; translate to the reserved slot. */
+  --tb-map-utility-size:44px!important;
+  top:calc(65px + env(safe-area-inset-top,0px))!important;bottom:auto!important;
+  margin:0!important;translate:calc(50vw + min(50vw,280px) - 68px) 0!important;
+  transform:none!important;
+ }
+}
+
+/* Two independent popup modes had the same almost invisible cathedral strip.
+   Reuse existing painted hall and tower imagery, with legible dark text plates.
+   Meaningful small spell/item art distinguishes the actual season choices. */
+html body>.tblv-dialog .tblv-hero {
+ background:linear-gradient(90deg,#1d1510ed 0%,#1d1510b3 52%,#1d151030 100%),url('./assets/ui/citadel-redesign/guild-hall.webp') center 46%/cover!important;
+ border-color:#c49c64;box-shadow:inset 0 0 0 1px #e6bf7925;
+}
+html body>.tblv-dialog:has(.tblv-options) .tblv-hero {
+ background-image:linear-gradient(90deg,#1d1510ed 0%,#1d1510b3 52%,#1d151030 100%),url('./assets/ui/citadel-endgame/world.webp')!important;
+ background-position:center,50% 30%!important;
+}
+html body>.tblv-dialog .tblv-options article>h4 {display:flex;align-items:center;gap:8px;min-height:32px;margin:2px 0 4px;line-height:1.2;}
+html body>.tblv-dialog .tblv-options article>h4::before {content:"";display:block;flex:0 0 32px;width:32px;height:32px;background:var(--tblv-choice-art) center/contain no-repeat;}
+html body>.tblv-dialog .tblv-options article:has([data-choice="swift_enemies"]) {--tblv-choice-art:url('./assets/ui/visual210/symbols/lightning.webp');}
+html body>.tblv-dialog .tblv-options article:has([data-choice="double_elites"]) {--tblv-choice-art:url('./assets/ui/visual210/symbols/skull.webp');}
+html body>.tblv-dialog .tblv-options article:has([data-choice="boss_no_heal"]) {--tblv-choice-art:url('./assets/item-art/09-consumables/01-potions/C11_02_healing_potion.png');}
+html body>.tblv-dialog .tblv-options article:has([data-choice="cursed_levels"]) {--tblv-choice-art:url('./assets/ui/visual210/symbols/arcane.webp');}
