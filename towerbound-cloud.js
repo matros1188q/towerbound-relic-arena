@@ -17,6 +17,38 @@ let resolveCloudBootstrap;
 const cloudBootstrap=new Promise(resolve=>{resolveCloudBootstrap=resolve;});
 const CLOUD_TIMEOUT_MS=15000;
 function withTimeout(promise,label,ms=CLOUD_TIMEOUT_MS){let timerId;return Promise.race([Promise.resolve(promise),new Promise((_,reject)=>{timerId=setTimeout(()=>reject(new Error(label+' · превышено время ожидания')),ms);})]).finally(()=>clearTimeout(timerId));}
+// Password login needs a real transport deadline: a Promise.race alone leaves
+// a stalled mobile preflight/fetch alive and a second tap can pile up requests.
+// A single fresh attempt is allowed only after transport failure before headers;
+// never replay an HTTP response (invalid credentials, rate limit, etc.).
+const PASSWORD_ATTEMPT_MS=[12000,18000];
+const PASSWORD_LOGIN_TIMEOUT_MS=35000;
+const PASSWORD_RETRY_DELAY_MS=350;
+async function authNetworkFetch(input,options){
+ const init=options||{};let uri,base;
+ try{uri=new URL(typeof input==='string'?input:input instanceof URL?input.href:'');base=new URL(cfg.url);}catch(_){return window.fetch(input,options);}
+ if(uri.origin!==base.origin||uri.pathname!==base.pathname.replace(/\/$/,'')+'/auth/v1/token'||uri.searchParams.get('grant_type')!=='password'||String(init.method||'GET').toUpperCase()!=='POST'||typeof init.body!=='string'||typeof AbortController!=='function')return window.fetch(input,options);
+ const upstream=init.signal;
+ for(let attempt=0;attempt<PASSWORD_ATTEMPT_MS.length;attempt++){
+  if(upstream?.aborted)throw upstream.reason||new DOMException('Aborted','AbortError');
+  const controller=new AbortController();let gotHeaders=false,timedOut=false;
+  const cancel=()=>controller.abort();upstream?.addEventListener('abort',cancel,{once:true});
+  const deadline=setTimeout(()=>{timedOut=true;controller.abort();},PASSWORD_ATTEMPT_MS[attempt]);
+  try{
+   const response=await window.fetch(input,{...init,signal:controller.signal});gotHeaders=true;
+   // Bound body receipt too; preserve the original Response (status, headers,
+   // URL, and body) for auth-js. No tokens or credentials are logged.
+   await response.clone().arrayBuffer();return response;
+  }catch(error){
+   if(upstream?.aborted)throw error;
+   const transport=timedOut||error?.name==='TypeError'||error?.name==='NetworkError';
+   if(!transport)throw error;
+   if(gotHeaders||attempt+1===PASSWORD_ATTEMPT_MS.length)throw new Error('Сеть не отвечает при входе. Проверь подключение и повтори вход.');
+  }finally{clearTimeout(deadline);upstream?.removeEventListener('abort',cancel);}
+  await new Promise(resolve=>setTimeout(resolve,PASSWORD_RETRY_DELAY_MS));
+ }
+ throw new Error('Сеть не отвечает при входе. Проверь подключение и повтори вход.');
+}
 // A Promise.race alone leaves the HTTP request queued in PostgREST after the
 // caller reports a timeout. Abort real REST builders as well, so a retry
 // cannot stack an abandoned full-save download behind it.
@@ -163,8 +195,9 @@ const hideLoginGate=()=>{overlay.classList.remove('login-required','save-conflic
 button.addEventListener('click',open);$('#tbCloudClose').addEventListener('click',close);
 overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
 overlay.addEventListener('keydown',e=>{if(conflict)e.stopPropagation();});
-async function signIn(login,password,remember=true){await ensureAuthClient();const clean=String(login||'').trim().toLowerCase();if(!/^[a-z0-9][a-z0-9._-]{2,31}$/.test(clean))throw new Error('Логин: 3–32 символа, латиница, цифры, точка, дефис или подчёркивание');if(String(password||'').length<6)throw new Error('Пароль должен содержать минимум 6 символов');setRemember(remember);let result=await withTimeout(client.auth.signInWithPassword({email:authEmail(clean),password:String(password)}),'Вход в аккаунт');if(result.error&&/Invalid login credentials/i.test(result.error.message||'')){const legacy=await withTimeout(client.auth.signInWithPassword({email:clean+'@towerbound.game',password:String(password)}),'Проверка старого логина');if(!legacy.error)result=legacy;}const {data,error}=result;if(error)throw new Error(localizedAuthError(error,'Не удалось войти'));if(!data.session)throw new Error('Supabase не вернул активную сессию');/* Login must not wait for cloud-save I/O. Start cloud hydration in the background. */void onSession(data.session);return true;}
-async function signUp(login,password,remember=true){await ensureAuthClient();const clean=String(login||'').trim().toLowerCase();if(!/^[a-z0-9][a-z0-9._-]{2,31}$/.test(clean))throw new Error('Логин: 3–32 символа, латиница, цифры, точка, дефис или подчёркивание');if(String(password||'').length<6)throw new Error('Пароль должен содержать минимум 6 символов');setRemember(remember);const {data,error}=await client.auth.signUp({email:authEmail(clean),password:String(password),options:{emailRedirectTo:window.location.origin+window.location.pathname}});if(error)throw new Error(localizedAuthError(error,'Не удалось зарегистрироваться'));if(data.session)void onSession(data.session);else say('Регистрация создана. Для входа с игровым логином отключи Confirm email в настройках Supabase Auth.');return true;}
+let passwordLoginBusy=false;
+async function signIn(login,password,remember=true){if(passwordLoginBusy)throw new Error("Вход уже выполняется. Подожди немного.");passwordLoginBusy=true;try{await ensureAuthClient();const clean=String(login||'').trim().toLowerCase();if(!/^[a-z0-9][a-z0-9._-]{2,31}$/.test(clean))throw new Error('Логин: 3–32 символа, латиница, цифры, точка, дефис или подчёркивание');if(String(password||'').length<6)throw new Error('Пароль должен содержать минимум 6 символов');setRemember(remember);let result=await withTimeout(client.auth.signInWithPassword({email:authEmail(clean),password:String(password)}),'Вход в аккаунт',PASSWORD_LOGIN_TIMEOUT_MS);if(result.error&&/Invalid login credentials/i.test(result.error.message||'')){const legacy=await withTimeout(client.auth.signInWithPassword({email:clean+'@towerbound.game',password:String(password)}),'Проверка старого логина',PASSWORD_LOGIN_TIMEOUT_MS);if(!legacy.error)result=legacy;}const {data,error}=result;if(error)throw new Error(localizedAuthError(error,'Не удалось войти'));if(!data.session)throw new Error('Supabase не вернул активную сессию');/* Login must not wait for cloud-save I/O. Start cloud hydration in the background. */void onSession(data.session);return true;}finally{passwordLoginBusy=false;}}
+async function signUp(login,password,remember=true){if(passwordLoginBusy)throw new Error("Вход уже выполняется. Подожди немного.");await ensureAuthClient();const clean=String(login||'').trim().toLowerCase();if(!/^[a-z0-9][a-z0-9._-]{2,31}$/.test(clean))throw new Error('Логин: 3–32 символа, латиница, цифры, точка, дефис или подчёркивание');if(String(password||'').length<6)throw new Error('Пароль должен содержать минимум 6 символов');setRemember(remember);const {data,error}=await client.auth.signUp({email:authEmail(clean),password:String(password),options:{emailRedirectTo:window.location.origin+window.location.pathname}});if(error)throw new Error(localizedAuthError(error,'Не удалось зарегистрироваться'));if(data.session)void onSession(data.session);else say('Регистрация создана. Для входа с игровым логином отключи Confirm email в настройках Supabase Auth.');return true;}
 async function signOut(){if(!client)throw new Error('Supabase недоступен');setRemember(false);authEventSequence++;sessionGeneration++;ignoreSignedOutEvents++;const {error}=await client.auth.signOut();if(error){ignoreSignedOutEvents=Math.max(0,ignoreSignedOutEvents-1);throw error;}conflict=false;await onSession(null);return true;}
 function localSnapshot(){
  const keys={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(isSaveKey(k)){const v=localStorage.getItem(k);if(v!==null)keys[k]=v;}}}catch(e){console.warn('[Towerbound cloud] local snapshot failed',e);}
@@ -917,7 +950,7 @@ function init(){
   $('#tbCloudIntro').textContent='Облачный модуль установлен, но ещё не подключён к Supabase. Локальное сохранение продолжает работать.';
   say('Для входа нужен URL проекта и publishable key Supabase.');$('#tbCloudSignIn').disabled=$('#tbCloudSignUp').disabled=true;resolveCloudBootstrap({ready:false,reason:'missing-config'});window.dispatchEvent(new Event('towerbound-cloud-ready'));return;
  }
- client=window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ client=window.supabase.createClient(cfg.url,cfg.publishableKey,{global:{fetch:authNetworkFetch},auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  client.auth.onAuthStateChange((event,next)=>{if(!authInitialized)return;if(event==='TOKEN_REFRESHED')updateSameSessionToken(next);const sequence=++authEventSequence;if(event==='SIGNED_OUT'&&ignoreSignedOutEvents>0){ignoreSignedOutEvents--;return;}diagnosticAuthTasks++;setTimeout(async()=>{try{if(sequence!==authEventSequence)return;let current=null;try{const result=await client.auth.getSession();if(result?.error)throw result.error;current=result?.data?.session||null;}catch(error){console.warn('[Towerbound cloud] auth event session verification failed',error);return;}if(sequence!==authEventSequence)return;const eventUser=next?.user?.id||null,currentUser=current?.user?.id||null;if(eventUser!==currentUser)return;void onSession(current);}finally{diagnosticAuthTasks--; }},0);});
  return withTimeout(client.auth.getSession(),'Проверка сессии').then(async({data,error})=>{if(error)throw error;let active=data.session;if(active&&!remembered()){await client.auth.signOut();active=null;}authInitialized=true;handledSessionKey='';if(active){session=active;setStatus('ОБЛАКО · ЗАГРУЗКА В ФОНЕ','pending');/* Release the game engine as soon as the locally persisted auth session is known. Cloud save hydration runs independently. */resolveCloudBootstrap({ready:true,signedIn:true,cloudLoading:true});window.dispatchEvent(new Event('towerbound-cloud-ready'));setTimeout(()=>{void onSession(active);},0);}else{session=null;hideLoginGate();setStatus('АККАУНТ · НУЖЕН ВХОД','local');resolveCloudBootstrap({ready:true,signedIn:false,cloudLoading:false});window.dispatchEvent(new Event('towerbound-cloud-ready'));}}).catch(e=>{window.TowerboundErrorJournal?.record('CLOUD_LOAD_FAILED',{error:e});console.error('[Towerbound cloud] CLOUD_LOAD_FAILED');authInitialized=true;hideLoginGate();setStatus('ОБЛАКО · ОШИБКА','error');say((e.message||'Не удалось проверить сессию')+' · локальные данные не затронуты','error');resolveCloudBootstrap({ready:false,error:e.message||String(e)});window.dispatchEvent(new Event('towerbound-cloud-ready'));});
 }

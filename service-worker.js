@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1938';
+const CACHE = 'towerbound-v1939';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -931,7 +931,7 @@ const SHELL = [
   './aaa-tower-ambience.js?v=1754',
   './aaa-boss-audio-loader.js?v=1934',
   './aaa-gameplay-sfx.js?v=1934',
-  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1872', './day-chain.css?v=1891', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1892', './rpg-rework-ui.js?v=1938',
+  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1872', './day-chain.css?v=1891', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1892', './rpg-rework-ui.js?v=1939',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',
@@ -969,7 +969,7 @@ const SHELL = [
   './endgame-systems.js?v=1916',
   './juice-pwa.js?v=1821',
   './supabase-config.js?v=1',
-  './towerbound-cloud.js?v=1894', './towerbound-player-market.js?v=1938', './towerbound-player-market.css?v=1938', './towerbound-inventory-undo.js?v=1875', './towerbound-inventory-undo.css?v=1875',
+  './towerbound-cloud.js?v=1939', './towerbound-player-market.js?v=1938', './towerbound-player-market.css?v=1938', './towerbound-inventory-undo.js?v=1875', './towerbound-inventory-undo.css?v=1875',
   './towerbound-online.js?v=1854',
   './towerbound-guild.css?v=8',
   './fortress.css?v=1',

@@ -38,6 +38,7 @@ jobs:
           node --check aaa-gameplay-sfx.js
           node --check lira-companion.js
           node --check pve-perspective.js
+          node --check towerbound-cloud.js
           node --check towerbound-player-market.js
           node --check guild-league-season-vote.js
           node --check pve-cinema.js
@@ -185,6 +186,7 @@ jobs:
           git restore -- index.html
           npm install --no-save --package-lock=false playwright@1.54.2
           npx playwright install --with-deps chromium
+          TB_SUPABASE_SDK="$PWD/supabase-2.120.0.js" node tests/auth-password-recovery-browser.cjs
           TB_SMOKE_BROWSERS=chromium TB_SMOKE_MOBILE_ONLY=1 node tests/browser-smoke.cjs
           PAGE_URL="${PAGE_URL}?release=${GITHUB_SHA}" node - <<'NODE'
           const { chromium } = require('playwright');
