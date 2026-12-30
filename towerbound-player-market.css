@@ -28,3 +28,25 @@
 .tb-player-market [data-market-status]{min-height:1.45em;color:#eec58a}
 .tb-player-market>button:last-child{width:100%;margin-top:8px}
 @media(min-width:900px){.tb-player-market{padding:18px}.tb-player-market [data-market-body]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* A pending trade is a single decision, not a second floating list action.
+   Keep the title, exact wallet and confirmation copy visible even landscape;
+   other tabs, claims and row actions return unchanged on Back. */
+html body dialog.tb-player-market:has(>[data-market-confirm]:not([hidden])) > :is(nav,[data-market-claim],[data-market-body],[data-market-status],p,button[data-market-action="refresh"]) {
+ display:none!important;
+}
+html body dialog.tb-player-market>[data-market-confirm]:not([hidden]) {
+ position:relative!important;top:auto!important;z-index:auto!important;
+ margin:12px 0 0!important;padding:14px!important;gap:10px!important;
+ border:1px solid #c9a267!important;background:linear-gradient(145deg,#36271c,#1b1719 72%)!important;
+ box-shadow:inset 0 0 0 1px #e1bc7f26!important;
+}
+html body dialog.tb-player-market>[data-market-confirm]:not([hidden])>p {
+ color:#f5e1bc!important;margin:0 0 4px!important;line-height:1.55!important;
+}
+html body dialog.tb-player-market>[data-market-confirm]:not([hidden])>[data-market-action="yes"] {
+ background:linear-gradient(180deg,#81542f,#412a1f)!important;border-color:#d6ad70!important;
+}
+html body dialog.tb-player-market>[data-market-confirm]:not([hidden])>[data-market-action="no"] {
+ background:linear-gradient(180deg,#352f30,#201c22)!important;border-color:#98784c!important;
+}
