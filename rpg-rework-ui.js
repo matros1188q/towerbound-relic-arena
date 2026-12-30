@@ -607,7 +607,7 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
   return Math.max(0,Math.ceil(limit-y+12));
  }
  function positionGameToast(toast=root.querySelector(".tb-toast")){
-  if(!toast||toast.closest(".tb-item-detail-overlay"))return;
+  if(!toast||toast.closest(".tb-item-detail-overlay,dialog.tb-delete-hero-panel"))return;
   const field=toast.parentElement;
   if(field?.classList.contains("new-battle-middle")){
    const f=field.getBoundingClientRect();if(f.width<=0)return;
@@ -626,7 +626,7 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
  let toastViewportListening=false;
  function syncGameToast(){
   if(!toastMessage)return;
-  const host=root.querySelector(".tb-item-detail-overlay[open]")||root.querySelector('.tb-v2[data-screen="battle"] .new-battle-wrap.tb-perspective-pve .new-battle-middle')||root.querySelector(".tb-v2");if(!host)return;
+  const host=root.querySelector("dialog.tb-delete-hero-panel[open]")||root.querySelector(".tb-item-detail-overlay[open]")||root.querySelector('.tb-v2[data-screen="battle"] .new-battle-wrap.tb-perspective-pve .new-battle-middle')||root.querySelector(".tb-v2");if(!host)return;
   let toast=root.querySelector(".tb-toast");if(!toast){toast=document.createElement("div");toast.className="tb-toast";toast.setAttribute("role","status");toast.setAttribute("aria-live","polite");}
   if(toast.parentElement!==host)host.appendChild(toast);
   const displayToast=specialBattleDisplayCopy(toastMessage);if(toast.textContent!==displayToast)toast.textContent=displayToast;const notice=notify.queue?.active?.();toast.dataset.noticePriority=String(notice?.priority||1);toast.classList.add("show");positionGameToast(toast);
@@ -658,12 +658,19 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
   const priorForgeDialog=root.querySelector("dialog.tb-forge-picker[open]");if(priorForgeDialog?.close){try{priorForgeDialog.close();}catch(_){}}
   const priorDeckDialog=root.querySelector("dialog.tb-dkx-modal[open]");if(priorDeckDialog?.close){try{priorDeckDialog.close();}catch(_){}}
   const priorItemDialog=root.querySelector("dialog.tb-item-detail-overlay[open]");if(priorItemDialog?.close){try{priorItemDialog.close();}catch(_){}}
+  const priorDeleteDialog=root.querySelector("dialog.tb-delete-hero-panel[open]");if(priorDeleteDialog?.close){try{priorDeleteDialog.close();}catch(_){}}
   root.innerHTML='<div class="tb-v2" data-screen="'+esc(screen)+'" data-profile-tab="'+esc(profileTab)+'">'+finalMarkup+'</div>';
   // Legacy controls can remain focusable underneath the fixed RPG even before CSS loads.
   if(screen==="characters"){
    for(const old of document.querySelectorAll("body > main.app > header.top, body > main.app > #tbFlowWorkspace")){
     if(!old.contains(root)&&!old.inert)old.inert=true;
    }
+  }
+  const mountedDeleteDialog=root.querySelector("dialog.tb-delete-hero-panel");
+  if(mountedDeleteDialog){
+   try{mountedDeleteDialog.showModal();}catch(_){deleteHeroMode=false;deleteHeroPickId=null;render();notify("Не удалось открыть окно удаления героя");return;}
+   mountedDeleteDialog.addEventListener("cancel",event=>{event.preventDefault();cancelHeroDeletion();});
+   (mountedDeleteDialog.querySelector(".tb-delete-hero-pick.is-picked")||mountedDeleteDialog.querySelector(".tb-delete-hero-cancel"))?.focus({preventScroll:true});
   }
   mountPocketEditor();
   const mountedDeckDialog=root.querySelector("dialog.tb-dkx-modal");if(mountedDeckDialog){try{mountedDeckDialog.showModal();}catch(_){mountedDeckDialog.setAttribute("open","");}mountedDeckDialog.addEventListener("cancel",event=>{event.preventDefault();deckModalOpen=false;renderWithScrollSave();});}
@@ -4020,7 +4027,7 @@ function beginStage(){
   if(t.hasAttribute("data-deck-viewer-close")){document.querySelector(".tb-deck-viewer-overlay")?.remove();return;}
   if(t.dataset.deletePick){deleteHeroPickId=t.dataset.deletePick;render();return;}
   if(t.dataset.action==="delete-hero-open"){deleteHeroMode=true;deleteHeroPickId=null;render();return;}
-  if(t.dataset.action==="delete-hero-cancel"){deleteHeroMode=false;deleteHeroPickId=null;render();return;}
+  if(t.dataset.action==="delete-hero-cancel"){cancelHeroDeletion();return;}
   if(t.dataset.action==="delete-hero-confirm"){
    const target=engine.state.characters.find(item=>item.id===deleteHeroPickId);
    if(!target){notify("Сначала выбери героя для удаления");return;}
@@ -6445,10 +6452,13 @@ function esc(value){return String(value===undefined||value===null?"":value).repl
    '</main>'+createDialog();
  }
 
+function cancelHeroDeletion(){
+ deleteHeroMode=false;deleteHeroPickId=null;render();root.querySelector('[data-action="delete-hero-open"]')?.focus({preventScroll:true});
+}
 function deleteHeroPanel(chars){
  const picked=chars.find(item=>item.id===deleteHeroPickId);
  const list=chars.map(item=>{const data=balance.classes.classes[item.classId];return '<button type="button" class="tb-delete-hero-pick '+(item.id===deleteHeroPickId?'is-picked':'')+'" data-delete-pick="'+esc(item.id)+'" aria-pressed="'+(item.id===deleteHeroPickId?'true':'false')+'"><b data-locale-raw>'+esc(item.name)+'</b><small>'+esc(data?.name||item.classId)+' · ур. '+Number(item.level||1)+'</small></button>';}).join("");
- return '<section class="tb-delete-hero-panel" role="dialog" aria-label="Удаление героя"><div class="tb-delete-hero-head"><h3>УДАЛЕНИЕ ГЕРОЯ</h3><p>Выбери героя и подтверди. Удаление необратимо.</p></div><div class="tb-delete-hero-list">'+list+'</div><div class="tb-delete-hero-actions"><button type="button" class="tb-delete-hero-cancel" data-action="delete-hero-cancel">ОТМЕНА</button><button type="button" class="tb-delete-hero-confirm" data-action="delete-hero-confirm"'+(picked?'':' disabled')+'>ПОДТВЕРДИТЬ'+(picked?': <span data-locale-raw>'+esc(picked.name)+'</span>':'')+'</button></div></section>';
+ return '<dialog class="tb-delete-hero-panel" aria-modal="true" aria-labelledby="tb-delete-hero-title"><div class="tb-delete-hero-head"><h3 id="tb-delete-hero-title">УДАЛЕНИЕ ГЕРОЯ</h3><p>Выбери героя и подтверди. Удаление необратимо.</p></div><div class="tb-delete-hero-list">'+list+'</div><div class="tb-delete-hero-actions"><button type="button" class="tb-delete-hero-cancel" data-action="delete-hero-cancel">ОТМЕНА</button><button type="button" class="tb-delete-hero-confirm" data-action="delete-hero-confirm"'+(picked?'':' disabled')+'>ПОДТВЕРДИТЬ'+(picked?': <span data-locale-raw>'+esc(picked.name)+'</span>':'')+'</button></div></dialog>';
 }
 function createDialog(){
   if(!dialogOpen)return "";
@@ -10016,7 +10026,7 @@ function deckCardDetailMarkup(c,pick,model){
   trainingNeedsRender=false;trainingResumePortal=null;
   if(trainingSession)finishTraining("abort",{silent:true});
   if(towerFloorSession?.challengeOriginalEngine)finishChallengeTowerFloor(false,{abort:true,silent:true,skipResult:true});
-  actionAuthEpoch++;pvpSearchOperation=null;familiarChestSpin=null;tournamentUI?.reset();recentPurchases.clear();
+  actionAuthEpoch++;pvpSearchOperation=null;familiarChestSpin=null;tournamentUI?.reset();recentPurchases.clear();deleteHeroMode=false;deleteHeroPickId=null;
   const signedIn=!!window.TowerboundCloud?.signedIn;
   if(signedIn)loginFormDraft={login:"",password:"",remember:false};else captureLoginFormDraft();
   try{
