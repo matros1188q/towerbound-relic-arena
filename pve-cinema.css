@@ -390,3 +390,27 @@ html body .tb-cine-target-dialog > section > .tb-aaa-speech-controls > small{
   width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;
   white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.35!important;text-align:center!important;
 }
+
+/* Finale: existing painted game symbol, a soft opposite-side floor reflection,
+   and a small victory crest bloom. No screen-covering flash or gameplay delay. */
+.tb-cine-finisher[data-cine-finale]::before{
+ background:radial-gradient(ellipse at 50% 49%,#fff5cf9c 0%,currentColor 14%,transparent 36%),radial-gradient(ellipse at 50% 74%,currentColor 0%,transparent 52%),radial-gradient(ellipse at 35% 31%,#fff5cf85 0%,transparent 12%);
+ animation-name:tbCineFinaleAura;transform-origin:50% 60%;
+}
+.tb-cine-finisher[data-cine-finale]::after{
+ inset:12%;animation-name:tbCineFinaleArt;
+}
+.tb-cine-finisher[data-cine-finale="boss"]::after{inset:6%}
+@keyframes tbCineFinaleAura{0%{opacity:0;transform:scale(.35,.25)}15%{opacity:.9;transform:scale(.9,.7)}47%{opacity:.75;transform:scale(1.13,1.05)}100%{opacity:0;transform:scale(1.6,1.35)}}
+@keyframes tbCineFinaleArt{0%{opacity:0;transform:translateY(12%) scale(.45)}24%{opacity:.95;transform:translateY(0) scale(.96)}53%{opacity:.86;transform:translateY(-8%) scale(1.08)}100%{opacity:0;transform:translateY(-24%) scale(1.18)}}
+.tb-cine-reflection[data-kind="finish"]{
+ transform-origin:55% 83%;background:radial-gradient(ellipse 52% 25% at 62% 83%,var(--air-tint),transparent 84%),radial-gradient(ellipse 19% 46% at 8% 67%,var(--air-tint),transparent 85%),radial-gradient(ellipse 16% 35% at 94% 63%,var(--air-tint),transparent 86%);
+}
+.tb-cine-victory[data-cine-climax] .tb-aaa-victory-crest{
+ animation:tbCineFinaleCrest 780ms cubic-bezier(.15,.7,.2,1) both;
+ filter:drop-shadow(0 0 7px var(--cine-climax-color,#e4bb77));
+}
+.tb-cine-victory[data-cine-climax="boss"] .tb-aaa-victory-crest{animation-duration:1040ms}
+@keyframes tbCineFinaleCrest{0%{transform:scale(.84);opacity:.25}30%{transform:scale(1.13);opacity:1}72%,100%{transform:scale(1);opacity:1}}
+html body .tb-cine-victory[data-cine-climax] .tb-victory-modal{border-color:var(--cine-climax-color,#dab477)}
+@media(prefers-reduced-motion:reduce){.tb-cine-victory[data-cine-climax] .tb-aaa-victory-crest{animation:none!important;filter:none}}
