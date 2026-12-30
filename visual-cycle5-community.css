@@ -138,5 +138,5 @@ html body #socPanel#socPanel#socPanel#socPanel[data-tab="guild"] .tbg-shell[data
  html body #tbRpg#tbRpg#tbRpg .tb-activity-boss .tb-gates-activity-feature>h2 {margin:2px 0!important;}
  html body #tbRpg#tbRpg#tbRpg .tb-activity-boss .tb-gates-activity-feature>p {margin:0!important;}
  html body #tbRpg#tbRpg#tbRpg .tb-activity-boss .tb-gates-activity-feature>.tb-feature-metrics {margin:2px auto!important;}
- html body #tbRpg#tbRpg#tbRpg .tb-activity-boss .tb-gates-activity-feature>.tb-feature-primary {margin-top:6px!important;}
+ html body #tbRpg#tbRpg#tbRpg .tb-activity-boss .tb-gates-activity-feature>.tb-feature-primary {margin-top:6px!important;width:calc(100% - 76px)!important;max-width:none!important;justify-self:center!important;}
 }
