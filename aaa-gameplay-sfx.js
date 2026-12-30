@@ -18,6 +18,9 @@ for(const [id,[seconds,seed,peak]] of Object.entries(cues))catalogue[id]=Object.
 for(const [classId,c] of Object.entries(classes))for(const gender of ["male","female"]){let female=gender==="female";catalogue["hurt-"+classId+"-"+gender]=Object.freeze({seconds:c.length+(female?-.025:.015)+.105,seed:c.seed+(female?300:200),peak:.60,classId,gender,design:"original nonverbal vocal-like breath + class material impact"});}
 // All extra banks contain immutable pre-rendered original PCM. Reject duplicate or malformed keys instead of replacing existing cues.
 for(const [id,m] of Object.entries(w.TowerboundExtraSfx||{})){if(Object.hasOwn(catalogue,id)||!/^[a-z0-9-]+$/.test(id)||!Number.isFinite(m?.seconds)||m.seconds<=0||m.seconds>4||!Number.isFinite(m?.peak)||m.peak<=0||m.peak>1||typeof w.TowerboundGameplayPcm?.[id]!=="string")continue;catalogue[id]=Object.freeze({...m,external:true});}
+// Only later boss entrances may be unloaded. Keep their exact original metadata
+// in the immutable catalogue; their PCM remains in the unchanged bank files.
+for(const [id,m] of Object.entries(w.TowerboundBossAudioBanks?.manifest||{})){if(Object.hasOwn(catalogue,id))continue;catalogue[id]=Object.freeze({seconds:m.seconds,peak:m.peak,design:m.design,external:true});}
 const manifest=Object.freeze(catalogue);
 function random(seed){let x=seed>>>0;return ()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return ((x>>>0)/4294967296)*2-1;};}
 function env(t,a,d){return t<0?0:Math.min(t/a,1)*Math.exp(-t/d);}
@@ -136,10 +139,15 @@ function scopeFor(s,scope){
 }
 function voiceFactor(entry,voiceBusy){return !voiceBusy?1:entry.combat?(entry.priority>=65?.34:.22):.34;}
 function play(context,destination,kind,{hero,voiceBusy=false,hidden=false,combatScope=null,role=null}={}){
- const id=resolve(kind,hero);if(!id)return false;
+ let id=resolve(kind,hero);if(!id)return false;
  // Recognized cue consumes the request, even if muted/suspended; do not
  // substitute the old oscillator while Safari awaits an explicit interaction.
  if(!context||context.state!=="running"||hidden||!destination)return true;
+ // A not-yet-loaded late boss still has an immediate, original generic entrance.
+ // Request its exact bank for subsequent encounters; never queue a stale cue.
+ const lazy=w.TowerboundBossAudioBanks;
+ if(lazy?.manifest[id]&&!lazy.ready(id)){lazy.request(id,{urgent:true});id="boss-intro-generic";}
+
  const state=slot(context),now=context.currentTime,group=audioGroup(kind),fg=combatScope?fightGroup(kind,role):null;
  scopeFor(state,combatScope);
  const combat=!!fg,last=combat?state.fightLast:state.last,slotId=fg||group;

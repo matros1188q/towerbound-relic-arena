@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1933';
+const CACHE = 'towerbound-v1934';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -925,16 +925,13 @@ const SHELL = [
   './assets/audio/gameplay/enemy-extra-1.js?v=1754',
   './assets/audio/gameplay/enemy-extra-2.js?v=1754',
   './assets/audio/gameplay/enemy-extra-3.js?v=1754',
-  './assets/audio/gameplay/enemy-extra-4.js?v=1754',
   './assets/audio/gameplay/enemy-extra-5.js?v=1754',
-  './assets/audio/gameplay/enemy-extra-6.js?v=1754',
-  './assets/audio/gameplay/enemy-extra-7.js?v=1754',
-  './assets/audio/gameplay/enemy-extra-8.js?v=1754',
   './assets/audio/gameplay/enemy-extra-9.js?v=1754',
   './assets/audio/gameplay/enemy-sfx-resolver.js?v=1754',
   './aaa-tower-ambience.js?v=1754',
-  './aaa-gameplay-sfx.js?v=1879',
-  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1872', './day-chain.css?v=1891', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1892', './rpg-rework-ui.js?v=1932',
+  './aaa-boss-audio-loader.js?v=1934',
+  './aaa-gameplay-sfx.js?v=1934',
+  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1872', './day-chain.css?v=1891', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1892', './rpg-rework-ui.js?v=1934',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',

@@ -10,11 +10,15 @@ function shellScript(file){
  assert(precache.has(script.url),file+' exact version must be in service-worker precache');
  return script;
 }
-const transport=shellScript('aaa-gameplay-sfx.js');
+const transport=shellScript('aaa-gameplay-sfx.js'),loader=shellScript('aaa-boss-audio-loader.js');
+assert(loader.offset<transport.offset,'late bank manifest must load before unified transport');
+const lazyFiles=new Set(['enemy-extra-4.js','enemy-extra-6.js','enemy-extra-7.js','enemy-extra-8.js']);
+const loaderSource=fs.readFileSync(path.join(root,'aaa-boss-audio-loader.js'),'utf8');
 for(const f of fs.readdirSync(dir).filter(x=>/^(pcm|combat-extra|enemy-extra|world-extra)-[0-9]+\.js$/.test(x))){
+ if(lazyFiles.has(f)){const prefix='./assets/audio/gameplay/'+f;assert(!scripts.some(x=>x.url.split('?')[0]===prefix),f+' must not block startup');assert(![...precache].some(x=>x.split('?')[0]===prefix),f+' must not block worker install');assert(loaderSource.includes(prefix+'?v=1754'),f+' exact version must be in late loader');continue;}
  const bank=shellScript('assets/audio/gameplay/'+f);
  assert(bank.offset<transport.offset,f+' must load before unified gameplay transport');
 }
 const resolver=shellScript('assets/audio/gameplay/enemy-sfx-resolver.js');
 assert(resolver.offset<transport.offset,'enemy cue resolver must load before transport');
-assert(!sw.includes('assets/audio/ambience/threshold.mp3'));assert.equal(fs.readdirSync(path.join(root,'assets/audio/ambience')).filter(x=>x.endsWith('.mp3')).length,5);console.log('PASS 130 actual Foley cues (29 previous +101 new), five lazy ambience loops, all decoded nonempty and loaded before unified transport');
+assert(!sw.includes('assets/audio/ambience/threshold.mp3'));assert.equal(fs.readdirSync(path.join(root,'assets/audio/ambience')).filter(x=>x.endsWith('.mp3')).length,5);console.log('PASS 130 actual Foley cues (29 previous +101 new), five lazy ambience loops, all decoded nonempty; critical banks loaded before transport; four late boss banks load on demand');
