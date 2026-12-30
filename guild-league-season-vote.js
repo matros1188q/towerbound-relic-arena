@@ -76,7 +76,7 @@ function paint(a){
  const offset=a.dialog.querySelector('.tblv-scroll')?.scrollTop||0;
  a.dialog.innerHTML='<header class="tblv-head"><h2 id="tblv-title">'+e(title)+'</h2><button class="tblv-close" data-tblv="close" aria-label="'+t('Закрыть','Close')+'">×</button></header><main class="tblv-scroll" aria-live="polite">'+(a.error?'<p role="alert" class="tblv-error">'+e(a.error)+'</p>':a.busy?'<p role="status">'+t('Запрашиваем сервер…','Loading server data…')+'</p>':a.data?(a.kind==='league'?leagueMarkup(a.data):voteMarkup(a.data)):'<p>'+t('Войди в игровой аккаунт.','Sign in to your game account.')+'</p>')+
  (a.confirm?'<section class="tblv-confirm"><p>'+e(a.confirm==='enroll'?t('Закрепить участие за текущим героем на эту неделю?','Bind this week’s entry to the current hero?'):t('Подтвердить голос: ','Confirm vote: ')+optionName(a.confirm))+'</p><button class="tblv-action" data-tblv="confirm">'+t('Подтвердить','Confirm')+'</button><button class="tblv-action secondary" data-tblv="cancel">'+t('Отмена','Cancel')+'</button></section>':'')+'</main><footer><button class="tblv-action secondary" data-tblv="refresh" '+(a.busy?'disabled':'')+'>'+t('Обновить','Refresh')+'</button></footer>';
- a.dialog.setAttribute('aria-busy',String(a.busy));a.dialog.querySelector('.tblv-scroll').scrollTop=offset;if(a.confirm)a.dialog.querySelector('.tblv-confirm')?.scrollIntoView?.({block:'nearest'});
+ a.dialog.setAttribute('aria-busy',String(a.busy));a.dialog.querySelector('.tblv-scroll').scrollTop=offset;if(a.confirm){a.dialog.querySelector('.tblv-confirm')?.scrollIntoView?.({block:'nearest'});a.dialog.querySelector('[data-tblv=cancel]')?.focus?.({preventScroll:true});}
 }
 async function request(a,operation='read'){
  if(active!==a||a.busy)return;
@@ -103,11 +103,13 @@ function open(kind,opener){
   const button=ev.target.closest?.('[data-tblv]');if(!button||!dialog.contains(button))return;ev.preventDefault();ev.stopPropagation();
   if(button.dataset.tblv==='close'){close();return;}
   if(a.busy||button.disabled)return;if(key()!==a.key){close();return;}
+  if(a.confirm&&!['cancel','confirm'].includes(button.dataset.tblv))return;
+  const arm=choice=>{a.confirmOffset=a.dialog.querySelector('.tblv-scroll')?.scrollTop||0;a.confirm=choice;paint(a);};
   switch(button.dataset.tblv){
    case 'refresh':request(a);break;
-   case 'enroll':if(a.data?.canEnroll){a.confirm='enroll';paint(a);}break;
-   case 'vote':if(a.data?.eligible&&!a.data.myVote&&Object.hasOwn(choices,button.dataset.choice)){a.confirm=button.dataset.choice;paint(a);}break;
-   case 'cancel':a.confirm=null;paint(a);break;
+   case 'enroll':if(a.data?.canEnroll)arm('enroll');break;
+   case 'vote':if(a.data?.eligible&&!a.data.myVote&&Object.hasOwn(choices,button.dataset.choice))arm(button.dataset.choice);break;
+   case 'cancel':{const choice=a.confirm,offset=a.confirmOffset||0;a.confirm=null;a.confirmOffset=0;paint(a);const sc=a.dialog.querySelector('.tblv-scroll');if(sc)sc.scrollTop=offset;const source=choice==='enroll'?'[data-tblv=enroll]':Object.hasOwn(choices,choice)?'[data-tblv=vote][data-choice="'+choice+'"]':null;if(source)a.dialog.querySelector(source)?.focus?.({preventScroll:true});break;}
    case 'confirm':if(a.confirm)request(a,'write');break;
    case 'play':if(a.data?.enrolled&&!a.data.lockedElsewhere&&window.TowerboundReworkUI?.openGuildLeaguePractice){close();window.TowerboundReworkUI.openGuildLeaguePractice();}break;
   }
