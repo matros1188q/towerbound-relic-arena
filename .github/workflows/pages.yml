@@ -93,6 +93,7 @@ jobs:
       - name: Build and validate clean Pages dist
         run: |
           set -euo pipefail
+          node --test tests/bundle-page-styles.test.cjs
           node tests/pages-minification.test.cjs
           node scripts/build-pages.mjs
       - name: Configure Pages
@@ -144,6 +145,21 @@ jobs:
                 break
               fi
               if [ "$attempt" -eq 12 ]; then echo "Published byte mismatch: $asset"; exit 1; fi
+              sleep 5
+            done
+          done
+          # Validate every content-addressed CSS bundle requested by the built page.
+          mapfile -t packed_refs < <(grep -oE 'tb-shell-style-[a-f0-9]{20}\.css\?v=[0-9]+' dist/index.html | sort -u)
+          test "${#packed_refs[@]}" -gt 0
+          for ref in "${packed_refs[@]}"; do
+            asset="${ref%%\?*}"
+            grep -Fq "./$ref" dist/service-worker.js
+            for attempt in $(seq 1 12); do
+              if curl --fail --silent --show-error --location --compressed --header 'Cache-Control: no-cache' "${PAGE_URL}${ref}&release=${GITHUB_SHA}&attempt=${attempt}" -o /tmp/towerbound-published-style && cmp -s "dist/$asset" /tmp/towerbound-published-style; then
+                echo "Verified exact published style bundle: $ref $(sha256sum "dist/$asset" | cut -d' ' -f1)"
+                break
+              fi
+              if [ "$attempt" -eq 12 ]; then echo "Published style bundle mismatch: $ref"; exit 1; fi
               sleep 5
             done
           done

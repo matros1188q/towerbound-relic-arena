@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1932';
+const CACHE = 'towerbound-v1933';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
