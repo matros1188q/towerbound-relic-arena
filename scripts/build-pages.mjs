@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
+import stylePacking from './bundle-page-styles.cjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'dist');
@@ -73,6 +74,21 @@ if (process.env.TB_ESBUILD_BIN) {
     metrics.push({ name, raw, compact, gzip, compactGzip, sha256: createHash('sha256').update(optimized).digest('hex') });
   }
   console.log('Verified esbuild 0.28.2 whitespace-only deploy metrics:', JSON.stringify(metrics));
+  const htmlFile = path.join(out, 'index.html'), workerFile = path.join(out, 'service-worker.js');
+  const before = fs.readFileSync(htmlFile, 'utf8'), worker = fs.readFileSync(workerFile, 'utf8');
+  const current = Number(worker.match(/const CACHE = 'towerbound-v(\d+)'/)?.[1]);
+  const version = Math.max(current, ...[...before.matchAll(/(?:src|href)=["']\.\/[^"'?#]+\.(?:js|css|json)\?v=(\d+)["']/gi)].map(m=>Number(m[1])));
+  const packed = stylePacking.bundlePageStyles(before, name => fs.readFileSync(path.join(out, name), 'utf8'), version);
+  for (const [name, contents] of packed.outputs) {
+    const file = path.join(out, name);
+    if (fs.existsSync(file) && fs.readFileSync(file, 'utf8') !== contents) throw Error('Packed stylesheet collision: ' + name);
+    fs.writeFileSync(file, contents);
+  }
+  if (packed.outputs.size) {
+    fs.writeFileSync(htmlFile, packed.html);
+    fs.writeFileSync(workerFile, stylePacking.stripBundledShell(worker, packed.removed, packed.html));
+  }
+  console.log('Pages adjacent root styles:', packed.removed.length, 'links packed into', packed.outputs.size, 'files');
 }
 
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
@@ -151,3 +167,4 @@ console.log('Runtime files:', countFiles(out));
 console.log('Included runtime directories:', runtimeDirs.join(', '));
 console.log('Excluded source-only art inbox material and design archives from runtime.');
 console.log('Excluded development directories: tests, docs, tools, scripts, .github');
+
