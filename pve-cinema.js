@@ -385,6 +385,11 @@ function detail(actor,enemy){if(!actor||!enemy||!isActive())return false;d.query
   const source=actor.querySelector(selector),text=source&&(source.getAttribute('aria-label')||source.getAttribute('title')||source.textContent)?.trim();
   if(text){const line=d.createElement('p');line.className='tb-cine-target-rule';line.textContent=text;panel.append(line);}
  }
+ // Champion rules are independent of numeric status stacks. Preserve the full
+ // accessible wording even when the arena chip uses its compact copy.
+ for(const source of actor.querySelectorAll('.new-enemy-statuses>span.new-enemy-status')){
+  const text=(source.getAttribute('aria-label')||source.title||source.textContent)?.trim();if(text){const line=d.createElement('p');line.className='tb-cine-target-rule';line.textContent=text;panel.append(line);}
+ }
  w.TowerboundBossIdentity?.detail(actor,enemy,panel,scene);if(enemy.type==='boss'){try{w.TowerboundSpeech?.mountBoss?.(panel,enemy.name||title.textContent,enemy.phase)}catch(_){}}const close=d.createElement('button');close.type='button';close.textContent='ЗАКРЫТЬ';close.addEventListener('click',()=>el.remove());panel.append(close);el.append(panel);el.addEventListener('click',e=>{if(e.target===el)el.remove();e.stopPropagation();});el.addEventListener('keydown',e=>{if(e.key==='Escape')el.remove()});d.body.append(el);close.focus({preventScroll:true});return true;}
 function alignWound(actor,p,r){
  let mark=actor.querySelector('.tb-cine-wound-mark');
