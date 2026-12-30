@@ -9302,7 +9302,7 @@ function deckCardDetailMarkup(c,pick,model){
   const def=classData(c),branch=(def.branches||[]).find(b=>b.id===c.branch),stats=balance.classes.base_stats,combatStats=engine.getCombatStats(c),gearSlotNames=["Оружие","Броня","Шлем","Ботинки","Перчатки","Ожерелье","Вторая рука","Кольцо","Пояс"],gearSlotKeys=["weapon","chest","head","boots","hands","amulet","offhand","ring","belt"];
   const equippedSetState=engine.getSetBonuses(c.id)||{complete:false,rarity:null},rarityFrame=equippedSetState.complete?({"Эпическая":"tb-rarity-frame-epic","Легендарная":"tb-rarity-frame-legendary","Богоподобная":"tb-rarity-frame-godlike"}[equippedSetState.rarity]||""):"";
   const treeBranches=classData(c).branches||[];const treeState=ensureTalentTreeState(c),spent=Object.values(treeState.ranks).reduce((a,b)=>a+b,0),free=Math.max(0,treePointsEarned(c.level)-spent);
-  if(profileTab==="talents"){return renderTalentTiers(c);}
+  if(profileTab==="talents"){return heroProfileTopBar(c)+renderTalentTiers(c);}
  
   if(profileTab==="stats"){
    const gear=(c.gear||[]).filter(Boolean),gearCount=gear.length,combat=engine.getCombatStats(c),resists=combat.resists||{};
