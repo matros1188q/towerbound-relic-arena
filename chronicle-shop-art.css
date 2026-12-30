@@ -40,3 +40,47 @@ html body #tbRpg#tbRpg .tb-shop-overlay.tb-chronicle-shop .tb-shop-update>span b
 /* Explicit nonzero grid track for absolute-child display art. The base shop art frame has an intrinsic auto track. */
 html body #tbRpg#tbRpg .tb-shop-overlay.tb-chronicle-shop .tb-shop-item-art-frame:has(>.tb-chronicle-showcase){display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;place-items:center!important;}
 html body #tbRpg#tbRpg .tb-shop-overlay.tb-chronicle-shop .tb-chronicle-showcase{width:100%!important;height:auto!important;aspect-ratio:1/1!important;max-width:100%!important;max-height:100%!important;min-width:0!important;min-height:0!important;}
+/* The foundation uses a healing flask for every shop heading. Chronicle and
+   Reforge stock is not a potion category; match the icon to its real offer keys
+   (stable across localization and weekly/daily rotations). */
+html.v210-foundation body #tbRpg#tbRpg#tbRpg .tb-shop-overlay.tb-chronicle-shop .tb-shop-group-heading h3[data-v210-icon]::before{
+ background:url('./assets/ui/screens-rebuild/chronicle-product-seals.webp') center/contain no-repeat!important;
+}
+html.v210-foundation body #tbRpg#tbRpg#tbRpg .tb-shop-overlay.tb-chronicle-shop .tb-shop-group:has([data-chronicle-row^="skin:"],[data-chronicle-row^="frame:"]) .tb-shop-group-heading h3[data-v210-icon]::before{
+ background:url('./assets/ui/screens-rebuild/chronicle-product-cosmetic-rune_frame.webp') center/contain no-repeat!important;
+}
+html.v210-foundation body #tbRpg#tbRpg#tbRpg .tb-shop-overlay.tb-chronicle-shop .tb-shop-group:has([data-chronicle-row^="familiar:"],[data-chronicle-row^="title:"]) .tb-shop-group-heading h3[data-v210-icon]::before{
+ background:url('./assets/familiars/ages/wolf-1.webp') center/contain no-repeat!important;
+}
+html.v210-foundation body #tbRpg#tbRpg#tbRpg .tb-shop-overlay.tb-chronicle-shop .tb-shop-group:has([data-chronicle-row="materials"],[data-chronicle-row="guard"]) .tb-shop-group-heading h3[data-v210-icon]::before{
+ background:url('./assets/ui/screens-rebuild/chronicle-product-materials.webp') center/contain no-repeat!important;
+}
+html.v210-foundation body #tbRpg#tbRpg#tbRpg .tb-shop-overlay.tb-chronicle-shop .tb-shop-group:has([data-chronicle-row^="card:"],[data-chronicle-row^="dust-card:"]) .tb-shop-group-heading h3[data-v210-icon]::before{
+ background:url('./assets/ui/stats-ref/tabicon-deck.png') center/contain no-repeat!important;
+}
+html.v210-foundation body #tbRpg#tbRpg#tbRpg .tb-shop-overlay.tb-chronicle-shop .tb-shop-group:has([data-chronicle-row^="relic:"],[data-chronicle-row^="dust-relic:"]) .tb-shop-group-heading h3[data-v210-icon]::before{
+ background:url('./assets/relics/moon.png') center/contain no-repeat!important;
+}
+html.v210-foundation body #tbRpg#tbRpg#tbRpg .tb-shop-overlay.tb-chronicle-shop .tb-shop-group:has([data-chronicle-row="cores"],[data-chronicle-row="silver"]) .tb-shop-group-heading h3[data-v210-icon]::before{
+ background:url('./assets/ui/screens-rebuild/chronicle-product-cores.webp') center/contain no-repeat!important;
+}
+html.v210-foundation body #tbRpg#tbRpg#tbRpg .tb-shop-overlay.tb-chronicle-shop .tb-shop-group:has([data-chronicle-row^="merge:"]) .tb-shop-group-heading h3[data-v210-icon]::before{
+ background:url('./assets/ui/visual210/hero/material-refine.webp') center/contain no-repeat!important;
+}
+html.v210-foundation body #tbRpg#tbRpg#tbRpg .tb-shop-overlay.tb-chronicle-shop .tb-shop-group:has([data-chronicle-row^="scrap:"]) .tb-shop-group-heading h3[data-v210-icon]::before{
+ background:url('./assets/ui/screens-rebuild/chronicle-product-dust.webp') center/contain no-repeat!important;
+}
+/* Regular/VIP exhibit the same inherited atlas-position error. Match their
+   original product families; keep the healing flask and all geometry unchanged. */
+html.v210-foundation body #tbRpg#tbRpg#tbRpg .tb-shop-overlay:not(.tb-chronicle-shop) .tb-shop-group:has([data-shop-buy^="xp_"]) .tb-shop-group-heading h3[data-v210-icon]::before{
+ background:url('./assets/ui/visual210/rewards/category-xp.webp') center/contain no-repeat!important;
+}
+html.v210-foundation body #tbRpg#tbRpg#tbRpg .tb-shop-overlay:not(.tb-chronicle-shop) .tb-shop-group:has([data-shop-buy^="drop_"],[data-shop-buy="pity_token"]) .tb-shop-group-heading h3[data-v210-icon]::before{
+ background:url('./assets/ui/visual210/rewards/category-drop.webp') center/contain no-repeat!important;
+}
+html.v210-foundation body #tbRpg#tbRpg#tbRpg .tb-shop-overlay:not(.tb-chronicle-shop) .tb-shop-group:has([data-shop-buy^="refine_"],[data-shop-buy="stone_cache"],[data-shop-buy="extra_socket"]) .tb-shop-group-heading h3[data-v210-icon]::before{
+ background:url('./assets/ui/visual210/rewards/category-forge.webp') center/contain no-repeat!important;
+}
+html.v210-foundation body #tbRpg#tbRpg#tbRpg .tb-shop-overlay:not(.tb-chronicle-shop) .tb-shop-group:has([data-shop-buy="repair_kit"],[data-shop-buy="potion_case"],[data-shop-buy="silver_charm"],[data-shop-buy="megaphone"]) .tb-shop-group-heading h3[data-v210-icon]::before{
+ background:url('./assets/ui/visual210/rewards/category-trip.webp') center/contain no-repeat!important;
+}

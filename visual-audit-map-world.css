@@ -171,3 +171,10 @@ html body #tbProgressionOverlay .tbp-discovery-modal .tb-discovery-cell.is-locke
   inset-block-end:auto!important;
   inset-inline-end:5px!important;
 }
+
+/* The daily strip exposes both a calendar link and the immediate claim.
+   When both are marked with the same pending reward, keep the actionable
+   indicator; do not remove the calendar link, disabled state or guide jobs. */
+html body #tbProgressionOverlay .tbpx-calendar-strip:has(>.tbpx-claim.tb-way-mark:not(:disabled))>.tbpx-calendar-summary.tb-way-mark>.tb-way-dot{
+  display:none!important;
+}

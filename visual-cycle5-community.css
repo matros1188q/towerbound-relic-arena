@@ -80,3 +80,63 @@ html body>.tblv-dialog .tblv-options article:has([data-choice="swift_enemies"]) 
 html body>.tblv-dialog .tblv-options article:has([data-choice="double_elites"]) {--tblv-choice-art:url('./assets/ui/visual210/symbols/skull.webp');}
 html body>.tblv-dialog .tblv-options article:has([data-choice="boss_no_heal"]) {--tblv-choice-art:url('./assets/item-art/09-consumables/01-potions/C11_02_healing_potion.png');}
 html body>.tblv-dialog .tblv-options article:has([data-choice="cursed_levels"]) {--tblv-choice-art:url('./assets/ui/visual210/symbols/arcane.webp');}
+
+/* v1936: repair only deep guild views. The overview intentionally reserves a
+   column for the approved heraldic banner; a later generic Citadel rule had
+   hidden its pseudo-element, leaving that column empty. Restore original art. */
+@layer citadel {
+ html body #socPanel#socPanel#socPanel#socPanel[data-tab="guild"] .tbg-shell[data-guild-view="overview"] .tbg-hero.tbg-card {
+  grid-template-columns:minmax(76px,29%) minmax(0,1fr)!important;
+ }
+ html body #socPanel#socPanel#socPanel#socPanel[data-tab="guild"] .tbg-shell[data-guild-view="overview"] .tbg-hero.tbg-card::before {
+  content:""!important;display:block!important;position:relative!important;inset:auto!important;
+  grid-column:1!important;grid-row:1/4!important;align-self:stretch!important;justify-self:center!important;
+  width:100%!important;height:100%!important;min-height:110px!important;max-height:160px!important;
+  background:url('./assets/ui/reference-v3/parts/co2/guild-banner.png') center/contain no-repeat!important;
+  filter:drop-shadow(0 3px 6px #0009)!important;pointer-events:none!important;
+ }
+ html body #socPanel#socPanel#socPanel#socPanel[data-tab="guild"] .tbg-shell[data-guild-view="overview"] .tbg-hero.tbg-card>h3 {
+  font-size:clamp(16px,4.2vw,22px)!important;line-height:1.16!important;
+ }
+ html body #socPanel#socPanel#socPanel#socPanel[data-tab="guild"] .tbg-shell[data-guild-view="overview"] .tbg-hero.tbg-card>h3::before,
+ html body #socPanel#socPanel#socPanel#socPanel[data-tab="guild"] .tbg-shell:not([data-guild-view="boss"]) .tbct-guild-name h3::before {
+  display:none!important;content:none!important;
+ }
+ @media(min-width:900px) and (hover:hover) and (pointer:fine) {
+  html body #socPanel#socPanel#socPanel#socPanel[data-tab="guild"] .tbg-shell:not([data-guild-view="boss"]):not([data-guild-view="directory"])>.tbct-guild-nav {
+   justify-self:center!important;align-self:start!important;
+  }
+  html body #socPanel#socPanel#socPanel#socPanel[data-tab="guild"] .tbg-shell:not([data-guild-view="boss"]):not([data-guild-view="directory"])>.tbct-guild-name>div {
+   flex:0 1 auto!important;max-width:calc(100% - 60px)!important;
+  }
+ }
+}
+/* The old atlas silver crop rendered almost black; the gem used a different,
+   purple currency symbol. Use the same transparent coin and diamond as the
+   shared header. These are decorative; labels and amounts remain live. */
+html body #socPanel#socPanel#socPanel#socPanel[data-tab="guild"] .tbg-shell[data-guild-view="treasury"] .tbg-wallet>div>span[data-tb-art-token] {
+ width:38px!important;height:38px!important;background-color:transparent!important;border:0!important;border-radius:0!important;
+ box-shadow:none!important;filter:none!important;opacity:1!important;
+ background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;
+}
+html body #socPanel#socPanel#socPanel#socPanel[data-tab="guild"] .tbg-shell[data-guild-view="treasury"] .tbg-wallet>div>span[data-tb-art-token="silver-pile"] {
+ background-image:url('./assets/ui/visual210/ornaments/currency-silver.webp')!important;
+}
+html body #socPanel#socPanel#socPanel#socPanel[data-tab="guild"] .tbg-shell[data-guild-view="treasury"] .tbg-wallet>div>span[data-tb-art-token="gem"] {
+ background-image:url('./assets/ui/visual210/ornaments/currency-diamond.webp')!important;
+}
+html body #socPanel#socPanel#socPanel#socPanel[data-tab="guild"] .tbg-shell[data-guild-view="overview"] .tbg-metrics [data-tb-art-token="gem"] {
+ background:transparent url('./assets/ui/visual210/ornaments/currency-diamond.webp') center/contain no-repeat!important;
+ border:0!important;box-shadow:none!important;
+}
+
+/* Compact daily-boss landing: old inherited margins leave the ornate Start
+   button behind the dock. Keep the approved portrait and actual action, only
+   remove redundant space between existing labels and controls. */
+@media (max-width:480px) and (max-height:850px) {
+ html body #tbRpg#tbRpg#tbRpg .tb-activity-boss .tb-gates-activity-feature {gap:6px!important;}
+ html body #tbRpg#tbRpg#tbRpg .tb-activity-boss .tb-gates-activity-feature>h2 {margin:2px 0!important;}
+ html body #tbRpg#tbRpg#tbRpg .tb-activity-boss .tb-gates-activity-feature>p {margin:0!important;}
+ html body #tbRpg#tbRpg#tbRpg .tb-activity-boss .tb-gates-activity-feature>.tb-feature-metrics {margin:2px auto!important;}
+ html body #tbRpg#tbRpg#tbRpg .tb-activity-boss .tb-gates-activity-feature>.tb-feature-primary {margin-top:6px!important;width:calc(100% - 76px)!important;max-width:none!important;justify-self:center!important;}
+}

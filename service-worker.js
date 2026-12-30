@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1936';
+const CACHE = 'towerbound-v1937';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -802,10 +802,10 @@ const SHELL = [
   './assets/ui/pve-foreground/void.webp',
   './pve-world-art.js?v=1881',
   './pve-world-art.css?v=1755',
-  './chronicle-shop-art.css?v=1757',
+  './chronicle-shop-art.css?v=1937',
   './combat-forecast-display.js?v=1917',
   './combat-hand-modes.js?v=1918',
-  './pve-perspective.js?v=1936',
+  './pve-perspective.js?v=1937',
   './mob-motion.js?v=1880',
   './mob-motion.css?v=1812',
   './boss-motion.js?v=1880',
@@ -813,7 +813,7 @@ const SHELL = [
   './assets/vendor/gsap.min.js',
   './aaa-perspective-motion.js?v=1884',
   './boss-identity.js?v=1931',
-  './pve-cinema.js?v=1931',
+  './pve-cinema.js?v=1937',
   './aaa-perspective-motion.css?v=1879',
   './combat-status-atlas.css?v=1880',
   './assets/atlases/combat-status.webp',
@@ -850,7 +850,7 @@ const SHELL = [
   './visual-audit-character.css?v=1908',
   './visual-audit-combat.css?v=1908',
   './visual-audit-shop-account.css?v=1908',
-  './visual-audit-map-world.css?v=1935',
+  './visual-audit-map-world.css?v=1937',
   './visual-audit-community.css?v=1908',
   './visual-audit-cycle1-character.css?v=1909',
   './visual-audit-cycle1-combat.css?v=1909',
@@ -875,7 +875,7 @@ const SHELL = [
   './visual-audit-cycle4-lira.css?v=1912',
   './visual-audit-cycle5-character.css?v=1913',
   './visual-audit-cycle5-combat.css?v=1913',
-  './visual-cycle5-community.css?v=1935',
+  './visual-cycle5-community.css?v=1937',
   './visual-audit-cycle5-map-world.css?v=1913',
   './visual-audit-cycle5-shop-account.css?v=1913',
   './visual-battle-cycle1-pve.css?v=1914',
@@ -931,7 +931,7 @@ const SHELL = [
   './aaa-tower-ambience.js?v=1754',
   './aaa-boss-audio-loader.js?v=1934',
   './aaa-gameplay-sfx.js?v=1934',
-  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1872', './day-chain.css?v=1891', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1892', './rpg-rework-ui.js?v=1935',
+  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1872', './day-chain.css?v=1891', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1892', './rpg-rework-ui.js?v=1937',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',
