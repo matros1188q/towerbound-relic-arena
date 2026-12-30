@@ -6348,6 +6348,8 @@ function esc(value){return String(value===undefined||value===null?"":value).repl
   // The actual Phantom Duelist has an approved canonical portrait; its
   // original floor creature art must not override its explicit identity.
   if(target?.champion===true&&target?.mechanic==="teleport"&&target?.name==="Призрачный Дуэлянт")return CHARACTER_ART_ROOT+mobPortraits["phantom-duelist"];
+  // The explicitly named portal summoner has its own approved art. Preserve the inherited gameplay mobId.
+  if(target?.champion===true&&target?.role==="poison"&&target?.mechanic==="summon"&&target?.name==="Страж Разлома")return CHARACTER_ART_ROOT+"enemies/rift-guardian.webp";
   if(target?.type==="boss"&&engine.gateFor?.(target,battle?.stage))return wardenArt(target.mobId);
   if(target?.type!=="boss"&&!target?.champion&&/^sentry-(?:[0-9]|1[0-9])$/.test(target?.mobId))return wardenArt(target.mobId);
   const key=String(target?.fusionArtId||target?.mobId||target?.id||target?.name||"").toLowerCase().replace(/_/g,"-");

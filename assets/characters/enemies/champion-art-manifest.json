@@ -1,0 +1,20 @@
+{
+  "pack": "towerbound-named-champions-v1",
+  "category": "named-champions",
+  "assets": [
+    {
+      "id": "rift-guardian",
+      "name": "Страж Разлома",
+      "filename": "rift-guardian.webp",
+      "relative_path": "assets/characters/enemies/rift-guardian.webp",
+      "image_format": "webp",
+      "usage": "gameplay",
+      "exact_asset_id": "champion.rift-guardian",
+      "width": 1024,
+      "height": 1536,
+      "bytes": 485648,
+      "sha256": "233e49999d185e2cb0c31970f6ba35e7ec15769ecb69d77bcdbe4e555d10af6e",
+      "source_sha256": "b2015cea966751870b2513a714648e79f89f3a09f3c2100947766eb9db7aa686"
+    }
+  ]
+}
