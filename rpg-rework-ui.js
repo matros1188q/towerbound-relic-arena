@@ -206,27 +206,27 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
   drop_50:NEW_ITEM_ART_ROOT+"10-materials/07-currency-treasures/C22_03_silver_coin.png",
   drop_75:NEW_ITEM_ART_ROOT+"10-materials/07-currency-treasures/C22_01_gold_coin.png",
   drop_100:NEW_ITEM_ART_ROOT+"10-materials/07-currency-treasures/C22_02_pile_of_gold_coins.png",
-  pity_token:NEW_ITEM_ART_ROOT+"10-materials/01-ores-gems/C15_16_amber.png",
-  pity:NEW_ITEM_ART_ROOT+"10-materials/01-ores-gems/C15_16_amber.png",
+  pity_token:"./assets/ui/equipment-sheet/badges/star_badge.png",
+  pity:"./assets/ui/equipment-sheet/badges/star_badge.png",
   antidote:NEW_ITEM_ART_ROOT+"09-consumables/01-potions/C11_07_antidote.png",
   map_compass:NEW_ITEM_ART_ROOT+"10-materials/05-tools/C20_11_compass.png",
   map_hint:NEW_ITEM_ART_ROOT+"10-materials/05-tools/C20_11_compass.png",
   silver_charm:NEW_ITEM_ART_ROOT+"09-consumables/02-scrolls-mana-stones/C12_10_ward_charm.png",
   silver_bonus:NEW_ITEM_ART_ROOT+"09-consumables/02-scrolls-mana-stones/C12_10_ward_charm.png",
   xp_hourglass:NEW_ITEM_ART_ROOT+"09-consumables/02-scrolls-mana-stones/C12_09_magic_hourglass.png",
-  repair_kit:NEW_ITEM_ART_ROOT+"10-materials/05-tools/C20_14_whetstone.png",
-  potion_case:NEW_ITEM_ART_ROOT+"10-materials/04-keys-chests/C19_13_jewelry_box.png",
-  potion_capacity:NEW_ITEM_ART_ROOT+"10-materials/04-keys-chests/C19_13_jewelry_box.png",
+  repair_kit:"./assets/ui/visual210/rewards/category-forge.webp",
+  potion_case:"./assets/gothic/slots/belt.webp",
+  potion_capacity:"./assets/gothic/slots/belt.webp",
   rescue_seal:NEW_ITEM_ART_ROOT+"10-materials/04-keys-chests/C19_07_seal_key.png",
   one_rescue:NEW_ITEM_ART_ROOT+"10-materials/04-keys-chests/C19_07_seal_key.png",
   stone_cache:NEW_ITEM_ART_ROOT+"10-materials/04-keys-chests/C19_11_open_treasure_chest.png",
-  extra_socket:NEW_ITEM_ART_ROOT+"10-materials/01-ores-gems/C15_14_diamond.png",
-  socket:NEW_ITEM_ART_ROOT+"10-materials/01-ores-gems/C15_14_diamond.png",
-  refine_guard:NEW_ITEM_ART_ROOT+"09-consumables/02-scrolls-mana-stones/C12_10_ward_charm.png",
-  refine_10:NEW_ITEM_ART_ROOT+"10-materials/03-crystals/C18_02_orange_crystal.png",
+  extra_socket:"./assets/ui/visual210/hero/material-chisel.webp",
+  socket:"./assets/ui/visual210/hero/material-chisel.webp",
+  refine_guard:"./assets/ui/visual210/hero/material-guard.webp",
+  refine_10:NEW_ITEM_ART_ROOT+"10-materials/05-tools/C20_14_whetstone.png",
   refine_20:NEW_ITEM_ART_ROOT+"10-materials/03-crystals/C18_09_rainbow_crystal.png",
   megaphone:NEW_ITEM_ART_ROOT+"10-materials/05-tools/C20_16_hand_bell.png",
-  safe_refine:NEW_ITEM_ART_ROOT+"09-consumables/02-scrolls-mana-stones/C12_10_ward_charm.png",
+  safe_refine:"./assets/ui/visual210/hero/material-guard.webp",
   craft_material:"./assets/relics/image_6.png", // legacy fallback; semantic resolver above uses the dedicated art-inbox core
 
   enhancement_stone:NEW_ITEM_ART_ROOT+"10-materials/03-crystals/C18_01_red_crystal.png",
@@ -271,7 +271,7 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
  }
  function newSemanticItemArtPath(item){
   const type=String(item?.type||item?.itemId||item?.id||"").toLowerCase(),value=[type,item?.name,item?.title,item?.description].filter(Boolean).join(" ").toLowerCase().replace(/[_-]/g," ");
-  if(type==="chisel"||value.includes("долото")||value.includes("socket chisel"))return CUSTOM_ITEM_ART_ROOT+CUSTOM_ITEM_ART.hammer;
+  if(type==="chisel"||value.includes("долото")||value.includes("socket chisel"))return "./assets/ui/visual210/hero/material-chisel.webp";
   if(type==="enhancement_stone"||value.includes("камень усиления"))return enhancementStoneArtPath(item);
   if(type==="healing_potion"){
    const fraction=Number(item?.healFraction);
@@ -5553,7 +5553,7 @@ function openPocketEditor(c){
  const STATUS_ART={
   poison:["status-poison.png","Яд"],bleed:["status-bleed.png","Кровотечение"],
   burn:["status-fire.png","Горение"],weak:["status-weakness.png","Слабость"],
-  vulnerable:["status-vulnerability.png","Уязвимость"],shield:["status-armor.png","Барьер"],
+  vulnerable:["status-vulnerability.png","Уязвимость"],shield:["status-defense.png","Барьер"],
   stunned:["","Оглушение"],reflectTurns:["","Зеркальный барьер"]
  };
  const HERO_STATUS_FIELDS={poison:"poisonStacks",bleed:"playerBleed",weak:"playerWeakTurns"};
@@ -5621,7 +5621,9 @@ function openPocketEditor(c){
   if(!info)return "";
   const icon=STATUS_ART[key][0],symbol=key==="stunned"?"✦":"◈";
   const atlasIcon=({poison:"poison",bleed:"bleed"})[key];
-  const iconMarkup=atlasIcon?'<span class="new-enemy-status-icon tb-status-atlas tb-status-atlas-'+atlasIcon+'" aria-hidden="true"><span class="tb-status-atlas-crop"><img src="./assets/atlases/combat-status.webp" data-atlas-fallback="./art/assets/'+icon+'" onerror="this.onerror=null;var w=this.closest(&quot;.tb-status-atlas&quot;);if(w){this.className=&quot;new-enemy-status-icon&quot;;w.replaceWith(this);this.src=this.dataset.atlasFallback}" alt=""></span></span>':icon?'<img class="new-enemy-status-icon" src="./art/assets/'+icon+'" alt="">':'<span class="tb-combat-status-symbol" aria-hidden="true">'+symbol+'</span>';
+  // Use the already approved illustrated star and mirror, rather than bare glyphs.
+  const statusArt=key==="stunned"?'<span class="new-enemy-status-icon" data-tb-art-token="star" aria-hidden="true"></span>':key==="reflectTurns"?'<img class="new-enemy-status-icon" src="./assets/relics/mirror.png" alt="" onerror="this.onerror=null;var s=document.createElement(&quot;span&quot;);s.className=&quot;tb-combat-status-symbol&quot;;s.setAttribute(&quot;aria-hidden&quot;,&quot;true&quot;);s.textContent=&quot;◈&quot;;this.replaceWith(s)">':"";
+  const iconMarkup=atlasIcon?'<span class="new-enemy-status-icon tb-status-atlas tb-status-atlas-'+atlasIcon+'" aria-hidden="true"><span class="tb-status-atlas-crop"><img src="./assets/atlases/combat-status.webp" data-atlas-fallback="./art/assets/'+icon+'" onerror="this.onerror=null;var w=this.closest(&quot;.tb-status-atlas&quot;);if(w){this.className=&quot;new-enemy-status-icon&quot;;w.replaceWith(this);this.src=this.dataset.atlasFallback}" alt=""></span></span>':statusArt|| (icon?'<img class="new-enemy-status-icon" src="./art/assets/'+icon+'" alt="">':'<span class="tb-combat-status-symbol" aria-hidden="true">'+symbol+'</span>');
   return '<button type="button" class="new-enemy-status tb-combat-status" data-combat-status="'+key+'" data-status-side="'+side+'"'+(side==="enemy"?' data-status-index="'+Number(index)+'"':'')+' aria-haspopup="dialog" aria-label="'+esc(info.name+" · "+info.stackLabel+" · подробнее")+'">'+iconMarkup+'<b class="tb-combat-status-count">'+esc(info.count)+'</b></button>';
  }
  function closeStatusTooltip(overlay=document.querySelector(".tb-status-tooltip-overlay"),restoreFocus=true){
