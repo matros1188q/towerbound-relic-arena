@@ -122,33 +122,19 @@ async function captureOnce(session,test,variant){
  // proof. Do not recapture a later animation frame for the delivered JPEG.
  const encoded=await page.evaluate(async data=>{const bytes=Uint8Array.from(atob(data),x=>x.charCodeAt(0)),bitmap=await createImageBitmap(new Blob([bytes],{type:'image/png'}));const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;canvas.getContext('2d').drawImage(bitmap,0,0);bitmap.close();return canvas.toDataURL('image/jpeg',.76).split(',')[1];},proof.toString('base64'));
  const screenshot=Buffer.from(encoded,'base64');assert(screenshot.length>15000,'screenshot unexpectedly blank: '+screenshot.length+' bytes');fs.writeFileSync(path.join(out,test.name+'-'+variant+'.jpg'),screenshot);
- // Compare the actual authored receipt styles only after the pseudo box
- // has been laid out in that class. A synchronous style read immediately
- // after adding a class can mix previous used box edges with new glyphs.
- // This is test-only presentation: no combat action or event is dispatched.
- if(!test.motion)metrics.receipts=await page.evaluate(async()=>{
-  const stage=document.querySelector('.new-hero-stage'),aura=stage.querySelector('.new-hero-stage-aura'),out={};
-  const settle=async()=>{stage.getBoundingClientRect();aura.getBoundingClientRect();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));await new Promise(r=>setTimeout(r,110));};
-  const keys=['left','right','top','bottom','width','height','translate','transform','animationName','opacity','backgroundImage','borderColor'];
-  for(const name of ['block','blessing','evade','heal']){
-   const cls='tb-combat-pulse-v210-'+name;
-   stage.classList.add(cls);
-   try{
-    if(stage.matches('.new-hero-stage:not([class*="tb-combat-pulse-v210-"]):not(.tb-combat-pulse-v210-block):not(.tb-combat-pulse-v210-blessing):not(.tb-combat-pulse-v210-evade):not(.tb-combat-pulse-v210-heal)'))throw Error('receipt incorrectly matches neutral selector '+name);
-    await settle();if(!stage.classList.contains(cls))throw Error('receipt class not active '+name);
-    const v=getComputedStyle(aura,'::after');out[name]=Object.fromEntries(keys.map(k=>[k,v[k]]));
-   }finally{stage.classList.remove(cls);await settle();}
-  }
-  return out;
- });
- assert.equal(state,await snapshot(),'presentation must not mutate battle/account/hero during capture');
+ exactState(state,await snapshot(),'presentation must not mutate battle/account/hero during capture');
  assert.deepEqual(errors,[],'JS errors');assert.deepEqual([...new Set(missing)],[],'missing local assets');
  assert(metrics.hero&&metrics.enemies.length);assert(Number.isFinite(metrics.error.x)&&Number.isFinite(metrics.error.y),'invalid ring geometry');
  assert(metrics.ringBg!=='none'&&Number(metrics.ringOpacity)>.1,'existing hero ground ring missing');assert(Number.isFinite(metrics.auraError.x)&&Number.isFinite(metrics.auraError.y)&&Number(metrics.auraRing.opacity)>.1,'visible neutral ellipse geometry invalid');
  if(variant!=='before'){assert.equal(metrics.ground,'true');assert.equal(metrics.auraGround,'true');assert(metrics.error.x<=(test.motion?5:3)&&metrics.error.y<=(test.motion?5:3),'ground glow must center on visible shoe contact '+JSON.stringify(metrics));assert(metrics.auraError.x<=(test.motion?5:3)&&metrics.auraError.y<=(test.motion?5:3),'visible neutral ellipse must center on visible shoe contact '+JSON.stringify(metrics));}
  fs.writeFileSync(path.join(out,test.name+'-'+variant+'.json'),JSON.stringify(metrics,null,2));
  console.log(test.name,variant,JSON.stringify({error:metrics.error,auraError:metrics.auraError,auraPixelProof:metrics.auraPixelProof,ring:metrics.ring,foot:metrics.foot,ground:metrics.ground,src:metrics.heroLayout.src,enemies:metrics.enemies.length,heroProof:metrics.pixelProof}));
- return {metrics,state};
+ // Read-only capture of actual rendered DOM and stylesheet cascade for
+ // independent receipt CSS QA. The clone is rendered on a separate page
+ // WITHOUT scripts or any engine, so temporary action classes can never
+ // trigger the live battle/account observers or time counters.
+ const receiptDom=!test.motion?await page.evaluate(()=>{const copy=document.documentElement.cloneNode(true),orig=[...document.querySelectorAll('style')],cloned=[...copy.querySelectorAll('style')];orig.forEach((v,i)=>{try{if(v.sheet&&cloned[i])cloned[i].textContent=[...v.sheet.cssRules].map(r=>r.cssText).join('\n')}catch(_){}});copy.querySelectorAll('script,iframe,object,embed,meta[http-equiv="refresh"]').forEach(x=>x.remove());return '<!doctype html>'+copy.outerHTML;}):null;
+ return {metrics,state,receiptDom};
 }
 // An authored entrance/idle mesh may be between source and overlay for a
 // brief time. Only accept a frame with real painted hero AND foes. Retry
@@ -171,26 +157,56 @@ async function installCandidate(session,test){
  await page.addScriptTag({content:js.replace(marker,'watchEnemyLayout,localizeForecastText,__qaWatchHeroGround:watchHeroGround});')});
  await page.evaluate(()=>window.TowerboundPerspectivePvE.__qaWatchHeroGround(document.querySelector('.new-hero-stage')));
 }
+function exactState(a,b,label){if(a===b)return;const x=JSON.parse(a),y=JSON.parse(b),changes=[];function diff(u,v,k){if(changes.length>=12||Object.is(u,v))return;if(u&&v&&typeof u==='object'&&typeof v==='object'){for(const name of new Set([...Object.keys(u),...Object.keys(v)]))diff(u[name],v[name],k+'.'+name);}else changes.push(k);}diff(x,y,'state');throw Error(label+' exact state differs at '+changes.join(', '));}
 const withoutPixels=e=>{const {pixelProof,...rest}=e;return rest;};
+// Real CSS, exact captured rendered hero DOM, no application JS. Neutral
+// candidate CSS was appended in the captured AFTER head. Both clone
+// pages therefore serve the same baseline linked CSS and compare only
+// the added suffix, with no second simulation or engine mutation.
+async function receiptStyles(browser,test,html){
+ assert(html&&html.includes('new-hero-stage-aura'));
+ const page=await browser.newPage({viewport:{width:test.w,height:test.h},isMobile:test.w<900,hasTouch:test.w<900,deviceScaleFactor:1,locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce'});
+ try{
+  await page.route('**/*',async r=>{const u=r.request().url();if(!u.startsWith(base))return r.abort();const f=decodeURIComponent(u.slice(base.length).split('?')[0])||'index.html';if(f==='index.html')return r.fulfill({contentType:'text/html',body:html});if(media(f)||f.endsWith('.js'))return r.abort();if(Object.hasOwn(baseline,f))return r.fulfill({contentType:mime[path.extname(f)],body:baseline[f]});const local=path.resolve(root,f);assert(local.startsWith(root+path.sep));if(!fs.existsSync(local)||!fs.statSync(local).isFile())return r.abort();return r.fulfill({path:local,contentType:mime[path.extname(local)]||'application/octet-stream'});});
+  await page.goto(base+'?localQA=receipt-style-clone',{waitUntil:'load',timeout:60000});
+  return await page.evaluate(async()=>{
+   const stage=document.querySelector('.new-hero-stage'),aura=stage.querySelector('.new-hero-stage-aura'),out={};
+   const settle=async()=>{stage.getBoundingClientRect();aura.getBoundingClientRect();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));await new Promise(r=>setTimeout(r,110));};
+   const keys=['left','right','top','bottom','width','height','translate','transform','animationName','opacity','backgroundImage','borderColor'];
+   for(const name of ['block','blessing','evade','heal']){
+    const cls='tb-combat-pulse-v210-'+name;stage.classList.add(cls);
+    try{
+     if(stage.matches('.new-hero-stage:not([class*="tb-combat-pulse-v210-"]):not(.tb-combat-pulse-v210-block):not(.tb-combat-pulse-v210-blessing):not(.tb-combat-pulse-v210-evade):not(.tb-combat-pulse-v210-heal)'))throw Error('receipt incorrectly matches neutral selector '+name);
+     await settle();if(!stage.classList.contains(cls))throw Error('receipt class not active '+name);
+     const v=getComputedStyle(aura,'::after');out[name]=Object.fromEntries(keys.map(k=>[k,v[k]]));
+     if(!out[name].backgroundImage.includes('/combat/'+({block:'shield',blessing:'blessing',evade:'evade',heal:'heal'})[name]+'.svg'))throw Error('actual receipt glyph missing '+name);
+    }finally{stage.classList.remove(cls);await settle();}
+   }
+   return out;
+  });
+ }finally{await page.close();}
+}
+
 (async()=>{const browser=await chromium.launch({headless:true,args:['--disable-dev-shm-usage','--no-sandbox']});try{
  let improvement=0;
  for(const test of cases){
-  const session=await open(browser,test,'before');
+  const session=await open(browser,test,'before');let first,second;
   try{
-   const first=await capture(session,test,'before'),before=first.metrics;
+   first=await capture(session,test,'before');const before=first.metrics;
    await installCandidate(session,test);
-   const second=await capture(session,test,'after'),after=second.metrics;
-   assert.equal(second.state,first.state,'full battle/hero/account changed in SAME running encounter');
+   second=await capture(session,test,'after');const after=second.metrics;
+   exactState(second.state,first.state,'full battle/hero/account changed in SAME running encounter');
    assert.deepEqual(after.canonical,before.canonical);assert.deepEqual(after.enemies.map(withoutPixels),before.enemies.map(withoutPixels));
    assert.deepEqual(after.heroLayout,before.heroLayout);assert.deepEqual(after.heroStageLayout,before.heroStageLayout);assert.deepEqual(after.heroRect,before.heroRect);
-   assert.equal(after.ringBg,before.ringBg);assert.equal(after.ringW,before.ringW);assert.equal(after.ringH,before.ringH);assert.equal(after.ringOpacity,before.ringOpacity);assert(Math.abs(after.auraRing.w-before.auraRing.w)<.2&&Math.abs(after.auraRing.h-before.auraRing.h)<.2,'neutral ellipse dimensions changed');assert.equal(after.auraRing.bg,before.auraRing.bg);assert.equal(after.auraRing.border,before.auraRing.border);assert.equal(after.auraRing.animation,before.auraRing.animation);assert.deepEqual(after.receipts,before.receipts,'actual block/blessing/evade/heal receipt styles changed');
+   assert.equal(after.ringBg,before.ringBg);assert.equal(after.ringW,before.ringW);assert.equal(after.ringH,before.ringH);assert.equal(after.ringOpacity,before.ringOpacity);assert(Math.abs(after.auraRing.w-before.auraRing.w)<.2&&Math.abs(after.auraRing.h-before.auraRing.h)<.2,'neutral ellipse dimensions changed');assert.equal(after.auraRing.bg,before.auraRing.bg);assert.equal(after.auraRing.border,before.auraRing.border);assert.equal(after.auraRing.animation,before.auraRing.animation);
    if(before.error.y>after.error.y+3)improvement++;
    if(test.name==='assassin-mob-375'){
     await session.page.setViewportSize({width:440,height:956});await session.page.waitForTimeout(500);
     const resized=await capture(session,{...test,name:'assassin-live-resize'},'after-resize');
-    assert.equal(resized.state,first.state,'resize changed game state');
+    exactState(resized.state,first.state,'resize changed game state');
    }
   }finally{await session.page.close();}
+  if(!test.motion){const beforeReceipt=await receiptStyles(browser,test,first.receiptDom),afterReceipt=await receiptStyles(browser,test,second.receiptDom);assert.deepEqual(afterReceipt,beforeReceipt,'actual block/blessing/evade/heal receipt styles changed');console.log(test.name,'PASS exact four real receipt pseudo styles in independent CSS-only rendered clone');}
  }
  assert(improvement>=1,'real original grounding defect not reproduced');
  const fresh={...cases[0],name:'fresh-candidate-boot',motion:true};
