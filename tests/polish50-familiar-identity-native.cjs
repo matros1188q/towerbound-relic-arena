@@ -1,7 +1,8 @@
 'use strict';
-const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),cp=require('node:child_process');
 const {chromium}=require('playwright');
 const root=path.resolve(process.env.TB_ROOT||path.join(__dirname,'..')),out=path.resolve(process.env.TB_FAMILIAR_IDENTITY_SCREENSHOTS||path.join(root,'artifacts/polish50-familiar-identity')),audit=process.env.TB_FAMILIAR_IDENTITY_AUDIT==='1';
+const exactBase='82f16f9f547fe0085c731c663907256b5f60d905',baselineSource=audit&&process.env.TB_FAMILIAR_IDENTITY_BASELINE==='1';
 const species=['wolf','owl','raven','bat','golem'],backgrounds={wolf:'vault-01.webp',owl:'vault-09.webp',raven:'vault-21.webp',bat:'vault-47.webp',golem:'vault-04.webp'};
 const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.jpg':'image/jpeg','.woff2':'font/woff2'};
 const stub='window.TowerboundCloud={signedIn:true,savesReady:true,configured:false,session:{user:{id:"local-familiar-identity-qa"}},queueSave:()=>{},flushSave:async()=>true,status:()=>({}),refreshFromServer:async()=>true};window.TowerboundCloudReady=Promise.resolve(window.TowerboundCloud);';
@@ -15,6 +16,7 @@ const byId=id=>species.includes(id)?id:null;
    const page=await browser.newPage({viewport:{width:w,height:h},isMobile:w<600,hasTouch:w<600,deviceScaleFactor:1,reducedMotion:'reduce',serviceWorkers:'block'}),errors=[];
    page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
    await page.route('**/towerbound-cloud.js*',r=>r.fulfill({contentType:'application/javascript',body:stub}));
+   if(baselineSource)for(const file of ['rpg-rework-ui.js','rpg-rework-v2.js']){const body=cp.execFileSync('git',['show',exactBase+':'+file],{cwd:root,encoding:'utf8',maxBuffer:8*1024*1024});await page.route('**/'+file+'*',r=>r.fulfill({contentType:'application/javascript',body}));}
    await page.addInitScript(lang=>{window.__TB_BALANCE_TEST_MODE=true;localStorage.setItem('tb-new-player-guide-v1','1');localStorage.setItem('tb-language-v1',lang)},lang);
    await page.goto(url,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.TowerboundBalanceQA&&window.TowerboundReworkUI&&window.TBHearth&&window.TowerboundDeepBuilds);
    await page.evaluate(species=>{const qa=window.TowerboundBalanceQA;qa.createCharacter('QA Bishop','bishop');const E=qa.engine(),s=E.state;E.createCharacter('QA Assassin','assassin');s.activeCharacterId=s.characters[0].id;s.account.familiarChest={version:1,owned:species,last:null};s.characters.forEach(c=>{c.progress.highestEver=250;c.towerTrail={version:1,familiar:'wolf',trophies:[],nemesisHistory:[],bonds:{}};E.familiarOffer(c.id)});},species);
@@ -52,7 +54,10 @@ const byId=id=>species.includes(id)?id:null;
   const A={wolf:4,owl:5,raven:4,bat:5,golem:4},B={wolf:5,owl:2,raven:3,bat:4,golem:5};
   async function refuge(p,active,expected,filename){
    const {page}=p;await setForms(page,A,B,active);
-   const before=await stableState(page);await page.evaluate(()=>window.TowerboundReworkUI.openProfileTab('account-refuge'));
+   const before=await stableState(page);
+   const appearance=await page.evaluate(()=>window.TowerboundBalanceQA.engine().accountRefugeView().familiars);
+   assert.equal(appearance.length,5);assert(appearance.every(f=>f.age===3),'account maximum age must stay 3 for mastered forms');if(!audit)for(const f of appearance)assert.equal(f.form,expected[f.id], 'account read model correct form');
+   await page.evaluate(()=>window.TowerboundReworkUI.openProfileTab('account-refuge'));
    const house=page.locator('tb-hearth');await house.waitFor();if(await house.locator('.hh-den-scene').count())await house.locator('[data-house="inside-return"]').click();
    await house.locator('[data-house="plan"]').click();await house.locator('[data-hh-room="den"]').click();const den=house.locator('.hh-den-scene');await den.waitFor();await page.waitForFunction(()=>document.querySelector('.hh-den-scene')?.hasAttribute('data-hh-rank-art'));
    const petImgs=den.locator('.hh-pet img');assert.equal(await petImgs.count(),5);let denPaths=[];
@@ -64,7 +69,9 @@ const byId=id=>species.includes(id)?id:null;
   }
   await refuge(p,0,A,'375-active-a');await refuge(p,1,{wolf:5,owl:5,raven:4,bat:4,golem:5},'375-active-b');
   async function ritual(p,active,owned,forms,filename){
-   const {page}=p;await setForms(page,A,B,active,owned);const before=await stableState(page);await page.evaluate(()=>window.TowerboundReworkUI.openProfileTab('deck'));
+   const {page}=p;await setForms(page,A,B,active,owned);const before=await stableState(page);
+   if(!audit){const proof=await page.evaluate(species=>{const E=window.TowerboundBalanceQA.engine(),s=E.state,raw=JSON.stringify(s),items=species.map(id=>E.familiarArtView(s.activeCharacterId,id));return {items,same:raw===JSON.stringify(s),unknown:E.familiarArtView(s.activeCharacterId,'not-a-familiar')};},species);assert.equal(proof.same,true,'visual accessor must not mutate any engine property');assert.equal(proof.unknown,null);for(const f of proof.items)assert.equal(f.form,owned.includes(f.id)?forms[f.id]:1,'current hero owned or locked preview form');}
+   await page.evaluate(()=>window.TowerboundReworkUI.openProfileTab('skills'));
    const recipes=page.locator('[data-deep-build]');assert.equal(await recipes.count(),3);
    const wanted=await page.evaluate(()=>Object.fromEntries(Object.values(window.TowerboundDeepBuilds.BUILDS).map(x=>[x.branch,x.familiar])));
    for(let i=0;i<3;i++){const detail=recipes.nth(i),branch=await detail.getAttribute('data-deep-build'),speciesId=wanted[branch];assert(byId(speciesId));await detail.evaluate(el=>{let p=el;while(p){if(p.tagName==='DETAILS')p.open=true;p=p.parentElement;}});const row=detail.locator('.tb-run-secret-relic').filter({hasText:'Фамильяр'});await row.scrollIntoViewIfNeeded();const a=await actualImage(row.locator('img'));const expected='/assets/familiars/ages/'+speciesId+'-'+(owned.includes(speciesId)?forms[speciesId]:1)+'.webp';console.log('RITUAL '+JSON.stringify({branch,speciesId,actual:a.src,expected}));if(!a.src.endsWith(expected)){ritualWrong++;if(!audit)assert(a.src.endsWith(expected),'ritual shows noncanonical familiar art '+JSON.stringify({branch,a,expected}));}if(i===0||speciesId==='raven'||speciesId==='golem')await shot(row,filename+'-'+speciesId);}
