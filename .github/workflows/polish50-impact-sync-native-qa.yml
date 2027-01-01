@@ -1,0 +1,29 @@
+name: TowerBound actual SFX and visual contact QA (isolated branch)
+on:
+  push:
+    branches: ['qa/polish50-impact-sync-20270102']
+permissions:
+  contents: read
+concurrency:
+  group: towerbound-impact-sync-native-qa
+  cancel-in-progress: true
+jobs:
+  targeted:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned Chromium test runner
+        run: |
+          npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+          npx playwright install --with-deps chromium
+      - name: Restore canonical arena UI assets
+        run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - name: Actual game contact and SFX-only timing proof
+        run: QA_LOG_AUDIO=1 node tests/polish50-impact-sync-native.cjs
