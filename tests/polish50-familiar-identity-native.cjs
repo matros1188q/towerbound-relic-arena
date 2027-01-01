@@ -31,7 +31,14 @@ const byId=id=>species.includes(id)?id:null;
   async function hall(p,id,form,filename){
    const {page}=p;await page.locator('[data-hall-familiar="'+id+'"]').click();const stage=page.locator('.tb-hall-summon-scene[data-creature="'+id+'"]'),img=stage.locator('img.tb-hall-creature');await stage.waitFor();const a=await actualImage(img,'/assets/familiars/ages/'+id+'-'+form+'.webp');assert.equal(a.visibility,'visible');assert.equal(a.fit,'contain');await actualImage(stage.locator('.tb-hall-scene-backdrop'),'/assets/arenas/'+backgrounds[id]);
    const portrait=page.locator('[data-hall-familiar="'+id+'"] img');await actualImage(portrait,'/assets/familiars/ages/'+id+'-'+form+'.webp');
-   const b=await stage.boundingBox();assert(a.rect.x>=b.x-1&&a.rect.y>=b.y-1&&a.rect.right<=b.x+b.width+1&&a.rect.bottom<=b.y+b.height+1,'full familiar silhouette box contained by scene');
+   const geometry=await stage.evaluate(el=>{
+    const im=el.querySelector('img.tb-hall-creature'),r=im.getBoundingClientRect(),b=el.getBoundingClientRect(),style=getComputedStyle(im),c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0);const data=ctx.getImageData(0,0,c.width,c.height).data;
+    let x0=c.width,y0=c.height,x1=0,y1=0;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(data[(y*c.width+x)*4+3]>=128){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+1);y1=Math.max(y1,y+1);}
+    const scale=Math.min(r.width/c.width,r.height/c.height),parts=style.objectPosition.split(/\s+/),fraction=v=>v==='left'||v==='top'?0:v==='right'||v==='bottom'?1:v==='center'?.5:Number.parseFloat(v)/100;
+    const px=r.x+(r.width-c.width*scale)*fraction(parts[0]),py=r.y+(r.height-c.height*scale)*fraction(parts[1]||'50%');
+    const ink=[px+x0*scale,py+y0*scale,px+x1*scale,py+y1*scale],box=[b.left,b.top,b.right,b.bottom];return {ink,box,fit:style.objectFit,position:style.objectPosition};
+   });
+   assert(geometry.ink[0]>=geometry.box[0]-1&&geometry.ink[1]>=geometry.box[1]-1&&geometry.ink[2]<=geometry.box[2]+1&&geometry.ink[3]<=geometry.box[3]+1,'full actual alpha-visible familiar silhouette contained by scene '+JSON.stringify({id,form,geometry}));console.log('HALL '+JSON.stringify({width:p.w,id,form,geometry,src:a.src}));
    if(filename)await shot(stage,filename);
    return a.src;
   }
