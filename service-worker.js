@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1947';
+const CACHE = 'towerbound-v1948';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -800,7 +800,7 @@ const SHELL = [
   './assets/ui/pve-foreground/frost.webp',
   './assets/ui/pve-foreground/water.webp',
   './assets/ui/pve-foreground/void.webp',
-  './pve-world-art.js?v=1881',
+  './pve-world-art.js?v=1948',
   './pve-world-art.css?v=1755',
   './chronicle-shop-art.css?v=1937',
   './combat-forecast-display.js?v=1917',
@@ -891,7 +891,7 @@ const SHELL = [
   './visual-audit-battle-cycle3-portal.css?v=1916',
   './combat-reference-redesign.css?v=1938',
   './combat-hand-modes.css?v=1920',
-  './combat-reference-arena.css?v=1945',
+  './combat-reference-arena.css?v=1948',
   './arena-redesign-bosses.css?v=1917',
   './combat-redesign-pass1-pve.css?v=1918',
   './combat-redesign-pass2-pve.css?v=1920',
