@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1952';
+const CACHE = 'towerbound-v1953';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -334,7 +334,7 @@ const SHELL = [
   './living-reference.css?v=1774',
   './combat-reference-layout.css?v=1949',
   './mobile-screen-fit.css?v=1889',
-  './desktop-adaptive.css?v=1869',
+  './desktop-adaptive.css?v=1953',
   './gothic-art.css?v=1662',
   './towerbound-reference-map-assets.css?v=15',
   './art/assets/TowerBound_UI_Assets/map-custom/map-node-sprite.jpg',
