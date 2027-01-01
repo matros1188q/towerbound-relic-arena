@@ -108,7 +108,9 @@ body.tb-aaa-large-text #tbRpg .tb-v2 tb-hearth summary{min-height:44px!important
 #tbRpg .tb-v2 tb-hearth.hh-furniture-editor .hh-editor-tile[data-hh-status=locked] .hh-editor-status{color:#d2beac}
 #tbRpg .tb-v2 tb-hearth.hh-furniture-editor .hh-editor-tile:disabled{opacity:.85}
 @media(max-width:500px) and (orientation:portrait){
- #tbRpg .tb-v2 tb-hearth.hh-furniture-editor .hh-room-scroll[data-zoom="0"]>.hh-stage,#tbRpg .tb-v2 tb-hearth.hh-furniture-editor>.hh-stage{width:min(100%,calc(39dvh * 1.369863))!important;margin-inline:auto!important}
+ #tbRpg .tb-v2 tb-hearth.hh-furniture-editor .hh-room-scroll[data-zoom="0"]>.hh-stage,#tbRpg .tb-v2 tb-hearth.hh-furniture-editor>.hh-stage{width:min(100%,calc(36dvh * var(--hh-art-aspect-number,1.369863)))!important;margin-inline:auto!important}
+ #tbRpg .tb-v2 tb-hearth.hh-furniture-editor .hh-editor-guide{margin:4px 8px;padding:5px 8px}
+ body:not(.tb-aaa-large-text) #tbRpg .tb-v2 tb-hearth.hh-furniture-editor .hh-catalog-head>div{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px}
 }
 @media(min-width:700px){#tbRpg .tb-v2 tb-hearth.hh-furniture-editor .hh-editor-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(max-width:345px){#tbRpg .tb-v2 tb-hearth.hh-furniture-editor .hh-editor-grid{grid-template-columns:minmax(0,1fr)!important}}
