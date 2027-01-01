@@ -1,11 +1,12 @@
 /* Replace generic Strike fallback for 29 actual cards using existing, approved,
    semantically relevant TowerBound illustrations. New distinct original art can
-   replace these mappings after the owner approves. No gameplay changes. */
+   replace these mappings after the owner approves. Four originals approved 2027-01-02.
+   No gameplay changes. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.TowerboundAaaCardArt=api;})(typeof window!=='undefined'?window:globalThis,function(){
 'use strict';const path='./assets/cards/';
 const files={
- sig_bleed:'bleed_x_multi',sig_poison:'assassin_poison_mastery',sig_execution:'assassin_execution_mastery',
- sig_exorcism:'exorcism_x_bigaoe',sig_healing:'bishop_healing_mastery',sig_buffs:'bishop_buffs_mastery',
+ sig_poison:'assassin_poison_mastery',sig_execution:'assassin_execution_mastery',
+ 
  sig_fire:'dragonkin_fire_dragon_mastery',sig_ice:'dragonkin_ice_dragon_mastery',sig_black:'dragonkin_black_dragon_mastery',
  sig_fists:'fists_x_multi',sig_greatsword:'destroyer_greatsword_mastery',sig_wand_shield:'destroyer_wand_shield_mastery',
  sig_darkness:'darkness_x_bigaoe',sig_water:'elemental_water_mastery',sig_earth:'elemental_earth_mastery',
@@ -15,6 +16,10 @@ const files={
  growing_wall:'earth_x_block1',chain_strike:'dual_swords_x_multi',crescendo:'greatsword_x_finish'
 };
 const ART=Object.freeze({...Object.fromEntries(Object.entries(files).map(([id,f])=>[id,path+f+'.png'])),
+ sig_bleed:path+'original-v1940/sig_bleed.webp',
+ sig_exorcism:path+'original-v1940/sig_exorcism.webp',
+ sig_healing:path+'original-v1940/sig_healing.webp',
+ sig_buffs:path+'original-v1940/sig_buffs.webp',
  whetstone:'./assets/item-art/10-materials/05-tools/C20_14_whetstone.png',
  forge_edge:'./assets/ui/sections/forge-glowing-ingot.jpg'
 });
