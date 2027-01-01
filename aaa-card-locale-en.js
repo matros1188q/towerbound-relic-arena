@@ -75,8 +75,8 @@
   },
   "rampage": {
     "name": "Rampage",
-    "description": "Deal 5 damage · This card gains +2 damage each time played",
-    "upgradedDescription": "Deal 7 damage · This card gains +2 damage each time played"
+    "description": "Deal 5 damage · This card gains +2 damage each time you play it this battle",
+    "upgradedDescription": "Deal 7 damage · This card gains +2 damage each time you play it this battle"
   },
   "assassin_poison_blade": {
     "name": "Poisoned Blade",
@@ -85,8 +85,8 @@
   },
   "assassin_bleed": {
     "name": "Bloodletting",
-    "description": "Deal 5 damage · Apply 2 Bleed if target is poisoned",
-    "upgradedDescription": "Deal 7 damage · Apply 3 Bleed if target is poisoned"
+    "description": "Deal 5 damage · Apply 2 Bleed if the target is poisoned",
+    "upgradedDescription": "Deal 7 damage · Apply 3 Bleed if the target is poisoned"
   },
   "assassin_shadow": {
     "name": "Step from Shadow",
@@ -95,8 +95,8 @@
   },
   "destroyer_crush": {
     "name": "Crush",
-    "description": "Deal 15 damage · Ignores armor",
-    "upgradedDescription": "Deal 20 damage · Ignores armor"
+    "description": "Deal 15 damage · Ignore armor",
+    "upgradedDescription": "Deal 20 damage · Ignore armor"
   },
   "destroyer_warcry": {
     "name": "War Cry",
@@ -205,8 +205,8 @@
   },
   "curse_doubt": {
     "name": "Doubt",
-    "description": "Unplayable · At end of turn, apply 1 Weak to yourself",
-    "upgradedDescription": "Unplayable · At end of turn, apply 1 Weak to yourself"
+    "description": "Unplayable · At the end of your turn, apply 1 Weak to yourself",
+    "upgradedDescription": "Unplayable · At the end of your turn, apply 1 Weak to yourself"
   },
   "status_slime": {
     "name": "Slime",
@@ -240,8 +240,8 @@
   },
   "assassin_execution_mastery": {
     "name": "Decapitating Lunge",
-    "description": "Deal 8 damage · Ignores armor",
-    "upgradedDescription": "Deal 8 damage · Ignores armor"
+    "description": "Deal 8 damage · Ignore armor",
+    "upgradedDescription": "Deal 8 damage · Ignore armor"
   },
   "bishop_exorcism_edge": {
     "name": "Banish Corruption",
@@ -315,8 +315,8 @@
   },
   "destroyer_greatsword_edge": {
     "name": "Rending Rift",
-    "description": "Deal 14 damage · Ignores armor",
-    "upgradedDescription": "Deal 14 damage · Ignores armor"
+    "description": "Deal 14 damage · Ignore armor",
+    "upgradedDescription": "Deal 14 damage · Ignore armor"
   },
   "destroyer_greatsword_mastery": {
     "name": "Titan's Wrath",
@@ -385,8 +385,8 @@
   },
   "duelist_rapier_edge": {
     "name": "Exploit the Opening",
-    "description": "Deal 10 damage · Ignores armor",
-    "upgradedDescription": "Deal 10 damage · Ignores armor"
+    "description": "Deal 10 damage · Ignore armor",
+    "upgradedDescription": "Deal 10 damage · Ignore armor"
   },
   "duelist_rapier_mastery": {
     "name": "Flawless Parry",
@@ -430,8 +430,8 @@
   },
   "assassin_bleed_utility": {
     "name": "Bloodlust",
-    "description": "Heal 2 HP per Bleed on target",
-    "upgradedDescription": "Heal 2 HP per Bleed on target"
+    "description": "Heal 2 HP per stack of Bleed on the target",
+    "upgradedDescription": "Heal 2 HP per stack of Bleed on the target"
   },
   "assassin_poison_core": {
     "name": "Toxic Strike",
@@ -440,8 +440,8 @@
   },
   "assassin_poison_utility": {
     "name": "Toxin Burst",
-    "description": "Deal 1 damage per Poison on target",
-    "upgradedDescription": "Deal 1 damage per Poison on target"
+    "description": "Deal 1 damage per stack of Poison on the target",
+    "upgradedDescription": "Deal 1 damage per stack of Poison on the target"
   },
   "assassin_execution_core": {
     "name": "Mark of the Doomed",
@@ -450,8 +450,8 @@
   },
   "assassin_execution_utility": {
     "name": "Execution",
-    "description": "Deal 12 damage · Ignores armor",
-    "upgradedDescription": "Deal 12 damage · Ignores armor"
+    "description": "Deal 12 damage · Ignore armor",
+    "upgradedDescription": "Deal 12 damage · Ignore armor"
   },
   "bishop_exorcism_core": {
     "name": "Holy Verdict",
@@ -530,8 +530,8 @@
   },
   "destroyer_greatsword_utility": {
     "name": "Armor Split",
-    "description": "Deal 16 damage · Ignores armor",
-    "upgradedDescription": "Deal 16 damage · Ignores armor"
+    "description": "Deal 16 damage · Ignore armor",
+    "upgradedDescription": "Deal 16 damage · Ignore armor"
   },
   "destroyer_wand_shield_core": {
     "name": "Arcanist's Shield",
@@ -550,8 +550,8 @@
   },
   "elemental_darkness_utility": {
     "name": "Light Eater",
-    "description": "Deal 1 damage per Poison on target · Deal 1 damage per Bleed on target",
-    "upgradedDescription": "Deal 1 damage per Poison on target · Deal 1 damage per Bleed on target"
+    "description": "Deal 1 damage per stack of Poison on the target · Deal 1 damage per stack of Bleed on the target",
+    "upgradedDescription": "Deal 1 damage per stack of Poison on the target · Deal 1 damage per stack of Bleed on the target"
   },
   "elemental_water_core": {
     "name": "Rapids",
@@ -595,8 +595,8 @@
   },
   "duelist_rapier_core": {
     "name": "Precise Thrust",
-    "description": "Deal 10 damage · Ignores armor",
-    "upgradedDescription": "Deal 10 damage · Ignores armor"
+    "description": "Deal 10 damage · Ignore armor",
+    "upgradedDescription": "Deal 10 damage · Ignore armor"
   },
   "duelist_rapier_utility": {
     "name": "Deflecting Lunge",
@@ -670,8 +670,8 @@
   },
   "bleed_x_scaler": {
     "name": "Harvest of Wounds",
-    "description": "Deal 3 dark damage · +2 damage per Bleed on target",
-    "upgradedDescription": "Deal 5 dark damage · +3 damage per Bleed on target"
+    "description": "Deal 3 dark damage · +2 damage per stack of Bleed on the target",
+    "upgradedDescription": "Deal 5 dark damage · +3 damage per stack of Bleed on the target"
   },
   "bleed_x_armed": {
     "name": "Shadow Lunge",
@@ -780,8 +780,8 @@
   },
   "poison_x_scaler": {
     "name": "Toxic Crescendo",
-    "description": "Deal 3 dark damage · +2 damage per Poison on target",
-    "upgradedDescription": "Deal 5 dark damage · +3 damage per Poison on target"
+    "description": "Deal 3 dark damage · +2 damage per stack of Poison on the target",
+    "upgradedDescription": "Deal 5 dark damage · +3 damage per stack of Poison on the target"
   },
   "poison_x_armed": {
     "name": "Antidote Shield",
@@ -1550,8 +1550,8 @@
   },
   "black_dragon_x_scaler": {
     "name": "Decay",
-    "description": "Deal 3 dark damage · +2 damage per Poison on target",
-    "upgradedDescription": "Deal 5 dark damage · +3 damage per Poison on target"
+    "description": "Deal 3 dark damage · +2 damage per stack of Poison on the target",
+    "upgradedDescription": "Deal 5 dark damage · +3 damage per stack of Poison on the target"
   },
   "black_dragon_x_armed": {
     "name": "Shadow Scales",
@@ -2540,8 +2540,8 @@
   },
   "rapier_x_scaler": {
     "name": "Calculated Strike",
-    "description": "Deal 3 damage · +2 damage per Bleed on target",
-    "upgradedDescription": "Deal 5 damage · +3 damage per Bleed on target"
+    "description": "Deal 3 damage · +2 damage per stack of Bleed on the target",
+    "upgradedDescription": "Deal 5 damage · +3 damage per stack of Bleed on the target"
   },
   "rapier_x_armed": {
     "name": "Parry and Thrust",
@@ -2760,8 +2760,8 @@
   },
   "dark_gods_x_scaler": {
     "name": "Price of Power",
-    "description": "Deal 3 dark damage · +2 damage per Poison on target",
-    "upgradedDescription": "Deal 5 dark damage · +3 damage per Poison on target"
+    "description": "Deal 3 dark damage · +2 damage per stack of Poison on the target",
+    "upgradedDescription": "Deal 5 dark damage · +3 damage per stack of Poison on the target"
   },
   "dark_gods_x_armed": {
     "name": "Acolyte's Shield",
@@ -2965,13 +2965,13 @@
   },
   "snowball": {
     "name": "Snowball",
-    "description": "Deal 6 damage · This card gains +2 damage each time played this battle",
-    "upgradedDescription": "Deal 8 damage · This card gains +3 damage each time played this battle"
+    "description": "Deal 6 damage · This card gains +2 damage each time you play it this battle",
+    "upgradedDescription": "Deal 8 damage · This card gains +3 damage each time you play it this battle"
   },
   "growing_wall": {
     "name": "Growing Wall",
-    "description": "Gain 6 Block · This card gains +2 Block each time played this battle",
-    "upgradedDescription": "Gain 8 Block · This card gains +3 Block each time played this battle"
+    "description": "Gain 6 Block · This card gains +2 Block each time you play it this battle",
+    "upgradedDescription": "Gain 8 Block · This card gains +3 Block each time you play it this battle"
   },
   "chain_strike": {
     "name": "Chain Strike",
@@ -2990,13 +2990,13 @@
   },
   "sig_poison": {
     "name": "A Thousand Doses",
-    "description": "Deal 7 dark damage · +2 damage per Poison on target · Apply 5 Poison",
-    "upgradedDescription": "Deal 7 dark damage · +2 damage per Poison on target · Apply 5 Poison"
+    "description": "Deal 7 dark damage · +2 damage per stack of Poison on the target · Apply 5 Poison",
+    "upgradedDescription": "Deal 7 dark damage · +2 damage per stack of Poison on the target · Apply 5 Poison"
   },
   "sig_execution": {
     "name": "Verdict without Appeal",
-    "description": "Deal 11 dark damage · Ignores armor · Apply 2 Vulnerable",
-    "upgradedDescription": "Deal 11 dark damage · Ignores armor · Apply 2 Vulnerable"
+    "description": "Deal 11 dark damage · Ignore armor · Apply 2 Vulnerable",
+    "upgradedDescription": "Deal 11 dark damage · Ignore armor · Apply 2 Vulnerable"
   },
   "sig_exorcism": {
     "name": "Cathedral Light",
@@ -3035,8 +3035,8 @@
   },
   "sig_greatsword": {
     "name": "Worldsplitter",
-    "description": "Deal 16 damage · Ignores armor",
-    "upgradedDescription": "Deal 16 damage · Ignores armor"
+    "description": "Deal 16 damage · Ignore armor",
+    "upgradedDescription": "Deal 16 damage · Ignore armor"
   },
   "sig_wand_shield": {
     "name": "Bastion of the Arcane",
@@ -3070,8 +3070,8 @@
   },
   "sig_rapier": {
     "name": "Pierce the Heart",
-    "description": "Deal 9 damage · Ignores armor · Apply 2 Vulnerable · Draw 1 card",
-    "upgradedDescription": "Deal 9 damage · Ignores armor · Apply 2 Vulnerable · Draw 1 card"
+    "description": "Deal 9 damage · Ignore armor · Apply 2 Vulnerable · Draw 1 card",
+    "upgradedDescription": "Deal 9 damage · Ignore armor · Apply 2 Vulnerable · Draw 1 card"
   },
   "sig_spirits": {
     "name": "Spirits' Refrain",
