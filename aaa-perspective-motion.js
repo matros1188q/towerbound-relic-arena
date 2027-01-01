@@ -462,7 +462,12 @@ function attachAssassinAtlas(img,detail){
   if(frame!==last){try{
    const next=a.manifest.frames[frame-1].page;
    if(next!==page){page=next;keepAtlasPages(a,page);}
-   if(draw(frame))last=frame;
+   if(draw(frame)){last=frame;
+    // Approved atlas source frame 34 is the first visibly forward dagger
+    // strike after the rear wind-up (frames 30-33). A skipped paint releases
+    // at the first actually drawn contact-or-later frame, never early.
+    if(frame>=34)emitAnimatedContact(track,detail.eventId,'atlas-30fps',frame);
+   }
   }catch(_){stopActor(img);return;}}
   raf=w.requestAnimationFrame(tick);
  };
@@ -571,6 +576,14 @@ function holdContactTrack(keys,at,hold){
  const pose=exact?.transform||transform(lerp(x.rotation,y.rotation),lerp(x.xPercent,y.xPercent),lerp(x.yPercent,y.yPercent));
  return [...before,{offset:at,transform:pose},{offset:at+hold,transform:pose},...after.map(k=>({...k,offset:at+hold+(k.offset-at)*(1-at-hold)/(1-at)}))];
 }
+// Emits only a presentation receipt when the actual authored attack reaches
+// contact. No resolver callbacks, damage, input timing or persisted state.
+function emitAnimatedContact(a,eventId,director,atlasFrame=null){
+ if(!a?.node?.isConnected||a.contactEmitted||eventId==null||blocked())return false;
+ a.contactEmitted=true;
+ try{a.node.dispatchEvent(new CustomEvent('tb:combat-contact',{detail:{eventId,director,atlasFrame}}));}catch(_){}
+ return true;
+}
 function stageAttack(a,frames,mode,classId,branch,duration,elapsed,eventId,impactHoldMs){
  const gsap=w.gsap,dir=attackDirection(classId,branch);
  if(eventId==null||!dir||!gsap?.timeline)return false;
@@ -586,6 +599,7 @@ function stageAttack(a,frames,mode,classId,branch,duration,elapsed,eventId,impac
     timeline.to(part,{...trackTransform(next.transform),duration:(offset-prev.offset)*seconds,ease:dir.ease[phase],overwrite:false},prev.offset*seconds);
    }
   }
+  timeline.call(()=>emitAnimatedContact(a,eventId,'gsap'),null,dir.contact*seconds);
   a.clips.push({cancel:()=>timeline.kill()});a.node.dataset.rigDirector='gsap';a.node.dataset.rigHoldMs=String(Math.round(hold*duration));a.node.dataset.rigEvent=String(eventId);a.node.dataset.rigContactMs=String(Math.round(dir.contact*duration));
   timeline.play(Math.max(elapsed,duration*.08)/1000);
   return true;

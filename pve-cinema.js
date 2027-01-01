@@ -297,24 +297,31 @@ function contactSparks(node,id,style){
  }
 }
 function queueCamera(id,style){if(!style.shake||blocked()||w.TowerboundRework?.state?.account?.settings?.disable_screen_shake===true)return;zoom=Date.now();cameraImpact={id,at:zoom,painted:false};}
+function paintCameraImpact(host){if(!host)return;if(cameraImpact&&!cameraImpact.painted&&Date.now()-cameraImpact.at<350&&!blocked()&&w.TowerboundRework?.state?.account?.settings?.disable_screen_shake!==true){if(cameraTimer)w.clearTimeout(cameraTimer);cameraHost?.classList.remove('tb-cine-zoom');cameraHost=host;cameraImpact.painted=true;host.classList.add('tb-cine-zoom');if(cameraImpact.id)host.dataset.cineCameraReceipt=String(cameraImpact.id);cameraTimer=w.setTimeout(()=>{host.classList.remove('tb-cine-zoom');delete host.dataset.cineCameraReceipt;if(cameraHost===host)cameraHost=null;cameraTimer=0;},470);}}
 function blockImpact(actor,amount,fast,receipt){
  if(!isActive()||n(amount)<=0)return false;const b=box(actor);if(!b)return false;const id=claimImpact(receipt);if(id===false)return false;
  rememberArmorContact(actor);stats.blockImpact++;const style=impactStyle(amount,0,false,false,true,fast);
  const root=tagImpact(add('ring',b,{color:colors.block,width:60,height:60,ms:fast?230:420}),id,'contact');contactSparks(root,id,style);
  tagImpact(add('number',{x:b.x,y:b.top+b.height*.27},{text:'БЛОК '+Math.ceil(amount),color:colors.block,ms:fast?420:670,static:blocked()}),id,'number');return true;
 }
-function hit(actor,amount,type,fatal,fast,crit,max,receipt){
+function hit(actor,amount,type,fatal,fast,crit,max,receipt,deferPaint=null){
  if(!isActive()||n(amount)<=0)return false;const id=claimImpact(receipt);if(id===false)return false;
  if(transformArt?.actor===actor||transformArt?.img===actor)clearTransformation();
  // End the live segmented pose before capturing a genuine fatal ghost.
  // Otherwise the old rig and the collapse could both show in the same frame.
  if(fatal){const img=actor?.matches?.('img')?actor:actor?.querySelector?.('.new-enemy-img');stopActorMotion(img);}
- rememberArmorContact(actor);const b=box(actor);if(!b)return false;
+ rememberArmorContact(actor);let b=box(actor);if(!b)return false;
  const color=receipt?.player?'#ff7b82':colors[type]||colors.physical;stats.hit++;lastArenaAt=Date.now();
  const style=impactStyle(amount,max,crit,fatal,false,fast),strong=style.strong;
  const climax=climaxProfile(scene?.enemies,Number(actor?.dataset?.target),type,fatal,fast,receipt);
  const boss=!!actor?.classList?.contains('tb-boss-enemy'),finish=finishProfile(fatal,boss,receipt);
- if(strong)queueCamera(id,style);
+ // Claim impact / armor contact immediately; only the nonfatal visual
+ // bundle may wait for an already accepted, current authored swing.
+ let painted=false,deferred=false;
+ const paint=()=>{
+ if(painted)return false;painted=true;
+ if(!fatal&&actor?.dataset?.target!=null){const current=arena()?.querySelector('.new-enemy-item[data-target="'+n(actor.dataset.target)+'"]');if(current)b=box(current)||b;}
+ if(strong){queueCamera(id,style);if(deferred)paintCameraImpact(arena());}
  if(crit&&id&&!receipt?.player)illuminate('critical',color,fast?215:410);
  if(fatal&&!blocked()&&b.src){
   stats.ghost++;const p={x:b.left+b.width/2,y:b.top+b.height/2},duration=fast?420:boss?1060:finish==='execution'?900:800;
@@ -344,6 +351,9 @@ function hit(actor,amount,type,fatal,fast,crit,max,receipt){
  tagImpact(impact,id,'contact');contactSparks(impact,id,style);
  if(finish==='execution')stats.execution++;
  tagImpact(add('number',{x:b.x,y:b.top+b.height*.27},{text:(finish==='execution'?'КАЗНЬ ':crit?'КРИТ ':'')+'−'+Math.ceil(amount)+(n(receipt?.absorbed)>0?' · БЛОК '+Math.ceil(receipt.absorbed):''),color:finish==='execution'?'#ffbd91':crit?'#ffdd8b':color,ms:fast?420:670,static:blocked()}),id,'number');return true;
+ };
+ if(!fatal&&typeof deferPaint==='function'){deferred=deferPaint(paint);if(deferred)return true;}
+ return paint();
 }
 function banner(text,kind='combo',color='#eac78b'){if(!isActive()||!text)return false;const r=arena().querySelector('.new-battle-middle')?.getBoundingClientRect();if(!r)return false;const ms=kind==='intro'?1300:kind==='phase'?1100:900;return !!add(kind,{x:r.left+r.width/2,y:kind==="combo"?r.bottom-32:r.top+r.height*.22},{text,color,ms,static:blocked()});}
 function log(text,color){if(!/^КОМБО · |^РЕЗОНАНС · |^РЕЗОНАНС СТИХИЙ|^ТАЙНАЯ СВЯЗКА · /i.test(String(text)))return false;stats.combo++;return banner(text,'combo',color);}
@@ -415,7 +425,7 @@ function sync(host,b,c,maxHp,src,chapter){
  const field=host.querySelector('.new-battle-middle');
  syncAir(host,field,b,boss);
  syncStacks(host,fresh);
- if(cameraImpact&&!cameraImpact.painted&&Date.now()-cameraImpact.at<350&&!blocked()&&w.TowerboundRework?.state?.account?.settings?.disable_screen_shake!==true){if(cameraTimer)w.clearTimeout(cameraTimer);cameraHost?.classList.remove('tb-cine-zoom');cameraHost=host;cameraImpact.painted=true;host.classList.add('tb-cine-zoom');if(cameraImpact.id)host.dataset.cineCameraReceipt=String(cameraImpact.id);cameraTimer=w.setTimeout(()=>{host.classList.remove('tb-cine-zoom');delete host.dataset.cineCameraReceipt;if(cameraHost===host)cameraHost=null;cameraTimer=0;},470);}
+ paintCameraImpact(host);
  if(fresh&&boss&&phase<=1){stats.intro++;illuminate('gate',airTint[host.dataset.cineWeather],1280);if(!blocked()){host.classList.add('tb-cine-intro-active');setTimeout(()=>host.classList.remove('tb-cine-intro-active'),1400);}if(!bossEntrance(host,boss,field))banner(host.querySelector('.tb-boss-enemy .new-enemy-name')?.title||boss.name||'Страж башни','intro','#f5cd91');}
  else if(!fresh&&boss&&phase>phaseBefore&&phaseBefore>0){stats.phase++;illuminate('gate','#e489bc',880);banner('ФАЗА '+phase+' · '+(b.phaseNotice?.split(' · ')[1]||boss.name||'Босс'),'phase','#e2a5d9');const p=box(host.querySelector('.tb-boss-enemy'));if(p&&!blocked())add('ring',p,{width:Math.min(160,p.width),height:Math.min(160,p.width),color:'#e2a5d9',ms:780});}
  // Read actor geometry in one phase, then perform style/DOM writes. Mixing a
