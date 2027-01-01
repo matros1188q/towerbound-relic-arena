@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1951';
+const CACHE = 'towerbound-v1952';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -963,7 +963,7 @@ const SHELL = [
   './lore-exact.css?v=1790',
   './progress-exact.css?v=1773',
   './discovery-book-ref.css?v=1790',
-  './character-deck-reference.css?v=1859',
+  './character-deck-reference.css?v=1952',
   './assets/ui/citadel.webp',
   './towerbound-friends.js?v=1821',
   './endgame-systems.js?v=1916',
