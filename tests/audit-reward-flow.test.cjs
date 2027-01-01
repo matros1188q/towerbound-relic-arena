@@ -30,8 +30,10 @@ test('locked endings display no actual names or consequences',()=>{
 });
 test('reward options reveal price, description and card cost',()=>{
  assert.match(src,/choice\.amount.*серебра/s);
- assert.match(src,/risk\.gift\.description/);
- assert.match(src,/risk\.gift\.cost/);
+ const cardReward=src.slice(src.indexOf("function showCardRewardScreen("),src.indexOf("function showRelicAcquiredScreen("));
+ assert.doesNotMatch(cardReward,/data-card-reward-risk/);
+ assert.match(cardReward,/cardDescriptionWithTraits\(card\)/);
+ assert.match(cardReward,/card\.cost/);
  assert.match(src,/choice\.card\.description/);
  assert.match(src,/RELICS_DATABASE\?\.\[choice\.relicId\]/);
 });
