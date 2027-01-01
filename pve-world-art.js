@@ -63,15 +63,23 @@ function alphaBox(img){
  }catch(_){}
  if(petSilhouetteCache.size>=128)petSilhouetteCache.clear();petSilhouetteCache.set(key,result);return result;
 }
+// The battle stage can be magnified by CSS on mobile. Convert viewport
+// measurements to the field's own absolute-positioning coordinate system;
+// mixing the two produces a growing vertical error near the floor.
+function fieldSpace(field){
+ const rect=field.getBoundingClientRect(),sx=rect.width/field.offsetWidth,sy=rect.height/field.offsetHeight;
+ if(!(Number.isFinite(sx)&&sx>0&&Number.isFinite(sy)&&sy>0))return null;
+ return {left:rect.left,top:rect.top,sx,sy,width:field.clientWidth,height:field.clientHeight,clientLeft:field.clientLeft,clientTop:field.clientTop};
+}
 function renderedArtBox(img,origin){
  const a=alphaBox(img);if(!a)return null;
  const rect=img.getBoundingClientRect(),style=img.ownerDocument.defaultView.getComputedStyle(img);
  if(style.objectFit!=='contain'||!rect.width||!rect.height)return null;
  const pos=style.objectPosition.split(' ').map(v=>/^[-+]?\d+(?:\.\d+)?%$/.test(v)?parseFloat(v)/100:NaN);
  if(pos.length!==2||!pos.every(Number.isFinite))return null;
- const scale=Math.min(rect.width/img.naturalWidth,rect.height/img.naturalHeight);
+ const localW=rect.width/origin.sx,localH=rect.height/origin.sy,scale=Math.min(localW/img.naturalWidth,localH/img.naturalHeight);
  const w=img.naturalWidth*scale,h=img.naturalHeight*scale;
- const x=rect.left-origin.left+(rect.width-w)*pos[0],y=rect.top-origin.top+(rect.height-h)*pos[1];
+ const x=(rect.left-origin.left)/origin.sx-origin.clientLeft+(localW-w)*pos[0],y=(rect.top-origin.top)/origin.sy-origin.clientTop+(localH-h)*pos[1];
  return {left:x+w*a.x0,right:x+w*a.x1,top:y+h*a.y0,bottom:y+h*a.y1};
 }
 function groundGeometry(field,hero,pet,age,enemyBoxes,hudTop,flipped){
@@ -100,9 +108,9 @@ function groundGeometry(field,hero,pet,age,enemyBoxes,hudTop,flipped){
 function placeGroundCompanion(field,figure){
  const heroStage=field.querySelector('.new-hero-stage'),heroImg=heroStage?.querySelector('.new-hero-stage-img'),img=figure.querySelector('img'),bounds=alphaBox(img);
  if(!bounds||img.dataset.petFallback||!heroImg)return false;
- const rect=field.getBoundingClientRect(),hero=renderedArtBox(heroImg,rect);if(!hero)return false;
+ const rect=fieldSpace(field);if(!rect)return false;const hero=renderedArtBox(heroImg,rect);if(!hero)return false;
  const hud=field.querySelector('.new-hero-side'),hudRect=hud?.getBoundingClientRect();
- const hudTop=hudRect?.height?Math.max(0,hudRect.top-rect.top):rect.height;
+ const hudTop=hudRect?.height?Math.max(0,(hudRect.top-rect.top)/rect.sy-rect.clientTop):rect.height;
  const enemyBoxes=[...field.querySelectorAll('.new-enemy-item .new-enemy-img')].map(e=>renderedArtBox(e,rect)).filter(Boolean);
  const result=groundGeometry(rect,hero,bounds,Number(figure.dataset.age)||1,enemyBoxes,hudTop,img.style.scale.startsWith('-'));
  if(!result)return false;

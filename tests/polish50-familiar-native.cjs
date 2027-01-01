@@ -48,10 +48,12 @@ async function run(browser,test,variant){
  if(test.motion)await page.waitForFunction(()=>!!document.querySelector('.tb-world-companion canvas.pet-motion')&&getComputedStyle(document.querySelector('.tb-world-companion img')).visibility==='hidden',null,{timeout:15000});
  const grounded=test.pet==='wolf'||test.pet==='golem';
  if(variant==='after'&&grounded)await page.waitForSelector('.tb-world-companion[data-tb-ground-companion=true]',{state:'attached',timeout:15000});
- await page.waitForTimeout(300);
- // Keep DOM pose deterministic across separate pages; the independent familiar
- // canvas animation remains active and is measured from its actual pixels.
- await page.evaluate(()=>{for(const a of document.getAnimations()){a.pause();a.currentTime=0;}});
+ // Do not reset the entrance animation: it starts at opacity zero. Wait
+ // for the composed battle to be visibly ready, and freeze only the actor
+ // idle animations (not the enclosing UI or the live familiar canvas).
+ await page.waitForTimeout(1100);
+ await page.waitForFunction(()=>{const host=document.querySelector('.new-battle-wrap'),field=host?.querySelector('.new-battle-middle');if(!host||!field)return false;for(let e=field;e;e=e.parentElement){const s=getComputedStyle(e);if(s.visibility==='hidden'||s.display==='none'||Number(s.opacity)<.95)return false;}const b=field.getBoundingClientRect(),hit=document.elementFromPoint(Math.max(0,Math.min(innerWidth-1,b.x+b.width*.5)),Math.max(0,Math.min(innerHeight-1,b.y+b.height*.5)));return !!hit&&host.contains(hit);},null,{timeout:15000});
+ await page.evaluate(()=>{for(const a of document.getAnimations()){const target=a.effect?.target;if(target instanceof Element&&target.matches('.new-hero-stage-img,.new-enemy-img')){a.pause();a.currentTime=600;}}});
  await page.waitForTimeout(100);
  const snapshot=()=>page.evaluate(()=>JSON.stringify(window.__qaPetState()));
  const state=await snapshot();
@@ -69,7 +71,7 @@ async function run(browser,test,variant){
   const a=window.__qaPetState(),b=a.battle,c=a.character;
   return {field:bbox,hero:h,heroRect:r(hero),pet:p,petRect:r(fig),artKind:art.tagName,src:img.getAttribute('src'),age:fig.dataset.age,species:fig.dataset.creature,ground:fig.dataset.tbGroundCompanion||null,ring:getComputedStyle(fig,'::before').backgroundImage,rotate:getComputedStyle(art).rotate,scale:getComputedStyle(art).scale,hit:getComputedStyle(fig).pointerEvents,hud:hudRect,floor,footError:Math.abs(p.bottom-floor),enemies,canonical:{stage:b.stage,targetIndex:b.targetIndex,heroHP:c.run.playerHp,energy:c.currentEnergy,deck:c.deck.map(x=>typeof x==='string'?x:x.id||x.cardId),hand:c.hand.map(x=>typeof x==='string'?x:x.id||x.cardId),trail:c.towerTrail,familiar:fig.dataset.creature,enemies:b.enemies.map(x=>({mobId:x.mobId,id:x.id,hp:x.hp,maxHp:x.maxHp,alive:x.alive,intent:x.intent,status:x.statuses}))}};
  });
- await page.screenshot({path:path.join(out,test.name+'-'+variant+'.jpg'),type:'jpeg',quality:76});
+ const screenshot=await page.screenshot({path:path.join(out,test.name+'-'+variant+'.jpg'),type:'jpeg',quality:76});assert(screenshot.length>15000,'screenshot unexpectedly blank: '+screenshot.length+' bytes');
  assert.equal(state,await snapshot(),'presentation must not mutate battle/account/hero during capture');
  assert.deepEqual(errors,[],'JS errors');assert.deepEqual([...new Set(missing)],[],'missing local assets');
  assert(metrics.pet&&metrics.hero&&metrics.enemies.length);assert.equal(metrics.hit,'none');assert.equal(metrics.age,String(test.age));assert.equal(metrics.species,test.pet);assert(metrics.src.endsWith('/'+test.pet+'-'+test.age+'.webp'));
