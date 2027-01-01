@@ -310,7 +310,7 @@ function init(node){
   const rect=item.getBoundingClientRect(),clip=node.closest('.tb-v2')?.getBoundingClientRect();if(rect.top<Math.max(0,clip?.top||0)||rect.bottom>Math.min(window.innerHeight-44,clip?.bottom||window.innerHeight))item.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
  }
   function revealEditorViewport(){
-   const stage=node.querySelector('.hh-room-scroll')||node.querySelector('.hh-stage'),end=node.querySelector('.hh-editor-primary')||node.querySelector('.hh-editor-tabs')||node.querySelector('.hh-catalog-head');
+   const stage=node.querySelector('.hh-room-scroll')||node.querySelector('.hh-stage'),primary=node.querySelector('.hh-editor-primary'),catalogueTile=node.querySelector('.hh-editor-grid .hh-editor-tile'),end=primary||node.querySelector('.hh-editor-tabs')||node.querySelector('.hh-catalog-head');
    if(!stage||!end||node.hearthDragCleanup)return;
    let scroll=node.parentElement;
    while(scroll&&scroll!==document.body&&!(scroll.scrollHeight>scroll.clientHeight+1&&/auto|scroll|overlay/.test(getComputedStyle(scroll).overflowY)))scroll=scroll.parentElement;
@@ -321,7 +321,15 @@ function init(node){
    const top=Math.max(viewportTop,clip.top,head?.getBoundingClientRect().bottom||0)+4;
    const dockTop=dock?Math.min(viewportBottom,...[dock,...dock.children].map(c=>c.getBoundingClientRect()).filter(r=>r.width>0&&r.height>0).map(r=>r.top)):viewportBottom;
    const bottom=Math.min(viewportBottom,clip.bottom,dockTop-8);
-   const a=stage.getBoundingClientRect(),b=end.getBoundingClientRect(),nav=node.querySelector('.hh-editor-nav')?.getBoundingClientRect();
+   const a=stage.getBoundingClientRect(),nav=node.querySelector('.hh-editor-nav')?.getBoundingClientRect();
+   let b=end.getBoundingClientRect();
+   if(!primary&&catalogueTile&&roomZoom===0){
+    // Show an actionable item, not merely the inventory heading. If space is
+    // limited by explicit zoom or a short viewport, prefer scene + filters.
+    const tile=catalogueTile.getBoundingClientRect(),available=bottom-top;
+    if(tile.height>=44&&tile.bottom-a.top<=available)b=tile;
+    else if(tile.height>=44&&tile.top+44-a.top<=available)b={bottom:tile.top+44};
+   }
    let first=a.top;if(!preview&&chosen<0&&nav&&b.bottom-nav.top<=bottom-top)first=nav.top;
    if(first>=top&&b.bottom<=bottom)return;
    // Prefer scene and primary action together; when explicit zoom is too tall,
@@ -1021,8 +1029,8 @@ globalThis.TBHearthMotion?.attach(node,{comfortRatio:score/goals[k],rank:k});
     message='';if(!success){s.account.hearthSky=prior;message='Настройки не сохранены'}
     draw();return;
    }
-   if(key==='cancelPlace'){const prior=chosen;preview=null;pendingWarning=false;chosen=-1;removeAsk=editorDetailsOpen=false;message='';if(keyboardInput&&prior>=0)focusOverride={kind:'house',key:'a'+prior,scope:'grid'};draw();return}
-    if(key==='doneEdit'&&edit&&!preview){const prior=chosen;chosen=-1;removeAsk=editorDetailsOpen=false;message='';if(keyboardInput&&prior>=0)focusOverride={kind:'house',key:'a'+prior,scope:'grid'};draw();return}
+   if(key==='cancelPlace'){const prior=chosen;preview=null;pendingWarning=false;chosen=-1;removeAsk=editorDetailsOpen=false;editorReveal=edit;message='';if(keyboardInput&&prior>=0)focusOverride={kind:'house',key:'a'+prior,scope:'grid'};draw();return}
+    if(key==='doneEdit'&&edit&&!preview){const prior=chosen;chosen=-1;removeAsk=editorDetailsOpen=false;editorReveal=edit;message='';if(keyboardInput&&prior>=0)focusOverride={kind:'house',key:'a'+prior,scope:'grid'};draw();return}
    if(edit&&/^nudge-(left|right|up|down)$/.test(key)){
     const current=preview||items.find(a=>a[0]===chosen);if(!current)return;
     preview=current.slice();const dir=key.slice(6),dx=dir==='left'?-2:dir==='right'?2:0,dy=dir==='up'?-2:dir==='down'?2:0;
@@ -1036,7 +1044,7 @@ globalThis.TBHearthMotion?.attach(node,{comfortRatio:score/goals[k],rank:k});
     draw();return;
    }
    if(key==='place'&&edit&&preview&&projectedHome){
-    const ready=displayed,prior=chosen;preview=null;pendingWarning=false;chosen=-1;removeAsk=editorDetailsOpen=false;message='';if(keyboardInput&&prior>=0)focusOverride={kind:'house',key:'a'+prior,scope:'grid'};return commit(k,ready,null,true);
+    const ready=displayed,prior=chosen;preview=null;pendingWarning=false;chosen=-1;removeAsk=editorDetailsOpen=false;editorReveal=edit;message='';if(keyboardInput&&prior>=0)focusOverride={kind:'house',key:'a'+prior,scope:'grid'};return commit(k,ready,null,true);
    }
    if(key==='focus'||/^zoom[0-2]$/.test(key)){
     if(key==='zoom0'&&!preview&&mode==='Жители'&&!keyboardInput)roomFitRequested=true;
@@ -1129,7 +1137,7 @@ globalThis.TBHearthMotion?.attach(node,{comfortRatio:score/goals[k],rank:k});
      if(key==='Мебель'){roomFocus=true;roomZoom=0;roomCenter=true;editorReveal=true;}
      if(key==='Гости'&&online())return network('net-list')
     }
-   else if(key==='undo'&&undo){room=undo.room;chosen=-1;return commit(k,undo.items,undo.people)}
+   else if(key==='undo'&&undo){room=undo.room;chosen=-1;editorReveal=edit;return commit(k,undo.items,undo.people)}
    else if(/^live[0-4]$/.test(key))return;
    else if(/^job[0-6]$/.test(key)&&people[person]&&heroes.includes(s.characters[person])){
     const task=Number(key.slice(3));if(!valid(task,activities.length)||!local.some(a=>a[0]<100&&activities[task][1].includes(a[0]%20)))return;
@@ -1147,7 +1155,7 @@ globalThis.TBHearthMotion?.attach(node,{comfortRatio:score/goals[k],rank:k});
 
    else if(key==='remove'&&edit&&!preview&&items.some(a=>a[0]===chosen)){removeAsk=true;draw();return}
     else if(key==='cancelRemove'&&edit){removeAsk=false;draw();return}
-    else if(key==='confirmRemove'&&edit&&!preview&&removeAsk&&items.some(a=>a[0]===chosen)){const rest=items.filter(a=>a[0]!==chosen);chosen=-1;removeAsk=editorDetailsOpen=false;return commit(k,rest,null,true)}
+    else if(key==='confirmRemove'&&edit&&!preview&&removeAsk&&items.some(a=>a[0]===chosen)){const rest=items.filter(a=>a[0]!==chosen);chosen=-1;removeAsk=editorDetailsOpen=false;editorReveal=true;return commit(k,rest,null,true)}
    else if(key==='share'){
     const box=node.querySelector('textarea');box.value='TBH1-'+btoa(JSON.stringify({rank:k,items}));guestCodeError=false;box.removeAttribute('aria-invalid');box.removeAttribute('aria-describedby');node.querySelector('.hh-code-error')?.remove();box.select();navigator.clipboard?.writeText(box.value).catch(()=>{});return;
    }else if(key==='visit'){request++;busy=false;visiting=null;
