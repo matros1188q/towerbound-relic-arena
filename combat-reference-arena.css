@@ -145,7 +145,7 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"
    Anchor it to the same visible feet, preserving its original width,
    height and authored pulse. The aura parent and actual action receipt
    icons remain untouched. */
-html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .new-hero-stage[data-tb-hero-aura-ground="true"]:not([class*="tb-combat-pulse-v210-"])>.new-hero-stage-aura::after{
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .new-hero-stage[data-tb-hero-aura-ground="true"]:not([class*="tb-combat-pulse-v210-"]):not(.tb-combat-pulse-v210-block):not(.tb-combat-pulse-v210-blessing):not(.tb-combat-pulse-v210-evade):not(.tb-combat-pulse-v210-heal)>.new-hero-stage-aura::after{
   left:var(--tb-hero-aura-foot-x)!important;
   right:calc(20% - var(--tb-hero-aura-foot-x))!important;
   top:var(--tb-hero-aura-foot-y)!important;

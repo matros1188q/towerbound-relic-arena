@@ -86,16 +86,7 @@ async function captureOnce(session,test,variant){
   const tr=ap.translate==='none'?['0px','0px']:ap.translate.split(' '),tval=(v,size)=>v.endsWith('%')?parseFloat(v)*size/100:parseFloat(v);
   const ax=ar.left+(aura.clientLeft+al+ao[0]+aq.x+tval(tr[0],aw))*asx,ay=ar.top+(aura.clientTop+at+ao[1]+aq.y+tval(tr[1]||'0px',ah))*asy;
   const auraRing={x:ax,y:ay,w:aw,h:ah,opacity:ap.opacity,bg:ap.backgroundImage,border:ap.borderColor,animation:ap.animationName,box:{left:ax-aw*asx/2-5,right:ax+aw*asx/2+5,top:ay-ah*asy/2-5,bottom:ay+ah*asy/2+5}},auraError={x:Math.abs(ax-foot.x),y:Math.abs(ay-foot.y)};
-  // Four actual gameplay receipt classes reuse this pseudo-element. Compare
-  // their presentation styles with and without the neutral grounding CSS.
   const receipts={};
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){
-   for(const action of ['block','blessing','evade','heal']){
-    const cls='tb-combat-pulse-v210-'+action;stage.classList.add(cls);const v=getComputedStyle(aura,'::after');
-    receipts[action]=Object.fromEntries(['left','right','top','bottom','width','height','translate','transform','animationName','opacity','backgroundImage','borderColor'].map(k=>[k,v[k]]));
-    stage.classList.remove(cls);getComputedStyle(aura,'::after').width;
-   }
-  }
   const a=window.__qaFootState(),b=a.battle,c=a.character,layout=e=>{const st=getComputedStyle(e);return {left:e.offsetLeft,top:e.offsetTop,width:e.offsetWidth,height:e.offsetHeight,cssWidth:st.width,cssHeight:st.height,objectFit:st.objectFit,objectPosition:st.objectPosition,src:e.getAttribute('src')}};
   return {hero:alphaBox(hero),heroRect:hr,heroLayout:layout(hero),heroStageLayout:layout(stage),ground:stage.dataset.tbHeroGround||null,ring,foot,error:{x:Math.abs(ring.x-foot.x),y:Math.abs(ring.y-foot.y)},ringBg:pos.backgroundImage,ringW:pw,ringH:ph,ringOpacity:pos.opacity,auraGround:stage.dataset.tbHeroAuraGround||null,auraRing,auraError,receipts,enemies,canonical:{stage:b.stage,targetIndex:b.targetIndex,heroHP:c.run.playerHp,energy:c.currentEnergy,deck:c.deck.map(x=>typeof x==='string'?x:x.id||x.cardId),hand:c.hand.map(x=>typeof x==='string'?x:x.id||x.cardId),trail:c.towerTrail,enemies:b.enemies.map(x=>({mobId:x.mobId,id:x.id,hp:x.hp,maxHp:x.maxHp,alive:x.alive,intent:x.intent,status:x.statuses}))}};
  });
@@ -131,6 +122,25 @@ async function captureOnce(session,test,variant){
  // proof. Do not recapture a later animation frame for the delivered JPEG.
  const encoded=await page.evaluate(async data=>{const bytes=Uint8Array.from(atob(data),x=>x.charCodeAt(0)),bitmap=await createImageBitmap(new Blob([bytes],{type:'image/png'}));const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;canvas.getContext('2d').drawImage(bitmap,0,0);bitmap.close();return canvas.toDataURL('image/jpeg',.76).split(',')[1];},proof.toString('base64'));
  const screenshot=Buffer.from(encoded,'base64');assert(screenshot.length>15000,'screenshot unexpectedly blank: '+screenshot.length+' bytes');fs.writeFileSync(path.join(out,test.name+'-'+variant+'.jpg'),screenshot);
+ // Compare the actual authored receipt styles only after the pseudo box
+ // has been laid out in that class. A synchronous style read immediately
+ // after adding a class can mix previous used box edges with new glyphs.
+ // This is test-only presentation: no combat action or event is dispatched.
+ if(!test.motion)metrics.receipts=await page.evaluate(async()=>{
+  const stage=document.querySelector('.new-hero-stage'),aura=stage.querySelector('.new-hero-stage-aura'),out={};
+  const settle=async()=>{stage.getBoundingClientRect();aura.getBoundingClientRect();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));await new Promise(r=>setTimeout(r,110));};
+  const keys=['left','right','top','bottom','width','height','translate','transform','animationName','opacity','backgroundImage','borderColor'];
+  for(const name of ['block','blessing','evade','heal']){
+   const cls='tb-combat-pulse-v210-'+name;
+   stage.classList.add(cls);
+   try{
+    if(stage.matches('.new-hero-stage:not([class*="tb-combat-pulse-v210-"]):not(.tb-combat-pulse-v210-block):not(.tb-combat-pulse-v210-blessing):not(.tb-combat-pulse-v210-evade):not(.tb-combat-pulse-v210-heal)'))throw Error('receipt incorrectly matches neutral selector '+name);
+    await settle();if(!stage.classList.contains(cls))throw Error('receipt class not active '+name);
+    const v=getComputedStyle(aura,'::after');out[name]=Object.fromEntries(keys.map(k=>[k,v[k]]));
+   }finally{stage.classList.remove(cls);await settle();}
+  }
+  return out;
+ });
  assert.equal(state,await snapshot(),'presentation must not mutate battle/account/hero during capture');
  assert.deepEqual(errors,[],'JS errors');assert.deepEqual([...new Set(missing)],[],'missing local assets');
  assert(metrics.hero&&metrics.enemies.length);assert(Number.isFinite(metrics.error.x)&&Number.isFinite(metrics.error.y),'invalid ring geometry');
