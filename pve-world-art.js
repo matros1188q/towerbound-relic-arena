@@ -85,7 +85,7 @@ function renderedArtBox(img,origin){
 function groundGeometry(field,hero,pet,age,enemyBoxes,hudTop,flipped){
  const F=field.width,H=field.height,heroHeight=hero.bottom-hero.top;
  if(!(F>0&&H>0&&heroHeight>0&&pet.x1>pet.x0&&pet.y1>pet.y0))return null;
- const growth=[.30,.35,.39,.43,.45][Math.max(0,Math.min(4,age-1))]||.30;
+ const growth=[.33,.36,.40,.43,.45][Math.max(0,Math.min(4,age-1))]||.33;
  const foot=Math.min(hero.bottom,hudTop-4,H-4),px0=flipped?1-pet.x1:pet.x0,px1=flipped?1-pet.x0:pet.x1;
  const visibleW=px1-px0,visibleH=pet.y1-pet.y0;
  // The actual square image has transparent padding, and the animated canvas
