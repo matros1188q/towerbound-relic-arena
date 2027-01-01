@@ -1,0 +1,52 @@
+name: TowerBound enemy damage number layer actual native A/B (isolated branch)
+on:
+  push:
+    branches: ['qa/polish50-enemy-hit-number-layer-20270102']
+permissions:
+  contents: read
+concurrency:
+  group: towerbound-enemy-hit-number-layer-native-qa
+  cancel-in-progress: true
+jobs:
+  targeted:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [elemental-area, elemental-dense7, elemental-fast-area, elemental-reduced-area, assassin-single, elemental-single, duelist-boss-hit, destroyer-fatal, assassin-boss-fatal, assassin-reduced]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned Chromium test runner
+        run: |
+          npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+          npx playwright install --with-deps chromium
+      - name: Restore canonical arena UI assets
+        run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - name: Actual cached A/B target feedback
+        env:
+          QA_HIT_CASE: ${{ matrix.case }}
+          QA_BASE_REF: 5e26a45e98d72c874f63e1cbe36948ab01f3a3e4
+        run: node tests/polish50-enemy-hit-regression.cjs
+      - name: Actual A/B proof numbers
+        if: always()
+        env:
+          QA_HIT_CASE: ${{ matrix.case }}
+        run: |
+          node - <<'JS'
+          const fs=require('fs'),crypto=require('crypto');
+          for(const side of ['before','after']){
+            const tag=process.env.QA_HIT_CASE+'-'+side+'-numbers';
+            const f='qa-artifacts/polish50-enemy-hit/'+tag+'.jpg';
+            if(!fs.existsSync(f))continue;
+            const data=fs.readFileSync(f),s=data.toString('base64');
+            console.log('TB_QA_IMAGE '+tag+' '+data.length+' '+crypto.createHash('sha256').update(data).digest('hex'));
+            for(let i=0;i<s.length;i+=4096)console.log('TB_QA_B64 '+tag+' '+String(i/4096)+' '+s.slice(i,i+4096));
+          }
+          JS
