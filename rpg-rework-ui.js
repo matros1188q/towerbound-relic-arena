@@ -1082,7 +1082,7 @@ function enforceReadableText(){
  function pumpRewardFlow(c=live()){
   if(!c||battle||screen!=="map")return false;
   if(document.querySelector(".tb-victory-overlay,.card-reward-overlay,.tb-relic-reward-overlay,.tb-relic-acquired-overlay,.tb-ancient-awakening-overlay,.tb-echo-past-overlay,.tb-map-event-overlay,.tb-level-up-overlay,.tb-polish-backdrop,.tb-lira-pop:not([aria-hidden=true]),.tb-starter-deck-overlay,#socPanel,#tbProgressionOverlay:not([hidden])"))return true;
-  if(c.pendingCardReward?.length){showCardRewardScreen(c.pendingCardReward);return true;}
+  if(c.pendingCardReward?.length&&showCardRewardScreen(c.pendingCardReward))return true;
   if(c.run?.bonusReward?.choices?.length){showBonusRewardOverlay();return true;}
   if(c.run?.pendingRelicChoices?.length&&showPendingBossRelicOffer(c))return true;
   if(Number(c.run?.pendingEchoStage)>0&&showEchoOfPastScreen(c,c.run.pendingEchoStage))return true;
@@ -2870,48 +2870,38 @@ function completeAutoReplayUI(c,result){
 }
 function beginStage(){
   const c=live();if(!c)return;
-  if(c.pendingCardReward?.length&&!battle){showCardRewardScreen(c.pendingCardReward);return;}
+  if(c.pendingCardReward?.length&&!battle&&showCardRewardScreen(c.pendingCardReward))return;
   if(!battle&&c?.run?.pendingRelicChoices?.length&&showPendingBossRelicOffer(c))return;
   if(!prepareBattleDeckForNewRun(c))return;
   try{const plan=engine.beginStage(c.id,selectedStage);applyEventEncounter(c,plan);applyTeamTactics(c,plan);battle={characterId:c.id,stage:plan.stage,count:plan.count,ancientSetPieces:Math.max(0,Math.min(4,Number(c.run.stage?.relicSetPieces)||0)),enemies:null,targetIndex:0,enemy:null,enemyHp:0,enemyMax:0,shield:0,actor:{type:"player",id:"player",name:c.name},isPlayerTurn:true,playerTurnCount:0,round:1,cardsPlayedThisTurn:0,cardBlock:0,busy:false,paused:false,isCardAnimating:false,enemyQueueToken:0,enemyQueueState:null,actionDamageLedger:{},combatLog:[],comboProgress:{},bossDeadlineTurns:null};resetCardBattle(c);prepareEquipmentEnergyForBattle(c);drawCards(5);loadBattleEnemy();rollBattleObjective(c,plan,null);screen="battle";applyRelicOpening(c);noteSelectedDeckDiscoveries(c,plan.stage);save();render();characterVoiceBattleStart(c,battle);}
   catch(error){notify(error.message);console.error("[Towerbound] stage start failed",error);}
  }
- // Card choice after a battle: every second floor, plus any floor with an elite or a boss.
- function shouldOfferCardReward(stage,enemies){return stage%2===0||(enemies||[]).some(enemy=>enemy&&(enemy.type==="boss"||enemy.type==="elite"));}
- function eligibleRewardCard(c,card){return !!card&&(card.eliteTrophy?(!unlockedCardIds().includes(card.id)&&c.pendingCardReward?.some(x=>x?.id===card.id)):cardIsOpen(card,c))&&(card.classId==="common"||card.classId===c.classId)&&(!card.branchId||card.branchId===c.branch)&&card.type!=="curse"&&card.type!=="status"&&!card.effects?.unplayable;}
- function ensurePendingCardRewardOffer(c,stage,create=false,firstBoss=false){
-  if(!c||live()?.id!==c.id)return null;
-  if(!c.pendingCardReward?.length){if(!create)return null;const cards=generateCardReward(c,firstBoss);if(!cards.length)return null;c.pendingCardReward=cards;c.pendingCardRewardOffer=null;}
-  const existing=c.pendingCardRewardOffer;if(existing?.version===1&&existing.characterId===c.id&&typeof existing.id==="string")return existing;
-  const serial=Math.max(0,Number(c.cardRewardOfferSerial)||0)+1;c.cardRewardOfferSerial=serial;
-  const eligible=x=>!CARD_DATABASE[x?.id]?.eliteTrophy&&eligibleRewardCard(c,CARD_DATABASE[x?.id])&&!c.pendingCardReward.some(option=>option.id===x.id);const unlocked=unlockedCardIds();
-  const sig=c.branch&&window.TowerboundDeckSynergy?window.TowerboundDeckSynergy.signatureForClass(c.classId,c.branch).find(card=>eligible(card)&&!unlocked.includes(card.id)):null;
-  const gift=sig||Object.values(CARD_DATABASE).find(card=>card?.rarity==="rare"&&!card.signature&&eligible(card)&&!c.pendingCardReward.some(option=>option.id===card.id));
-  const curse=CARD_DATABASE.curse_wound;
-  return c.pendingCardRewardOffer={version:1,id:String(c.id)+":reward:"+serial,characterId:c.id,stage:Number(stage)||Math.max(1,Number(c.progress?.currentStage)||1),riskGiftId:gift&&curse?.type==="curse"&&curse.effects?.unplayable?gift.id:null,riskCurseId:gift&&curse?.type==="curse"&&curse.effects?.unplayable?curse.id:null};
+ // The optional post-victory card is earned only for a completed canonical tenth-floor boss.
+ function tenthBossFloor(stage){return Number.isInteger(stage)&&stage>=10&&stage<=250&&stage%10===0;}
+ function shouldOfferCardReward(c,battle,stage,result){
+  if(!c||!battle||!stage||!result||!tenthBossFloor(stage.stage)||battle.characterId!==c.id||battle.stage!==stage.stage||stage.boss!==true||result.stageComplete!==true||result.encounterComplete!==true||!(Number(result.playerHp)>0)||!(Number(c.run?.playerHp)>0))return false;
+  if(trainingSession||guildRaid||dailyBossSession||towerFloorSession||battle.guildRaid||battle.dailyBoss||battle.towerFloor||c.run?.id==="training"||c.run?.dailyChallengeActive||stage.autoReplay||stage.temporaryEncounterType||stage.encounterResolution||stage.secretFloorNodeId||stage.expedition&&!stage.expeditionFinal)return false;
+  return Array.isArray(stage.mobs)&&stage.mobs.length>0&&Array.isArray(stage.killedIndices)&&stage.mobs.every((_,index)=>stage.killedIndices.includes(index))&&stage.mobs.some(m=>m?.type==="boss");
  }
- function queueEliteTrophyReward(c,receipt,stageComplete){
-  const E=window.TowerboundEliteTactics;if(!E?.available(c,receipt,unlockedCardIds())||c.pendingCardReward?.length)return false;
-  const card=createCardInstance(receipt.id);if(!card)return false;
-  c.pendingCardReward=stageComplete?[card,...generateCardReward(c).slice(0,2)]:[card];
-  c.pendingCardRewardOffer=null;
-  const offer=ensurePendingCardRewardOffer(c,receipt.floor,false);
-  if(!offer){c.pendingCardReward=null;return false;}
-  if(!stageComplete){offer.riskGiftId=null;offer.riskCurseId=null;}
-  E.markOffered(c,receipt);
-  notify("ТРОФЕЙ ЭЛИТЫ · "+card.name+" · выбери после победы");
-  return true;
+ function eligibleRewardCard(c,card){return !!c&&!!card&&!card.eliteTrophy&&card.classId===c.classId&&(c.branch?card.branchId===c.branch:!card.branchId)&&cardIsOpen(card,c)&&card.type!=="curse"&&card.type!=="status"&&!card.effects?.unplayable;}
+ function ensurePendingCardRewardOffer(c){
+  const offer=c?.pendingCardRewardOffer,options=c?.pendingCardReward;
+  if(!c||live()?.id!==c.id||offer?.version!==2||offer.characterId!==c.id||typeof offer.id!=="string"||!tenthBossFloor(offer.stage)||offer.runId!==c.run?.id||offer.classId!==c.classId||offer.branch!==(c.branch||null)||Number(c.progress?.highestEver)<offer.stage||!Array.isArray(options)||!options.length||options.length>3)return null;
+  if(trainingSession||guildRaid||dailyBossSession||towerFloorSession||c.run?.id==="training"||c.run?.dailyChallengeActive||c.run?.stage)return null;
+  if(new Set(options.map(x=>x?.id)).size!==options.length||!options.every(x=>eligibleRewardCard(c,CARD_DATABASE[x?.id])))return null;
+  if([...(c.deck||[]),...(c.hand||[]),...(c.discard||[]),...(c.exhaustPile||[])].some(card=>card?.instanceId===offer.id+":gift"))return null;
+  return offer;
  }
- function currentRiskReward(c,offer){
-  if(!offer)return null;const gift=CARD_DATABASE[offer.riskGiftId],curse=CARD_DATABASE[offer.riskCurseId];
-  return !gift?.eliteTrophy&&eligibleRewardCard(c,gift)&&!c.pendingCardReward.some(option=>option.id===gift.id)&&(gift.signature?!!c.branch&&gift.branchId===c.branch:gift.rarity==="rare")&&curse?.id==="curse_wound"&&curse.type==="curse"&&curse.effects?.unplayable?{gift,curse}:null;
+ function createBossCardRewardOffer(c,battle,stage,result){
+  if(live()?.id!==c?.id||!shouldOfferCardReward(c,battle,stage,result)||c.pendingCardReward?.length)return null;
+  const cards=generateCardReward(c,!!result.bossFirstClear,eligibleRewardCard);
+  if(!cards.length)return null;
+  const serial=Math.max(0,Number(c.cardRewardOfferSerial)||0)+1;
+  c.cardRewardOfferSerial=serial;c.pendingCardReward=cards;
+  return c.pendingCardRewardOffer={version:2,id:String(c.id)+":reward:"+serial,characterId:c.id,stage:stage.stage,runId:c.run?.id,classId:c.classId,branch:c.branch||null};
  }
  function rewardInstance(def,id){return {...def,effects:{...def.effects},isUpgraded:false,instanceId:id};}
- function offerCardReward(c){
-  if(!c||live()?.id!==c.id)return;
-  const previous=c.pendingCardRewardOffer,offer=ensurePendingCardRewardOffer(c,null,true);if(!offer)return;
-  if(previous!==offer)save();showCardRewardScreen(c.pendingCardReward);
- }
+ function offerCardReward(c){return !!c&&live()?.id===c.id&&showCardRewardScreen(c.pendingCardReward);}
  function appendEncounterReceipt(battle,result,actualSilver){
   if(!battle||!result)return;
   const r=battle.uiRewardReceipt||(battle.uiRewardReceipt={xp:0,silver:0,loot:[]});
@@ -3005,7 +2995,6 @@ function beginStage(){
     if(last.relicChoices?.length)relicIds=last.relicChoices.map(item=>typeof item==="string"?item:item.id);
     if(last.stageComplete)break;
    }
-   if(last?.encounterComplete&&battle.eliteTrophyCandidate)queueEliteTrophyReward(c,battle.eliteTrophyCandidate,!!last.stageComplete);
    if(last?.encounterComplete&&!last.stageComplete){
     stripBattleTemporaryCards(c);
     // Every expedition encounter can carry its own optional objective.
@@ -3060,7 +3049,7 @@ function beginStage(){
     }
     let bossFinish=null;try{const boss=(battle.enemies||[]).find(e=>e.type==="boss"&&e.hp<=0);if(boss)bossFinish=window.TowerboundVisual210CombatCinema?.bossReceipt?.({...boss,name:bossProfile(boss,Number(battle.stage)).name},last.stageComplete,combatActorElement(boss)?.querySelector(".new-enemy-img"))||null;}catch(_){}const completedBossStage=Number(battle.stage)||0,echoEntry=balance?.lore?.entries?.find(entry=>Number(entry.unlock_stage)===completedBossStage);
     if(completedBossStage%10===0&&echoEntry){const bossEnemy=(battle.enemies||[]).find(enemy=>enemy?.type==="boss");c.run.pendingEchoStage=completedBossStage;c.run.pendingEchoBossName=String(bossEnemy?bossProfile(bossEnemy,completedBossStage).name:battle.enemy?.name||"Страж Башни");}
-    resolveBonusBattle(c,completedBossStage,Number(battle.round)||1);resolveBattleObjective(c,completedBossStage);announceCardUnlocks(c);grantBossDeckProgress(c,completedBossStage);const firstBoss=!!last.bossFirstClear,offerCard=firstBoss||c.run.expeditionMap?.selectedRouteId!=="swift"&&shouldOfferCardReward(completedBossStage,battle.enemies);const cardOffer=offerCard?ensurePendingCardRewardOffer(c,completedBossStage,true,firstBoss):null;const receipt=battle.uiRewardReceipt||last||{};stripBattleTemporaryCards(c);logExpeditionEvent("Этап "+battle.stage+" пройден · награды сохранены","#9bd6a4");settlePlayerInsights(c,battle,"win");battle=null;selectedStage=c.progress.currentStage;screen="map";save();render();notify("Этаж пройден · награды сохранены");
+    resolveBonusBattle(c,completedBossStage,Number(battle.round)||1);resolveBattleObjective(c,completedBossStage);announceCardUnlocks(c);grantBossDeckProgress(c,completedBossStage);createBossCardRewardOffer(c,battle,archiveStage,last);const receipt=battle.uiRewardReceipt||last||{};stripBattleTemporaryCards(c);logExpeditionEvent("Этап "+battle.stage+" пройден · награды сохранены","#9bd6a4");settlePlayerInsights(c,battle,"win");battle=null;selectedStage=c.progress.currentStage;screen="map";save();render();notify("Этаж пройден · награды сохранены");
     showVictoryScreen({eyebrow:"ЭТАЖ "+completedBossStage+" ПРОЙДЕН",title:last.bossFirstClear?"Страж повержен":"Победа",xp:receipt.xp,silver:receipt.silver,loot:receipt.loot,relicEcho:last?.relicEcho,bossFinish:bossFinish,bossFirstClear:last?.bossFirstClear,routeNotices:last?.routeNotices},()=>{
     if(live()?.id!==c.id)return;
     pumpRewardFlow(c);});
@@ -4456,9 +4445,9 @@ let deleteHeroMode=false,deleteHeroPickId=null;
  function pickWeightedCard(pool,character){if(!pool.length)return null;const branch=String(character?.branch||""),weightOf=card=>(branch&&card.branchId===branch?SPECIALIZATION_REWARD_WEIGHT:1)*(window.TowerboundDeckSynergy?window.TowerboundDeckSynergy.rewardWeight(card,character):1),total=pool.reduce((sum,card)=>sum+weightOf(card),0);let roll=gameRandom()*total;for(const card of pool){roll-=weightOf(card);if(roll<0)return card;}return pool[pool.length-1];}
  function cardUnlockFloor(character){return Math.max(1,Number(character?.progress?.highestEver)||0,Number(character?.progress?.currentStage)||0);}
  function cardIsOpen(card,character){if(card?.eliteTrophy)return unlockedCardIds().includes(card.id);const U=window.TowerboundCardUnlocks;return !U||U.isUnlocked(card,cardUnlockFloor(character));}
- function pickCardForRarity(character,rarity,used){const classId=cardClassFor(character),pool=Object.values(CARD_DATABASE).filter(card=>!card.eliteTrophy&&cardIsOpen(card,character)&&(card.classId==="common"||card.classId===classId)&&(!card.branchId||!!character?.branch&&card.branchId===character.branch)&&card.rarity===rarity&&card.type!=="curse"&&card.type!=="status"&&!card.effects?.unplayable&&!used.has(card.id));return pickWeightedCard(pool,character);}
- function pickRandomCardDefinition(character,used=new Set()){const roll=gameRandom()*100,rarity=roll<70?"common":roll<95?"rare":roll<99.5?"epic":"legendary",order=["common","rare","epic","legendary"],start=order.indexOf(rarity);let d=null;for(let n=0;n<order.length&&!d;n++){const lo=start-n,hi=start+n;if(lo>=0)d=pickCardForRarity(character,order[lo],used);if(!d&&hi<order.length&&hi!==lo)d=pickCardForRarity(character,order[hi],used);}if(!d){const pool=Object.values(CARD_DATABASE).filter(card=>!card.eliteTrophy&&cardIsOpen(card,character)&&(card.classId==="common"||card.classId===cardClassFor(character))&&(!card.branchId||!!character?.branch&&card.branchId===character.branch)&&card.type!=="curse"&&card.type!=="status"&&!card.effects?.unplayable&&!used.has(card.id));d=pickWeightedCard(pool,character);}return d?createCardInstance(d.id):null;}
- function generateCardReward(character,firstBoss=false){if(!character)return [];const used=new Set(),cards=[],roles=new Set(),roleOf=card=>window.TowerboundDeckSynergy?window.TowerboundDeckSynergy.cardRole(card).id:"utility";for(let i=0;i<3;i++){const rare=firstBoss&&i===0?pickCardForRarity(character,"rare",used):null;let card=rare?createCardInstance(rare.id):pickRandomCardDefinition(character,used);if(!card)break;if(roles.has(roleOf(card))){for(let n=0;n<5;n++){const alt=pickRandomCardDefinition(character,new Set([...used,card.id]));if(!alt)break;if(!roles.has(roleOf(alt))){card=alt;break;}}}used.add(card.id);roles.add(roleOf(card));cards.push(card);}return cards;}
+ function pickCardForRarity(character,rarity,used,predicate){const classId=cardClassFor(character),pool=Object.values(CARD_DATABASE).filter(card=>!card.eliteTrophy&&cardIsOpen(card,character)&&(card.classId==="common"||card.classId===classId)&&(!card.branchId||!!character?.branch&&card.branchId===character.branch)&&card.rarity===rarity&&card.type!=="curse"&&card.type!=="status"&&!card.effects?.unplayable&&!used.has(card.id)&&(!predicate||predicate(character,card)));return pickWeightedCard(pool,character);}
+ function pickRandomCardDefinition(character,used=new Set(),predicate){const roll=gameRandom()*100,rarity=roll<70?"common":roll<95?"rare":roll<99.5?"epic":"legendary",order=["common","rare","epic","legendary"],start=order.indexOf(rarity);let d=null;for(let n=0;n<order.length&&!d;n++){const lo=start-n,hi=start+n;if(lo>=0)d=pickCardForRarity(character,order[lo],used,predicate);if(!d&&hi<order.length&&hi!==lo)d=pickCardForRarity(character,order[hi],used,predicate);}if(!d){const pool=Object.values(CARD_DATABASE).filter(card=>!card.eliteTrophy&&cardIsOpen(card,character)&&(card.classId==="common"||card.classId===cardClassFor(character))&&(!card.branchId||!!character?.branch&&card.branchId===character.branch)&&card.type!=="curse"&&card.type!=="status"&&!card.effects?.unplayable&&!used.has(card.id)&&(!predicate||predicate(character,card)));d=pickWeightedCard(pool,character);}return d?createCardInstance(d.id):null;}
+ function generateCardReward(character,firstBoss=false,predicate){if(!character)return [];const used=new Set(),cards=[],roles=new Set(),roleOf=card=>window.TowerboundDeckSynergy?window.TowerboundDeckSynergy.cardRole(card).id:"utility";for(let i=0;i<3;i++){const rare=firstBoss&&i===0?pickCardForRarity(character,"rare",used,predicate):null;let card=rare?createCardInstance(rare.id):pickRandomCardDefinition(character,used,predicate);if(!card)break;if(roles.has(roleOf(card))){for(let n=0;n<5;n++){const alt=pickRandomCardDefinition(character,new Set([...used,card.id]),predicate);if(!alt)break;if(!roles.has(roleOf(alt))){card=alt;break;}}}used.add(card.id);roles.add(roleOf(card));cards.push(card);}return cards;}
  function captureRewardVisual(node){try{return window.TowerboundVisual210Rewards?.capture(node)||null;}catch(_){return null;}}
  function rewardVisual(kind,receipt,data){try{const fx=window.TowerboundVisual210Rewards;if(kind==="chest")fx?.chest(receipt,data);else if(kind==="purchase")fx?.purchased(receipt);else if(kind==="expedition-chest")fx?.expeditionChest?.(receipt,data);else if(kind==="insert"||kind==="merge")fx?.forge(receipt,kind);else fx?.settled?.(receipt,kind);}catch(_){}}
  function showVictoryScreen(data,onContinue){
@@ -4494,7 +4483,7 @@ let deleteHeroMode=false,deleteHeroPickId=null;
   if(!cards.length)return "";
   return '<details class="tb-choice-forge"><summary>Улучшить вместо награды · в колоде '+collectDeckCards(c).filter(x=>!isBattleTemporaryCard(x.card)).length+'</summary>'+cards.map(({card,key})=>'<button type="button" data-reward-forge="'+esc(key)+'"><b>'+esc(card.name)+' +</b><br>'+esc(campCardUpgrade(card).description)+'</button>').join("")+'</details>';
  }
- function showCardRewardScreen(cards){const c=live(),before=c?.pendingCardRewardOffer,offer=ensurePendingCardRewardOffer(c,null,false);if(!offer)return;if(before!==offer)save();const risk=currentRiskReward(c,offer);const existing=document.querySelector(".card-reward-overlay");if(existing?.dataset.rewardOffer===offer.id&&existing.dataset.rewardCharacter===String(c.id))return;existing?.remove();const options=c.pendingCardReward.slice(0,3);if(!options.length)return;const overlay=document.createElement("div");overlay.className="card-reward-overlay";overlay.setAttribute("style","z-index:2147483647!important;");overlay.dataset.rewardCharacter=String(c.id);overlay.dataset.rewardOffer=offer.id;overlay.setAttribute("role","presentation");overlay.innerHTML='<section class="card-reward-modal" role="dialog" aria-modal="true" aria-label="Выбор карты"><h3>Награда за победу · выбери карту</h3><p class="tb-reward-explanation">Одна карта бесплатно добавится в колоду. Можно пропустить и сохранить её размер.</p><div class="card-reward-grid" id="rewardGrid">'+options.map((card,index)=>{const cost=card.costX?"X":Number(card.cost)||0,type=displayCardType(card),rarity=card.rarity||"common";return '<button type="button" class="v2-card '+esc(type)+' rarity-'+esc(rarity)+(card.isUpgraded?' is-upgraded':'')+'" data-card-reward-pick="'+index+'"><span class="card-cost">'+cost+'</span><span class="card-img-wrapper"><img src="'+esc(cardArtPath(card))+'" class="card-image" alt="" loading="eager" onerror="this.onerror=null;this.src=\'./assets/cards/strike.png\'"></span><span class="card-name">'+esc(card.name)+(card.isUpgraded?' <b class="tb-card-upgrade-mark">+</b>':'')+'</span><span class="card-type">'+esc(({attack:"АТАКА",defense:"ЗАЩИТА",skill:"НАВЫК",power:"СИЛА",curse:"ПРОКЛЯТИЕ"})[type]||"НАВЫК")+' · '+esc(cardRarityLabel(card))+'</span>'+(window.TowerboundDeckSynergy?'<span class="tb-card-tags">'+window.TowerboundDeckSynergy.tagsForCard(card).map(id=>{const t=window.TowerboundDeckSynergy.TAGS.find(x=>x.id===id);return t?t.icon+' '+t.label:'';}).filter(Boolean).join(' · ')+'</span>':'')+(window.TowerboundDeckSynergy?window.TowerboundDeckSynergy.roleBadge(card):'')+'<span class="card-desc">'+esc(cardDescriptionWithTraits(card))+'</span>'+(options.length===1?'<span class="tb-reward-take">Взять карту</span>':'')+'</button>';}).join("")+'</div><div class="card-reward-actions">'+rewardForge(c)+'<button type="button" class="card-reward-skip" data-card-reward-skip>ПРОПУСТИТЬ</button>'+(risk?'<details class="tb-risk-preview" open><summary>Что даёт сделка и какова цена?</summary><p><b>'+esc(risk.gift.name)+'</b> · Энергия: '+esc(risk.gift.costX?"X":Number(risk.gift.cost)||0)+'<br>'+esc(risk.gift.description||"")+'</p><p><b>Цена:</b> '+esc(risk.curse.name)+' · '+esc(risk.curse.description||"Нельзя разыграть")+'. Обе карты добавятся в колоду; карты обычной награды не выдаются.</p></details><button type="button" class="card-reward-risk" data-card-reward-risk>ТЁМНАЯ СДЕЛКА · '+esc(risk.gift.name)+' ('+esc(({common:"обычная",rare:"редкая",epic:"эпическая",legendary:"легендарная"})[risk.gift.rarity]||risk.gift.rarity)+') + '+esc(risk.curse.name)+' · нельзя разыграть</button>':'')+'</div></section>';document.body.appendChild(overlay);}
+ function showCardRewardScreen(cards){const c=live(),offer=ensurePendingCardRewardOffer(c),existing=document.querySelector(".card-reward-overlay");if(!offer){if(c&&(c.pendingCardReward?.length||c.pendingCardRewardOffer)){c.pendingCardReward=null;c.pendingCardRewardOffer=null;save();}existing?.remove();return false;}if(existing?.dataset.rewardOffer===offer.id&&existing.dataset.rewardCharacter===String(c.id))return true;existing?.remove();const options=c.pendingCardReward.map(card=>CARD_DATABASE[card.id]);const overlay=document.createElement("div");overlay.className="card-reward-overlay";overlay.setAttribute("style","z-index:2147483647!important;");overlay.dataset.rewardCharacter=String(c.id);overlay.dataset.rewardOffer=offer.id;overlay.setAttribute("role","presentation");overlay.innerHTML='<section class="card-reward-modal" role="dialog" aria-modal="true" aria-label="Выбор карты"><h3>Награда за босса · выбери карту</h3><p class="tb-reward-explanation">Одна карта бесплатно добавится в колоду. Можно пропустить и сохранить её размер.</p><div class="card-reward-grid" id="rewardGrid">'+options.map((card,index)=>{const cost=card.costX?"X":Number(card.cost)||0,type=displayCardType(card),rarity=card.rarity||"common";return '<button type="button" class="v2-card '+esc(type)+' rarity-'+esc(rarity)+(card.isUpgraded?' is-upgraded':'')+'" data-card-reward-pick="'+index+'"><span class="card-cost">'+cost+'</span><span class="card-img-wrapper"><img src="'+esc(cardArtPath(card))+'" class="card-image" alt="" loading="eager" onerror="this.onerror=null;this.src=\'./assets/cards/strike.png\'"></span><span class="card-name">'+esc(card.name)+(card.isUpgraded?' <b class="tb-card-upgrade-mark">+</b>':'')+'</span><span class="card-type">'+esc(({attack:"АТАКА",defense:"ЗАЩИТА",skill:"НАВЫК",power:"СИЛА",curse:"ПРОКЛЯТИЕ"})[type]||"НАВЫК")+' · '+esc(cardRarityLabel(card))+'</span>'+(window.TowerboundDeckSynergy?'<span class="tb-card-tags">'+window.TowerboundDeckSynergy.tagsForCard(card).map(id=>{const t=window.TowerboundDeckSynergy.TAGS.find(x=>x.id===id);return t?t.icon+' '+t.label:'';}).filter(Boolean).join(' · ')+'</span>':'')+(window.TowerboundDeckSynergy?window.TowerboundDeckSynergy.roleBadge(card):'')+'<span class="card-desc">'+esc(cardDescriptionWithTraits(card))+'</span>'+(options.length===1?'<span class="tb-reward-take">Взять карту</span>':'')+'</button>';}).join("")+'</div><div class="card-reward-actions">'+rewardForge(c)+'<button type="button" class="card-reward-skip" data-card-reward-skip>ПРОПУСТИТЬ</button>'+'</div></section>';document.body.appendChild(overlay);return true;}
  function showRelicAcquiredScreen(relic,source="RELIC"){
    if(!relic)return;document.querySelector(".tb-relic-acquired-overlay")?.remove();
    const rarity=String(relic.rarity||"ancient").toLowerCase(),classId=String(relic.classId||"").toLowerCase(),activeClassId=String(live()?.classId||"").toLowerCase(),art=relicIconHtml(relic),ownedClassPieces=(live()?.relics||[]).filter(id=>String(engine?.RELICS_DATABASE?.[id]?.classId||"").toLowerCase()===activeClassId).length,awakeningTier=classId&&classId===activeClassId&&ownedClassPieces>=2&&ownedClassPieces<=4?ownedClassPieces:0;
@@ -9726,7 +9715,7 @@ function deckCardDetailMarkup(c,pick,model){
 
  function isCurrentCardRewardButton(button){
   const dialog=button?.closest?.(".card-reward-overlay");
-  const c=live();return !!dialog?.isConnected&&document.querySelector(".card-reward-overlay")===dialog&&dialog.dataset.rewardCharacter===String(c?.id)&&dialog.dataset.rewardOffer===c?.pendingCardRewardOffer?.id;
+  const c=live(),offer=ensurePendingCardRewardOffer(c);return !!offer&&!!dialog?.isConnected&&document.querySelector(".card-reward-overlay")===dialog&&dialog.dataset.rewardCharacter===String(c?.id)&&dialog.dataset.rewardOffer===offer.id;
  }
  function handleOverlayClick(event){
   const t=event.target?.closest?.("[data-victory-continue],[data-action=\"expedition-back\"],[data-action=\"map-floor-event\"],[data-expedition-node],[data-expedition-node-action],[data-node-rest-heal],[data-node-rest-forge],[data-node-rest-remove],[data-node-remove],[data-node-rest-back],[data-node-upgrade],[data-reward-forge],[data-card-reward-pick],[data-card-reward-skip],[data-card-reward-risk],[data-card-reward-start],[data-starter-doctrine],[data-starter-card],[data-starter-deck-confirm],[data-starter-deck-cancel],[data-relic-reward-pick],[data-relic-reward-dismiss],[data-relic-acquired-close],[data-ancient-awakening-close],[data-map-event-choice],[data-trial-reward],[data-deck-viewer-close],[data-card-inspect-close],[data-loot-continue]");
@@ -9763,7 +9752,7 @@ function deckCardDetailMarkup(c,pick,model){
     const relic=engine.claimRelic(c.id,t.dataset.relicRewardPick,id);dialog.remove();save();if(window.TowerboundHaptics)tactileFeedback("receipt",window.TowerboundHaptics?.ticket(event));render();showRelicAcquiredScreen(relic,"НАГРАДА ЗА БОССА");
    }catch(error){notify(error.message);dialog.remove();showPendingBossRelicOffer(c);}return;
   }
-  if(t.dataset.cardRewardStart!==undefined){const c=live();if(!c||!t.isConnected)return;const cards=Array.isArray(c.pendingCardReward)&&c.pendingCardReward.length?c.pendingCardReward:(postBattleSummary?.ready?generateCardReward(c):[]);if(!cards.length){notify("Карты для награды не найдены");return;}c.pendingCardReward=cards;ensurePendingCardRewardOffer(c,null,false);postBattleSummary=null;save();render();showCardRewardScreen(cards);return;}
+  if(t.dataset.cardRewardStart!==undefined){const c=live();if(!c||!t.isConnected)return;postBattleSummary=null;if(!showCardRewardScreen(c.pendingCardReward)){save();render();window.TowerboundRewardFlow?.pump();}return;}
   if(t.dataset.rewardForge!==undefined){
    const c=live();
    if(!c?.pendingCardReward?.length||!isCurrentCardRewardButton(t))return;
@@ -9778,11 +9767,11 @@ function deckCardDetailMarkup(c,pick,model){
   }
   if(t.dataset.cardRewardRisk!==undefined||t.dataset.cardRewardSkip!==undefined||t.dataset.cardRewardPick!==undefined){
    const c=live(),offer=c?.pendingCardRewardOffer;if(!c?.pendingCardReward?.length||!offer||!isCurrentCardRewardButton(t))return;
-   let gift=null,curse=null;
-   if(t.dataset.cardRewardRisk!==undefined){const risk=currentRiskReward(c,offer);if(!risk)return;gift=risk.gift;curse=risk.curse;}
+   let gift=null;
+   if(t.dataset.cardRewardRisk!==undefined)return;
    else if(t.dataset.cardRewardPick!==undefined){const index=Number(t.dataset.cardRewardPick);if(!Number.isInteger(index)||index<0||String(index)!==String(t.dataset.cardRewardPick))return;const chosen=c.pendingCardReward[index];gift=CARD_DATABASE[chosen?.id];if(!eligibleRewardCard(c,gift))return;}
-   if(gift){const cards=[rewardInstance(gift,offer.id+":gift")];if(curse)cards.push(rewardInstance(curse,offer.id+":curse"));ensureCardDeck(c);c.deck.push(...cards);unlockCardPermanently(gift.id);noteCardDiscovery(c,gift.id,gift.eliteTrophy?"elite_trophy":curse?"risk_reward":"reward","obtained",offer.stage,cards[0].instanceId);}
-   c.pendingCardReward=null;c.pendingCardRewardOffer=null;save();if(gift&&window.TowerboundHaptics)tactileFeedback("receipt",window.TowerboundHaptics?.ticket(event));document.querySelector(".card-reward-overlay")?.remove();render();window.TowerboundRewardFlow?.pump();if(gift)notify((curse?"Тёмная сделка · ":"Карта добавлена в колоду: ")+gift.name+(curse?" и "+curse.name:""));return;
+   if(gift){const card=rewardInstance(gift,offer.id+":gift");if(!Array.isArray(c.deck))c.deck=[];c.deck.push(card);unlockCardPermanently(gift.id);noteCardDiscovery(c,gift.id,"reward","obtained",offer.stage,card.instanceId);}
+   c.pendingCardReward=null;c.pendingCardRewardOffer=null;save();if(gift&&window.TowerboundHaptics)tactileFeedback("receipt",window.TowerboundHaptics?.ticket(event));document.querySelector(".card-reward-overlay")?.remove();render();window.TowerboundRewardFlow?.pump();if(gift)notify("Карта добавлена в колоду: "+gift.name);return;
   }
   if(t.dataset.lootContinue!==undefined){postBattleSummary=null;screen="map";save();render();return;}
  }

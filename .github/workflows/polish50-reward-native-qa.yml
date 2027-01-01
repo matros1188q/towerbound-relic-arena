@@ -1,0 +1,49 @@
+name: TowerBound boss card reward native QA (isolated branch)
+on:
+  push:
+    branches: ['qa/polish50-reward-20270102']
+permissions:
+  contents: read
+concurrency:
+  group: towerbound-reward-native-qa
+  cancel-in-progress: true
+jobs:
+  targeted:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run exact card reward production-policy regressions
+        run: |
+          set -e
+          node tests/polish50-reward-policy.test.cjs
+          node tests/polish50-reward-production.test.cjs
+          node tests/elite-tactics-runtime.test.cjs
+          node tests/roadmap20-reward-choice-runtime.test.cjs
+          node tests/audit-reward-flow.test.cjs
+      - name: Install pinned Chromium test runner
+        run: |
+          npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+          npx playwright install --with-deps chromium
+      - name: Restore canonical arena UI assets
+        run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - name: Native reward pick, skip and forge fixtures
+        run: node tests/polish50-reward-native.cjs
+      - name: Synthetic reward evidence
+        if: always()
+        run: |
+          node - <<'JS'
+          const fs=require('fs'),crypto=require('crypto');
+          const f='qa-artifacts/polish50-reward/boss-375x812.jpg';
+          if(fs.existsSync(f)){
+            const data=fs.readFileSync(f),s=data.toString('base64');
+            console.log('TB_QA_IMAGE after '+data.length+' '+crypto.createHash('sha256').update(data).digest('hex'));
+            for(let i=0;i<s.length;i+=4096)console.log('TB_QA_B64 after '+String(i/4096)+' '+s.slice(i,i+4096));
+          }
+          JS

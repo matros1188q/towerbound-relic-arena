@@ -11,7 +11,7 @@ async function create(classId,branch){
  const ctx={console,document,navigator:{},location:{search:''},localStorage:{getItem:()=>null,setItem:noop},setTimeout:noop,clearTimeout:noop,setInterval:noop,clearInterval:noop,requestAnimationFrame:noop,addEventListener:noop,scrollTo:noop,matchMedia:()=>({matches:false,addEventListener:noop}),fetch:async()=>({json:async()=>({})}),URLSearchParams, __TB_BALANCE_TEST_MODE:true,__TB_BALANCE_SYNC_TURNS:true,TowerboundReworkReady:Promise.resolve(engine),TowerboundRework:engine,TowerboundSaveManager:{save:noop,load:()=>null}};
  ctx.window=ctx;vm.createContext(ctx);
  for(const file of ['combat-card-history','elite-tactics','enemy-cards','combat-tactics','combat-combos','cards-expansion','cards-battle-mods','combat-objectives','combat-depth','card-unlocks','deck-synergy'])vm.runInContext(read(file+'.js'),ctx);
- vm.runInContext(read('rpg-rework-ui.js').replace(' boot();',' window.depthHooks={state:()=>battle,plan:planEnemyIntents,save,restore:character=>{const restored=restoreSavedBattle(character);if(restored)screen="battle";return restored},phase:updateBossPhase,enemyTurn,damage:damagePlayerHp,forecast:tacticalForecast,hits:enemyIntentHits,markup:battleCardHistoryMarkup,historyArt,cardArtPath,death:endFromDamage,kill:finishCurrentEnemy,eligible:eligibleRewardCard,queueTrophy:queueEliteTrophyReward,deckLimit:deckCardLimit,cardOpen:cardIsOpen,claim:handleOverlayClick};boot();'),ctx);
+ vm.runInContext(read('rpg-rework-ui.js').replace(' boot();',' window.depthHooks={state:()=>battle,plan:planEnemyIntents,save,restore:character=>{const restored=restoreSavedBattle(character);if(restored)screen="battle";return restored},phase:updateBossPhase,enemyTurn,damage:damagePlayerHp,forecast:tacticalForecast,hits:enemyIntentHits,markup:battleCardHistoryMarkup,historyArt,cardArtPath,death:endFromDamage,kill:finishCurrentEnemy,eligible:eligibleRewardCard,deckLimit:deckCardLimit,cardOpen:cardIsOpen,claim:handleOverlayClick};boot();'),ctx);
  await new Promise(setImmediate);const qa=ctx.TowerboundBalanceQA;
  qa.createCharacter('Артур',classId);
  if(branch)qa.prepareSpecialization(branch,10);
@@ -57,20 +57,11 @@ function setup(t,stage,roles,history=P){
  assert.ok(E.cards.elite_trophy_poison);assert.equal(t.h.deckLimit(E.cards.elite_trophy_poison),1);
  assert.equal(t.h.cardOpen(E.cards.elite_trophy_poison,t.c),false);
  e.hp=0;e.alive=false;t.h.kill();
- assert.ok(t.c.pendingCardReward?.some(x=>x.id==='elite_trophy_poison'),'actual canonical elite victory creates a trophy offer');
- assert.ok(t.c.eliteTrophyOfferFloors.includes(1));assert.equal(t.h.eligible(t.c,E.cards.elite_trophy_poison),true);
- assert.equal(t.c.deck.some(x=>x.id==='elite_trophy_poison'),false,'a reward choice does not pre-claim');
+ assert.equal(!!t.c.pendingCardReward?.length,false,'elite victory no longer creates automatic card offers');
+ assert.equal(t.h.eligible(t.c,E.cards.elite_trophy_poison),false);
+ assert.equal(t.c.deck.some(x=>x.id==='elite_trophy_poison'),false);
+ assert.equal(t.engine.state.account.unlockedCards?.includes('elite_trophy_poison')||false,false);
  const offer=JSON.stringify(t.c.pendingCardRewardOffer);t.h.kill();assert.equal(JSON.stringify(t.c.pendingCardRewardOffer),offer);
- assert.equal(t.h.queueTrophy(t.c,{id:'elite_trophy_poison',floor:1,role:'poison'},true),false);
- const index=t.c.pendingCardReward.findIndex(card=>card.id==='elite_trophy_poison'),overlay={isConnected:true,dataset:{rewardCharacter:String(t.c.id),rewardOffer:t.c.pendingCardRewardOffer.id},remove(){this.isConnected=false;}};
- const button={dataset:{cardRewardPick:String(index)},isConnected:true,closest:()=>overlay};
- const event={target:{closest:()=>button},preventDefault:noop};
- t.document.querySelector=selector=>selector==='.card-reward-overlay'&&overlay.isConnected?overlay:null;
- t.h.claim(event);assert.equal(t.c.pendingCardReward,null);
- assert.equal(t.c.deck.filter(x=>x.id==='elite_trophy_poison').length,1,'real reward click creates one playable copy');
- assert.ok(t.engine.state.account.unlockedCards.includes('elite_trophy_poison'),'real reward click unlocks collection');
- assert.equal(t.h.cardOpen(E.cards.elite_trophy_poison,t.c),true);
- t.h.claim(event);assert.equal(t.c.deck.filter(x=>x.id==='elite_trophy_poison').length,1,'stale click cannot duplicate trophy');
 
  // No repeat reward when returning to the same floor, training, daily, temporary or replay.
  const stage={stage:4,mobs:[{type:'elite'}]},foe={type:'elite',role:'tank',index:0},result={firstClear:true,killedIndex:0};
@@ -84,5 +75,5 @@ function setup(t,stage,roles,history=P){
  const mirror={type:'elite',role:'tank',champion:true,name:'Зеркальный Страж'};
  assert.equal(E.plan(mirror,{type:'attack',turn:3}).type,'attack');
  assert.equal(E.plan({type:'elite',role:'tank'},{type:'heal',turn:3,adaptive:'triage'}).type,'heal');
- console.log('Six distinct elite decks & tactics, actual accepted actions and first-clear trophy offer, isolation/dedup PASS');
+ console.log('Six distinct elite decks & tactics, actual accepted actions and no off-floor card offer, isolation/dedup PASS');
 })().catch(err=>{console.error(err);process.exitCode=1;});
