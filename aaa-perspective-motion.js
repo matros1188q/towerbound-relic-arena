@@ -104,6 +104,12 @@ const EXTRA_LIMBS=Object.freeze({
   {id:'offhand',parent:'upper',pivot:[69,23],points:[[64,15],[70,14],[74,20],[75,29],[75,35],[78,40],[82,48],[84,52],[82,55],[85,62],[82,64],[77,55],[76,51],[75,47],[72,41],[70,36],[69,30],[65,24]]}
  ]
 });
+// The free-hanging outer fabric only; leave both boot and sword masks
+// untouched. The wider moving area overlaps the inner fabric cut so the
+// articulated coat stays attached without exposing the concealed leg.
+const COAT_TAILS=Object.freeze({
+ 'male-duelist':{id:'cloth-tail',parent:'lower',pivot:[38,44],points:[[29,57],[27.5,59],[25,61],[23,63],[20,65],[17,73],[11,83],[11,91],[26.5,91],[26.5,87],[29,84],[31,77],[35,68],[41,55],[36,55],[33.5,57]],cutPoints:[[29,57],[27.5,59],[25,61],[23,63],[20,65],[17,73],[11,83],[11,91],[26.5,91],[26.5,84],[29,77],[33,68],[37,57]]}
+});
 // Only silhouettes inspected in native contact/follow-through are released.
 const RELEASED_ARM_PROFILES=new Set(Object.keys(ARMS));
 // Hand calibrated on every current approved rear silhouette: body axis, belt
@@ -177,7 +183,7 @@ function profileFor(src,options={}){
  if(hero&&HERO_GEOMETRY[key]){
   const [cx,hip,neck,headLeft,headRight]=HERO_GEOMETRY[key],arm=RELEASED_ARM_PROFILES.has(key)?ARMS[key]:null;
   const weapon=!arm&&!EXTRA_LIMBS[key]?.some(l=>l.fullCut)&&WEAPON_STRIPS[key]?{points:WEAPON_STRIPS[key]}:null;
-  return {cx,hip,neck,headLeft,headRight,bottom,hero,key,heroGeometry:true,arm,weapon,limbs:EXTRA_LIMBS[key]||[]};
+  return {cx,hip,neck,headLeft,headRight,bottom,hero,key,heroGeometry:true,arm,weapon,limbs:EXTRA_LIMBS[key]||[],...(COAT_TAILS[key]?{clothTail:COAT_TAILS[key]}:{})};
  }
  const x=CLASSES[who]||{hip:.54,neck:.24},cx=(left+right)/2;
  // Staff/shield silhouettes extend laterally. Only the central hood/head is 
@@ -496,7 +502,7 @@ function makeLayer(parent,src,cls,mask,origin,cut){
  if(cut){art=d.createElement('i');art.className='tb-aaa-motion-part tb-aaa-motion-cut';art.style.clipPath=cut;n.append(art);}
  art.style.backgroundImage='url("'+String(src).replace(/["\\\r\n]/g,'')+'")';return n;
 }
-function attach(img,profile,priority=2){
+function attach(img,profile,priority=2,clothFollow=false){
  if(blocked()||!img?.isConnected||!img.complete||!img.naturalWidth)return null;
  prune();stop(img);
  while(active.size>=CAP)stop(active.keys().next().value);
@@ -508,7 +514,7 @@ function attach(img,profile,priority=2){
  img.classList.add('tb-aaa-segment-original');const frozen=freezeSource(img);
  let box=null;try{box=objectRect(img,parent)}catch(_){}if(!box){img.classList.remove('tb-aaa-segment-original');thawSource(img,frozen);releaseSlot(lease);return null;}
  Object.assign(node.style,{left:box.x+'px',top:box.y+'px',width:box.width+'px',height:box.height+'px',zIndex:w.getComputedStyle(img).zIndex||'2'});
- const source=img.currentSrc||img.src,p=profile,h=px(p.hip),n=px(p.neck),l=px(p.headLeft),r=px(p.headRight),overlap=px(Math.max(0,p.hip-(p.heroGeometry?4:2.8))),baseHole=p.arm?armHolePoints(p.arm):p.weapon?p.weapon.points:null,limbs=p.limbs||[],cut=cutHoles([baseHole,...limbs.map(x=>x.parent==='upper'&&!x.fullCut?armHolePoints(x):x.points)]);
+ const source=img.currentSrc||img.src,p=profile,h=px(p.hip),n=px(p.neck),l=px(p.headLeft),r=px(p.headRight),overlap=px(Math.max(0,p.hip-(p.heroGeometry?4:2.8))),baseHole=p.arm?armHolePoints(p.arm):p.weapon?p.weapon.points:null,limbs=[...(p.limbs||[]),...(clothFollow&&p.clothTail?[p.clothTail]:[])],cut=cutHoles([baseHole,...limbs.map(x=>x.cutPoints||(x.parent==='upper'&&!x.fullCut?armHolePoints(x):x.points))]);
  const low=makeLayer(node,source,'tb-aaa-motion-legs','polygon(0 '+overlap+',100% '+overlap+',100% 100%,0 100%)','50% '+h,cut);
  const upper=d.createElement('span');upper.className='tb-aaa-motion-upper';upper.style.transformOrigin=px(p.cx)+' '+h;node.append(upper);
  // Notched torso preserves both sides of long weapons near the head. Lower
@@ -526,6 +532,7 @@ function attach(img,profile,priority=2){
 // the source-pixel shin/ankle pivot, not with the whole sprite.
 function limbFrames(id,mode,frames,profileKey=''){
  const key=(offset,deg,x=0,y=0)=>({offset,transform:transform(deg,x,y)});
+ if(id==='cloth-tail')return profileKey==='male-duelist'&&['attack','ultimate','finisher'].includes(mode)?[key(0,0),key(.16,0),key(.30,-.6),key(.51,1.8),key(.72,.9),key(.88,-.45),key(1,0)]:[key(0,0),key(1,0)];
  if(id==='grip')return frames.arm;
  if(id==='offhand'){
   // Rear-view assassin: the anatomical left weapon arm draws slightly
@@ -621,7 +628,7 @@ function onAnimation(e){
  const technique=hero?String(img.dataset?.tbTechnique||''):'';
  if(hero&&attack&&baseAssassin(img)&&Number.isSafeInteger(eventId)&&eventId===lastAssassinAtlasReceipt){img.classList.remove(name);return;}
  if(hero&&attack&&technique==='normal'&&!idleBattle?.fastBattle&&approvedAssassinSource(img.currentSrc||img.src,parent.dataset,e.detail)&&attachAssassinAtlas(img,e.detail))return;
- const a=attach(img,profile);if(!a)return;
+ const a=attach(img,profile,2,hero&&attack);if(!a)return;
  const mode=evade?'evade':support?'support':attack?'attack':hero&&technique==='block'?'block':'hit',motionMode=support&&['heal','ward','buff'].includes(e.detail?.supportKind)?'support-'+e.detail.supportKind:hero&&attack&&['ultimate','finisher'].includes(technique)?technique:mode,frames=poseFrames(classId,motionMode,branch,!hero,{armSide:profile.arm?.side||'right',rigid:!!profile.weapon,impact:technique==='heavy'?'heavy':'normal'});
  const duration=clamp(finite(e.detail?.duration,attack?600:400),250,850),elapsed=clamp(finite(e.detail?.elapsed),0,duration-50);
  const directed=hero&&attack&&stageAttack(a,frames,motionMode,classId,branch,duration,elapsed,eventId,e.detail?.impactHoldMs);

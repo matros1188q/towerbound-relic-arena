@@ -1,0 +1,34 @@
+name: TowerBound seven-class actual attack recording QA (isolated branch)
+on:
+  push:
+    branches: ['qa/polish50-duelist-cloth-20270102']
+permissions:
+  contents: read
+concurrency:
+  group: towerbound-duelist-cloth-native-qa
+  cancel-in-progress: true
+jobs:
+  targeted:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned Chromium test runner
+        run: |
+          npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+          npx playwright install --with-deps chromium
+      - name: Restore canonical arena UI assets
+        run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - name: Install distribution FFmpeg for local silent encoding
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Capture actual class attacks
+        run: |
+          ffmpeg -version
+          TB_CLOTH_BASELINE=1 QA_LOG_VIDEO=1 node tests/polish50-cloth-native.cjs
+          TB_CLOTH_BASELINE=0 QA_LOG_VIDEO=1 node tests/polish50-cloth-native.cjs
