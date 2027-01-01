@@ -120,3 +120,19 @@ body.tb-aaa-large-text #tbRpg .tb-v2 tb-hearth.hh-furniture-editor .hh-editor-it
 @media(max-width:500px){
  body:not(.tb-aaa-large-text) #tbRpg .tb-v2 tb-hearth.hh-furniture-editor .hh-editor-nav button{padding:5px 2px!important;font-size:13px!important;white-space:nowrap!important;overflow-wrap:normal!important;min-height:44px!important}
 }
+
+/* Furniture depth: paint contact measured from the real sprite cell, keeping
+   saved positions, item sizes, drag hit boxes and all room art intact. */
+#tbRpg .tb-v2 tb-hearth .hh-stage > button.hh-object[data-hh-ground="true"]{transform:translate(-50%,calc(0% - var(--hh-contact-y)))!important}
+#tbRpg .tb-v2 tb-hearth .hh-den-scene > .hh-display[data-hh-den-decor]{transform:translate(-50%,calc(0% - var(--hh-contact-y,50%)));}
+#tbRpg .tb-v2 tb-hearth :is(.hh-stage > button.hh-object,.hh-den-scene > .hh-display)[data-hh-ground="true"]::before{
+ content:"";position:absolute;inset:auto;left:var(--hh-contact-x,50%);top:var(--hh-contact-y,88%);width:var(--hh-contact-w,70%);height:12%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,#000a 0%,#0004 46%,transparent 73%);z-index:-1;pointer-events:none
+}
+/* Retain the established local light radius and reduced-motion behavior; unlike
+   the old universal orange halo, the source colour follows the existing art. */
+#tbRpg .tb-v2 tb-hearth .hh-stage > button.hh-light::after{
+ background:radial-gradient(ellipse at 50% var(--hh-glow-y,50%),var(--hh-glow,#ffc15966) 2%,transparent 66%)
+}
+#tbRpg .tb-v2 tb-hearth .hh-den-scene > .hh-display[data-hh-emitter="true"]::after{
+ content:"";position:absolute;inset:-22%;background:radial-gradient(ellipse at 50% var(--hh-glow-y,50%),var(--hh-glow,#ffc15966) 2%,transparent 66%);opacity:.65;z-index:-1;pointer-events:none
+}

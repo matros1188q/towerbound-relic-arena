@@ -166,6 +166,45 @@ const editorTitles=[
 ].map(x=>x.split('|'));
 const editorTitle=id=>editorText(title(id),({50:'Bellflowers',70:'Scarlet lilies',90:'Moonflowers'})[id]||editorTitles[id<100?0:Math.floor(id/20)-4][id%20]);
 const editorHomeRank=i=>editorText(houses[i],['Fireside cottage','Stag court','Star abode','Lion hall','Celestial palace'][i]);
+// Per-cell alpha contact measurements from the existing eight approved 5×4 atlases.
+// Stored placement coordinates and floor mapping are unchanged. The render-only
+// anchor meets the visible art, even when transparent padding varies by sprite.
+const furnitureContacts=[
+ [95.63,54.06,8.13],[94.38,56.25,35],[85,37.81,15.63],[93.75,40,43.75],[87.5,39.06,30.63],[95.63,49.38,52.5],[96.25,54.38,52.5],[93.13,50.94,31.88],[96.25,46.56,44.38],[96.25,45.63,38.75],[87.5,48.44,44.38],[86.88,51.88,18.75],[86.88,48.13,23.75],[85.63,45.63,31.25],[90,47.81,66.88],[95.63,53.13,42.5],[90.63,48.44,50.63],[96.25,37.81,44.38],[96.25,51.56,71.88],[93.75,45.94,54.38],
+ [96.25,66.25,23.75],[96.88,32.81,13.13],[87.5,50.31,56.88],[96.88,35.94,44.38],[88.75,29.69,18.13],[96.25,47.5,83.75],[96.88,49.69,59.38],[96.88,49.69,36.88],[96.88,49.69,55.63],[96.88,50.31,40.63],[93.75,49.06,31.88],[80,58.44,21.88],[96.88,50.31,46.88],[96.88,50,40],[96.88,48.75,72.5],[96.88,50.31,61.88],[96.88,51.56,60.63],[96.88,47.81,51.88],[96.88,49.38,63.75],[96.88,50,61.25],
+ [96.25,36.25,26.25],[95.63,50.94,29.38],[89.38,55.94,39.38],[96.25,45.63,55],[90.63,33.44,13.13],[96.88,49.69,81.88],[96.88,50,65],[96.88,50,30],[96.88,48.13,50],[96.88,50,43.75],[96.88,50.94,28.13],[80,42.5,20],[95.63,50,11.25],[96.88,50.63,35],[94.38,50,72.5],[96.25,50.31,51.88],[96.88,46.25,60],[96.88,43.75,48.75],[96.88,50,75],[96.25,49.69,6.88],
+ [96.25,58.13,13.75],[95.63,65,30],[88.75,58.13,36.25],[96.88,50.31,74.38],[93.75,33.75,12.5],[96.88,46.25,80],[96.88,49.69,65.63],[96.88,49.06,43.13],[96.88,49.69,66.88],[96.88,50,51.25],[96.88,50.94,29.38],[83.13,59.69,34.38],[96.25,50,35],[96.88,49.69,40.63],[96.88,49.69,80.63],[96.88,49.38,56.25],[96.88,50,60],[96.88,41.88,43.75],[96.88,49.69,89.38],[96.25,49.06,69.38],
+ [96.25,39.69,10.63],[96.25,49.38,42.5],[85.63,37.5,65],[96.88,50,72.5],[88.13,34.06,18.13],[96.25,49.69,73.13],[96.88,50,62.5],[96.88,49.69,33.13],[96.88,50.31,59.38],[96.88,50,43.75],[96.88,58.75,47.5],[81.88,42.19,18.13],[95.63,50.31,6.88],[96.25,49.38,31.25],[96.88,50,56.25],[96.88,50.94,48.13],[96.25,51.25,63.75],[96.88,41.56,50.63],[96.88,49.69,86.88],[96.88,50.31,58.13],
+ [96.25,52.19,61.88],[96.25,50.94,60.63],[90,50.63,58.75],[96.25,50.63,66.25],[96.25,50,63.75],[96.25,50.31,55.63],[96.25,52.19,60.63],[96.25,50.94,64.38],[96.25,49.69,61.88],[96.25,49.06,56.88],[96.25,50.63,61.25],[96.25,51.25,63.75],[96.25,52.19,61.88],[96.25,53.75,60],[96.25,52.5,65],[96.25,54.69,56.88],[96.25,52.19,54.38],[96.25,53.44,58.13],[96.25,51.56,56.88],[96.25,50.31,56.88],
+ [96.25,30.94,16.88],[96.25,29.06,36.88],[91.88,48.44,49.38],[96.88,45.31,68.13],[96.25,49.69,86.88],[95.63,49.69,54.38],[96.25,46.56,58.13],[96.88,52.81,68.13],[96.88,38.44,50.63],[96.25,48.44,66.88],[85,15.63,20],[96.25,62.5,37.5],[96.88,44.69,59.38],[96.88,43.75,32.5],[96.88,48.13,50],[96.88,55.94,64.38],[96.25,51.56,34.38],[96.25,50.94,65.63],[96.88,50.63,55],[96.88,51.56,79.38],
+ [94.38,51.88,7.5],[93.75,72.19,38.13],[96.25,49.69,35.63],[96.88,48.75,57.5],[96.25,49.69,26.88],[96.88,50,60],[96.88,49.69,91.88],[94.38,50,93.75],[94.38,54.69,43.13],[96.25,51.56,18.13],[95.63,49.06,50.63],[96.25,50.31,49.38],[95.63,50.31,45.63],[88.13,50,75],[95,15.31,13.13],[96.88,50,90],[94.38,32.19,28.13],[93.13,35.31,45.63],[88.13,47.81,55.63],[95,53.75,52.5]
+];
+const suspendedDecor=new Set([140,148,149,154,156,158]);
+const groundedDecor=id=>!(id<100&&id%20===11)&&!suspendedDecor.has(id);
+const emitters=[5,7,12,14,16,19];
+// The existing effects stay local; match their hue to the visible emitter.
+const furnitureGlow=[
+ ['#ffb45c5e','#ffd19459','#ffbf6a5e','#8fc9ed33','#b37dff58','#b16dfc58'],
+ ['#ffad695e','#ffd58a59','#f6c7665e','#9ad9d436','#65d67c58','#61df8758'],
+ ['#b268ff64','#c999ff59','#b075ff5c','#b78cff3d','#ab62ff60','#b56cff60'],
+ ['#ffae535e','#ffd08459','#ffad545e','#84c9f63a','#ef52625a','#ef53675a'],
+ ['#559dff64','#ffe4a95c','#78baff62','#83d5ff3d','#659bff60','#5bb5ff60']
+];
+const glowOrigin=[65,33,52,58,50,45];
+function furniturePresentation(id,mirror=false,den=false){
+ const contact=furnitureContacts[id],ground=groundedDecor(id),type=id%20,light=id<100?emitters.indexOf(type):-1;
+ let style='';
+ if(contact&&(ground||den)){
+  const [bottom,center,width]=contact,angle=mirror?100-center:center;
+  // A soft contact shadow spans the visible footprint, not the transparent cell.
+  const shadowX=50+(angle-50)*.35,shadowW=Math.max(36,Math.min(88,width+20));
+  const y=bottom+(den&&suspendedDecor.has(id)?7:0);
+  style+='--hh-contact-y:'+y+'%;--hh-contact-x:'+shadowX.toFixed(2)+'%;--hh-contact-w:'+shadowW.toFixed(2)+'%;';
+ }
+ if(light>=0)style+='--hh-glow:'+furnitureGlow[Math.floor(id/20)][light]+';--hh-glow-y:'+glowOrigin[light]+'%;';
+ return {style,ground,light:light>=0};
+}
+
 const meetings=[
  [5,'Кто оставил у камина сапоги?','Я. И если они опять загорятся, на этот раз буди меня.'],
  [3,'Ты дочитал книгу про последний этаж?','Там вырвана последняя страница. Очень в духе Башни.'],
@@ -669,7 +708,7 @@ function init(node){
    if(state.colors)html+='<div class="hh-row">'+lights.map((l,i)=>state.colors&(1<<i)?btn('light'+i,l,'aria-pressed="'+(i===state.light)+'"'):'').join('')+'</div>';
   }else{
    html+='<div class="hh-stage hh-private-scene '+(kind==='den'?'hh-den-scene':'')+'"'+artAttribute(denArt)+' style="--metal:'+(hues[state.light]||'#f1ab61')+';background-position:'+(kind==='lady'?0:100)+'% 0;'+artStyle(denArt)+'">';
-   picks.forEach((v,i)=>{if(valid(v,160)&&inventory.unlocked(v)){const [px,py]=displayPoint(denArt,[19,49,79][i],[69,88,69][i]);html+='<div class="hh-display" style="left:'+px+'%;top:'+py+'%">'+icon(v)+'</div>'}});
+   picks.forEach((v,i)=>{if(valid(v,160)&&inventory.unlocked(v)){const [px,py]=displayPoint(denArt,[19,49,79][i],[69,88,69][i]);const visual=kind==='den'?furniturePresentation(v,false,true):null;html+='<div class="hh-display"'+(visual?' data-hh-den-decor="'+v+'"'+(visual.ground?' data-hh-ground="true"':'')+(visual.light?' data-hh-emitter="true"':''):'')+' style="left:'+px+'%;top:'+py+'%;'+(visual?visual.style:'')+'">'+icon(v)+'</div>'}});
    if(kind==='lady')html+='<img class="hh-lady" alt="Лира" src="./assets/lira/'+moods[mood]+'.jpg">';
    else{
     const [hx,hy]=actorPoint(denArt,50,60);
@@ -787,11 +826,11 @@ function init(node){
   local.forEach(([id,r,x,y,mirror])=>{
    const type=id%20,flat=id<100&&type===11;
    const scale=id>=100?17:[18,26,23,23,16,24,17,13,16,17,15,28,12,12,21,15,14,18,21,16][type];
-   const lit=id<100&&[5,7,12,14,16,19].includes(type);
+   const visual=furniturePresentation(id,mirror),lit=visual.light;
    const [px,py]=displayPoint(activeArt,x,y);
    const attrs='aria-label="'+esc(edit?editorTitle(id)+' · '+editorRank(quality(id)):name(id))+'" aria-pressed="'+(chosen===id)+'" class="hh-object '+(edit?'hh-move ':'')+
     (chosen===id?'hh-on ':'')+(mirror?'hh-mirror ':'')+(preview?.[0]===id?'hh-draft ':'')+(flat?'hh-rug ':'')+(lit?'hh-light':'')+
-    '" style="left:'+px+'%;top:'+py+'%;--size:'+scale+'%;--tone:'+palette[quality(id)]+';z-index:'+(flat?1:Math.round(py)+2)+'"';
+    '"'+(visual.ground?' data-hh-ground="true"':'')+' style="left:'+px+'%;top:'+py+'%;--size:'+scale+'%;--tone:'+palette[quality(id)]+';z-index:'+(flat?1:Math.round(py)+2)+';'+visual.style+'"';
    html+=button('i'+id,icon(id),attrs);
   });
   if(!edit){

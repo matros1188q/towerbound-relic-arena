@@ -184,3 +184,8 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .new-enemy-item.tb-boss-enemy>.tb-perspective-enemy-plate>.tb-cine-target-info{
  position:relative!important;inset:auto!important;grid-column:2!important;grid-row:2!important;justify-self:end!important;align-self:start!important;margin:0!important;
 }
+
+/* The redesigned battle More menu contains the live target-status controls.
+   Legacy toolbar button rules hide direct children; restore only the original
+   status artwork in this disclosure, not toolbar icons or stack labels. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-status-list button.tb-combat-status > .new-enemy-status-icon{display:inline-block!important;flex:none!important;visibility:visible!important}
