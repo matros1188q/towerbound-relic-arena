@@ -10,7 +10,7 @@ const old=(f)=>execFileSync('git',['show',ref+':'+f],{encoding:'utf8',maxBuffer:
 const baseline={'pve-world-art.js':old('pve-world-art.js'),'combat-reference-arena.css':old('combat-reference-arena.css')};
 const cloud='window.__TB_AUDIT_LOCAL_CLOUD=true;window.TowerboundCloud={signedIn:true,savesReady:true,configured:false,session:{user:{id:"local-visual-audit"}},getSeasonElection:async()=>({data:{source:"closed_season_poll",seasonId:Math.floor(Date.now()/2592000000),serverNow:new Date().toISOString(),selectedChoice:null}}),queueSave:()=>{},flushSave:async()=>true,status:()=>({}),refreshFromServer:async()=>true,client:{auth:{onAuthStateChange:()=>({data:{subscription:{unsubscribe:()=>{}}}})},rpc:async()=>({data:[],error:null}),functions:{invoke:async()=>({data:{status:"none"},error:null})}}};window.TowerboundCloudReady=Promise.resolve(window.TowerboundCloud);';
 const original=fs.readFileSync(path.join(root,'rpg-rework-ui.js'),'utf8'),key='window.TowerboundPlayerInsights?.bind(playerInsightContext);';assert.equal(original.split(key).length,2);
-const hook=`if(window.__TB_BALANCE_TEST_MODE){window.__qaPetState=()=>JSON.parse(JSON.stringify({battle,character:live(),account:engine.state.account}));window.__qaPetReplay=(payload,species,age)=>{const c=live(),id=c.id;Object.assign(c,payload.character,{id});if(payload.account)Object.assign(engine.state.account,payload.account);battle=payload.battle;render();const arena=root.querySelector('.new-battle-wrap');window.TowerboundPveWorldArt.sync(arena,arenaLocationForStage(battle.stage),species,age);};window.__qaPetScene=(mode,stage,count,species,age)=>{const c=live(),q=TowerboundBalanceQA;if(mode==='guildRaid'||mode==='dailyBoss'){const plan=engine.beginStage(c.id,stage);setupTemporaryBossBattle(c,plan,{[mode]:true,name:'QA Страж',hp:2400,damage:38});render();}else q.startStage(stage);if(count&&mode==='normal'){const source=battle.enemies.slice();battle.enemies=Array.from({length:count},(_,i)=>({...JSON.parse(JSON.stringify(source[i%source.length])),index:i}));battle.targetIndex=0;selectBattleTarget(0,false);planEnemyIntents();}if(!battle)throw Error('No battle');render();const arena=root.querySelector('.new-battle-wrap');if(!arena)throw Error('No arena');window.TowerboundPveWorldArt.sync(arena,arenaLocationForStage(stage),species,age);};}`;
+const hook=`if(window.__TB_BALANCE_TEST_MODE){window.__qaPetState=()=>JSON.parse(JSON.stringify({battle,character:live(),account:engine.state.account}));window.__qaPetRefresh=(species,age)=>{const arena=root.querySelector('.new-battle-wrap');window.TowerboundPveWorldArt.sync(arena,arenaLocationForStage(battle.stage),species,age);};window.__qaPetScene=(mode,stage,count,species,age)=>{const c=live(),q=TowerboundBalanceQA;if(mode==='guildRaid'||mode==='dailyBoss'){const plan=engine.beginStage(c.id,stage);setupTemporaryBossBattle(c,plan,{[mode]:true,name:'QA Страж',hp:2400,damage:38});render();}else q.startStage(stage);if(count&&mode==='normal'){const source=battle.enemies.slice();battle.enemies=Array.from({length:count},(_,i)=>({...JSON.parse(JSON.stringify(source[i%source.length])),index:i}));battle.targetIndex=0;selectBattleTarget(0,false);planEnemyIntents();}if(!battle)throw Error('No battle');render();const arena=root.querySelector('.new-battle-wrap');if(!arena)throw Error('No arena');window.TowerboundPveWorldArt.sync(arena,arenaLocationForStage(stage),species,age);};}`;
 const fixture=original.replace(key,key+hook);
 const cases=[
  {name:'user-wolf1-375-motion',w:375,h:812,stage:3,count:1,mode:'normal',classId:'bishop',pet:'wolf',age:1,motion:true},
@@ -22,7 +22,7 @@ const cases=[
 ];
 const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.json':'application/json; charset=utf-8','.woff2':'font/woff2','.woff':'font/woff'};
 const media=(f)=>/\.(mp3|wav|ogg|mp4)$/i.test(f);
-async function run(browser,test,variant,replay=null){
+async function open(browser,test,variant){
  const page=await browser.newPage({viewport:{width:test.w,height:test.h},isMobile:test.w<900,hasTouch:test.w<900,deviceScaleFactor:1,locale:'ru-RU',timezoneId:'Europe/Moscow',serviceWorkers:'block',reducedMotion:test.motion?'no-preference':'reduce'});
  const errors=[],missing=[];
  page.on('pageerror',err=>errors.push(String(err)));
@@ -42,10 +42,10 @@ async function run(browser,test,variant,replay=null){
  await page.goto(base+'?localQA=familiar',{waitUntil:'domcontentloaded',timeout:90000});
  await page.waitForFunction(()=>window.TowerboundBalanceQA?.engine()&&TowerboundCloud?.signedIn&&window.TowerboundOnline&&window.TBHearthLayouts&&window.TBHearthResidentActivity&&window.TowerboundProgression,{timeout:90000});
  await page.evaluate(test=>{window.dispatchEvent(new Event('towerbound-auth-change'));const q=TowerboundBalanceQA,e=q.engine();q.createCharacter('QA фамильяр',test.classId);const c=e.state.characters[0];c.gender='male';c.progress.highestEver=250;c.progress.currentStage=test.stage;c.level=55;c.towerTrail={...c.towerTrail,familiar:test.pet};c.cardDecks={active:'qa',equipped:'',list:[{id:'qa',name:'QA',icon:0,cards:[...Array(5).fill('strike'),...Array(5).fill('defend'),...Array(5).fill('dash')]}]};e.selectSavedDeck(c.id,'qa');TowerboundCloud.session={user:{id:'qa-local'}};localStorage.setItem('tb-lira-companion-v2-'+encodeURIComponent('qa-local::'+c.id),JSON.stringify({id:'qa-local::'+c.id,accountId:'qa-local',characterId:c.id,trust:4,seen:['welcome'],relationship:{warmth:0,respect:0,honesty:0,shared:0}}));TowerboundReworkUI.showMap();TowerboundLira?.close(true);TowerboundSpeech?.cancel();TowerboundCloud.client=null;document.querySelector('[data-aaa-intro-skip]')?.click();if(c.run.mapEvents)c.run.mapEvents[test.stage]=null;window.__qaReset();window.__qaPetScene(test.mode,test.stage,test.count,test.pet,test.age)},test);
- // Different pages can use a native engine RNG independent of Math.random.
- // Reuse the EXACT baseline encounter snapshot, including plans and intents,
- // so the comparison does not accidentally use two different battles.
- if(replay)await page.evaluate(({state,pet,age})=>window.__qaPetReplay(state,pet,age),{state:replay,pet:test.pet,age:test.age});
+ return {page,errors,missing};
+}
+async function capture(session,test,variant){
+ const {page,errors,missing}=session;
  await page.waitForSelector('.new-battle-wrap .tb-world-companion img',{state:'attached',timeout:30000});
  await page.evaluate(async()=>{for(const e of document.images){const r=e.getBoundingClientRect();if(r.width&&r.height&&r.bottom>0&&r.top<innerHeight)e.loading='eager'}await Promise.all([...document.images].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.height&&r.bottom>0&&r.top<innerHeight}).map(e=>e.decode().catch(()=>{})))});
  await page.waitForFunction(()=>document.querySelector('.new-hero-stage-img')?.naturalWidth&&document.querySelector('.tb-world-companion img')?.naturalWidth,null,{timeout:15000});
@@ -57,7 +57,7 @@ async function run(browser,test,variant,replay=null){
  // idle animations (not the enclosing UI or the live familiar canvas).
  await page.waitForTimeout(1100);
  await page.waitForFunction(()=>{const host=document.querySelector('.new-battle-wrap'),field=host?.querySelector('.new-battle-middle');if(!host||!field)return false;for(let e=field;e;e=e.parentElement){const s=getComputedStyle(e);if(s.visibility==='hidden'||s.display==='none'||Number(s.opacity)<.95)return false;}const b=field.getBoundingClientRect(),hit=document.elementFromPoint(Math.max(0,Math.min(innerWidth-1,b.x+b.width*.5)),Math.max(0,Math.min(innerHeight-1,b.y+b.height*.5)));return !!hit&&host.contains(hit);},null,{timeout:15000});
- await page.evaluate(()=>{for(const a of document.getAnimations()){const target=a.effect?.target;if(target instanceof Element&&target.matches('.new-hero-stage-img,.new-enemy-img')){a.pause();a.currentTime=600;}}});
+ await page.evaluate(()=>{for(const a of document.getAnimations())a.pause();});
  await page.waitForTimeout(100);
  const snapshot=()=>page.evaluate(()=>JSON.stringify(window.__qaPetState()));
  const state=await snapshot();
@@ -75,6 +75,24 @@ async function run(browser,test,variant,replay=null){
   const a=window.__qaPetState(),b=a.battle,c=a.character;
   return {field:bbox,hero:h,heroRect:r(hero),pet:p,petRect:r(fig),artKind:art.tagName,src:img.getAttribute('src'),age:fig.dataset.age,species:fig.dataset.creature,ground:fig.dataset.tbGroundCompanion||null,ring:getComputedStyle(fig,'::before').backgroundImage,rotate:getComputedStyle(art).rotate,scale:getComputedStyle(art).scale,hit:getComputedStyle(fig).pointerEvents,hud:hudRect,floor,footError:Math.abs(p.bottom-floor),enemies,canonical:{stage:b.stage,targetIndex:b.targetIndex,heroHP:c.run.playerHp,energy:c.currentEnergy,deck:c.deck.map(x=>typeof x==='string'?x:x.id||x.cardId),hand:c.hand.map(x=>typeof x==='string'?x:x.id||x.cardId),trail:c.towerTrail,familiar:fig.dataset.creature,enemies:b.enemies.map(x=>({mobId:x.mobId,id:x.id,hp:x.hp,maxHp:x.maxHp,alive:x.alive,intent:x.intent,status:x.statuses}))}};
  });
+ // Prove the actual visible foe pixels are rendered, not merely a decoded,
+ // hidden source or an empty rig container. Hide only that actor's art for a
+ // temporary diagnostic capture; leave HUD, target rings and all state intact.
+ const enemyNodes='.new-enemy-img,.tb-mob-motion-rig,.tb-boss-rig,.tb-aaa-motion-rig';
+ const proof=await page.screenshot({type:'png'});
+ for(let i=0;i<metrics.enemies.length;i++){
+  const e=metrics.enemies[i],box=e.art||e.box;if(!box)throw Error('Missing enemy alpha box');
+  const nodes=page.locator('.new-enemy-item').nth(i).locator(enemyNodes);
+  assert(await nodes.count()>0,'missing enemy render node');
+  const originals=await nodes.evaluateAll(es=>es.map(el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect(),data={prop:el.style.getPropertyValue('visibility'),priority:el.style.getPropertyPriority('visibility'),visible:s.visibility==='visible'&&s.display!=='none'&&Number(s.opacity)>.12&&r.width>0&&r.height>0,cls:String(el.className)};el.style.setProperty('visibility','hidden','important');return data;}));
+  let hidden;
+  try{hidden=await page.screenshot({type:'png'});}
+  finally{await nodes.evaluateAll((es,old)=>es.forEach((el,j)=>{if(old[j].prop)el.style.setProperty('visibility',old[j].prop,old[j].priority);else el.style.removeProperty('visibility')}),originals);}
+  assert(originals.some(x=>x.visible),'no visible enemy source/rig: '+JSON.stringify(originals));
+  const changed=await page.evaluate(async({before,after,box})=>{async function pixels(data){const img=new Image();img.src='data:image/png;base64,'+data;await img.decode();const cn=document.createElement('canvas');cn.width=img.width;cn.height=img.height;const ctx=cn.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);const x=Math.max(0,Math.floor(box.left)),y=Math.max(0,Math.floor(box.top)),w=Math.max(1,Math.min(cn.width-x,Math.ceil(box.right)-x)),h=Math.max(1,Math.min(cn.height-y,Math.ceil(box.bottom)-y));return ctx.getImageData(x,y,w,h).data;}const a=await pixels(before),b=await pixels(after);let n=0;for(let p=0;p<a.length;p+=4)if(Math.max(Math.abs(a[p]-b[p]),Math.abs(a[p+1]-b[p+1]),Math.abs(a[p+2]-b[p+2]))>18)n++;return {n,total:a.length/4};},{before:proof.toString('base64'),after:hidden.toString('base64'),box});
+  assert(changed.n>=Math.max(12,changed.total*.035),'actual enemy art absent from screenshot '+JSON.stringify({name:test.name,variant,i,changed,originals}));
+  e.pixelProof=changed;
+ }
  const screenshot=await page.screenshot({path:path.join(out,test.name+'-'+variant+'.jpg'),type:'jpeg',quality:76});assert(screenshot.length>15000,'screenshot unexpectedly blank: '+screenshot.length+' bytes');
  assert.equal(state,await snapshot(),'presentation must not mutate battle/account/hero during capture');
  assert.deepEqual(errors,[],'JS errors');assert.deepEqual([...new Set(missing)],[],'missing local assets');
@@ -83,6 +101,35 @@ async function run(browser,test,variant,replay=null){
  if(variant==='after'&&!grounded)assert.equal(metrics.ground,null,'flying familiar must retain its visual path');
  fs.writeFileSync(path.join(out,test.name+'-'+variant+'.json'),JSON.stringify(metrics,null,2));
  console.log(test.name,variant,JSON.stringify({pet:metrics.pet,hero:metrics.hero,ground:metrics.ground,footError:metrics.footError,age:metrics.age,src:metrics.src,artKind:metrics.artKind,enemies:metrics.enemies.length}));
- const payload=JSON.parse(state);await page.close();return {metrics,payload};
+ return {metrics,state};
 }
-(async()=>{const browser=await chromium.launch({headless:true,args:['--disable-dev-shm-usage','--no-sandbox']});try{for(const test of cases){const baselineRun=await run(browser,test,'before'),before=baselineRun.metrics,after=(await run(browser,test,'after',baselineRun.payload)).metrics;assert.deepEqual(after.canonical,before.canonical,'combat state changed');assert.deepEqual(after.enemies,before.enemies,'enemy geometry/state changed');assert.deepEqual(after.heroRect,before.heroRect,'hero geometry changed');if(test.name.startsWith('user-wolf1')||test.name.startsWith('wolf1-440')){assert(after.pet.h>before.pet.h*1.35,'the actual visible juvenile wolf should be noticeably larger');assert(after.footError<before.footError,'actual visible paws should be closer to floor');}if(test.pet==='raven'){assert.deepEqual(after.petRect,before.petRect);assert.equal(after.rotate,before.rotate);assert.equal(after.scale,before.scale);}}console.log('PASS native familiar geometry, motion, age, direction, state, no overlap, flying control');}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});
+async function installCandidate(session,test){
+ const {page}=session,css=fs.readFileSync(path.join(root,'combat-reference-arena.css'),'utf8'),js=fs.readFileSync(path.join(root,'pve-world-art.js'),'utf8');
+ assert(css.startsWith(baseline['combat-reference-arena.css']),'candidate CSS must preserve exact existing source');
+ await page.addStyleTag({content:css.slice(baseline['combat-reference-arena.css'].length)});
+ await page.addScriptTag({content:js});
+ await page.evaluate(({pet,age})=>window.__qaPetRefresh(pet,age),test);
+}
+const withoutPixels=e=>{const {pixelProof,...rest}=e;return rest;};
+(async()=>{const browser=await chromium.launch({headless:true,args:['--disable-dev-shm-usage','--no-sandbox']});try{
+ for(const test of cases){
+  const session=await open(browser,test,'before');
+  try{
+   const first=await capture(session,test,'before'),before=first.metrics;
+   await installCandidate(session,test);
+   const second=await capture(session,test,'after'),after=second.metrics;
+   assert.equal(second.state,first.state,'full battle/hero/account changed in SAME running encounter');
+   assert.deepEqual(after.canonical,before.canonical,'combat state changed');
+   assert.deepEqual(after.enemies.map(withoutPixels),before.enemies.map(withoutPixels),'enemy geometry/state changed');
+   assert.deepEqual(after.heroRect,before.heroRect,'hero geometry changed');
+   if(test.name.startsWith('user-wolf1')||test.name.startsWith('wolf1-440')){assert(after.pet.h>before.pet.h*1.35,'the actual visible juvenile wolf should be noticeably larger');assert(after.footError<before.footError,'actual visible paws should be closer to floor');}
+   if(test.pet==='raven'){assert.deepEqual(after.petRect,before.petRect);assert.equal(after.rotate,before.rotate);assert.equal(after.scale,before.scale);}
+  }finally{await session.page.close();}
+ }
+ // Separately boot the candidate directly from actual checked-out files,
+ // without hot-swapping CSS/JS and without any second combat render/replay.
+ const fresh={...cases[0],name:'fresh-candidate-boot'};
+ const live=await open(browser,fresh,'after');
+ try{await capture(live,fresh,'after');}finally{await live.page.close();}
+ console.log('PASS native familiar geometry, motion, age, direction, EXACT same game state, visible foe pixels, no overlap, flying control and fresh candidate boot');
+}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});
