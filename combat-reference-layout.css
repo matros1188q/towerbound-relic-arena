@@ -187,5 +187,5 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"
 
 /* The redesigned battle More menu contains the live target-status controls.
    Legacy toolbar button rules hide direct children; restore only the original
-   status artwork and stack labels in this disclosure, not toolbar icons. */
-html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-status-list button.tb-combat-status > :is(.new-enemy-status-icon,.tb-combat-status-symbol,.tb-combat-status-count){display:inline-block!important;flex:none!important;visibility:visible!important}
+   status artwork in this disclosure, not toolbar icons or stack labels. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-status-list button.tb-combat-status > .new-enemy-status-icon{display:inline-block!important;flex:none!important;visibility:visible!important}
