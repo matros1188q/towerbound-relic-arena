@@ -119,3 +119,7 @@ html body.rpg-open #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-dkx-refe
 #tbRpg .tb-evo small{display:block;color:#dbbf9d;font-size:13px}
 #tbRpg .tb-evo button{width:100%;margin-top:7px;min-height:44px;background:#22171b;border:1px solid #976d41;border-radius:7px;color:#ffe4ae;font:600 14px system-ui;white-space:normal}
 #tbRpg .tb-evo button[aria-pressed=true]{background:linear-gradient(#912629,#530d13);border-color:#ffda8d}
+
+/* Ritual requirements without equipment artwork occupy the whole card.
+   Preserve the 58px illustration column whenever an actual image exists. */
+#tbRpg .tb-v2 .tb-run-secret-relic > span:only-child{grid-column:1/-1;min-width:0}
