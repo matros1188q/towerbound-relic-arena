@@ -12,6 +12,13 @@ const cloud='window.__TB_AUDIT_LOCAL_CLOUD=true;window.TowerboundCloud={signedIn
 const original=fs.readFileSync(path.join(root,'rpg-rework-ui.js'),'utf8'),key='window.TowerboundPlayerInsights?.bind(playerInsightContext);';assert.equal(original.split(key).length,2);
 const hook=`if(window.__TB_BALANCE_TEST_MODE){window.__qaFootState=()=>JSON.parse(JSON.stringify({battle,character:live(),account:engine.state.account}));window.__qaFootScene=(mode,stage,count)=>{const c=live(),q=TowerboundBalanceQA;if(mode==='portal'){engine.beginStage(c.id,stage);c.run.expeditionMap={stage,seed:42,currentNodeId:'rift',nodes:[{id:'rift',status:'current',type:'event',eventKind:'destroy_portal'}]};if(!startTemporaryPortal('rift'))throw Error('Missing portal');}else if(['guildRaid','dailyBoss','towerFloor'].includes(mode)){const plan=engine.beginStage(c.id,stage);setupTemporaryBossBattle(c,plan,{[mode]:mode==='towerFloor'?42:true,name:'QA Страж',hp:2400,damage:38});render();}else if(mode==='training'){if(!startTraining('normal',stage))throw Error('Missing training mode');}else q.startStage(stage);if(count&&mode==='normal'){const source=battle.enemies.slice();battle.enemies=Array.from({length:count},(_,i)=>({...JSON.parse(JSON.stringify(source[i%source.length])),index:i}));battle.targetIndex=0;selectBattleTarget(0,false);planEnemyIntents();}if(!battle)throw Error('No battle');render();};}`;
 const fixture=original.replace(key,key+hook);
+// The progression module increments real elapsed-playtime once per 10 s.
+// Freeze ONLY this independently scheduled accounting tick in synthetic
+// QA, not engine/battle/animation timers; boot/auth tracking remains live.
+const progressionSource=fs.readFileSync(path.join(root,'progression-24.js'),'utf8'),playTick='setInterval(playTick,10000);';
+assert.equal(progressionSource.split(playTick).length,2,'expected exact independent playtime accounting interval');
+const progressionFixture=progressionSource.replace(playTick,'if(!window.__TB_BALANCE_TEST_MODE)setInterval(playTick,10000);');
+
 const cases=[
  {name:'assassin-mob-375',w:375,h:812,stage:32,count:3,mode:'normal',classId:'assassin',gender:'male',motion:false},
  {name:'bishop-daily-440',w:440,h:956,stage:32,count:0,mode:'dailyBoss',classId:'bishop',gender:'male',motion:false},
@@ -34,6 +41,7 @@ async function open(browser,test,variant){
   const f=decodeURIComponent(u.slice(base.length).split('?')[0])||'index.html';
   if(media(f))return r.abort();
   if(f==='towerbound-cloud.js')return r.fulfill({contentType:'application/javascript',body:cloud});
+  if(f==='progression-24.js')return r.fulfill({contentType:'application/javascript',body:progressionFixture});
   if(f==='rpg-rework-ui.js')return r.fulfill({contentType:'application/javascript',body:fixture});
   if(variant==='before'&&Object.hasOwn(baseline,f))return r.fulfill({contentType:mime[path.extname(f)],body:baseline[f]});
   const local=path.resolve(root,f);assert(local.startsWith(root+path.sep));
