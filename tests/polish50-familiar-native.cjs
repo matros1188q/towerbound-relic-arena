@@ -44,7 +44,7 @@ async function open(browser,test,variant){
  await page.evaluate(test=>{window.dispatchEvent(new Event('towerbound-auth-change'));const q=TowerboundBalanceQA,e=q.engine();q.createCharacter('QA фамильяр',test.classId);const c=e.state.characters[0];c.gender='male';c.progress.highestEver=250;c.progress.currentStage=test.stage;c.level=55;c.towerTrail={...c.towerTrail,familiar:test.pet};c.cardDecks={active:'qa',equipped:'',list:[{id:'qa',name:'QA',icon:0,cards:[...Array(5).fill('strike'),...Array(5).fill('defend'),...Array(5).fill('dash')]}]};e.selectSavedDeck(c.id,'qa');TowerboundCloud.session={user:{id:'qa-local'}};localStorage.setItem('tb-lira-companion-v2-'+encodeURIComponent('qa-local::'+c.id),JSON.stringify({id:'qa-local::'+c.id,accountId:'qa-local',characterId:c.id,trust:4,seen:['welcome'],relationship:{warmth:0,respect:0,honesty:0,shared:0}}));TowerboundReworkUI.showMap();TowerboundLira?.close(true);TowerboundSpeech?.cancel();TowerboundCloud.client=null;document.querySelector('[data-aaa-intro-skip]')?.click();if(c.run.mapEvents)c.run.mapEvents[test.stage]=null;window.__qaReset();window.__qaPetScene(test.mode,test.stage,test.count,test.pet,test.age)},test);
  return {page,errors,missing};
 }
-async function capture(session,test,variant){
+async function captureOnce(session,test,variant){
  const {page,errors,missing}=session;
  await page.waitForSelector('.new-battle-wrap .tb-world-companion img',{state:'attached',timeout:30000});
  await page.evaluate(async()=>{for(const e of document.images){const r=e.getBoundingClientRect();if(r.width&&r.height&&r.bottom>0&&r.top<innerHeight)e.loading='eager'}await Promise.all([...document.images].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.height&&r.bottom>0&&r.top<innerHeight}).map(e=>e.decode().catch(()=>{})))});
@@ -57,7 +57,7 @@ async function capture(session,test,variant){
  // idle animations (not the enclosing UI or the live familiar canvas).
  await page.waitForTimeout(1100);
  await page.waitForFunction(()=>{const host=document.querySelector('.new-battle-wrap'),field=host?.querySelector('.new-battle-middle');if(!host||!field)return false;for(let e=field;e;e=e.parentElement){const s=getComputedStyle(e);if(s.visibility==='hidden'||s.display==='none'||Number(s.opacity)<.95)return false;}const b=field.getBoundingClientRect(),hit=document.elementFromPoint(Math.max(0,Math.min(innerWidth-1,b.x+b.width*.5)),Math.max(0,Math.min(innerHeight-1,b.y+b.height*.5)));return !!hit&&host.contains(hit);},null,{timeout:15000});
- await page.evaluate(()=>{for(const a of document.getAnimations())a.pause();});
+ await page.evaluate(()=>{window.__qaPausedAnimations=window.__qaPausedAnimations||[];for(const a of document.getAnimations())if(a.playState==='running'){a.pause();window.__qaPausedAnimations.push(a);}});
  await page.waitForTimeout(100);
  const snapshot=()=>page.evaluate(()=>JSON.stringify(window.__qaPetState()));
  const state=await snapshot();
@@ -73,27 +73,32 @@ async function capture(session,test,variant){
   const enemies=[...field.querySelectorAll('.new-enemy-item')].map(e=>({art:alphaBox(e.querySelector('.new-enemy-img')),box:r(e.querySelector('.new-enemy-img')),hp:e.querySelector('.new-enemy-hp-text')?.textContent,intent:e.querySelector('.new-enemy-intent')?.textContent,status:e.querySelector('.new-enemy-statuses')?.textContent,selected:e.classList.contains('selected'),id:e.dataset.enemyId,filter:getComputedStyle(e.querySelector('.new-enemy-img')).filter,slot:e.dataset.perspectiveSlot}));
   const hud=field.querySelector('.new-hero-side'),p=alphaBox(art),h=alphaBox(hero),bbox=r(field),hudRect=r(hud),floor=Math.min(h.bottom,hudRect?.h?Math.max(bbox.top,hudRect.top-4):bbox.bottom-4,bbox.bottom-4);
   const a=window.__qaPetState(),b=a.battle,c=a.character;
-  return {field:bbox,hero:h,heroRect:r(hero),pet:p,petRect:r(fig),artKind:art.tagName,src:img.getAttribute('src'),age:fig.dataset.age,species:fig.dataset.creature,ground:fig.dataset.tbGroundCompanion||null,ring:getComputedStyle(fig,'::before').backgroundImage,rotate:getComputedStyle(art).rotate,scale:getComputedStyle(art).scale,hit:getComputedStyle(fig).pointerEvents,hud:hudRect,floor,footError:Math.abs(p.bottom-floor),enemies,canonical:{stage:b.stage,targetIndex:b.targetIndex,heroHP:c.run.playerHp,energy:c.currentEnergy,deck:c.deck.map(x=>typeof x==='string'?x:x.id||x.cardId),hand:c.hand.map(x=>typeof x==='string'?x:x.id||x.cardId),trail:c.towerTrail,familiar:fig.dataset.creature,enemies:b.enemies.map(x=>({mobId:x.mobId,id:x.id,hp:x.hp,maxHp:x.maxHp,alive:x.alive,intent:x.intent,status:x.statuses}))}};
+  const layout=e=>{const s=getComputedStyle(e);return {left:e.offsetLeft,top:e.offsetTop,width:e.offsetWidth,height:e.offsetHeight,cssWidth:s.width,cssHeight:s.height,objectFit:s.objectFit,objectPosition:s.objectPosition,src:e.getAttribute('src')}};return {field:bbox,hero:h,heroRect:r(hero),heroLayout:layout(hero),heroStageLayout:layout(hero.closest('.new-hero-stage')),pet:p,petRect:r(fig),artKind:art.tagName,src:img.getAttribute('src'),age:fig.dataset.age,species:fig.dataset.creature,ground:fig.dataset.tbGroundCompanion||null,ring:getComputedStyle(fig,'::before').backgroundImage,rotate:getComputedStyle(art).rotate,scale:getComputedStyle(art).scale,hit:getComputedStyle(fig).pointerEvents,hud:hudRect,floor,footError:Math.abs(p.bottom-floor),enemies,canonical:{stage:b.stage,targetIndex:b.targetIndex,heroHP:c.run.playerHp,energy:c.currentEnergy,deck:c.deck.map(x=>typeof x==='string'?x:x.id||x.cardId),hand:c.hand.map(x=>typeof x==='string'?x:x.id||x.cardId),trail:c.towerTrail,familiar:fig.dataset.creature,enemies:b.enemies.map(x=>({mobId:x.mobId,id:x.id,hp:x.hp,maxHp:x.maxHp,alive:x.alive,intent:x.intent,status:x.statuses}))}};
  });
  // Prove the actual visible foe pixels are rendered, not merely a decoded,
  // hidden source or an empty rig container. Hide only that actor's art for a
  // temporary diagnostic capture; leave HUD, target rings and all state intact.
  const enemyNodes='.new-enemy-img,.tb-mob-motion-rig,.tb-boss-rig,.tb-aaa-motion-rig';
+ const heroNodes='.new-hero-stage-img,.tb-aaa-motion-rig';
  const proof=await page.screenshot({type:'png'});
- for(let i=0;i<metrics.enemies.length;i++){
-  const e=metrics.enemies[i],box=e.art||e.box;if(!box)throw Error('Missing enemy alpha box');
-  const nodes=page.locator('.new-enemy-item').nth(i).locator(enemyNodes);
-  assert(await nodes.count()>0,'missing enemy render node');
+ const targets=[{label:'hero',box:metrics.hero,nodes:page.locator('.new-hero-stage').locator(heroNodes),proofTarget:metrics},
+  ...metrics.enemies.map((e,i)=>({label:'enemy '+i,box:e.art||e.box,nodes:page.locator('.new-enemy-item').nth(i).locator(enemyNodes),proofTarget:e}))];
+ for(const target of targets){
+  const {label,box,nodes,proofTarget}=target;if(!box)throw Error('Missing art alpha box '+label);
+  assert(await nodes.count()>0,'missing render node '+label);
   const originals=await nodes.evaluateAll(es=>es.map(el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect(),data={prop:el.style.getPropertyValue('visibility'),priority:el.style.getPropertyPriority('visibility'),visible:s.visibility==='visible'&&s.display!=='none'&&Number(s.opacity)>.12&&r.width>0&&r.height>0,cls:String(el.className)};el.style.setProperty('visibility','hidden','important');return data;}));
   let hidden;
   try{hidden=await page.screenshot({type:'png'});}
   finally{await nodes.evaluateAll((es,old)=>es.forEach((el,j)=>{if(old[j].prop)el.style.setProperty('visibility',old[j].prop,old[j].priority);else el.style.removeProperty('visibility')}),originals);}
-  assert(originals.some(x=>x.visible),'no visible enemy source/rig: '+JSON.stringify(originals));
-  const changed=await page.evaluate(async({before,after,box})=>{async function pixels(data){const img=new Image();img.src='data:image/png;base64,'+data;await img.decode();const cn=document.createElement('canvas');cn.width=img.width;cn.height=img.height;const ctx=cn.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);const x=Math.max(0,Math.floor(box.left)),y=Math.max(0,Math.floor(box.top)),w=Math.max(1,Math.min(cn.width-x,Math.ceil(box.right)-x)),h=Math.max(1,Math.min(cn.height-y,Math.ceil(box.bottom)-y));return ctx.getImageData(x,y,w,h).data;}const a=await pixels(before),b=await pixels(after);let n=0;for(let p=0;p<a.length;p+=4)if(Math.max(Math.abs(a[p]-b[p]),Math.abs(a[p+1]-b[p+1]),Math.abs(a[p+2]-b[p+2]))>18)n++;return {n,total:a.length/4};},{before:proof.toString('base64'),after:hidden.toString('base64'),box});
-  assert(changed.n>=Math.max(12,changed.total*.035),'actual enemy art absent from screenshot '+JSON.stringify({name:test.name,variant,i,changed,originals}));
-  e.pixelProof=changed;
+  assert(originals.some(x=>x.visible),'VISUAL_NOT_READY no visible source/rig '+label+': '+JSON.stringify(originals));
+  const changed=await page.evaluate(async({before,after,box})=>{async function pixels(data){const raw=Uint8Array.from(atob(data),x=>x.charCodeAt(0)),img=await createImageBitmap(new Blob([raw],{type:'image/png'}));const cn=document.createElement('canvas');cn.width=img.width;cn.height=img.height;const ctx=cn.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);img.close();const x=Math.max(0,Math.floor(box.left)),y=Math.max(0,Math.floor(box.top)),w=Math.max(1,Math.min(cn.width-x,Math.ceil(box.right)-x)),h=Math.max(1,Math.min(cn.height-y,Math.ceil(box.bottom)-y));return ctx.getImageData(x,y,w,h).data;}const a=await pixels(before),b=await pixels(after);let n=0;for(let p=0;p<a.length;p+=4)if(Math.max(Math.abs(a[p]-b[p]),Math.abs(a[p+1]-b[p+1]),Math.abs(a[p+2]-b[p+2]))>18)n++;return {n,total:a.length/4};},{before:proof.toString('base64'),after:hidden.toString('base64'),box});
+  assert(changed.n>=Math.max(12,changed.total*.035),'VISUAL_NOT_READY actual art absent from screenshot '+JSON.stringify({name:test.name,variant,label,changed,originals}));
+  proofTarget.pixelProof=changed;
  }
- const screenshot=await page.screenshot({path:path.join(out,test.name+'-'+variant+'.jpg'),type:'jpeg',quality:76});assert(screenshot.length>15000,'screenshot unexpectedly blank: '+screenshot.length+' bytes');
+ // Encode the very SAME full-screen PNG that passed actual hero/enemy pixel
+ // proof. Do not recapture a later animation frame for the delivered JPEG.
+ const encoded=await page.evaluate(async data=>{const bytes=Uint8Array.from(atob(data),x=>x.charCodeAt(0)),bitmap=await createImageBitmap(new Blob([bytes],{type:'image/png'}));const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;canvas.getContext('2d').drawImage(bitmap,0,0);bitmap.close();return canvas.toDataURL('image/jpeg',.76).split(',')[1];},proof.toString('base64'));
+ const screenshot=Buffer.from(encoded,'base64');assert(screenshot.length>15000,'screenshot unexpectedly blank: '+screenshot.length+' bytes');fs.writeFileSync(path.join(out,test.name+'-'+variant+'.jpg'),screenshot);
  assert.equal(state,await snapshot(),'presentation must not mutate battle/account/hero during capture');
  assert.deepEqual(errors,[],'JS errors');assert.deepEqual([...new Set(missing)],[],'missing local assets');
  assert(metrics.pet&&metrics.hero&&metrics.enemies.length);assert.equal(metrics.hit,'none');assert.equal(metrics.age,String(test.age));assert.equal(metrics.species,test.pet);assert(metrics.src.endsWith('/'+test.pet+'-'+test.age+'.webp'));
@@ -102,6 +107,17 @@ async function capture(session,test,variant){
  fs.writeFileSync(path.join(out,test.name+'-'+variant+'.json'),JSON.stringify(metrics,null,2));
  console.log(test.name,variant,JSON.stringify({pet:metrics.pet,hero:metrics.hero,ground:metrics.ground,footError:metrics.footError,age:metrics.age,src:metrics.src,artKind:metrics.artKind,enemies:metrics.enemies.length}));
  return {metrics,state};
+}
+// An authored entrance/idle mesh may be between source and overlay for a
+// brief time. Only accept a frame with real painted hero AND foes. Retry
+// visual readiness without manufacturing pixels or suppressing game effects.
+async function capture(session,test,variant){
+ let last;
+ for(let attempt=0;attempt<4;attempt++){
+  try{return await captureOnce(session,test,variant);}
+  catch(error){if(!String(error).includes('VISUAL_NOT_READY'))throw error;last=error;console.log('WAIT visual paint',test.name,variant,attempt+1,String(error).slice(0,350));await session.page.evaluate(()=>{for(const a of window.__qaPausedAnimations||[]){try{a.play()}catch(_){}}window.__qaPausedAnimations=[];});await session.page.waitForTimeout(500);}
+ }
+ throw last;
 }
 async function installCandidate(session,test){
  const {page}=session,css=fs.readFileSync(path.join(root,'combat-reference-arena.css'),'utf8'),js=fs.readFileSync(path.join(root,'pve-world-art.js'),'utf8');
@@ -121,7 +137,7 @@ const withoutPixels=e=>{const {pixelProof,...rest}=e;return rest;};
    assert.equal(second.state,first.state,'full battle/hero/account changed in SAME running encounter');
    assert.deepEqual(after.canonical,before.canonical,'combat state changed');
    assert.deepEqual(after.enemies.map(withoutPixels),before.enemies.map(withoutPixels),'enemy geometry/state changed');
-   assert.deepEqual(after.heroRect,before.heroRect,'hero geometry changed');
+   assert.deepEqual(after.heroLayout,before.heroLayout,'hero local art layout changed');assert.deepEqual(after.heroStageLayout,before.heroStageLayout,'hero stage layout changed');if(!test.motion)assert.deepEqual(after.heroRect,before.heroRect,'static hero visual geometry changed');else for(const k of Object.keys(before.heroRect))assert(Math.abs(after.heroRect[k]-before.heroRect[k])<=4,'animated hero visual rect exceeds normal idle variation '+k);
    if(test.name.startsWith('user-wolf1')||test.name.startsWith('wolf1-440')){assert(after.pet.h>before.pet.h*1.35,'the actual visible juvenile wolf should be noticeably larger');assert(after.footError<before.footError,'actual visible paws should be closer to floor');}
    if(test.pet==='raven'){assert.deepEqual(after.petRect,before.petRect);assert.equal(after.rotate,before.rotate);assert.equal(after.scale,before.scale);}
   }finally{await session.page.close();}
