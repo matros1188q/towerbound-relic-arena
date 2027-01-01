@@ -11,6 +11,25 @@ jobs:
   targeted:
     runs-on: ubuntu-22.04
     timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: main
+            width: 375
+            height: 812
+          - group: main
+            width: 440
+            height: 956
+          - group: main
+            width: 1440
+            height: 900
+          - group: social
+            width: 375
+            height: 812
+          - group: guild
+            width: 375
+            height: 812
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,4 +45,21 @@ jobs:
       - name: Restore canonical arena UI assets
         run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
       - name: Native read-only geometry audit
-        run: WIDTH=375 HEIGHT=812 node tests/polish50-asset-geometry-native.cjs
+        env:
+          WIDTH: ${{ matrix.width }}
+          HEIGHT: ${{ matrix.height }}
+          TB_GEOMETRY_GROUP: ${{ matrix.group }}
+        run: node tests/polish50-asset-geometry-native.cjs
+      - name: Real mobile proof frames
+        if: always() && matrix.group == 'main' && matrix.width == 375
+        run: |
+          node - <<'JS'
+          const fs=require('fs'),crypto=require('crypto');
+          for(const tag of ['pocket-deck-375x812','pocket-card-detail-375x812','progress-dashboard-375x812']){
+            const f='qa-artifacts/polish50-asset-geometry/'+tag+'.jpg';
+            if(!fs.existsSync(f))continue;
+            const data=fs.readFileSync(f),s=data.toString('base64');
+            console.log('TB_QA_IMAGE '+tag+' '+data.length+' '+crypto.createHash('sha256').update(data).digest('hex'));
+            for(let i=0;i<s.length;i+=4096)console.log('TB_QA_B64 '+tag+' '+String(i/4096)+' '+s.slice(i,i+4096));
+          }
+          JS
