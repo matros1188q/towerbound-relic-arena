@@ -15,16 +15,28 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 3
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Install pinned Chromium test runner
         run: |
-          npm install --no-save --package-lock=false playwright@1.54.2
+          npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
           npx playwright install --with-deps chromium
-      - name: Isolated browser smoke
+      - name: Restore canonical arena UI assets
+        run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - name: Native familiar positioning fixtures
+        run: node tests/polish50-familiar-native.cjs
+      - name: Synthetic before-after evidence in job log
+        if: always()
         run: |
-          node -e "(async()=>{const {chromium}=require('playwright');const b=await chromium.launch({headless:true});const p=await b.newPage();await p.setContent('<title>TowerBound QA</title><p>OK</p>');if(await p.title()!=='TowerBound QA')throw Error('browser failed');await b.close();console.log('PASS isolated Chromium smoke')})().catch(e=>{console.error(e);process.exit(1)})"
-      - name: Focused native fixtures if present
-        run: |
-          if [ -f tests/polish50-native-qa.cjs ]; then node tests/polish50-native-qa.cjs; fi
+          node - <<'JS'
+          const fs=require('fs'),crypto=require('crypto');
+          for(const suffix of ['before','after']){
+            const f='artifacts/polish50-familiar/user-wolf1-375-motion-'+suffix+'.jpg';
+            if(!fs.existsSync(f))continue;
+            const data=fs.readFileSync(f),s=data.toString('base64');
+            console.log('TB_QA_IMAGE '+suffix+' '+data.length+' '+crypto.createHash('sha256').update(data).digest('hex'));
+            for(let i=0;i<s.length;i+=4096)console.log('TB_QA_B64 '+suffix+' '+String(i/4096)+' '+s.slice(i,i+4096));
+          }
+          JS

@@ -110,3 +110,22 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"
     display: none !important;
   }
 }
+
+/* Grounded familiar: the padded art is a square sprite whose visible paws
+   meet the hero's own alpha-aware floor plane. Keep original flying pets and
+   fallback art/portrait placement, and leave all battle geometry untouched. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .new-battle-middle>.tb-world-companion[data-tb-ground-companion="true"]{
+  left:var(--tb-pet-left)!important;right:auto!important;top:var(--tb-pet-top)!important;bottom:auto!important;
+  width:var(--tb-pet-size)!important;height:var(--tb-pet-size)!important;z-index:4!important;
+  overflow:visible!important;margin:0!important;padding:0!important;pointer-events:none!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .tb-world-companion[data-tb-ground-companion="true"]>img,
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .tb-world-companion[data-tb-ground-companion="true"]>canvas.pet-motion{
+  position:absolute!important;inset:0 auto auto 0!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center center!important;
+  z-index:1!important;pointer-events:none!important;filter:drop-shadow(0 2px 3px #0008)!important;
+}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .tb-world-companion[data-tb-ground-companion="true"]>canvas.pet-motion{top:var(--tb-pet-rig-top)!important}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .tb-world-companion[data-tb-ground-companion="true"]::before{
+  content:"";position:absolute;left:var(--tb-pet-shadow-x);top:var(--tb-pet-shadow-y);width:var(--tb-pet-shadow-w);height:clamp(7px,11%,15px);
+  transform:translate(-50%,-50%);background:radial-gradient(ellipse,#000a 0%,#0007 33%,transparent 73%);pointer-events:none;z-index:0;
+}
