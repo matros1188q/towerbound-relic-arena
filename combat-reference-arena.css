@@ -129,3 +129,13 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-scr
   content:"";position:absolute;left:var(--tb-pet-shadow-x);top:var(--tb-pet-shadow-y);width:var(--tb-pet-shadow-w);height:clamp(7px,11%,15px);
   transform:translate(-50%,-50%);background:radial-gradient(ellipse,#000a 0%,#0007 33%,transparent 73%);pointer-events:none;z-index:0;
 }
+
+/* Center the existing flattened hero ground ring on the measured visible
+   rear-sprite contact point. Fallback portraits retain authored placement. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .new-hero-stage[data-tb-hero-ground="true"]::after{
+  left:var(--tb-hero-foot-x)!important;
+  top:var(--tb-hero-foot-y)!important;
+  bottom:auto!important;
+  transform-origin:center center!important;
+  transform:translate(-50%,-50%) scaleY(.24)!important;
+}

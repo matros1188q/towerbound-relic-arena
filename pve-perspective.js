@@ -143,6 +143,51 @@ function silhouetteBounds(art){
  }catch(_){}
  if(silhouetteCache.size>=128)silhouetteCache.clear();silhouetteCache.set(key,result);return result;
 }
+// Ground decoration follows the visible rear silhouette rather than the
+// larger hero stage rectangle. Use layout coordinates (not animated bounds),
+// keeping hero size, pose, animation, HUD and all battle data unchanged.
+function heroGroundPoint(art,hero,bounds,position){
+ if(!art||!hero||art.offsetParent!==hero||!bounds||!art.naturalWidth||!art.naturalHeight||!art.offsetWidth||!art.offsetHeight)return null;
+ const axis=(value,low,high)=>value==='center'?.5:value===low?0:value===high?1:/^[-+]?\d+(?:\.\d+)?%$/.test(value)?parseFloat(value)/100:NaN;
+ const pos=String(position||'').trim().split(/\s+/),px=axis(pos[0],'left','right'),py=axis(pos[1],'top','bottom');
+ if(pos.length!==2||!Number.isFinite(px)||!Number.isFinite(py))return null;
+ const scale=Math.min(art.offsetWidth/art.naturalWidth,art.offsetHeight/art.naturalHeight);
+ const w=art.naturalWidth*scale,h=art.naturalHeight*scale;
+ const x=art.offsetLeft+(art.offsetWidth-w)*px+w*bounds.footX;
+ const y=art.offsetTop+(art.offsetHeight-h)*py+h*bounds.maxY;
+ return Number.isFinite(x)&&Number.isFinite(y)?{x,y}:null;
+}
+let heroGroundWatch=null;
+function watchHeroGround(hero){
+ const art=hero?.querySelector(':scope>.new-hero-stage-img');
+ if(!hero?.isConnected||!art)return;
+ if(heroGroundWatch?.hero===hero&&heroGroundWatch.art===art){heroGroundWatch.schedule();return;}
+ heroGroundWatch?.dispose();
+ const view=hero.ownerDocument.defaultView;
+ if(!view)return;
+ let pending=0,observer;
+ const clear=()=>{hero.removeAttribute('data-tb-hero-ground');hero.style.removeProperty('--tb-hero-foot-x');hero.style.removeProperty('--tb-hero-foot-y');};
+ const measure=()=>{
+  pending=0;
+  if(!hero.isConnected){watcher.dispose();return;}
+  const style=view.getComputedStyle(art);
+  // A fallback portrait is not a grounded full-body rear sprite.
+  if(hero.dataset.heroRear!=='true'||style.objectFit!=='contain'||!art.complete||!art.naturalWidth||!art.naturalHeight){clear();return;}
+  const fallback=art.dataset.heroFallback;
+  if(fallback&&new URL(fallback,hero.ownerDocument.baseURI).href===(art.currentSrc||art.src)){clear();return;}
+  const point=heroGroundPoint(art,hero,silhouetteBounds(art),style.objectPosition);
+  if(!point){clear();return;}
+  const x=point.x+'px',y=point.y+'px';
+  if(hero.style.getPropertyValue('--tb-hero-foot-x')!==x)hero.style.setProperty('--tb-hero-foot-x',x);
+  if(hero.style.getPropertyValue('--tb-hero-foot-y')!==y)hero.style.setProperty('--tb-hero-foot-y',y);
+  if(hero.dataset.tbHeroGround!=='true')hero.dataset.tbHeroGround='true';
+ };
+ const schedule=()=>{if(!pending)pending=view.requestAnimationFrame(measure);};
+ const watcher={hero,art,schedule,dispose:()=>{observer?.disconnect();art.removeEventListener('load',schedule);if(pending)view.cancelAnimationFrame(pending);pending=0;clear();if(heroGroundWatch===watcher)heroGroundWatch=null;}};
+ heroGroundWatch=watcher;art.addEventListener('load',schedule);
+ if(view.ResizeObserver){observer=new view.ResizeObserver(schedule);observer.observe(hero);observer.observe(art);}
+ schedule();
+}
 // Uneven silhouettes can shift the foot anchor far off-center. Keep the
 // complete target HUD inside its own local hit cell, without moving the actor,
 // art, foot ring, or other targets. Local widths exclude animation transforms.
@@ -396,7 +441,7 @@ function mount(arena,b,location){
     panel.append(list);
    }else panel.append(node.cloneNode(true));
   }}const actual=selected.querySelector('.new-enemy-intent');if(actual){const p=d.createElement('p');p.textContent=actual.getAttribute('aria-label')||actual.textContent;panel.prepend(p);}details.append(panel);top.append(details);}
- resetPreview(arena,b?.enemies?.find(x=>x.index===b.targetIndex&&x.alive&&x.hp>0));setupPortraitRedesign(arena,b,form);return true;
+ resetPreview(arena,b?.enemies?.find(x=>x.index===b.targetIndex&&x.alive&&x.hp>0));setupPortraitRedesign(arena,b,form);watchHeroGround(field.querySelector('.new-hero-stage'));return true;
 }
 return Object.freeze({APPROVED,SPECIALIZED,rearArt,active,formation,slotBox,plateCenter,intentArt,mount,preview,resetPreview,watchEnemyLayout,localizeForecastText});
 });
