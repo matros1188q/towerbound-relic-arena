@@ -2579,7 +2579,7 @@ function beginExpeditionBattle(plan,voiceFresh=false){
   const builds=Object.values(A.BUILDS).filter(recipe=>recipe.classId===c.classId);
   return builds.map(r=>{
    const legend=A.legend?.(c,r,null,ids);
-   const checks=A.requirements(c,r,null,ids),fam=A.familiars[r.familiar],art=trailFamiliarArt[r.familiar]?.path,relic=engine.RELICS_DATABASE?.[r.relic],relicArt=relic&&customRelicArtPath(relic),first=cardDefinition(r.first),second=cardDefinition(r.second);
+   const checks=A.requirements(c,r,null,ids),fam=A.familiars[r.familiar],art=familiarAgeArt(engine.familiarArtView?.(c.id,r.familiar)||{id:r.familiar}),relic=engine.RELICS_DATABASE?.[r.relic],relicArt=relic&&customRelicArtPath(relic),first=cardDefinition(r.first),second=cardDefinition(r.second);
    const state=(ok)=>ok?"✓":"—",gear=(c.gear||[]).find(item=>item&&item.type==="equipment"&&(item.slot===r.slot||item.slot===["weapon","chest","head","boots","hands","amulet","offhand","ring","belt"].indexOf(r.slot))),gearArt=gear&&equipmentArtPath(gear,r.slot);
    return '<details class="tb-dk-skills-box tb-run-visual-panel tb-secret-visual" data-deep-build="'+esc(r.branch)+'"><summary>Ритуал · '+esc(r.name)+' · '+(checks.ready?"готов":"условия "+Object.values(checks).filter(v=>v).length+"/6")+'</summary><p>'+state(checks.branch)+' Специализация: '+esc((classData(c).branches||[]).find(branch=>branch.id===r.branch)?.name||r.branch)+'</p><div class="tb-run-secret-pair">'+runVisualCard(first,"1 · "+first.name,state(checks.first)+" В колоде")+runVisualCard(second,"2 · "+second.name,state(checks.second)+" В колоде")+'</div><div class="tb-run-secret-relic">'+(relicArt?'<img alt="" src="'+esc(relicArt)+'" loading="lazy" decoding="async">':'')+'<span>'+state(checks.relic)+' Реликвия · '+esc(relic?.name||r.relic)+'</span></div><div class="tb-run-secret-relic">'+(art?'<img alt="" src="'+esc(art)+'" loading="lazy" decoding="async">':'')+'<span>'+state(checks.familiar)+' Фамильяр · '+esc(fam.name)+'<small>'+(fam.floor?"После "+fam.floor+" этажа":"С начала игры")+'; должен быть выбран до боя</small></span></div><div class="tb-run-secret-relic">'+(gearArt?'<img alt="" src="'+esc(gearArt)+'" loading="lazy" decoding="async">':'')+'<span>'+state(checks.gear)+' '+esc(A.gearLabel(r))+'</span></div><p>Разыграй карты по порядку в одном раунде'+(r.condition?", "+esc(A.conditions[r.condition]):"")+'. Эффект второй карты: '+esc(r.text)+'. Один раз за бой; срабатывает независимо от случайного бонуса фамильяра.</p>'+(legend?'<p><b>★ Легендарный ритуал'+(legend.ready?" · готов":"")+'</b><br>Дополнительно к условиям ритуала нужны разные карты ветки ('+legend.cards+'/5) и предметы своего класса в разных слотах ('+legend.gear+'/3).<br>Бонус · '+esc(legend.text)+'</p>':'')+'</details>';
   }).join("");
@@ -8871,13 +8871,6 @@ function accountSettingsMarkup(){
  }
 
  function familiarDescription(f){const trigger=window.TowerboundLivingCombatRules?.FAMILIAR_REACTIONS?.[f.id];return f.description+(trigger?" Команда раз за бой (вручную или автоматически): "+trigger:"");}
- const trailFamiliarArt={
-  wolf:{path:"./assets/characters/enemies/ash-wolf.png"},
-  raven:{path:"./assets/ui/visual210/world/ravens.webp"},
-  bat:{path:"./assets/familiars/bat.webp",portrait:true},
-  golem:{path:"./assets/characters/enemies/rune-golem.png"},
-  owl:{path:"./assets/familiars/owl.webp",portrait:true}
- };
  const trailTrophyArt={
   "legendary-hunt-silver-fang":{path:"./assets/relics/fang.png"},
   "legendary-hunt-nameless-medallion":{path:"./assets/equipment-art/shaman/amulet_legendary.png"},
@@ -8943,7 +8936,8 @@ function accountSettingsMarkup(){
  }
  let hallFamiliarPreview=null,hallFamiliarHero=null;
  function familiarAgeArt(f){
-  return "./assets/familiars/ages/"+f.id+"-"+(f.bond?.life?.form||f.bond?.age||1)+".webp";
+  const form=Number(f.bond?.life?.form||f.form||f.bond?.age||f.age||1);
+  return "./assets/familiars/ages/"+f.id+"-"+([1,2,3,4,5].includes(form)?form:1)+".webp";
  }
  const hallArt="./assets/ui/hero-hall/";
  const hallTabs=["hall-familiars","hall-nemesis","hall-trophies","hall-chest","hall-paragon"];
@@ -8952,9 +8946,9 @@ function accountSettingsMarkup(){
  function accountRefugeMarkup(c){
   const v=engine.accountRefugeView?.();
   if(!v)return '<section class="tb-account-refuge"><p>Убежище пока недоступно.</p><button type="button" data-tab="account">Назад</button></section>';
-  const house=window.TBHearth?.mount({engine,hero:characterArt,pet:f=>familiarAgeArt({id:f.id,bond:{age:f.age}}),esc,save:()=>{if(temporaryDisplayRender||trainingSession||guildRaid||dailyBossSession||towerFloorSession)return false;save();return !diagnosticLocalSaveFailed}})||"";
+  const house=window.TBHearth?.mount({engine,hero:characterArt,pet:familiarAgeArt,esc,save:()=>{if(temporaryDisplayRender||trainingSession||guildRaid||dailyBossSession||towerFloorSession)return false;save();return !diagnosticLocalSaveFailed}})||"";
   const decoration=v.decorations.find(x=>x.id===v.selected),portraits=v.heroes.map(h=>'<article class="tb-refuge-hero"><img src="'+esc(characterPortrait(h))+'" alt="" loading="lazy"><div><b>'+esc(h.name)+'</b><small>'+esc(balance.classes.classes[h.classId]?.name||h.classId)+' · Ур. '+Math.max(1,Number(h.level)||1)+'</small><small>Башня '+Number(h.highestEver||0)+'/250</small>'+(h.newGamePlus.completed?'<small>Новая игра+ · '+h.newGamePlus.completed+' завершено</small>':'')+'</div></article>').join("");
-  const pets=v.familiars.map(f=>'<article class="tb-refuge-pet"><img src="'+esc(familiarAgeArt({id:f.id,bond:{age:f.age}}))+'" alt="" loading="lazy"><b>'+esc(f.name)+'</b><small>Возраст '+f.age+'</small></article>').join("");
+  const pets=v.familiars.map(f=>'<article class="tb-refuge-pet"><img src="'+esc(familiarAgeArt(f))+'" alt="" loading="lazy"><b>'+esc(f.name)+'</b><small>Возраст '+f.age+'</small></article>').join("");
   const trophies=v.trophies.map(t=>'<article class="tb-refuge-trophy">'+trailArtMarkup(trailTrophyArt[t.itemId]||{path:hallArt+"trophy.webp"},t.name)+'<div><b>'+esc(t.name)+'</b><small>'+esc(t.heroName)+'</small></div></article>').join("");
   const medals=v.medals.map(t=>'<article class="tb-refuge-medal"><img src="./assets/ui/visual210/community/medal-1.webp" alt="" loading="lazy"><div><b>'+esc(t.name)+'</b><small>'+esc(t.heroName)+'</small></div></article>').join("");
   const choices=v.decorations.map(d=>'<button type="button" data-action="refuge-decoration" data-key="'+esc(d.id)+'" aria-pressed="'+(v.selected===d.id)+'" '+(!d.owned?'disabled':'')+' class="tb-refuge-decor '+(v.selected===d.id?'is-selected':'')+'"><img src="'+esc(d.art)+'" alt="" loading="lazy"><span><b>'+esc(d.name)+'</b><small>'+esc(v.selected===d.id?'Выбрано':d.owned?'Доступно':d.requirement)+'</small></span></button>').join("");
