@@ -133,9 +133,39 @@ function roomPopulation(s,rank,currentRoom,tick=Math.floor(Date.now()/ROOM_VISIT
  }
  return assigned;
 }
-globalThis.TBHearth={model,skyState,awardDecor,craft,comfortRank,nextHomeRecord,roomPopulation,bonus:s=>model(s).bonus};
+// Presentation-only catalogue: availability is always the canonical unlock predicate.
+function furnitureCatalog(m,room,category=-1,filter='available'){
+ const ids=Array.from({length:160},(_,i)=>i).filter(i=>category===-1||Math.floor(i/20)===category);
+ const placedById=new Map(m.items.map(a=>[a[0],a]));
+ const list=ids.map(id=>{
+  const placed=placedById.get(id),open=m.unlocked(id);
+  const status=placed?(placed[1]===room?'room':'elsewhere'):open?'available':'locked';
+  return {id,status,open,placedRoom:placed?.[1]??null,canCraft:status==='locked'&&id>=120&&id<140&&m.floor>=floors[quality(id)]};
+ });
+ const counts={available:list.filter(x=>x.status!=='locked').length,room:list.filter(x=>x.status==='room').length,locked:list.filter(x=>x.status==='locked').length,unplaced:list.filter(x=>x.status==='available').length,all:list.length};
+ const order={available:0,room:1,elsewhere:2,locked:3};
+ const rows=list.filter(x=>filter==='all'||filter==='available'&&x.status!=='locked'||filter==='room'&&x.status==='room'||filter==='locked'&&x.status==='locked'||filter==='unplaced'&&x.status==='available').sort((a,b)=>order[a.status]-order[b.status]||a.id-b.id);
+ return {total:ids.length,counts,rows};
+}
+globalThis.TBHearth={model,skyState,awardDecor,craft,comfortRank,nextHomeRecord,roomPopulation,furnitureCatalog,bonus:s=>model(s).bonus};
 if(typeof document==='undefined')return;
 const rooms=['Гостиная','Спальня','Библиотека','Зал славы','Обсерватория'];
+// Furniture IDs, unlock rules and persistence remain canonical; only labels localize.
+const editorEnglish=()=>globalThis.TowerboundLocale?.getLanguage?.()==='en';
+const editorText=(ru,en)=>editorEnglish()?en:ru;
+const editorRooms=['Living room','Bedroom','Library','Hall of fame','Observatory'];
+const editorRanks=['Common','Rare','Epic','Legendary','Godlike'];
+const editorCollections=[...editorRanks,'Trophies','Workshop','Loot'];
+const editorRoom=i=>editorText(rooms[i],editorRooms[i]);
+const editorRank=i=>editorText(ranks[i],editorRanks[i]);
+const editorTitles=[
+ 'Armchair|Bed|Table|Cabinet|Chest|Fireplace|Mirror|Candles|Statue|Clock|Fern|Rug|Lantern|Vase|Fountain|Globe|Crystal|Harp|Throne|Cauldron',
+ 'Wolf bone|Gargoyle|Night guardian|Spider|Serpent|Hunting horns|Raven|Colossus|Crown|Dragon|Amethyst|Abyss|Doom clock|Ghost|Lich|Lion|Phoenix|Blade|Eye|Tower',
+ 'Workbench|Loom|Anvil|Spinning wheel|Forge|Hourglass|Lute|Scrolls|Potions|Oven|Bench|Rocking chair|Bowl|Coat rack|Lectern|Master table|Bells|Easel|Telescope|Aquarium',
+ 'Banner|Skull|Candelabra|Drum|Censer|Obelisk|Moon|Gong|Mask|Shield|Clock|Dragon egg|Brazier|Crown|Sword|Portal|Grimoire|Rose|Star|Tree'
+].map(x=>x.split('|'));
+const editorTitle=id=>editorText(title(id),({50:'Bellflowers',70:'Scarlet lilies',90:'Moonflowers'})[id]||editorTitles[id<100?0:Math.floor(id/20)-4][id%20]);
+const editorHomeRank=i=>editorText(houses[i],['Fireside cottage','Stag court','Star abode','Lion hall','Celestial palace'][i]);
 const meetings=[
  [5,'Кто оставил у камина сапоги?','Я. И если они опять загорятся, на этот раз буди меня.'],
  [3,'Ты дочитал книгу про последний этаж?','Там вырвана последняя страница. Очень в духе Башни.'],
@@ -202,7 +232,7 @@ function init(node){
  const ctx=ui.get(node);if(!ctx)return;
  const {engine,hero,pet,esc,save}=ctx,s=engine.state;
  const priorHomeView=homeViewByState.get(s);
- let room=priorHomeView?.room||0,mode='Жители',tier=0,chosen=-1,guest=null,message='',person=-1,talk=0;
+ let room=priorHomeView?.room||0,mode='Жители',tier=-1,chosen=-1,guest=null,message='',person=-1,talk=0;
  if(!valid(room,model(s).rank+1))room=0;
  const roomArt=globalThis.TBHearthRoomArt;
  let artRevision=0,roomFitRequested=false,artRetryOnEntry=true,rankReveal=null;
@@ -231,7 +261,7 @@ function init(node){
   const clip=scroll===document.scrollingElement?{top:viewportTop,bottom:viewportBottom}:scroll.getBoundingClientRect();
   const head=document.querySelector('#tbRpg .tb-home-topbar.tb-ch-topbar'),dock=document.getElementById('tbGlobalBottomNav');
   const top=Math.max(viewportTop,clip.top,head?.getBoundingClientRect().bottom||0)+4;
-  const dockTop=dock?Math.min(dock.getBoundingClientRect().top,...[...dock.children].map(c=>c.getBoundingClientRect().top)):viewportBottom;
+  const dockTop=dock?Math.min(viewportBottom,...[dock,...dock.children].map(c=>c.getBoundingClientRect()).filter(r=>r.width>0&&r.height>0).map(r=>r.top)):viewportBottom;
   const bottom=Math.min(viewportBottom,clip.bottom,dockTop-14);
   const a=tabs.getBoundingClientRect(),b=stage.getBoundingClientRect(),zoom=node.querySelector('.hh-room-zoom')?.getBoundingClientRect();
   const groupTop=Math.min(a.top,b.top,zoom?.top??b.top),groupBottom=Math.max(a.bottom,b.bottom),delta=Math.ceil(groupBottom-bottom);
@@ -240,7 +270,8 @@ function init(node){
   if(delta>0&&groupTop-delta>=top)scroll.scrollTop+=delta;
  }
  let roomFocus=true,roomZoom=defaultRoomZoom(),roomCenter=true,managementOpen=false;
- let furnitureFilter='all',pendingWarning=false,revealSelection=false,keyboardInput=false,focusOverride=null;
+ let furnitureFilter='available',pendingWarning=false,revealSelection=false,keyboardInput=false,focusOverride=null;
+  let editorDetailsOpen=false,editorToolsOpen=false,editorReveal=false,recipeReveal=false,removeAsk=false;
  let guestCode='',guestCodeError=false,revealGuestRoom=false;
  node.addEventListener('keydown',()=>{keyboardInput=true},true);
  node.addEventListener('pointerdown',()=>{keyboardInput=false},true);
@@ -250,6 +281,7 @@ function init(node){
   const active=document.activeElement;
   if(!keyboardInput||!active||!node.contains(active))return null;
   if(active.matches('[data-hh-filter]'))return {kind:'filter'};
+   if(active.matches('[data-hh-category]'))return {kind:'category'};
   if(active.matches('summary'))return {kind:'summary',text:active.textContent.trim()};
   const key=active.dataset?.house;if(key)return {kind:'house',key,scope:focusScope(active)};
   const pick=active.dataset?.pick;if(pick)return {kind:'pick',key:pick};
@@ -260,6 +292,7 @@ function init(node){
   let target=null;
   const usable=el=>!el.disabled&&el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0;
   if(token.kind==='filter')target=node.querySelector('[data-hh-filter]');
+   if(token.kind==='category')target=node.querySelector('[data-hh-category]');
   if(token.kind==='summary')target=[...node.querySelectorAll('summary')].find(el=>el.textContent.trim()===token.text&&usable(el));
   if(token.kind==='pick')target=[...node.querySelectorAll('[data-pick]')].find(el=>el.dataset.pick===token.key&&usable(el));
   if(token.kind==='house'){
@@ -276,7 +309,35 @@ function init(node){
   if(scroller){const v=scroller.getBoundingClientRect(),r=item.getBoundingClientRect();const delta=r.x+r.width/2-(v.x+v.width/2);scroller.scrollLeft=Math.max(0,Math.min(scroller.scrollWidth-scroller.clientWidth,scroller.scrollLeft+delta));}
   const rect=item.getBoundingClientRect(),clip=node.closest('.tb-v2')?.getBoundingClientRect();if(rect.top<Math.max(0,clip?.top||0)||rect.bottom>Math.min(window.innerHeight-44,clip?.bottom||window.innerHeight))item.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
  }
- const button=(key,label,attr='')=>'<button type="button" data-house="'+key+'" '+attr+'>'+label+'</button>';
+  function revealEditorViewport(){
+   const stage=node.querySelector('.hh-room-scroll')||node.querySelector('.hh-stage'),primary=node.querySelector('.hh-editor-primary'),catalogueTile=node.querySelector('.hh-editor-grid .hh-editor-tile'),end=primary||node.querySelector('.hh-editor-tabs')||node.querySelector('.hh-catalog-head');
+   if(!stage||!end||node.hearthDragCleanup)return;
+   let scroll=node.parentElement;
+   while(scroll&&scroll!==document.body&&!(scroll.scrollHeight>scroll.clientHeight+1&&/auto|scroll|overlay/.test(getComputedStyle(scroll).overflowY)))scroll=scroll.parentElement;
+   if(!scroll||scroll===document.body)scroll=document.scrollingElement;if(!scroll)return;
+   const vp=globalThis.visualViewport,viewportTop=vp?.offsetTop||0,viewportBottom=viewportTop+(vp?.height||innerHeight);
+   const clip=scroll===document.scrollingElement?{top:viewportTop,bottom:viewportBottom}:scroll.getBoundingClientRect();
+   const head=document.querySelector('#tbRpg .tb-home-topbar.tb-ch-topbar'),dock=document.getElementById('tbGlobalBottomNav');
+   const top=Math.max(viewportTop,clip.top,head?.getBoundingClientRect().bottom||0)+4;
+   const dockTop=dock?Math.min(viewportBottom,...[dock,...dock.children].map(c=>c.getBoundingClientRect()).filter(r=>r.width>0&&r.height>0).map(r=>r.top)):viewportBottom;
+   const bottom=Math.min(viewportBottom,clip.bottom,dockTop-8);
+   const a=stage.getBoundingClientRect(),nav=node.querySelector('.hh-editor-nav')?.getBoundingClientRect();
+   let b=end.getBoundingClientRect();
+   if(!primary&&catalogueTile&&roomZoom===0){
+    // Show an actionable item, not merely the inventory heading. If space is
+    // limited by explicit zoom or a short viewport, prefer scene + filters.
+    const tile=catalogueTile.getBoundingClientRect(),available=bottom-top;
+    if(tile.height>=44&&tile.bottom-a.top<=available)b=tile;
+    else if(tile.height>=44&&tile.top+44-a.top<=available)b={bottom:tile.top+44};
+   }
+   let first=a.top;if(!preview&&chosen<0&&nav&&b.bottom-nav.top<=bottom-top)first=nav.top;
+   if(first>=top&&b.bottom<=bottom)return;
+   // Prefer scene and primary action together; when explicit zoom is too tall,
+   // keep the primary within reach, with the room still immediately above it.
+   const delta=b.bottom-first<=bottom-top?first-top:b.bottom-bottom;
+   if(Math.abs(delta)>1)scroll.scrollTop+=delta;
+  }
+  const button=(key,label,attr='')=>'<button type="button" data-house="'+key+'" '+attr+'>'+label+'</button>';
  const phrases=['Как уютно у тебя дома!','Хочу такой же камин!','Отличная коллекция трофеев!','Спасибо за тёплый приём!','Заглядывай ко мне в гости!','Удачи в Башне!'];
  const user=()=>globalThis.TowerboundCloud?.session?.user?.id;
  const owner=user();
@@ -658,6 +719,8 @@ function init(node){
   const revision=++artRevision, retryArt=artRetryOnEntry;artRetryOnEntry=false;
   const priorManagement=node.querySelector('.hh-room-management');if(priorManagement)managementOpen=priorManagement.open;
   const priorLayouts=node.querySelector('.hh-layout-presets');if(priorLayouts)layoutPresetsOpen=priorLayouts.open;
+   const priorEditorActions=node.querySelector('.hh-editor-actions');if(priorEditorActions&&Number(priorEditorActions.dataset.hhSelected)===chosen)editorDetailsOpen=priorEditorActions.open;
+   const priorEditorTools=node.querySelector('.hh-editor-house-tools');if(priorEditorTools)editorToolsOpen=priorEditorTools.open;
   if(owner!==user()){visiting=social=null;guest=null;room=0}
   const m=model(s,guest),{rank:k,items,score,bonus:b}=m;
   const oldArtKey=node.querySelector('.hh-stage')?.dataset.hhRankArt;
@@ -669,6 +732,9 @@ function init(node){
   const maker=s.characters.find(h=>h.id===s.activeCharacterId);
   const displayed=preview?[...items.filter(a=>a[0]!==preview[0]),preview]:items;
   const local=displayed.filter(a=>a[1]===room),edit=mode==='Мебель'&&!guest;
+   node.classList.toggle('hh-furniture-editor',edit);
+   const editorItem=edit&&(preview||items.find(a=>a[0]===chosen));
+   const tr=editorText;
   const people=residents(s,k),visitTick=Math.floor(Date.now()/ROOM_VISIT_MS),population=roomPopulation(s,k,room,visitTick);
   if(!guest)homeViewByState.set(s,{room,wing:''});
   const heroes=guest?[]:s.characters.filter(h=>population[h.id]===room);
@@ -708,9 +774,10 @@ function init(node){
   if(k)html+='<div class="hh-room-route"><span><small>КОМНАТА '+(room+1)+' / '+(k+1)+'</small><b>'+rooms[room]+'</b>'+roomComfortMarkup+'</span>'+
    button('r'+Math.max(0,room-1),'‹','aria-label="Предыдущая комната" '+(room===0?'disabled':''))+
    button('r'+Math.min(k,room+1),'›','aria-label="Следующая комната" '+(room===k?'disabled':''))+'</div>';
-  if(preview&&pendingWarning)html+='<div class="hh-draft-warning"><b>Сначала поставь предмет или отмени размещение</b><div class="hh-controls">'+button('place','Поставить',projectedHome?'':'disabled')+button('cancelPlace','Отмена')+'</div></div>';
-  if(earlyTabs)html+='<nav class="hh-early-room-tabs">'+['Жители','Мебель','Дом','Гости'].map(t=>button(t,t,'aria-pressed="'+(mode===t)+'"')).join('')+'</nav>';
-  if(roomFocus)html+='<div class="hh-room-zoom" aria-label="Масштаб комнаты">'+button('zoom0','Весь зал','aria-pressed="'+(roomZoom===0)+'"')+button('zoom1','130%','aria-pressed="'+(roomZoom===1)+'"')+button('zoom2','160%','aria-pressed="'+(roomZoom===2)+'"')+button('panorama','Обзор','aria-label="Обзор комнаты на весь экран"')+'</div><div class="hh-room-scroll" data-zoom="'+roomZoom+'" tabindex="0" aria-label="Интерактивная комната, прокрутите по горизонтали для осмотра">';
+  if(!edit&&preview&&pendingWarning)html+='<div class="hh-draft-warning"><b>Сначала поставь предмет или отмени размещение</b><div class="hh-controls">'+button('place','Поставить',projectedHome?'':'disabled')+button('cancelPlace','Отмена')+'</div></div>';
+  if(earlyTabs||edit)html+='<nav class="hh-early-room-tabs'+(edit?' hh-editor-nav':'')+'">'+['Жители','Мебель','Дом','Гости'].map((t,i)=>button(t,edit?tr(t,['Residents','Furniture','Home','Guests'][i]):t,'aria-pressed="'+(mode===t)+'"')).join('')+'</nav>';
+  const zoomMarkup=()=>'<div class="hh-room-zoom" aria-label="'+tr('Масштаб комнаты','Room zoom')+'">'+button('zoom0',tr('Весь зал','Full room'),'aria-pressed="'+(roomZoom===0)+'"')+button('zoom1','130%','aria-pressed="'+(roomZoom===1)+'"')+button('zoom2','160%','aria-pressed="'+(roomZoom===2)+'"')+button('panorama',tr('Обзор','Overview'),'aria-label="'+tr('Обзор комнаты на весь экран','Full screen room overview')+'"')+'</div>';
+   if(roomFocus)html+=(!edit?zoomMarkup():'')+'<div class="hh-room-scroll" data-zoom="'+roomZoom+'" tabindex="0" aria-label="'+tr('Интерактивная комната, прокрутите по горизонтали для осмотра','Interactive room, scroll horizontally to explore')+'">';
 
   const env=skyState(s);
   function skyCaption(e){return times[e.phase]+' · '+weather[e.effect]}
@@ -722,7 +789,7 @@ function init(node){
    const scale=id>=100?17:[18,26,23,23,16,24,17,13,16,17,15,28,12,12,21,15,14,18,21,16][type];
    const lit=id<100&&[5,7,12,14,16,19].includes(type);
    const [px,py]=displayPoint(activeArt,x,y);
-   const attrs='aria-label="'+name(id)+'" aria-pressed="'+(chosen===id)+'" class="hh-object '+(edit?'hh-move ':'')+
+   const attrs='aria-label="'+esc(edit?editorTitle(id)+' · '+editorRank(quality(id)):name(id))+'" aria-pressed="'+(chosen===id)+'" class="hh-object '+(edit?'hh-move ':'')+
     (chosen===id?'hh-on ':'')+(mirror?'hh-mirror ':'')+(preview?.[0]===id?'hh-draft ':'')+(flat?'hh-rug ':'')+(lit?'hh-light':'')+
     '" style="left:'+px+'%;top:'+py+'%;--size:'+scale+'%;--tone:'+palette[quality(id)]+';z-index:'+(flat?1:Math.round(py)+2)+'"';
    html+=button('i'+id,icon(id),attrs);
@@ -745,20 +812,33 @@ function init(node){
    });
   }
   html+='</div>';
-  if(roomFocus)html+='</div><small class="hh-room-hint">'+(roomZoom?'Сдвигай комнату в стороны · нажимай на жителей и мебель':'Комната целиком · нажимай на жителей и мебель')+'</small>';
-  if(edit&&(preview||chosen>=0&&items.some(a=>a[0]===chosen))){
-   html+='<div class="hh-placement-panel">';
-   if(preview){
-    if(projectedHome){const delta=projectedHome.score-score,change=delta>0?'+'+delta:String(delta),next=projectedHome.rank<4?projectedHome.rank+1:null;
-     html+='<div class="hh-placement-preview"><b>'+title(chosen)+' · Предпросмотр</b><span>Уют после установки '+projectedHome.score+' ('+change+')</span><small>'+(projectedHome.rank>k?'Откроется «'+houses[projectedHome.rank]+'»':next===null?'Высший ранг достигнут':'До «'+houses[next]+'» останется '+Math.max(0,levels[next]-projectedHome.score))+'</small></div>';
-    }else html+='<div class="hh-placement-preview"><b>'+(!validSpot(preview,items)?'Здесь уже стоит мебель':'Проверь место и лимит мебели')+'</b><small>Перемести предмет до подтверждения.</small></div>';
-    html+='<div class="hh-controls">'+button('place','Поставить',projectedHome?'':'disabled')+button('flip','Развернуть')+button('wall','К стене')+button('cancelPlace','Отмена')+'</div>';
+     if(roomFocus)html+='</div>'+(edit?'':'<small class="hh-room-hint">'+(roomZoom?'Сдвигай комнату в стороны · нажимай на жителей и мебель':'Комната целиком · нажимай на жителей и мебель')+'</small>');
+   if(edit){
+    if(editorItem){
+     const isNew=!items.some(a=>a[0]===chosen);
+     html+='<div class="hh-placement-panel hh-editor-selection" aria-label="'+tr('Размещение мебели','Furniture placement')+'"><div class="hh-editor-selection-title"><b>'+esc(editorTitle(chosen))+'</b><small>'+esc(editorRank(quality(chosen)))+' · +'+points[quality(chosen)]+' '+tr('уюта','comfort')+'</small></div>';
+     if(preview){
+      if(projectedHome){const delta=projectedHome.score-score,change=delta>0?'+'+delta:String(delta);
+       html+='<p class="hh-editor-preview">'+tr('Уют после установки','Comfort after placing')+' <b>'+projectedHome.score+' ('+change+')</b>'+(projectedHome.rank>k?' · '+tr('Откроется','Unlocks')+' «'+editorHomeRank(projectedHome.rank)+'»':'')+'</p>';
+      }else html+='<p class="hh-editor-preview hh-editor-invalid" role="alert">'+(!validSpot(preview,items)?tr('Место занято. Перетащи предмет.','Spot occupied. Drag the item.'):tr('Проверь место и лимит мебели.','Check the spot and furniture limit.'))+'</p>';
+      if(pendingWarning)html+='<p class="hh-editor-preview hh-editor-invalid" role="status">'+tr('Заверши или отмени размещение.','Finish or cancel placement.')+'</p>';
+      html+='<div class="hh-controls hh-editor-primary">'+button('place',isNew?tr('Поставить','Place'):tr('Готово','Done'),projectedHome?'':'disabled')+button('cancelPlace',tr('Отмена','Cancel'))+'</div>';
+     }else{
+      html+='<p class="hh-editor-preview">'+tr('Перетащи предмет на новое место.','Drag the item to a new spot.')+'</p><div class="hh-controls hh-editor-primary">'+button('doneEdit',tr('Готово','Done'))+'</div>';
+     }
+     html+='<details class="hh-editor-actions" data-hh-selected="'+chosen+'" '+(editorDetailsOpen?'open':'')+'><summary>'+tr('Ещё действия','More actions')+'</summary><div class="hh-editor-secondary">'+button('flip',tr('Развернуть','Flip'))+button('wall',tr('К стене','To wall'))+'</div>';
+     html+='<div class="hh-nudge" aria-label="'+tr('Точное размещение предмета','Fine placement')+'"><small>'+tr('Точная настройка · шаг 2%','Fine placement · 2% step')+'</small><div>'+[['left','←','влево','left'],['up','↑','вверх','up'],['down','↓','вниз','down'],['right','→','вправо','right']].map(([key,icon,label,en])=>button('nudge-'+key,icon,'aria-label="'+tr('Переместить '+label,'Move '+en)+'"')).join('')+'</div></div>';
+     if(!preview){
+      if(k)html+='<div class="hh-editor-move"><small>'+tr('Перенести в комнату','Move to room')+'</small><div class="hh-editor-secondary">'+rooms.slice(0,k+1).map((_,i)=>i===room?'':button('move'+i,editorRoom(i),items.filter(a=>a[1]===i).length>=slots(k,i)?'disabled aria-label="'+esc(editorRoom(i)+' · '+tr('Нет места','Full'))+'"':'')).join('')+'</div></div>';
+      html+=removeAsk?'<div class="hh-editor-remove-confirm"><small>'+tr('Убрать предмет в свою мебель?','Return this item to your furniture?')+'</small><div class="hh-editor-secondary">'+button('confirmRemove',tr('Убрать','Remove'))+button('cancelRemove',tr('Отмена','Cancel'))+'</div></div>':button('remove',tr('Убрать в мебель','Return to furniture'),'class="hh-editor-remove"');
+     }
+     if(roomFocus)html+=zoomMarkup();
+     html+='</details></div>';
+    }else html+='<p class="hh-editor-guide">'+tr('Выбери мебель ниже или нажми на предмет в комнате.','Choose furniture below or tap an item in the room.')+'</p>';
    }
-   html+='<div class="hh-nudge" aria-label="Точное размещение предмета"><small>Точная настройка · шаг 2%</small><div>'+[['left','←','влево'],['up','↑','вверх'],['down','↓','вниз'],['right','→','вправо']].map(([key,icon,label])=>button('nudge-'+key,icon,'aria-label="Переместить '+label+'"')).join('')+'</div></div></div>';
-  }
-  if(guest)html+='В гостях · '+button('exit','Домой')+(visiting?socialPanel():'');
+if(guest)html+='В гостях · '+button('exit','Домой')+(visiting?socialPanel():'');
   else{
-   if(!earlyTabs)html+='<nav>'+['Жители','Мебель','Дом','Гости'].map(t=>button(t,t,'aria-pressed="'+(mode===t)+'"')).join('')+'</nav>';
+   if(!earlyTabs&&!edit)html+='<nav>'+['Жители','Мебель','Дом','Гости'].map(t=>button(t,t,'aria-pressed="'+(mode===t)+'"')).join('')+'</nav>';
    html+='<div role="status">'+esc(message)+'</div>';
    if(mode==='Жители'){
     if(hall)html+=button('hall','К жителям','aria-expanded="true"');
@@ -799,54 +879,41 @@ function init(node){
     }
    }
    }
-   if(edit||mode==='Дом'){
-    const sets=preview?furnitureSets(displayed):m.sets;
-    html+='<details class="hh-sets"><summary>Комплекты · +'+sets.extra+' уюта'+(preview?' · прогноз':'')+'</summary><p>Поставь четыре предмета одной редкости в одной комнате. Бонус равен уюту одного предмета этой редкости.</p>';
+       let setsMarkup='';
+    if(edit||mode==='Дом'){
+     const sets=preview?furnitureSets(displayed):m.sets;
+    setsMarkup+='<details class="hh-sets"><summary>Комплекты · +'+sets.extra+' уюта'+(preview?' · прогноз':'')+'</summary><p>Поставь четыре предмета одной редкости в одной комнате. Бонус равен уюту одного предмета этой редкости.</p>';
     for(const entry of sets.rows){
      const {tier:t,room:r,group:g,missing}=entry;
-     html+='<p><b>'+rooms[r]+' · '+suites[g][0]+' · '+ranks[t]+' · '+(4-missing.length)+'/4</b><br>'+(missing.length?'Не хватает · '+missing.map(title).join(', '):'Собран · +'+points[t])+'</p>';
+     setsMarkup+='<p><b>'+rooms[r]+' · '+suites[g][0]+' · '+ranks[t]+' · '+(4-missing.length)+'/4</b><br>'+(missing.length?'Не хватает · '+missing.map(title).join(', '):'Собран · +'+points[t])+'</p>';
     }
-    html+='<details><summary>Все комплекты</summary>'+suites.map(([label,ids])=>'<p>'+label+' · '+ids.map(id=>id===10?'Растение':title(id)).join(', ')+'</p>').join('')+'</details></details>';
+    setsMarkup+='<details><summary>Все комплекты</summary>'+suites.map(([label,ids])=>'<p>'+label+' · '+ids.map(id=>id===10?'Растение':title(id)).join(', ')+'</p>').join('')+'</details></details>';
    }
-   if(edit){
-    html+=layoutPresetsMarkup();
-    html+='<div class="hh-edit-help">'+rooms[room]+' · '+local.length+'/'+slots(k,room)+'<small>Выбери предмет, перемести его на сцене или кнопками со стрелками. Затем нажми «Поставить» или «Отмена».'+(k===0?' Уют открывает комнаты. Питомник — в плане дома.':'')+'</small></div>';
-
-    if(!preview&&undo)html+=button('undo','Отменить');
-    if(!preview&&chosen>=0&&items.some(a=>a[0]===chosen)){
-     if(k)html+='<div class="hh-row">'+rooms.slice(0,k+1).map((t,i)=>i===room?'':button('move'+i,'В комнату · '+t)).join('')+'</div>';
-     html+=button('flip','Развернуть')+button('wall','К стене')+name(chosen)+' · +'+points[quality(chosen)]+' '+button('remove','Убрать');}
-    html+='<div class="hh-row">'+row(collections.slice(5),'tExtra',tier-5)+'</div><div class="hh-row">'+row(ranks,'t',tier)+'</div>';
-    if(tier>=5){
-     const count=Array.from({length:20},(_,i)=>i+tier*20).filter(m.unlocked).length;
-     html+='<strong>'+collections[tier]+' · '+count+'/20</strong><div>'+[
-      'Победи босса на указанном этаже Башни. Трофей выдаётся один раз на аккаунт.',
-      maker?esc(maker.name)+' · свободных ядер монстра '+cores(maker):'Выбери героя для работы',
-      'Шанс за этаж — 15%. За босса гарантирован один доступный предмет без повторов.'
-     ][tier-5]+'</div>';
-     if(tier!==6)html+='<small>Обычное прохождение Башни без быстрого пути и автоповтора</small>';
+       if(mode==='Дом')html+=setsMarkup;
+    if(edit&&!preview){
+     const catalogue=furnitureCatalog(m,room,tier,furnitureFilter),c=catalogue.counts;
+     html+='<section class="hh-editor-catalog" aria-label="'+tr('Моя мебель','My furniture')+'"><div class="hh-catalog-head"><div><b>'+tr('Моя мебель','My furniture')+' · '+furnitureCatalog(m,room).counts.available+'</b><small>'+esc(editorRoom(room))+' · '+local.length+'/'+slots(k,room)+'</small></div>'+(!editorItem&&undo?button('undo',tr('Отменить последнее','Undo last change'),'class="hh-editor-undo"'):'')+'</div>';
+     html+='<div class="hh-editor-tabs" role="group" aria-label="'+tr('Наличие мебели','Furniture availability')+'">'+[['available',tr('Моя мебель','Mine'),c.available],['room',tr('В комнате','In room'),c.room],['locked',tr('Не открыто','Locked'),c.locked]].map(([key,label,count])=>button('furn-'+key,'<span>'+label+'</span><b>'+count+'</b>','aria-pressed="'+(furnitureFilter===key)+'" aria-label="'+esc(label+' · '+count)+'"')).join('')+'</div>';
+     html+='<label class="hh-editor-category"><span>'+tr('Коллекция','Collection')+'</span><select data-hh-category aria-label="'+tr('Коллекция мебели','Furniture collection')+'">'+[[-1,tr('Все коллекции','All collections')],...collections.map((t,i)=>[i,tr(t,editorCollections[i])])].map(([value,label])=>'<option value="'+value+'" '+(value===tier?'selected':'')+'>'+label+'</option>').join('')+'</select></label>';
+     if(tier===6)html+='<p class="hh-editor-workshop">'+(maker?esc(maker.name)+' · '+tr('Ядер монстра','Monster cores')+' '+cores(maker):tr('Выбери героя для работы','Select a hero to craft'))+'</p>';
+     if(recipe>=120&&maker&&!m.unlocked(recipe)){
+      html+='<div class="hh-editor-recipe" role="group" aria-label="'+tr('Изготовление предмета','Craft furniture')+'"><b>'+editorTitle(recipe)+' · +'+points[quality(recipe)]+' '+tr('уюта','comfort')+'</b><div class="hh-controls">'+button('make'+recipe,tr('Изготовить за '+price(recipe)+' ядер','Craft for '+price(recipe)+' cores'),cores(maker)<price(recipe)?'disabled':'')+button('cancelRecipe',tr('Отмена','Cancel'))+'</div></div>';
+     }
+     html+='<div class="hh-grid hh-editor-grid" data-tier="'+tier+'" data-filter="'+furnitureFilter+'" role="group" aria-label="'+tr('Предметы мебели','Furniture items')+'">';
+     if(!catalogue.rows.length)html+='<p class="hh-filter-empty">'+tr('Здесь пока нет предметов. Выбери другую коллекцию.','No items here yet. Choose another collection.')+'</p>';
+     for(const entry of catalogue.rows){
+      const {id,status,open,placedRoom,canCraft}=entry,q=quality(id);
+      const floor=id<100?need(id):id<120?bossFloors[id%20]:floors[q];
+      const hint=status==='room'?tr('В комнате','In room'):status==='elsewhere'?tr('В комнате: ','In: ')+editorRoom(placedRoom):status==='available'?tr('Доступно','Available'):canCraft&&maker?tr('Можно создать','Craftable')+' · '+price(id)+' '+tr('ядер','cores'):id>=100&&id<120?tr('Босс ','Boss ')+floor:id>=140?tr('С этажа ','From floor ')+Math.max(1,floor):tr('Этаж ','Floor ')+floor;
+      const label=editorTitle(id),meta=editorRank(q)+' · +'+points[q]+' '+tr('уюта','comfort');
+      html+=button('a'+id,icon(id)+'<span class="hh-editor-item-text"><b>'+esc(label)+'</b><small>'+esc(meta)+'</small><span class="hh-editor-status">'+esc(hint)+(placedRoom!==null&&!open?' · '+tr('Не открыто','Locked'):'')+'</span></span>', 'class="hh-editor-tile" data-hh-status="'+status+'" style="--metal:'+palette[q]+'" aria-label="'+esc(label+' · '+meta+' · '+hint)+'" '+(status==='locked'&&!(canCraft&&maker)?'disabled':chosen===id||recipe===id?'aria-pressed=true':''));
+     }
+     html+='</div></section>';
+     if(!editorItem){
+      html+='<details class="hh-editor-house-tools" '+(editorToolsOpen?'open':'')+'><summary>'+tr('Настройки комнаты и планы','Room settings and layouts')+'</summary>'+setsMarkup+layoutPresetsMarkup()+(roomFocus?zoomMarkup():'')+'</details>';
+     }
     }
-    if(tier===6&&recipe>=120&&maker&&!m.unlocked(recipe)){
-     html+='<div>'+name(recipe)+' · +'+points[quality(recipe)]+' уюта</div>'+
-       button('make'+recipe,'Изготовить за '+price(recipe)+' ядер',cores(maker)<price(recipe)?'disabled':'')+button('cancelRecipe','Отмена');
-    }
-    const filterChoices=[['all','Все'],['available','Открыто'],['unplaced','Не расставлено'],['room','В этой комнате']];
-    const visibleIds=Array.from({length:20},(_,i)=>tier*20+i).filter(id=>{const a=items.find(i=>i[0]===id);return furnitureFilter==='all'||furnitureFilter==='available'&&m.unlocked(id)||furnitureFilter==='unplaced'&&m.unlocked(id)&&!a||furnitureFilter==='room'&&a?.[1]===room});
-    html+='<label class="hh-filter"><span>Показывать</span><select data-hh-filter aria-label="Фильтр мебели">'+filterChoices.map(([value,label])=>'<option value="'+value+'" '+(value===furnitureFilter?'selected':'')+'>'+label+'</option>').join('')+'</select><small>'+visibleIds.length+'/20</small></label>';
-    html+='<div class="hh-grid" data-tier="'+tier+'" data-filter="'+furnitureFilter+'">';
-    if(!visibleIds.length)html+='<p class="hh-filter-empty">Нет предметов в этом фильтре.</p>';
-    for(const id of visibleIds){
-     const a=items.find(i=>i[0]===id),q=quality(id),open=m.unlocked(id);
-     const floor=id<100?need(id):tier===5?bossFloors[id%20]:floors[q];
-     const canMake=tier===6&&maker&&m.floor>=floor;
-     const hint=a?rooms[a[1]]:open?'+'+points[q]+' уюта':canMake?price(id)+' ядер':tier===5?'Босс '+floor:tier===7?'С этажа '+Math.max(1,floor):'Этаж '+floor;
-     const label=title(id),plant=id<100&&id%20===10;
-     const plantLabel=id===50?'Ко&shy;ло&shy;коль&shy;чи&shy;ки':id===70||id===90?label:'Па&shy;по&shy;рот&shy;ник';
-     html+=button('a'+id,icon(id)+(plant?'<span style="display:block;overflow-wrap:normal!important;word-break:normal!important;hyphens:manual!important">'+plantLabel+'</span>':label)+'<small>'+hint+'</small>','style="--metal:'+palette[q]+'" '+(plant?'aria-label="'+esc(label+' '+hint)+'" ':'')+(!a&&!open&&!canMake?'disabled':chosen===id||recipe===id?'aria-pressed=true':''));
-    }
-    html+='</div>';
-   }
-   if(mode==='Дом'){
+if(mode==='Дом'){
     html+='<h3 data-sky-caption>'+skyCaption(env)+'</h3><small>Время телефона · игровая погода каждые 3 часа</small><div class="hh-row">'+row(times,'phase',env.time)+'</div><div class="hh-row">'+row(weather,'sky',env.sky)+'</div>';
     html+='Лучший этаж аккаунта · '+m.floor+'<br>Уют дают расставленные предметы и завершённые комплекты. Ранг и бонусы показаны отдельными шкалами.';
     if(k<4)html+='<p>Следующий дом · '+houses[k+1]+' · уют '+score+' / '+levels[k+1]+'</p><small>Дом улучшится автоматически, когда наберёшь нужный уют. Ранг не снижается.</small>';else html+='<p>Высший ранг дома достигнут</p>';
@@ -865,10 +932,18 @@ function init(node){
   const revealNow=revealSelection;revealFurniture();
   if(revealNow&&keyboardInput)restoreKeyboardFocus({kind:'house',key:'i'+chosen,scope:'stage'});else restoreKeyboardFocus(retainedFocus);
   if(revealGuestRoom){revealGuestRoom=false;node.querySelector('.hh-head')?.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});}
-  if(revealFit)revealNaturalFit();
+     if(revealFit)revealNaturalFit();
+   if(edit&&(editorReveal||revealNow)){editorReveal=false;revealEditorViewport();}
+   if(recipeReveal){recipeReveal=false;const el=node.querySelector('.hh-editor-recipe');if(el)el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});}
   if(!activeArt&&!rankReveal)loadStageArt(k,renderedRoom,revision,()=>room===renderedRoom&&model(s,guest).rank===k&&!preview&&!edit&&!wing,draw,retryArt&&!preview);
-  node.onchange=e=>{const select=e.target.closest?.('[data-hh-filter]');if(!select||mode!=='Мебель'||guest)return;const value=select.value;if(!['all','available','unplaced','room'].includes(value))return;furnitureFilter=value;draw();};
-  globalThis.TBHearthMotion?.attach(node,{comfortRatio:score/goals[k],rank:k});
+     node.onchange=e=>{
+    if(mode!=='Мебель'||guest||preview)return;
+    const category=e.target.closest?.('[data-hh-category]');
+    if(category){const value=Number(category.value);if(value!==-1&&!valid(value,8))return;tier=value;recipe=-1;draw();return;}
+    const select=e.target.closest?.('[data-hh-filter]');if(!select)return;const value=select.value;
+    if(!['all','available','unplaced','room','locked'].includes(value))return;furnitureFilter=value;recipe=-1;draw();
+   };
+globalThis.TBHearthMotion?.attach(node,{comfortRatio:score/goals[k],rank:k});
   globalThis.TBHearthSound?.attach(node,{fire:room===0,weather:env.effect,disabled:!!guest||edit||paused||mode==='Гости'});
   if(node.isConnected&&!edit&&(!env.time||!env.sky)){
    function updateSky(){
@@ -935,7 +1010,7 @@ function init(node){
    if(!guest&&key==='hall'){hall=!hall;message='';draw();return}
    if(!guest&&/^showcase1[01]\d$/.test(key)){
     const id=Number(key.slice(8));if(!m.unlocked(id))return;
-    hall=false;mode='Мебель';tier=5;chosen=id;person=companion=-1;message='';
+    hall=false;mode='Мебель';tier=5;furnitureFilter='available';roomFocus=true;roomZoom=0;editorReveal=true;editorDetailsOpen=removeAsk=false;chosen=id;person=companion=-1;message='';
     const existing=items.find(a=>a[0]===id);
     if(existing){room=existing[1];revealSelection=true;}
     else{
@@ -954,7 +1029,8 @@ function init(node){
     message='';if(!success){s.account.hearthSky=prior;message='Настройки не сохранены'}
     draw();return;
    }
-   if(key==='cancelPlace'){preview=null;pendingWarning=false;chosen=-1;message='';draw();return}
+   if(key==='cancelPlace'){const prior=chosen;preview=null;pendingWarning=false;chosen=-1;removeAsk=editorDetailsOpen=false;editorReveal=edit;message='';if(keyboardInput&&prior>=0)focusOverride={kind:'house',key:'a'+prior,scope:'grid'};draw();return}
+    if(key==='doneEdit'&&edit&&!preview){const prior=chosen;chosen=-1;removeAsk=editorDetailsOpen=false;editorReveal=edit;message='';if(keyboardInput&&prior>=0)focusOverride={kind:'house',key:'a'+prior,scope:'grid'};draw();return}
    if(edit&&/^nudge-(left|right|up|down)$/.test(key)){
     const current=preview||items.find(a=>a[0]===chosen);if(!current)return;
     preview=current.slice();const dir=key.slice(6),dx=dir==='left'?-2:dir==='right'?2:0,dy=dir==='up'?-2:dir==='down'?2:0;
@@ -968,7 +1044,7 @@ function init(node){
     draw();return;
    }
    if(key==='place'&&edit&&preview&&projectedHome){
-    const ready=displayed;preview=null;pendingWarning=false;message='';return commit(k,ready,null,true);
+    const ready=displayed,prior=chosen;preview=null;pendingWarning=false;chosen=-1;removeAsk=editorDetailsOpen=false;editorReveal=edit;message='';if(keyboardInput&&prior>=0)focusOverride={kind:'house',key:'a'+prior,scope:'grid'};return commit(k,ready,null,true);
    }
    if(key==='focus'||/^zoom[0-2]$/.test(key)){
     if(key==='zoom0'&&!preview&&mode==='Жители'&&!keyboardInput)roomFitRequested=true;
@@ -1054,10 +1130,14 @@ function init(node){
     message=globalThis.TBHearthDialogue?.pet(f,{action:key==='pat'?'touch':'toy',turn:petTalk++,day:Math.floor(Date.now()/86400000)})||f.name+' '+(petLines[f.id]||['радуется','играет'])[key==='pat'?0:1]+'.';
    }
    else if(key==='exit'){guest=null;room=0;mode='Гости';roomCenter=true;artRetryOnEntry=true;revealGuestRoom=true;if(keyboardInput)focusOverride={kind:'house',key:'plan',scope:'main'};if(online())return network('net-list')}
-   else if(/^r\d/.test(key)){if(!valid(n,k+1))return;room=n;person=chosen=-1;roomCenter=true;artRetryOnEntry=true;}
+   else if(/^r\d/.test(key)){if(!valid(n,k+1))return;room=n;person=chosen=-1;removeAsk=editorDetailsOpen=false;roomCenter=true;artRetryOnEntry=true;}
    else if(guest)return;
-   else if(['Жители','Мебель','Дом','Гости'].includes(key)){mode=key;hall=false;person=chosen=-1;if(key==='Гости'&&online())return network('net-list')}
-   else if(key==='undo'&&undo){room=undo.room;chosen=-1;return commit(k,undo.items,undo.people)}
+   else if(['Жители','Мебель','Дом','Гости'].includes(key)){
+     mode=key;hall=false;person=chosen=-1;removeAsk=editorDetailsOpen=false;
+     if(key==='Мебель'){roomFocus=true;roomZoom=0;roomCenter=true;editorReveal=true;}
+     if(key==='Гости'&&online())return network('net-list')
+    }
+   else if(key==='undo'&&undo){room=undo.room;chosen=-1;editorReveal=edit;return commit(k,undo.items,undo.people)}
    else if(/^live[0-4]$/.test(key))return;
    else if(/^job[0-6]$/.test(key)&&people[person]&&heroes.includes(s.characters[person])){
     const task=Number(key.slice(3));if(!valid(task,activities.length)||!local.some(a=>a[0]<100&&activities[task][1].includes(a[0]%20)))return;
@@ -1073,7 +1153,9 @@ function init(node){
     else{a.splice(1,3,target,...freeSpot(dest));room=target;return commit(k,items,null,true)}
    }
 
-   else if(key==='remove'){const rest=items.filter(a=>a[0]!==chosen);chosen=-1;return commit(k,rest,null,true)}
+   else if(key==='remove'&&edit&&!preview&&items.some(a=>a[0]===chosen)){removeAsk=true;draw();return}
+    else if(key==='cancelRemove'&&edit){removeAsk=false;draw();return}
+    else if(key==='confirmRemove'&&edit&&!preview&&removeAsk&&items.some(a=>a[0]===chosen)){const rest=items.filter(a=>a[0]!==chosen);chosen=-1;removeAsk=editorDetailsOpen=false;editorReveal=true;return commit(k,rest,null,true)}
    else if(key==='share'){
     const box=node.querySelector('textarea');box.value='TBH1-'+btoa(JSON.stringify({rank:k,items}));guestCodeError=false;box.removeAttribute('aria-invalid');box.removeAttribute('aria-describedby');node.querySelector('.hh-code-error')?.remove();box.select();navigator.clipboard?.writeText(box.value).catch(()=>{});return;
    }else if(key==='visit'){request++;busy=false;visiting=null;
@@ -1088,20 +1170,21 @@ function init(node){
     mode='Жители';companion=n;
     message=pets[n].name+' радуется встрече · возраст '+pets[n].age;
    }
-   else if(/^tExtra[0-2]$/.test(key))tier=5+Number(key.slice(6));
+   else if(/^furn-(available|room|locked)$/.test(key)&&edit){furnitureFilter=key.slice(5);recipe=-1;}
+    else if(/^tExtra[0-2]$/.test(key))tier=5+Number(key.slice(6));
    else if(/^make\d+$/.test(key)&&edit&&maker&&Number(key.slice(4))===pending){
-    message=craft(s,pending,maker.id,save)?title(pending)+' · готово. Нажми на предмет, чтобы поставить.':'Не удалось изготовить. Проверь ядра и сохранение.';
+    const success=craft(s,pending,maker.id,save);message=success?editorTitle(pending)+' · '+tr('готово. Нажми на предмет, чтобы поставить.','crafted. Tap it to place.'):tr('Не удалось изготовить. Проверь ядра и сохранение.','Crafting failed. Check monster cores and saving.');if(success)furnitureFilter='available';
    }
    else if(/^t\d/.test(key))tier=n;
    else if(/^[ia]\d/.test(key)){
     const a=items.find(i=>i[0]===n);
     if(!edit)message=name(n)+' · +'+points[quality(n)]+' уюта';
-    else if(a){chosen=n;room=a[1];if(key.startsWith('a'))revealSelection=true}
-    else if(tier===6&&n>=120&&n<140&&!m.unlocked(n)&&m.floor>=floors[quality(n)])recipe=n;
+    else if(a){if(chosen!==n)editorDetailsOpen=false;chosen=n;room=a[1];removeAsk=false;editorReveal=true;if(key.startsWith('a'))revealSelection=true}
+     else if(n>=120&&n<140&&!m.unlocked(n)&&m.floor>=floors[quality(n)]){recipe=n;recipeReveal=true;}
     else if(local.length>=slots(k,room))message='Комната заполнена. Убери предмет или выбери другую комнату.';
     else if(m.unlocked(n)){
      const pos=freeSpot(local);
-     chosen=n;preview=[n,room,...pos];pendingWarning=false;if(key.startsWith('a'))revealSelection=true;
+     chosen=n;preview=[n,room,...pos];pendingWarning=false;removeAsk=editorDetailsOpen=false;editorReveal=true;if(key.startsWith('a'))revealSelection=true;
     }
    }
    draw();
@@ -1127,7 +1210,7 @@ function init(node){
     if(!node.isConnected||!el.isConnected)return;
     const [px,py]=target;
     if(a[2]===px&&a[3]===py)return;
-    chosen=a[0];preview=a.slice();preview[2]=px;preview[3]=Math.abs(py-wallY(px))<=3?wallY(px):py;pendingWarning=false;message='';draw();
+    if(chosen!==a[0])editorDetailsOpen=false;chosen=a[0];preview=a.slice();preview[2]=px;preview[3]=Math.abs(py-wallY(px))<=3?wallY(px):py;pendingWarning=false;removeAsk=false;message='';editorReveal=true;draw();
    };
    node.hearthDragCleanup=cleanup;
    document.addEventListener('pointerup',finish,true);
