@@ -181,6 +181,9 @@
  html body #socPanel#socPanel#socPanel .tbct-social-pane .tbct-scene-art{object-fit:cover!important;object-position:center 55%!important}
  html body #tbProgressionOverlay#tbProgressionOverlay#tbProgressionOverlay .tbp-discovery-modal .tbp-discovery-content{width:100%!important;max-width:1000px!important;margin:0 auto!important;padding:8px 10px 14px!important}
  html body #tbProgressionOverlay#tbProgressionOverlay#tbProgressionOverlay .tbp-discovery-modal :is(.tb-discovery-rarity-head,.tb-discovery-matrix-row,.tbp-discovery-list.tb-discovery-matrix){max-width:900px!important;width:100%!important;margin-inline:auto!important}
+ /* Equipment source frames are 80px: avoid excessive desktop enlargement and
+    retain five aligned rarity columns, with the original mobile layout. */
+ html body #tbProgressionOverlay#tbProgressionOverlay#tbProgressionOverlay .tbp-discovery-modal .tbp-discovery-list.tb-discovery-matrix{max-width:580px!important}
  html body #tbProgressionOverlay#tbProgressionOverlay#tbProgressionOverlay .tbp-discovery-modal .tb-discovery-matrix .tb-discovery-cell{max-width:174px!important;justify-self:center!important;aspect-ratio:1!important}
  html body #tbProgressionOverlay#tbProgressionOverlay#tbProgressionOverlay .tbp-discovery-modal .tb-discovery-tiles{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))!important;gap:10px!important}
  /* The living room route remains the same DOM and actual choices. Wider
