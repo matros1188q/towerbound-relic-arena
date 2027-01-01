@@ -96,8 +96,12 @@ const source=before.character.hand[0],enemy=before.battle.enemies[0];
   console.log('ATTACK_TIMELINE '+test.name+' '+JSON.stringify({events:observed.events,requests:requests.filter(r=>r.url.endsWith('male-'+test.classId+'.webp')).map(r=>({...r,t:r.t-observed.epoch})),samples:observed.samples.map(f=>({t:Math.round(f.t),sourceOpacity:f.sourceOpacity,rigMode:f.rig?.rigMode||null,rigPose:f.rig?.rigPose||null,director:f.rig?.rigDirector||null,rigOpacity:f.rig?.opacity||null,rigDisplay:f.rig?.display||null,parts:f.rig?.parts?.length||0}))}));
   // Actual native frame timing + full screen video available as the QA output.
   if(process.env.QA_LOG_VIDEO==='1'&&test.name==='dragonkin440'){const data=fs.readFileSync(path.join(out,label+'.mp4')).toString('base64');for(let i=0;i<data.length;i+=16000)console.log('ATTACK_VIDEO '+label+' '+(i/16000)+' '+data.slice(i,i+16000));}
-  const cardState=x=>Array.isArray(x)?x.map(y=>typeof y==='string'?y:{id:y.id||y.cardId,instanceId:y.instanceId,cost:y.cost,isUpgraded:y.isUpgraded,battleUpgraded:y.battleUpgraded,battleBonus:y.battleBonus,effects:y.effects}):x;
-  const state=s=>{const c=s.character,b=s.battle;return {hero:{classId:c.classId,branch:c.branch,gender:c.gender,level:c.level,hp:c.run.playerHp,maxHp:c.hp,currentEnergy:c.currentEnergy,energy:c.energy,deck:cardState(c.deck),hand:cardState(c.hand),discard:cardState(c.discard),exhaust:cardState(c.exhaustPile),combo:c.combo,rage:c.rage,charges:c.charges,faith:c.faith,element:c.element,magicCharge:c.magicCharge,resource:c.resource,resourceMax:c.resourceMax,stats:c.stats,xp:c.xp,silver:c.silver,progress:c.progress,gear:c.gear,bag:c.bag,relics:c.relics},battle:{stage:b.stage,round:b.round,actor:b.actor?.type,targetIndex:b.targetIndex,heroTurn:b.isPlayerTurn,playerTurnCount:b.playerTurnCount,cardsPlayedThisTurn:b.cardsPlayedThisTurn,cardBlock:b.cardBlock,enemies:b.enemies,comboProgress:b.comboProgress,actionDamageLedger:b.actionDamageLedger,bossDeadlineTurns:b.bossDeadlineTurns,combatLog:b.combatLog}};};
+  // The actual engine snapshots are compared in full. Different sequential
+  // native executions have different real Date.now() values in the
+  // presentation-only combat log. Keep every other field and entry/order exact;
+  // independently verify actual wall-clock timestamps are finite/nondecreasing.
+  const logState=entries=>{let last=-Infinity;return entries.map(entry=>{assert(Number.isFinite(entry.time)&&entry.time>=last,'invalid combat-log timestamp');last=entry.time;const {time,...rest}=entry;return rest;});};
+  const state=s=>{const copy=JSON.parse(JSON.stringify(s));copy.battle.combatLog=logState(copy.battle.combatLog);return copy;};
   return {metrics,before:state(before),after:state(after)};
  }finally{await page.close();}
 }
