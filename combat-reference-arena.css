@@ -129,3 +129,26 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-scr
   content:"";position:absolute;left:var(--tb-pet-shadow-x);top:var(--tb-pet-shadow-y);width:var(--tb-pet-shadow-w);height:clamp(7px,11%,15px);
   transform:translate(-50%,-50%);background:radial-gradient(ellipse,#000a 0%,#0007 33%,transparent 73%);pointer-events:none;z-index:0;
 }
+
+/* Center the existing flattened hero ground ring on the measured visible
+   rear-sprite contact point. Fallback portraits retain authored placement. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .new-hero-stage[data-tb-hero-ground="true"]::after{
+  left:var(--tb-hero-foot-x)!important;
+  top:var(--tb-hero-foot-y)!important;
+  bottom:auto!important;
+  transform-origin:center center!important;
+  transform:translate(-50%,-50%) scaleY(.24)!important;
+}
+
+
+/* The older thin neutral aura ellipse is separate from the floor glow.
+   Anchor it to the same visible feet, preserving its original width,
+   height and authored pulse. The aura parent and actual action receipt
+   icons remain untouched. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .new-hero-stage[data-tb-hero-aura-ground="true"]:not([class*="tb-combat-pulse-v210-"]):not(.tb-combat-pulse-v210-block):not(.tb-combat-pulse-v210-blessing):not(.tb-combat-pulse-v210-evade):not(.tb-combat-pulse-v210-heal)>.new-hero-stage-aura::after{
+  left:var(--tb-hero-aura-foot-x)!important;
+  right:calc(20% - var(--tb-hero-aura-foot-x))!important;
+  top:var(--tb-hero-aura-foot-y)!important;
+  bottom:auto!important;
+  translate:-50% -50%!important;
+}
