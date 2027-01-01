@@ -89,19 +89,20 @@ const source=before.character.hand[0],enemy=before.battle.enemies[0];
   frames.forEach((f,i)=>{const name='frame-'+String(i).padStart(4,'0')+'.jpg';fs.writeFileSync(path.join(dir,name),Buffer.from(f.data,'base64'));lines.push("file '"+name+"'");if(i+1<frames.length)lines.push('duration '+Math.max(.016,frames[i+1].t-f.t).toFixed(4));});
   lines.push("file 'frame-"+String(frames.length-1).padStart(4,'0')+".jpg'");
   fs.writeFileSync(path.join(dir,'frames.txt'),lines.join('\n')+'\n');
-  execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-f','concat','-safe','0','-i','frames.txt','-vf','fps=30','-c:v','libx264','-preset','fast','-crf','27','-pix_fmt','yuv420p','-movflags','+faststart',path.join(out,label+'.mp4')],{cwd:dir});
-  const metrics={name:test.name,variant:test.variant,coverage,source:source.id,cardName:source.name,before:{hp:enemy.hp,energy:before.character.currentEnergy,played:before.battle.cardsPlayedThisTurn},after:{hp:after.battle.enemies[0].hp,energy:after.character.currentEnergy,played:after.battle.cardsPlayedThisTurn},attack,frames:frames.length,duration:frames.at(-1).t-frames[0].t,rigSamples:observed.samples.filter(f=>f.rig?.rigPose==='attack'||f.rig?.rigDirector==='atlas-30fps').length,directors:[...new Set(observed.samples.map(f=>f.rig?.rigDirector).filter(Boolean))],asset:observed.samples[0]?.source,jsErrors:errors,missingAssets:missing,videoBytes:fs.statSync(path.join(out,label+'.mp4')).size};
+  const encode=process.env.QA_SKIP_ENCODE!=='1';if(encode)execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-f','concat','-safe','0','-i','frames.txt','-vf','fps=30','-c:v','libx264','-preset','fast','-crf','27','-pix_fmt','yuv420p','-movflags','+faststart',path.join(out,label+'.mp4')],{cwd:dir});
+  const metrics={name:test.name,variant:test.variant,coverage,source:source.id,cardName:source.name,before:{hp:enemy.hp,energy:before.character.currentEnergy,played:before.battle.cardsPlayedThisTurn},after:{hp:after.battle.enemies[0].hp,energy:after.character.currentEnergy,played:after.battle.cardsPlayedThisTurn},attack,frames:frames.length,duration:frames.at(-1).t-frames[0].t,rigSamples:observed.samples.filter(f=>f.rig?.rigPose==='attack'||f.rig?.rigDirector==='atlas-30fps').length,directors:[...new Set(observed.samples.map(f=>f.rig?.rigDirector).filter(Boolean))],asset:observed.samples[0]?.source,jsErrors:errors,missingAssets:missing,videoBytes:encode?fs.statSync(path.join(out,label+'.mp4')).size:0,actualFrameBytes:frames.reduce((n,f)=>n+Buffer.from(f.data,'base64').length,0)};
   fs.writeFileSync(path.join(out,label+'.json'),JSON.stringify({metrics,observed,before,after},null,2));
   console.log('ATTACK_AUDIT '+JSON.stringify(metrics));
   console.log('ATTACK_TIMELINE '+test.name+' '+JSON.stringify({events:observed.events,requests:requests.filter(r=>r.url.endsWith('male-'+test.classId+'.webp')).map(r=>({...r,t:r.t-observed.epoch})),samples:observed.samples.map(f=>({t:Math.round(f.t),sourceOpacity:f.sourceOpacity,rigMode:f.rig?.rigMode||null,rigPose:f.rig?.rigPose||null,director:f.rig?.rigDirector||null,rigOpacity:f.rig?.opacity||null,rigDisplay:f.rig?.display||null,parts:f.rig?.parts?.length||0}))}));
   // Actual native frame timing + full screen video available as the QA output.
-  if(process.env.QA_LOG_VIDEO==='1'&&test.name==='dragonkin440'){const data=fs.readFileSync(path.join(out,label+'.mp4')).toString('base64');for(let i=0;i<data.length;i+=16000)console.log('ATTACK_VIDEO '+label+' '+(i/16000)+' '+data.slice(i,i+16000));}
-  // The actual engine snapshots are compared in full. Different sequential
-  // native executions have different real Date.now() values in the
-  // presentation-only combat log. Keep every other field and entry/order exact;
-  // independently verify actual wall-clock timestamps are finite/nondecreasing.
-  const logState=entries=>{let last=-Infinity;return entries.map(entry=>{assert(Number.isFinite(entry.time)&&entry.time>=last,'invalid combat-log timestamp');last=entry.time;const {time,...rest}=entry;return rest;});};
-  const state=s=>{const copy=JSON.parse(JSON.stringify(s));copy.battle.combatLog=logState(copy.battle.combatLog);return copy;};
+  if(encode&&process.env.QA_LOG_VIDEO==='1'&&test.name==='dragonkin440'){const data=fs.readFileSync(path.join(out,label+'.mp4')).toString('base64');for(let i=0;i<data.length;i+=16000)console.log('ATTACK_VIDEO '+label+' '+(i/16000)+' '+data.slice(i,i+16000));}
+  // Compare entire battle/character/account JSON. The only permitted variable
+  // is the wall-clock presentation timestamps from exactly three proven
+  // logger functions: combatLog(Date.now), expeditionLog(Date.now), and
+  // character combatLog(now()). Everything else remains byte-for-byte data
+  // equal, including the complete log entry fields, message order and content.
+  const logState=(entries,key)=>{if(entries===undefined)return entries;assert(Array.isArray(entries),'expected log entries');let last=-Infinity;return entries.map(entry=>{assert(Number.isFinite(entry[key])&&entry[key]>=last,'invalid '+key+' combat-log timestamp');last=entry[key];const {[key]:timestamp,...rest}=entry;return rest;});};
+  const state=s=>{const copy=JSON.parse(JSON.stringify(s));copy.battle.combatLog=logState(copy.battle.combatLog,'time');copy.character.combatLog=logState(copy.character.combatLog,'at');copy.character.run.expeditionLog=logState(copy.character.run.expeditionLog,'time');return copy;};
   return {metrics,before:state(before),after:state(after)};
  }finally{await page.close();}
 }

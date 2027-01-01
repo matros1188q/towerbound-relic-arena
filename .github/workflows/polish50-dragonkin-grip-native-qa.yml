@@ -25,9 +25,6 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Restore canonical arena UI assets
         run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
-      - name: Install distribution FFmpeg for local silent encoding
-        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg
       - name: Capture actual class attacks
         run: |
-          ffmpeg -version
-          QA_BASE_REF=6b32a491f6e4d966317327ee20d1356d5d62ebbc QA_LOG_VIDEO=1 node tests/polish50-dragonkin-grip-native.cjs
+          QA_BASE_REF=6b32a491f6e4d966317327ee20d1356d5d62ebbc QA_SKIP_ENCODE=1 QA_LOG_VIDEO=0 node tests/polish50-dragonkin-grip-native.cjs
