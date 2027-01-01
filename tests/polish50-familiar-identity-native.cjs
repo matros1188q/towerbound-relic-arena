@@ -24,7 +24,17 @@ const byId=id=>species.includes(id)?id:null;
   }
   async function stableState(page){return page.evaluate(()=>{const E=window.TowerboundBalanceQA.engine(),s=E.state;return JSON.parse(JSON.stringify({active:s.activeCharacterId,owned:s.account.familiarChest,bonds:s.characters.map(c=>({id:c.id,trail:c.towerTrail}))}));});}
   async function setForms(page,formsA,formsB=Object.fromEntries(species.map(id=>[id,1])),active=0,owned=species){
-   await page.evaluate(({formsA,formsB,active,owned,species})=>{const E=window.TowerboundBalanceQA.engine(),s=E.state;s.activeCharacterId=s.characters[active].id;s.account.familiarChest={version:1,owned,last:null};[formsA,formsB].forEach((forms,i)=>{const c=s.characters[i];c.towerTrail.bonds=Object.fromEntries(species.map(id=>{const form=forms[id]||1;return [id,{kills:form===1?0:form===2?15:form===3?75:150,life:form>3?{form}:{} }]}));});window.TowerboundReworkUI.openProfileTab('account');}, {formsA,formsB,active,owned,species});
+   const target=await page.evaluate(({formsA,formsB,active,owned,species})=>{const E=window.TowerboundBalanceQA.engine(),s=E.state;s.account.familiarChest={version:1,owned,last:null};[formsA,formsB].forEach((forms,i)=>{const c=s.characters[i];c.towerTrail.bonds=Object.fromEntries(species.map(id=>{const form=forms[id]||1;return [id,{kills:form===1?0:form===2?15:form===3?75:150,life:form>3?{form}:{} }]}));});window.TowerboundReworkUI.openProfileTab('account');return s.characters[active].id;}, {formsA,formsB,active,owned,species});
+   const current=await page.evaluate(()=>({ui:window.TowerboundReworkUI.inspect()?.character?.id,active:window.TowerboundBalanceQA.engine().state.activeCharacterId}));
+   if(current.ui!==target||current.active!==target){
+    // Use the real roster action: live() owns a separate renderer selection.
+    // Mutating only the account's active ID would not switch the visible hero.
+    await page.locator('[data-action="return-character-select"]').click();
+    await page.locator('[data-pick="'+target+'"]').first().click();
+    await page.evaluate(()=>window.TowerboundReworkUI.openProfileTab('account'));
+   }
+   const selected=await page.evaluate(()=>({ui:window.TowerboundReworkUI.inspect()?.character?.id,active:window.TowerboundBalanceQA.engine().state.activeCharacterId,classId:window.TowerboundReworkUI.inspect()?.character?.classId}));
+   assert.deepEqual(selected,{ui:target,active:target,classId:active===0?'bishop':'assassin'},'actual roster selection must agree with account and visible hero');
   }
   async function shot(locator,file){await locator.scrollIntoViewIfNeeded();await locator.screenshot({path:path.join(out,file+'.jpg'),type:'jpeg',quality:90});}
   async function actualImage(img,expected){
@@ -72,7 +82,7 @@ const byId=id=>species.includes(id)?id:null;
    const {page}=p;await setForms(page,A,B,active,owned);const before=await stableState(page);
    if(!audit){const proof=await page.evaluate(species=>{const E=window.TowerboundBalanceQA.engine(),s=E.state,raw=JSON.stringify(s),items=species.map(id=>E.familiarArtView(s.activeCharacterId,id));return {items,same:raw===JSON.stringify(s),unknown:E.familiarArtView(s.activeCharacterId,'not-a-familiar')};},species);assert.equal(proof.same,true,'visual accessor must not mutate any engine property');assert.equal(proof.unknown,null);for(const f of proof.items)assert.equal(f.form,owned.includes(f.id)?forms[f.id]:1,'current hero owned or locked preview form');}
    await page.evaluate(()=>window.TowerboundReworkUI.openProfileTab('skills'));
-   const recipes=page.locator('[data-deep-build]');assert.equal(await recipes.count(),3);
+   const recipes=page.locator('[data-deep-build]');assert.equal(await recipes.count(),3);const branches=await recipes.evaluateAll(nodes=>nodes.map(el=>el.dataset.deepBuild).sort());assert.deepEqual(branches,(active===0?['exorcism','healing','buffs']:['bleed','poison','execution']).sort(),'actual recipe branches must match selected hero class');
    const wanted=await page.evaluate(()=>Object.fromEntries(Object.values(window.TowerboundDeepBuilds.BUILDS).map(x=>[x.branch,x.familiar])));
    for(let i=0;i<3;i++){const detail=recipes.nth(i),branch=await detail.getAttribute('data-deep-build'),speciesId=wanted[branch];assert(byId(speciesId));await detail.evaluate(el=>{let p=el;while(p){if(p.tagName==='DETAILS')p.open=true;p=p.parentElement;}});const row=detail.locator('.tb-run-secret-relic').filter({hasText:'Фамильяр'});await row.scrollIntoViewIfNeeded();const a=await actualImage(row.locator('img'));const expected='/assets/familiars/ages/'+speciesId+'-'+(owned.includes(speciesId)?forms[speciesId]:1)+'.webp';console.log('RITUAL '+JSON.stringify({branch,speciesId,actual:a.src,expected}));if(!a.src.endsWith(expected)){ritualWrong++;if(!audit)assert(a.src.endsWith(expected),'ritual shows noncanonical familiar art '+JSON.stringify({branch,a,expected}));}if(i===0||speciesId==='raven'||speciesId==='golem')await shot(row,filename+'-'+speciesId);}
    assert.deepEqual(await stableState(page),before);
