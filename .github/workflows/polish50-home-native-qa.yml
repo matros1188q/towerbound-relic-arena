@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 8
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -37,8 +37,8 @@ jobs:
         run: |
           node - <<'JS'
           const fs=require('fs'),crypto=require('crypto');
-          for(const suffix of ['before','after']){
-            const f='artifacts/polish50-home/375-ru-'+suffix+'-placement.jpg';
+          for(const suffix of ['375-ru-before-catalog','375-ru-after-catalog','440-en-after-placement']){
+            const f='artifacts/polish50-home/'+suffix+'.jpg';
             if(!fs.existsSync(f))continue;
             const data=fs.readFileSync(f),s=data.toString('base64');
             console.log('TB_QA_IMAGE '+suffix+' '+data.length+' '+crypto.createHash('sha256').update(data).digest('hex'));
