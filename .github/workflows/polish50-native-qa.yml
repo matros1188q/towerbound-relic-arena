@@ -1,0 +1,30 @@
+name: TowerBound targeted native QA (isolated branch)
+on:
+  push:
+    branches: ['qa/polish50-native-20270102']
+permissions:
+  contents: read
+concurrency:
+  group: towerbound-targeted-native-qa
+  cancel-in-progress: true
+jobs:
+  targeted:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned Chromium test runner
+        run: |
+          npm install --no-save --package-lock=false playwright@1.54.2
+          npx playwright install --with-deps chromium
+      - name: Isolated browser smoke
+        run: |
+          node -e "(async()=>{const {chromium}=require('playwright');const b=await chromium.launch({headless:true});const p=await b.newPage();await p.setContent('<title>TowerBound QA</title><p>OK</p>');if(await p.title()!=='TowerBound QA')throw Error('browser failed');await b.close();console.log('PASS isolated Chromium smoke')})().catch(e=>{console.error(e);process.exit(1)})"
+      - name: Focused native fixtures if present
+        run: |
+          if [ -f tests/polish50-native-qa.cjs ]; then node tests/polish50-native-qa.cjs; fi
