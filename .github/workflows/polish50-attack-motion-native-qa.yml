@@ -30,4 +30,4 @@ jobs:
       - name: Capture actual class attacks
         run: |
           ffmpeg -version
-          QA_LOG_VIDEO=1 node tests/polish50-attack-audit.cjs
+          QA_LOG_VIDEO=1 node tests/polish50-attack-cache-audit.cjs
