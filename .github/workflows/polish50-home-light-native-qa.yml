@@ -26,13 +26,15 @@ jobs:
       - name: Restore canonical arena UI assets
         run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
       - name: Native test
-        run: TB_HOME_LIGHT_AUDIT=1 node tests/polish50-home-light-native.cjs
+        run: |
+          node tests/polish50-home-native.cjs
+          TB_HOME_LIGHT_AUDIT=0 node tests/polish50-home-light-native.cjs
       - name: Synthetic evidence in job log
         if: always()
         run: |
           node - <<'JS'
           const fs=require('fs'),crypto=require('crypto');
-          for(const f of ["artifacts/polish50-home-light/375-2-5-stage.jpg","artifacts/polish50-home-light/375-4-5-stage.jpg"]){
+          for(const f of ["artifacts/polish50-home-light/375-2-5-stage.jpg","artifacts/polish50-home-light/375-4-5-stage.jpg","artifacts/polish50-home-light/375-2-0-stage.jpg","artifacts/polish50-home-light/375-4-4-stage.jpg"]){
             if(!fs.existsSync(f))continue;
             const tag=f.split('/').pop().replace('.jpg','');
             const data=fs.readFileSync(f),s=data.toString('base64');

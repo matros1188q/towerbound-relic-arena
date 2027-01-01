@@ -7,6 +7,8 @@ const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css'
 const stub='window.TowerboundCloud={signedIn:true,savesReady:true,configured:false,session:{user:{id:"local-home-light-qa"}},queueSave:()=>{},flushSave:async()=>true,status:()=>({}),refreshFromServer:async()=>true};window.TowerboundCloudReady=Promise.resolve(window.TowerboundCloud);';
 const floating=new Set([140,148,149,154,156,158]);
 const grounded=id=>!(id<100&&id%20===11)&&!floating.has(id);
+// Independent expected dominant hues for the actual fireplace and crystal cells.
+const expectedHue={5:'255, 180, 92',16:'179, 125, 255',25:'255, 173, 105',36:'101, 214, 124',45:'178, 104, 255',56:'171, 98, 255',65:'255, 174, 83',76:'239, 82, 98',85:'85, 157, 255',96:'101, 155, 255'};
 (async()=>{
  fs.mkdirSync(out,{recursive:true});
  const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://localhost').pathname,f=path.resolve(root,'.'+decodeURIComponent(u==='/'?'/index.html':u));if(!f.startsWith(root+path.sep))return res.writeHead(403).end();fs.readFile(f,(e,b)=>{if(e)return res.writeHead(404).end();res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream'}).end(b)});});
@@ -42,6 +44,7 @@ const grounded=id=>!(id<100&&id%20===11)&&!floating.has(id);
    });
   }
   const p=await setup(375,812),contacts=await alphaAtlas(p.page);assert.equal(contacts.length,160);console.log('CONTACT_ATLAS '+JSON.stringify(contacts));
+  if(!audit){const source=fs.readFileSync(path.join(root,'hearth.js'),'utf8'),table=source.match(/const furnitureContacts=(\[[\s\S]*?\n\]);/);assert(table,'render-only contact table present');assert.deepEqual(JSON.parse(table[1]),contacts,'all 160 unmodified atlas contacts independently measured in Chromium');}
   let defects=0,denCrop=0,total=0;
   async function roomFixture(p,rank,room,width,track=true){
    const {page,house}=p,base=rank*20,picks=[base+5,base+2,base+16],isDen=room===5,fixture=isDen?[]:[[picks[0],room,24,65],[picks[1],room,76,65],[picks[2],room,50,84]];
@@ -65,14 +68,14 @@ const grounded=id=>!(id<100&&id%20===11)&&!floating.has(id);
     const objects=[...stage.querySelectorAll(isDen?'.hh-display':'.hh-object')];
     return {art:stage.dataset.hhRankArt,stage:[b.width,b.height],objects:objects.map((el,i)=>{
       const id=isDen?picks[i]:Number(el.dataset.house.slice(1)),sprite=el.querySelector('i'),r=sprite.getBoundingClientRect(),at=b.top+parseFloat(el.style.top)*b.height/100;
-      const bottom=r.top+contacts[id][0]*r.height/100,style=getComputedStyle(el),light=el.classList.contains('hh-light')?getComputedStyle(el,'::after').backgroundImage:null;
-      return {id,anchor:+at.toFixed(2),contact:+bottom.toFixed(2),delta:+(bottom-at).toFixed(2),crop:+Math.max(0,bottom-b.bottom).toFixed(2),height:+r.height.toFixed(2),light,shadow:getComputedStyle(el,'::before').backgroundImage,transform:style.transform};
+      const bottom=r.top+contacts[id][0]*r.height/100,style=getComputedStyle(el),light=el.classList.contains('hh-light')||el.dataset.hhEmitter==='true'?getComputedStyle(el,'::after').backgroundImage:null;const [rank,room]=stage.dataset.hhRankArt.split(':').map(Number),art=window.TBHearthRoomArt.get(rank,room),front=window.TBHearthRoomArt.floorBand(art,parseFloat(el.style.left))[1],floorFront=b.top+front*b.height/100;
+      return {id,anchor:+at.toFixed(2),contact:+bottom.toFixed(2),delta:+(bottom-at).toFixed(2),crop:+Math.max(0,bottom-b.bottom).toFixed(2),floorOverhang:+Math.max(0,bottom-floorFront).toFixed(2),height:+r.height.toFixed(2),light,shadow:getComputedStyle(el,'::before').backgroundImage,transform:style.transform};
     })};
    },{isDen,picks,contacts});
    assert.equal(metrics.art,desired);assert.equal(metrics.objects.length,3);assert(metrics.objects.every(x=>x.height>0));
    for(const o of metrics.objects)if(grounded(o.id)){
-    if(Math.abs(o.delta)>2.0)defects++;if(isDen&&o.crop>2)denCrop++;if(track)total++;
-    if(!audit){assert(Math.abs(o.delta)<=1.25,'contact exactly at original visual floor anchor '+JSON.stringify({desired,o}));assert(o.crop<=1.25,'grounded furniture not clipped '+JSON.stringify({desired,o}));}
+    if(Math.abs(o.delta)>2.0)defects++;if(isDen&&o.floorOverhang>2)denCrop++;if(track)total++;
+    if(!audit){assert(Math.abs(o.delta)<=1.25,'contact exactly at original visual floor anchor '+JSON.stringify({desired,o}));assert(o.crop<=1.25&&o.floorOverhang<=1.25,'grounded furniture not clipped and within authored floor '+JSON.stringify({desired,o}));assert(o.shadow!=='none','soft contact shadow follows grounded art '+JSON.stringify({desired,o}));if(expectedHue[o.id])assert(o.light?.includes(expectedHue[o.id]),'emitted local hue must agree with existing art '+JSON.stringify({desired,o}));}
    }
    const after=await page.evaluate(()=>{const E=window.TowerboundBalanceQA.engine(),s=E.state,c=s.characters[0];return JSON.parse(JSON.stringify({rank:window.TBHearth.model(s).rank,items:s.account.hearth1.items,score:window.TBHearth.model(s).score,home:s.account.hearth1,den:c.homeJournal1,owned:s.account.refugeDecor1}));});
    assert.deepEqual(after,before,'opening rank room or den must not alter canonical data');
@@ -87,7 +90,7 @@ const grounded=id=>!(id<100&&id%20===11)&&!floating.has(id);
    const q=await setup(w,h,lang);await roomFixture(q,rank,room,w,false);assert.deepEqual(q.errors,[]);await q.page.close();
   }
   console.log('SUMMARY '+JSON.stringify({audit,total,defects,denCrop,scenes:20,additionalViewports:2}));
-  if(audit){assert(defects>0,'baseline must reproduce existing contact mismatch');assert(denCrop>0,'baseline must reproduce den overflow');console.log('PASS baseline defect reproducible; 20 actual approved scenes decoded, no state writes');}
+  if(audit){assert(defects>0,'baseline must reproduce existing contact mismatch');assert(denCrop>0,'baseline must reproduce den furniture overhanging authored front floor seam');console.log('PASS baseline defect reproducible; 20 actual approved scenes decoded, no state writes');}
   else {assert.equal(defects,0);assert.equal(denCrop,0);console.log('PASS 20 approved room scenes, contact, light and no model writes');}
  }finally{await browser.close();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1;});
