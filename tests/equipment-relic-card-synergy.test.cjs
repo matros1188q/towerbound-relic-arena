@@ -217,11 +217,32 @@ for (const relicId of [
 }
 
 const statusArt = ui.slice(ui.indexOf('const STATUS_ART={'),ui.indexOf('const HERO_STATUS_FIELDS='));
-for(const [key,file] of Object.entries({poison:'status-poison.png',bleed:'status-bleed.png',burn:'status-fire.png',weak:'status-weakness.png',vulnerable:'status-vulnerability.png',shield:'status-armor.png'})){
+for(const [key,file] of Object.entries({poison:'status-poison.png',bleed:'status-bleed.png',burn:'status-fire.png',weak:'status-weakness.png',vulnerable:'status-vulnerability.png',shield:'status-defense.png'})){
   assert.ok(statusArt.includes(key+':["'+file+'",'),'live status renderer keeps isolated sprite '+key);
   assert.ok(fs.existsSync(path.join(__dirname,'../art/assets',file)),'live status sprite exists: '+file);
 }
 assert.match(ui,/function combatStatusMarkup\(side,key,owner,index\)/,'shared status renderer is present');
+
+// The former armor sprite depicts crossed weapons, not the live barrier.
+// Execute the exact production status renderer, rather than only testing a text mapping.
+const statusRenderer = require('node:vm').runInNewContext(
+  ui.slice(ui.indexOf('const STATUS_ART={'),ui.indexOf('function closeStatusTooltip'))+'\ncombatStatusMarkup;',
+  { balance, battle:{round:2,stage:3}, live:()=>hero, esc:value=>String(value) }
+);
+const barrierOwner = {shield:17};
+const barrierMarkup = statusRenderer('enemy','shield',barrierOwner,2);
+assert.match(barrierMarkup,/data-combat-status="shield" data-status-side="enemy" data-status-index="2"/);
+assert.match(barrierMarkup,/aria-label="Барьер · Барьер: 17 ОЗ · подробнее"/);
+assert.match(barrierMarkup,/<img class="new-enemy-status-icon" src="\.\/art\/assets\/status-defense\.png" alt="">/);
+assert.match(barrierMarkup,/<b class="tb-combat-status-count">17<\/b>/);
+assert.doesNotMatch(barrierMarkup,/status-armor\.png/);
+assert.deepEqual(barrierOwner,{shield:17},'rendering the barrier artwork never mutates status state');
+assert.equal(statusRenderer('enemy','shield',{shield:0},2),'','no phantom barrier icon for zero shields');
+const shieldBytes = fs.readFileSync(path.join(__dirname,'../art/assets/status-defense.png'));
+assert.equal(shieldBytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a','barrier sprite is a real PNG');
+assert.equal(require('node:crypto').createHash('sha256').update(shieldBytes).digest('hex'),
+  'c798a4b149e10cdbca7b32cb1b262a30f16fad9694d545e2c48e2a4db5e8a65c','approved isolated blue shield artwork bytes');
+
 assert.match(ui,/const icon=STATUS_ART\[key\]\[0\]/,'shared renderer references the isolated sprite atlas');
 assert.match(ui,/map\(key=>combatStatusMarkup\("enemy",key,target,targetIndex\)\)/,'enemy status chips use the shared renderer');
 assert.match(ui, /new-enemy-status-icon/);
