@@ -85,3 +85,28 @@ html body #tbRpg .tb-at-screen.is-combat .tb-at-hand-card.selected>.tb-at-card-e
  html body #tbRpg#tbRpg#tbRpg .tb-at-reference-combat .tb-at-extra-hand-count{color:#eacb8d;font:700 10px/1.1 system-ui,sans-serif;white-space:nowrap}
 }
 
+/* Low-key fill behind only the darkest flank silhouettes on verified low-key arenas.
+   The arena's own rim tint lights the background, not the sprite or state effects. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat[data-world-arena="7"] .new-enemy-item:not(.selected):has(>.new-enemy-img[src$="/image_11.png"])::before,
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat[data-world-arena="45"] .new-enemy-item:not(.selected):has(>.new-enemy-img:is([src$="/abyss-knight.png"],[src$="/soul-harvester.png"],[src$="/void-hunter.png"]))::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+  left: -9% !important;
+  top: 8% !important;
+  width: 118% !important;
+  height: 75% !important;
+  background: radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--world-rim, #a5bacd) 40%, transparent) 0%, color-mix(in srgb, var(--world-rim, #a5bacd) 26%, transparent) 30%, transparent 74%) !important;
+  opacity: 1 !important;
+  transform: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+/* On desktop these two slots already sit on bright architectural detail. */
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat[data-world-arena="45"] .new-enemy-item:not(.selected):is([data-perspective-slot="right-high"],[data-perspective-slot="reserve-6"]):has(>.new-enemy-img:is([src$="/abyss-knight.png"],[src$="/soul-harvester.png"],[src$="/void-hunter.png"]))::before {
+    display: none !important;
+  }
+}
