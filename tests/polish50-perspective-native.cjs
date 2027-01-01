@@ -80,8 +80,24 @@ async function captureOnce(session,test,variant){
   const hr=r(hero),sr=r(stage),hs=getComputedStyle(hero),sx=sr.w/stage.offsetWidth,sy=sr.h/stage.offsetHeight,iw=hr.w/sx,ih=hr.h/sy,fit=Math.min(iw/hero.naturalWidth,ih/hero.naturalHeight),w=hero.naturalWidth*fit,h=hero.naturalHeight*fit,xy=hs.objectPosition.split(' ').map(v=>parseFloat(v)/100);
   const foot={x:hr.left+((iw-w)*xy[0]+w*(x0+x1+1)/96)*sx,y:hr.top+((ih-h)*xy[1]+h*(y1+1)/64)*sy};
   const pos=getComputedStyle(stage,'::after'),pw=parseFloat(pos.width),ph=parseFloat(pos.height),origin=pos.transformOrigin.split(' ').map(parseFloat),matrix=new DOMMatrix(pos.transform),left=parseFloat(pos.left),top=pos.top==='auto'?stage.clientHeight-parseFloat(pos.bottom)-ph:parseFloat(pos.top),pt=matrix.transformPoint(new DOMPoint(pw/2-origin[0],ph/2-origin[1])),ring={x:sr.left+(stage.clientLeft+left+origin[0]+pt.x)*sx,y:sr.top+(stage.clientTop+top+origin[1]+pt.y)*sy};
+  const aura=stage.querySelector('.new-hero-stage-aura'),ar=r(aura),ap=getComputedStyle(aura,'::after'),asx=ar.w/aura.offsetWidth,asy=ar.h/aura.offsetHeight;
+  const borderBox=(p,axis)=>parseFloat(p[axis])+(p.boxSizing==='border-box'?0:axis==='width'?parseFloat(p.borderLeftWidth)+parseFloat(p.borderRightWidth)+parseFloat(p.paddingLeft)+parseFloat(p.paddingRight):parseFloat(p.borderTopWidth)+parseFloat(p.borderBottomWidth)+parseFloat(p.paddingTop)+parseFloat(p.paddingBottom));
+  const aw=borderBox(ap,'width'),ah=borderBox(ap,'height'),ao=ap.transformOrigin.split(' ').map(parseFloat),am=ap.transform==='none'?new DOMMatrix():new DOMMatrix(ap.transform),al=parseFloat(ap.left),at=ap.top==='auto'?aura.clientHeight-parseFloat(ap.bottom)-ah:parseFloat(ap.top),aq=am.transformPoint(new DOMPoint(aw/2-ao[0],ah/2-ao[1]));
+  const tr=ap.translate==='none'?['0px','0px']:ap.translate.split(' '),tval=(v,size)=>v.endsWith('%')?parseFloat(v)*size/100:parseFloat(v);
+  const ax=ar.left+(aura.clientLeft+al+ao[0]+aq.x+tval(tr[0],aw))*asx,ay=ar.top+(aura.clientTop+at+ao[1]+aq.y+tval(tr[1]||'0px',ah))*asy;
+  const auraRing={x:ax,y:ay,w:aw,h:ah,opacity:ap.opacity,bg:ap.backgroundImage,border:ap.borderColor,animation:ap.animationName,box:{left:ax-aw*asx/2-5,right:ax+aw*asx/2+5,top:ay-ah*asy/2-5,bottom:ay+ah*asy/2+5}},auraError={x:Math.abs(ax-foot.x),y:Math.abs(ay-foot.y)};
+  // Four actual gameplay receipt classes reuse this pseudo-element. Compare
+  // their presentation styles with and without the neutral grounding CSS.
+  const receipts={};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+   for(const action of ['block','blessing','evade','heal']){
+    const cls='tb-combat-pulse-v210-'+action;stage.classList.add(cls);const v=getComputedStyle(aura,'::after');
+    receipts[action]=Object.fromEntries(['left','right','top','bottom','width','height','translate','transform','animationName','opacity','backgroundImage','borderColor'].map(k=>[k,v[k]]));
+    stage.classList.remove(cls);getComputedStyle(aura,'::after').width;
+   }
+  }
   const a=window.__qaFootState(),b=a.battle,c=a.character,layout=e=>{const st=getComputedStyle(e);return {left:e.offsetLeft,top:e.offsetTop,width:e.offsetWidth,height:e.offsetHeight,cssWidth:st.width,cssHeight:st.height,objectFit:st.objectFit,objectPosition:st.objectPosition,src:e.getAttribute('src')}};
-  return {hero:alphaBox(hero),heroRect:hr,heroLayout:layout(hero),heroStageLayout:layout(stage),ground:stage.dataset.tbHeroGround||null,ring,foot,error:{x:Math.abs(ring.x-foot.x),y:Math.abs(ring.y-foot.y)},ringBg:pos.backgroundImage,ringW:pw,ringH:ph,ringOpacity:pos.opacity,enemies,canonical:{stage:b.stage,targetIndex:b.targetIndex,heroHP:c.run.playerHp,energy:c.currentEnergy,deck:c.deck.map(x=>typeof x==='string'?x:x.id||x.cardId),hand:c.hand.map(x=>typeof x==='string'?x:x.id||x.cardId),trail:c.towerTrail,enemies:b.enemies.map(x=>({mobId:x.mobId,id:x.id,hp:x.hp,maxHp:x.maxHp,alive:x.alive,intent:x.intent,status:x.statuses}))}};
+  return {hero:alphaBox(hero),heroRect:hr,heroLayout:layout(hero),heroStageLayout:layout(stage),ground:stage.dataset.tbHeroGround||null,ring,foot,error:{x:Math.abs(ring.x-foot.x),y:Math.abs(ring.y-foot.y)},ringBg:pos.backgroundImage,ringW:pw,ringH:ph,ringOpacity:pos.opacity,auraGround:stage.dataset.tbHeroAuraGround||null,auraRing,auraError,receipts,enemies,canonical:{stage:b.stage,targetIndex:b.targetIndex,heroHP:c.run.playerHp,energy:c.currentEnergy,deck:c.deck.map(x=>typeof x==='string'?x:x.id||x.cardId),hand:c.hand.map(x=>typeof x==='string'?x:x.id||x.cardId),trail:c.towerTrail,enemies:b.enemies.map(x=>({mobId:x.mobId,id:x.id,hp:x.hp,maxHp:x.maxHp,alive:x.alive,intent:x.intent,status:x.statuses}))}};
  });
  // Prove the actual visible foe pixels are rendered, not merely a decoded,
  // hidden source or an empty rig container. Hide only that actor's art for a
@@ -103,6 +119,14 @@ async function captureOnce(session,test,variant){
   assert(changed.n>=Math.max(12,changed.total*.035),'VISUAL_NOT_READY actual art absent from screenshot '+JSON.stringify({name:test.name,variant,label,changed,originals}));
   proofTarget.pixelProof=changed;
  }
+ // Prove the neutral legacy ellipse itself paints real pixels in the
+ // captured frame (not just numerical pseudo-element geometry). It is
+ // deliberately compared separately from the hero and the original glow.
+ const auraHide=await page.addStyleTag({content:'#tbRpg#tbRpg#tbRpg#tbRpg .new-hero-stage .new-hero-stage-aura::after{visibility:hidden!important}'});
+ let auraHidden;try{auraHidden=await page.screenshot({type:'png'});}finally{await auraHide.evaluate(el=>el.remove());}
+ const auraPixels=await page.evaluate(async({before,after,box})=>{async function pixels(data){const raw=Uint8Array.from(atob(data),x=>x.charCodeAt(0)),img=await createImageBitmap(new Blob([raw],{type:'image/png'}));const cn=document.createElement('canvas');cn.width=img.width;cn.height=img.height;const ctx=cn.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);img.close();const x=Math.max(0,Math.floor(box.left)),y=Math.max(0,Math.floor(box.top)),w=Math.max(1,Math.min(cn.width-x,Math.ceil(box.right)-x)),h=Math.max(1,Math.min(cn.height-y,Math.ceil(box.bottom)-y));return ctx.getImageData(x,y,w,h).data;}const a=await pixels(before),b=await pixels(after);let n=0;for(let p=0;p<a.length;p+=4)if(Math.max(Math.abs(a[p]-b[p]),Math.abs(a[p+1]-b[p+1]),Math.abs(a[p+2]-b[p+2]))>10)n++;return {n,total:a.length/4};},{before:proof.toString('base64'),after:auraHidden.toString('base64'),box:metrics.auraRing.box});
+ assert(auraPixels.n>=Math.max(8,auraPixels.total*.003),'neutral gold ellipse absent in actual screenshot '+JSON.stringify({name:test.name,variant,auraPixels,ring:metrics.auraRing}));
+ metrics.auraPixelProof=auraPixels;
  // Encode the very SAME full-screen PNG that passed actual hero/enemy pixel
  // proof. Do not recapture a later animation frame for the delivered JPEG.
  const encoded=await page.evaluate(async data=>{const bytes=Uint8Array.from(atob(data),x=>x.charCodeAt(0)),bitmap=await createImageBitmap(new Blob([bytes],{type:'image/png'}));const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;canvas.getContext('2d').drawImage(bitmap,0,0);bitmap.close();return canvas.toDataURL('image/jpeg',.76).split(',')[1];},proof.toString('base64'));
@@ -110,10 +134,10 @@ async function captureOnce(session,test,variant){
  assert.equal(state,await snapshot(),'presentation must not mutate battle/account/hero during capture');
  assert.deepEqual(errors,[],'JS errors');assert.deepEqual([...new Set(missing)],[],'missing local assets');
  assert(metrics.hero&&metrics.enemies.length);assert(Number.isFinite(metrics.error.x)&&Number.isFinite(metrics.error.y),'invalid ring geometry');
- assert(metrics.ringBg!=='none'&&Number(metrics.ringOpacity)>.1,'existing hero ground ring missing');
- if(variant!=='before'){assert.equal(metrics.ground,'true');assert(metrics.error.x<=(test.motion?5:3)&&metrics.error.y<=(test.motion?5:3),'ring must center on visible shoe contact '+JSON.stringify(metrics));}
+ assert(metrics.ringBg!=='none'&&Number(metrics.ringOpacity)>.1,'existing hero ground ring missing');assert(Number.isFinite(metrics.auraError.x)&&Number.isFinite(metrics.auraError.y)&&Number(metrics.auraRing.opacity)>.1,'visible neutral ellipse geometry invalid');
+ if(variant!=='before'){assert.equal(metrics.ground,'true');assert.equal(metrics.auraGround,'true');assert(metrics.error.x<=(test.motion?5:3)&&metrics.error.y<=(test.motion?5:3),'ground glow must center on visible shoe contact '+JSON.stringify(metrics));assert(metrics.auraError.x<=(test.motion?5:3)&&metrics.auraError.y<=(test.motion?5:3),'visible neutral ellipse must center on visible shoe contact '+JSON.stringify(metrics));}
  fs.writeFileSync(path.join(out,test.name+'-'+variant+'.json'),JSON.stringify(metrics,null,2));
- console.log(test.name,variant,JSON.stringify({error:metrics.error,ring:metrics.ring,foot:metrics.foot,ground:metrics.ground,src:metrics.heroLayout.src,enemies:metrics.enemies.length,heroProof:metrics.pixelProof}));
+ console.log(test.name,variant,JSON.stringify({error:metrics.error,auraError:metrics.auraError,auraPixelProof:metrics.auraPixelProof,ring:metrics.ring,foot:metrics.foot,ground:metrics.ground,src:metrics.heroLayout.src,enemies:metrics.enemies.length,heroProof:metrics.pixelProof}));
  return {metrics,state};
 }
 // An authored entrance/idle mesh may be between source and overlay for a
@@ -149,7 +173,7 @@ const withoutPixels=e=>{const {pixelProof,...rest}=e;return rest;};
    assert.equal(second.state,first.state,'full battle/hero/account changed in SAME running encounter');
    assert.deepEqual(after.canonical,before.canonical);assert.deepEqual(after.enemies.map(withoutPixels),before.enemies.map(withoutPixels));
    assert.deepEqual(after.heroLayout,before.heroLayout);assert.deepEqual(after.heroStageLayout,before.heroStageLayout);assert.deepEqual(after.heroRect,before.heroRect);
-   assert.equal(after.ringBg,before.ringBg);assert.equal(after.ringW,before.ringW);assert.equal(after.ringH,before.ringH);assert.equal(after.ringOpacity,before.ringOpacity);
+   assert.equal(after.ringBg,before.ringBg);assert.equal(after.ringW,before.ringW);assert.equal(after.ringH,before.ringH);assert.equal(after.ringOpacity,before.ringOpacity);assert(Math.abs(after.auraRing.w-before.auraRing.w)<.2&&Math.abs(after.auraRing.h-before.auraRing.h)<.2,'neutral ellipse dimensions changed');assert.equal(after.auraRing.bg,before.auraRing.bg);assert.equal(after.auraRing.border,before.auraRing.border);assert.equal(after.auraRing.animation,before.auraRing.animation);assert.deepEqual(after.receipts,before.receipts,'actual block/blessing/evade/heal receipt styles changed');
    if(before.error.y>after.error.y+3)improvement++;
    if(test.name==='assassin-mob-375'){
     await session.page.setViewportSize({width:440,height:956});await session.page.waitForTimeout(500);

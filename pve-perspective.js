@@ -166,7 +166,8 @@ function watchHeroGround(hero){
  const view=hero.ownerDocument.defaultView;
  if(!view)return;
  let pending=0,observer;
- const clear=()=>{hero.removeAttribute('data-tb-hero-ground');hero.style.removeProperty('--tb-hero-foot-x');hero.style.removeProperty('--tb-hero-foot-y');};
+ const clearAura=()=>{hero.removeAttribute('data-tb-hero-aura-ground');hero.style.removeProperty('--tb-hero-aura-foot-x');hero.style.removeProperty('--tb-hero-aura-foot-y');};
+ const clear=()=>{hero.removeAttribute('data-tb-hero-ground');hero.style.removeProperty('--tb-hero-foot-x');hero.style.removeProperty('--tb-hero-foot-y');clearAura();};
  const measure=()=>{
   pending=0;
   if(!hero.isConnected){watcher.dispose();return;}
@@ -181,6 +182,16 @@ function watchHeroGround(hero){
   if(hero.style.getPropertyValue('--tb-hero-foot-x')!==x)hero.style.setProperty('--tb-hero-foot-x',x);
   if(hero.style.getPropertyValue('--tb-hero-foot-y')!==y)hero.style.setProperty('--tb-hero-foot-y',y);
   if(hero.dataset.tbHeroGround!=='true')hero.dataset.tbHeroGround='true';
+  // The legacy thin neutral ellipse is a pseudo-element of a separate
+  // aura box. Map the same visible contact point into that local box,
+  // without moving its parent glow or any action receipt animation.
+  const aura=hero.querySelector(':scope>.new-hero-stage-aura');
+  if(aura&&aura.offsetParent===hero&&aura.offsetWidth&&aura.offsetHeight){
+   const ax=(point.x-aura.offsetLeft-aura.clientLeft)+'px',ay=(point.y-aura.offsetTop-aura.clientTop)+'px';
+   if(hero.style.getPropertyValue('--tb-hero-aura-foot-x')!==ax)hero.style.setProperty('--tb-hero-aura-foot-x',ax);
+   if(hero.style.getPropertyValue('--tb-hero-aura-foot-y')!==ay)hero.style.setProperty('--tb-hero-aura-foot-y',ay);
+   if(hero.dataset.tbHeroAuraGround!=='true')hero.dataset.tbHeroAuraGround='true';
+  }else clearAura();
  };
  const schedule=()=>{if(!pending)pending=view.requestAnimationFrame(measure);};
  const watcher={hero,art,schedule,dispose:()=>{observer?.disconnect();art.removeEventListener('load',schedule);if(pending)view.cancelAnimationFrame(pending);pending=0;clear();if(heroGroundWatch===watcher)heroGroundWatch=null;}};

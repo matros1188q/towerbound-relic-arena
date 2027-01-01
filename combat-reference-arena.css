@@ -139,3 +139,16 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"
   transform-origin:center center!important;
   transform:translate(-50%,-50%) scaleY(.24)!important;
 }
+
+
+/* The older thin neutral aura ellipse is separate from the floor glow.
+   Anchor it to the same visible feet, preserving its original width,
+   height and authored pulse. The aura parent and actual action receipt
+   icons remain untouched. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .tb-reference-combat .new-hero-stage[data-tb-hero-aura-ground="true"]:not([class*="tb-combat-pulse-v210-"])>.new-hero-stage-aura::after{
+  left:var(--tb-hero-aura-foot-x)!important;
+  right:calc(20% - var(--tb-hero-aura-foot-x))!important;
+  top:var(--tb-hero-aura-foot-y)!important;
+  bottom:auto!important;
+  translate:-50% -50%!important;
+}
