@@ -108,7 +108,8 @@ const EXTRA_LIMBS=Object.freeze({
 // untouched. The wider moving area overlaps the inner fabric cut so the
 // articulated coat stays attached without exposing the concealed leg.
 const COAT_TAILS=Object.freeze({
- 'male-duelist':{id:'cloth-tail',parent:'lower',pivot:[38,44],points:[[29,57],[27.5,59],[25,61],[23,63],[20,65],[17,73],[11,83],[11,91],[26.5,91],[26.5,87],[29,84],[31,77],[35,68],[41,55],[36,55],[33.5,57]],cutPoints:[[29,57],[27.5,59],[25,61],[23,63],[20,65],[17,73],[11,83],[11,91],[26.5,91],[26.5,84],[29,77],[33,68],[37,57]]}
+ 'male-duelist':{id:'cloth-tail',parent:'lower',pivot:[38,44],points:[[29,57],[27.5,59],[25,61],[23,63],[20,65],[17,73],[11,83],[11,91],[26.5,91],[26.5,87],[29,84],[31,77],[35,68],[41,55],[36,55],[33.5,57]],cutPoints:[[29,57],[27.5,59],[25,61],[23,63],[20,65],[17,73],[11,83],[11,91],[26.5,91],[26.5,84],[29,77],[33,68],[37,57]]},
+ 'male-elemental':{id:'cloth-tail',parent:'lower',pivot:[43,45],points:[[33,58],[31,62],[27,69],[23,76],[16,85],[16,91],[29,91],[30,86],[30,84.4],[33.5,83],[36,80],[37,76],[40,69],[44,56],[39,56],[36.5,58]],cutPoints:[[33,58],[31,62],[27,69],[23,76],[16,85],[16,91],[29,91],[30,85],[30,84],[33,77],[36,70],[41,58]]}
 });
 // Only silhouettes inspected in native contact/follow-through are released.
 const RELEASED_ARM_PROFILES=new Set(Object.keys(ARMS));
@@ -532,6 +533,7 @@ function attach(img,profile,priority=2,clothFollow=false){
 // the source-pixel shin/ankle pivot, not with the whole sprite.
 function limbFrames(id,mode,frames,profileKey=''){
  const key=(offset,deg,x=0,y=0)=>({offset,transform:transform(deg,x,y)});
+ if(id==='cloth-tail'&&profileKey==='male-elemental')return profileKey==='male-elemental'&&['attack','ultimate','finisher'].includes(mode)?[key(0,0),key(.31,0),key(.42,.45),key(.68,-1.35),key(.84,-.5),key(.94,.3),key(1,0)]:[key(0,0),key(1,0)];
  if(id==='cloth-tail')return profileKey==='male-duelist'&&['attack','ultimate','finisher'].includes(mode)?[key(0,0),key(.16,0),key(.30,-.6),key(.51,1.8),key(.72,.9),key(.88,-.45),key(1,0)]:[key(0,0),key(1,0)];
  if(id==='grip')return frames.arm;
  if(id==='offhand'){
