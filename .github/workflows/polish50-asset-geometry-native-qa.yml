@@ -51,11 +51,11 @@ jobs:
           TB_GEOMETRY_GROUP: ${{ matrix.group }}
         run: node tests/polish50-asset-geometry-native.cjs
       - name: Real mobile proof frames
-        if: always() && matrix.group == 'main' && matrix.width == 375
+        if: always() && matrix.group == 'main' && (matrix.width == 375 || matrix.width == 1440)
         run: |
           node - <<'JS'
           const fs=require('fs'),crypto=require('crypto');
-          for(const tag of ['pocket-deck-375x812','pocket-card-detail-375x812','progress-dashboard-375x812']){
+          for(const tag of ['pocket-deck-375x812','pocket-card-detail-375x812','progress-dashboard-375x812','progress-equipment-1440x900','pocket-deck-1440x900']){
             const f='qa-artifacts/polish50-asset-geometry/'+tag+'.jpg';
             if(!fs.existsSync(f))continue;
             const data=fs.readFileSync(f),s=data.toString('base64');
