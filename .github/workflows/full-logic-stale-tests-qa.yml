@@ -1,0 +1,21 @@
+name: Strict existing test contract refresh - QA only
+on:
+  push:
+    branches: ['qa/full-logic-stale-tests-v1969']
+permissions:
+  contents: read
+jobs:
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        file: [interactive-controls-audit.cjs,full-game-audit.cjs,lira-companion.test.cjs,roadmap28-lira-runtime.test.cjs,art-ui-atlas.test.cjs]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/${{ matrix.file }}

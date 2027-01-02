@@ -3,10 +3,10 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const repo=process.env.TOWERBOUND_REPO||process.cwd();
 const src=fs.readFileSync(path.join(repo,'lira-companion.js'),'utf8');
 function harness(stage=1){
- let now=1000000, active={screen:'map',character:{id:'qa-a',classId:'shaman',branch:'nature',currentStage:stage,level:25,hp:100,maxHp:100,kills:0,bossKills:0},battle:null},shown=null,storage=new Map(),socialOpen=false,modalOpen=false;
+ let now=1000000, active={screen:'map',character:{id:'qa-a',classId:'shaman',branch:'nature',currentStage:stage,level:25,hp:100,maxHp:100,kills:0,bossKills:0},battle:null},shown=null,storage=new Map(),socialOpen=false,shopOpen=false,modalOpen=false;
  class D extends Date{static now(){return now}}
  const body={classList:{add(){},remove(){}},appendChild(){}};
- const doc={readyState:'loading',body,querySelector(s){return s==='#socPanel'&&socialOpen?{}:modalOpen&&s.includes('.tb-polish-backdrop')?{}:null},querySelectorAll(){return[]},addEventListener(){}};
+ const doc={readyState:'loading',body,querySelector(s){return s.split(',').some(x=>x.trim()==='#socPanel')&&socialOpen?{}:s.split(',').some(x=>x.trim()==='.tb-shop-overlay')&&shopOpen?{}:modalOpen&&s.includes('.tb-polish-backdrop')?{}:null},querySelectorAll(){return[]},addEventListener(){}};
  const ctx={document:doc,console,Date:D,setTimeout(){},setInterval(){},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},addEventListener(){},TowerboundReworkUI:{inspect:()=>active,isTraining:()=>false}};
  ctx.window=ctx;
  vm.createContext(ctx);
@@ -19,7 +19,7 @@ function harness(stage=1){
  h.setShow(line=>{shown=line;h.setOverlay({isConnected:true,setAttribute(){},classList:{add(){}},style:{setProperty(){}}});});
  h.stateFor(active);
  const allSeen=(except=[])=>{const s=h.state();s.seen=h.lines().map(x=>x.id).filter(id=>!except.includes(id));s.classSeen.shaman=true;s.branchSeen['shaman:nature']=true;};
- return{h,active,storage,allSeen,social(v){socialOpen=v},modal(v){modalOpen=v},get shown(){return shown},later(){now+=90000},resetShown(){shown=null}};
+ return{h,active,storage,allSeen,social(v){socialOpen=v},shop(v){shopOpen=v},modal(v){modalOpen=v},get shown(){return shown},later(){now+=90000},resetShown(){shown=null}};
 }
 const routeButton=(action,kind='event')=>({getAttribute:()=>action,closest:()=>({dataset:{expeditionNodeType:kind},innerText:'Портал'})});
 test('uncommitted captured click must not manufacture a route choice or trigger Lira scene',()=>{
@@ -33,6 +33,12 @@ test('community overlay defers dialogue and preserves pending story for manual o
  f.h.process();assert.equal(f.shown,null);assert.ok(f.h.state().pendingStory.includes('welcome'));assert.ok(!f.h.state().seen.includes('welcome'));
  f.h.showManual();assert.equal(f.shown,null);assert.ok(f.h.state().pendingStory.includes('welcome'));
  f.social(false);f.later();f.h.process();assert.equal(f.shown,null);assert.equal(f.h.state().pendingLine?.id,'welcome');f.h.showManual();assert.equal(f.shown?.id,'welcome');
+});
+test('shop overlay defers dialogue and preserves pending story for manual opening',()=>{
+ const f=harness(1);f.allSeen(['welcome']);f.shop(true);
+ f.h.process();assert.equal(f.shown,null);assert.ok(f.h.state().pendingStory.includes('welcome'));assert.ok(!f.h.state().seen.includes('welcome'));
+ f.h.showManual();assert.equal(f.shown,null);assert.ok(f.h.state().pendingStory.includes('welcome'));
+ f.shop(false);f.later();f.h.process();assert.equal(f.shown,null);assert.equal(f.h.state().pendingLine?.id,'welcome');f.h.showManual();assert.equal(f.shown?.id,'welcome');
 });
 test('first dialogue waits for guide, never interrupts another screen, and opens on request',()=>{
  const f=harness(1);f.allSeen(['welcome']);f.modal(true);f.h.process();assert.equal(f.shown,null);assert.ok(!f.h.state().seen.includes('welcome'));

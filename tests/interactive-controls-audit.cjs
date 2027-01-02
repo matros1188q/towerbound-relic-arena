@@ -29,7 +29,8 @@ assert.ok(ui.includes('case "daily-chest":')&&ui.includes('engine.claimDailyChes
 assert.ok(ui.includes('case "skip-floors":showSkipFloorsModal();'),'skip floors opens its current confirmation flow');
 const resetFlow=ui.slice(ui.indexOf('function resetTowerFloors(){'),ui.indexOf('function showLevelUpModal('));
 assert.ok(resetFlow.includes('engine.voluntaryRestart(c.id)')&&resetFlow.includes('c.progress.currentStage=1')&&resetFlow.includes('c.deck=[]')&&resetFlow.includes('c.run.playerHp=engine.maxHp(c)')&&!resetFlow.includes('showStarterDeckModal()')&&resetFlow.includes('screen="map"'), 'tower reset returns to floor one, restores full health and keeps saved decks until the player selects a combat deck');
-assert.ok(ui.includes('case "bottom-map":activeNavSection="map";if(battle){clearPendingTurnTimer();battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;battle.paused=true;}'),'bottom-map pauses the current battle instead of leaving enemy turns running');
+const mapNavigation=ui.slice(ui.indexOf('case "bottom-map":'),ui.indexOf('case "open-discoveries":'));
+assert.ok(mapNavigation.includes('if(towerFloorSession?.challengeOriginalEngine){finishChallengeTowerFloor(false,{abort:true,silent:true});')&&mapNavigation.includes('activeNavSection="map";if(battle){clearPendingTurnTimer();battle.enemyQueueToken=(battle.enemyQueueToken||0)+1;battle.paused=true;}screen="map";')&&mapNavigation.includes('render();save();break;'),'regular bottom-map freezes enemy queue, pauses and saves the same battle; challenge branch aborts through its explicit handler');
 assert.ok(ui.includes('if(battle&&battle.characterId===c.id){battle.paused=false;screen="battle";render();'),'Continue resumes the same battle instead of creating a fresh stage');
 assert.ok(ui.includes('battle.handRecoveryTurn!==Number(battle.playerTurnCount||0)')&&ui.includes('drawCards(5);save();'),'empty player hands recover a draw once per player turn');
 assert.ok(ui.includes('tb-empty-hand-note'),'an empty exhausted hand has a visible explanation instead of a blank card row');
@@ -38,9 +39,15 @@ const shopArtIds=['xp_10','xp_20','xp_50','xp_100','heal_10','heal_25','heal_35'
 const itemArtMap=ui.slice(ui.indexOf('const ITEM_ART_BY_ID='),ui.indexOf('const NEW_ITEM_ART='));
 for(const id of shopArtIds){
  assert.ok(shopArt.includes('"'+id+'":ITEM_ART_BY_ID.'+id),'shop product uses its semantic art mapping: '+id);
- const match=itemArtMap.match(new RegExp('^\\s*'+id+':NEW_ITEM_ART_ROOT\\+"([^"]+)"','m'));
- assert.ok(match,'shop product has a packaged source illustration: '+id);
- assert.ok(fs.existsSync(path.join(root,'assets/item-art',match[1])),'shop illustration exists in the repository deployment bundle: '+id);
+ const directApproved={repair_kit:"./assets/ui/visual210/rewards/category-forge.webp",potion_case:"./assets/gothic/slots/belt.webp",refine_guard:"./assets/ui/visual210/hero/material-guard.webp",extra_socket:"./assets/ui/visual210/hero/material-chisel.webp",pity_token:"./assets/ui/equipment-sheet/badges/star_badge.png"};
+ if(directApproved[id]){
+  assert.ok(itemArtMap.includes(id+':"'+directApproved[id]+'"'),'approved semantic source mapping: '+id);
+  assert.ok(fs.existsSync(path.join(root,directApproved[id])),'approved source illustration exists: '+id);
+ }else{
+  const match=itemArtMap.match(new RegExp('^\\s*'+id+':NEW_ITEM_ART_ROOT\\+"([^"]+)"','m'));
+  assert.ok(match,'shop product has a packaged source illustration: '+id);
+  assert.ok(fs.existsSync(path.join(root,'assets/item-art',match[1])),'shop illustration exists in the repository deployment bundle: '+id);
+ }
 }
 assert.ok(css.includes('Character menu thumbnail sizing fix')&&css.includes('.tb-profile-hub-emoji img{display:block!important;'),'character menu thumbnails render at their own image dimensions');
 assert.ok(css.includes('.tb-skip-floors-overlay{position:fixed!important;inset:0!important;z-index:1000002!important;'),'skip confirmation stacks above the fixed game root');
