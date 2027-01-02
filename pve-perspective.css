@@ -141,6 +141,23 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new
 /* Native, bounded magic trail: actual accepted card, no extra viewport canvas. */
 .tb-rear-cast-effect{position:fixed;z-index:1000010;display:block;pointer-events:none;opacity:0;will-change:transform,opacity}
 .tb-rear-trail{transform-origin:0 50%;background:linear-gradient(90deg,transparent 0%,var(--rear-cast-color) 45%,#fff5dc 83%,transparent);border-radius:100%;box-shadow:0 0 7px var(--rear-cast-color),0 0 13px var(--rear-cast-color);animation:tbRearCastTrail var(--rear-cast-duration,.62s) ease-out both}
+/* A painterly plume replaces only the caster-magic rod; same one node, route and animation clock. */
+.tb-rear-trail.tb-rear-magic{background:none;box-shadow:none;border-radius:0;color:var(--rear-cast-color)}
+.tb-rear-trail.tb-rear-magic::before,.tb-rear-trail.tb-rear-magic::after{content:"";position:absolute;inset:-9px 0;pointer-events:none}
+.tb-rear-trail.tb-rear-magic::before{opacity:.68;background:
+ radial-gradient(ellipse 17% 23% at 17% 50%,currentColor 0%,transparent 100%),
+ radial-gradient(ellipse 16% 35% at 34% 39%,currentColor 0%,transparent 100%),
+ radial-gradient(ellipse 17% 39% at 52% 64%,currentColor 0%,transparent 100%),
+ radial-gradient(ellipse 20% 39% at 70% 38%,currentColor 0%,transparent 100%),
+ radial-gradient(ellipse 16% 45% at 88% 50%,currentColor 0%,transparent 100%)}
+.tb-rear-trail.tb-rear-magic::after{inset:-6px 0;opacity:.92;background:
+ radial-gradient(ellipse 4% 12% at 18% 44%,currentColor 7%,transparent 95%),
+ radial-gradient(ellipse 8% 15% at 37% 52%,currentColor 5%,transparent 100%),
+ radial-gradient(ellipse 7% 18% at 55% 45%,currentColor 10%,transparent 100%),
+ radial-gradient(ellipse 9% 18% at 70% 57%,#fff5dc 2%,currentColor 32%,transparent 96%),
+ radial-gradient(ellipse 10% 27% at 89% 50%,#fff5dc 4%,currentColor 38%,transparent 100%),
+ radial-gradient(ellipse 1.8% 6% at 48% 20%,#fff5dc 0%,transparent 100%),
+ radial-gradient(ellipse 2% 5% at 75% 81%,#fff5dc 0%,transparent 100%)}
 .tb-rear-support{border:2px solid var(--rear-cast-color);border-radius:50%;background:radial-gradient(circle,transparent 35%,var(--rear-cast-color) 72%,transparent 75%);box-shadow:0 0 9px var(--rear-cast-color);animation:tbRearCastSupport var(--rear-cast-duration,.62s) ease-out both}
 @keyframes tbRearCastTrail{0%{opacity:.7;transform:rotate(var(--rear-cast-angle)) scaleX(.35)}22%{opacity:1}55%{opacity:.95;transform:rotate(var(--rear-cast-angle)) scaleX(1)}100%{opacity:0;transform:rotate(var(--rear-cast-angle)) scaleX(1)}}
 @keyframes tbRearCastSupport{0%{opacity:.65;transform:translate(-50%,-50%) scale(.8)}20%{opacity:.9}100%{opacity:0;transform:translate(-50%,-50%) scale(1.7)}}
