@@ -1,0 +1,44 @@
+name: Actual legal current-tree late reference
+on:
+  push:
+    branches: ['qa/polish50-legal-late-v1968-20270102']
+permissions:
+  contents: read
+jobs:
+  route:
+    strategy:
+      fail-fast: false
+      matrix:
+        class: [assassin,bishop,dragonkin,duelist,shaman]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare isolated QA artifact directory
+        run: mkdir -p qa-artifacts
+      - name: Synthetic canonical gear fixture (not earned)
+        run: FILTER="${{ matrix.class }}" node tests/polish50-late-reference.cjs
+      - name: Install original pinned native dependencies
+        run: |
+          npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+          npx playwright install --with-deps chromium
+          unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - name: Actual native final boss; reference gear instead of natural route
+        run: |
+          export CASES=$(node -e 'console.log(require("fs").readdirSync("fixtures").filter(x=>x.endsWith(".json")).map(x=>x.slice(0,-5)).join(","))')
+          test -n "$CASES"
+          FOCUSED=1 SHOTS=1 RESULT_NAME=qa-artifacts/native-reference-${{ matrix.class }} node tests/polish50-legal-late-native.cjs
+          mv native-*.png qa-artifacts/ || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: legal-late-reference-${{ matrix.class }}
+          path: |
+            qa-artifacts
+            fixtures
+          if-no-files-found: warn
