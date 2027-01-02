@@ -1,0 +1,21 @@
+name: TowerBound original dialogue loudness audit (isolated)
+on:
+  push:
+    branches: ['qa/polish50-dialogue-loudness-v1964-20270102']
+permissions:
+  contents: read
+jobs:
+  dialogue:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the installed audio measurement tool
+        run: |
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg; fi
+          ffmpeg -version | head -2
+          python3 --version
+      - name: Measure exact original voice recordings only
+        run: python3 tests/polish50-dialogue-loudness.py
