@@ -1,0 +1,54 @@
+name: TowerBound revised protected FX observer regression
+on:
+  push:
+    branches: ['qa/polish50-protected-fx-final-native-v1964-20270102']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: chromium
+            cases: fatal375,fatal-desktop,rapid440,caster-status,fatal-reduced,fatal-resize,final-kill
+          - browser: webkit
+            cases: fatal375
+          - browser: webkit
+            cases: fatal-reduced
+          - browser: webkit
+            cases: final-kill
+          - browser: webkit
+            cases: fatal-resize
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - run: |
+          QA_FX_CASES="${{ matrix.cases }}" QA_FX_BASELINE=1 QA_BROWSER="${{ matrix.browser }}" QA_LOG_FRAMES=0 QA_LOG_VIDEO=0 node tests/polish50-protected-fx-native.cjs
+          QA_FX_CASES="${{ matrix.cases }}" QA_FX_BASELINE=0 QA_BROWSER="${{ matrix.browser }}" QA_LOG_FRAMES=0 QA_LOG_VIDEO=0 node tests/polish50-protected-fx-native.cjs
+  webkit-real-mark:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install --with-deps webkit ffmpeg
+      - run: sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg
+      - run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - run: QA_FX_CASES=rapid-two QA_FX_BASELINE=0 node tests/polish50-protected-fx-webkit-video.cjs
