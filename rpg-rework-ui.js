@@ -6422,11 +6422,13 @@ function esc(value){return String(value===undefined||value===null?"":value).repl
  function portrait(id){return CHARACTER_ART_ROOT+"portraits/portrait-"+(id||"assassin")+".webp";}
  // Only optimized male portrait paths fall back to their original PNG;
  // female portraits, full-body sprites and other artwork remain untouched.
- function originalPortraitPath(path){return /(?:^|\/)assets\/characters\/portraits\/portrait-(?:assassin|bishop|dragonkin|destroyer|elemental|duelist|shaman)\.webp$/.test(path)?path.replace(/\.webp$/,".png"):"";}
+ const losslessEnemyPortraits=new Set(["./assets/characters/bosses/bone-colossus.png","./assets/characters/enemies/forest-horror.png","./assets/characters/bosses/root-titan.png","./assets/characters/bosses/heart-of-tower.png","./assets/characters/bosses/soul-devourer.png","./assets/characters/enemies/soul-harvester.png","./assets/characters/bosses/ice-abbot.png","./assets/characters/bosses/ash-patriarch.png","./assets/characters/enemies/plague-witch.png","./assets/characters/enemies/abyss-knight.png","./assets/characters/bosses/void-hunter-boss.png","./assets/characters/bosses/abyss-queen.png","./assets/characters/bosses/mirror-executioner.png","./assets/characters/enemies/phantom-duelist.png","./assets/characters/enemies/root-colossus.png"]);
+ function originalPortraitPath(path){const candidate=String(path||"").endsWith(".webp")?String(path).replace(/\.webp$/,".png"):"";if(losslessEnemyPortraits.has(candidate))return candidate;return /(?:^|\/)assets\/characters\/portraits\/portrait-(?:assassin|bishop|dragonkin|destroyer|elemental|duelist|shaman)\.webp$/.test(path)?path.replace(/\.webp$/,".png"):"";}
  document.addEventListener("error",event=>{const img=event.target;if(img?.tagName!=="IMG")return;const fallback=originalPortraitPath(img.getAttribute("src")||"");if(fallback)img.src=fallback;},true);
  function fullBody(id){const file=heroFullBody[id]||heroFullBody.assassin;return "./assets/characters/heroes/"+encodeURIComponent(file).replace(/%28/g,"(").replace(/%29/g,")");}
  function wardenArt(id){return CHARACTER_ART_ROOT+"wardens/"+id.split("-")[1].padStart(2,"0")+".webp";}
- function enemyPortrait(target){
+ function enemyPortrait(target){const path=enemyPortraitSource(target);return losslessEnemyPortraits.has(path)?path.replace(/\.png$/,".webp"):path;}
+ function enemyPortraitSource(target){
   // Named champion transformations inherit the floor mobId for combat state.
   // The actual Phantom Duelist has an approved canonical portrait; its
   // original floor creature art must not override its explicit identity.
