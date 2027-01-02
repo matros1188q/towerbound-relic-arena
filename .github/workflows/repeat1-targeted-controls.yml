@@ -1,0 +1,49 @@
+name: Repeat 1 current cancellation and magic remaining controls
+on:
+  push:
+    branches: ['qa/repeat1-motion-targeted-controls-v1976-20270102']
+permissions:
+  contents: read
+jobs:
+  controls:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [contact, magic]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund --package-lock=false playwright@1.54.2 phaser@3.90.0
+          npx playwright install --with-deps chromium
+      - if: matrix.suite == 'magic'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+      - run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - name: Current actual controls
+        env:
+          QA_BASE_REF: c1e223356c5a4ff6bdbacc2706e289a4103496c1
+        run: |
+          if [ "${{ matrix.suite }}" = "contact" ]; then
+            node tests/repeat1-motion-contact.cjs
+          else
+            node tests/repeat1-motion-magic.cjs shaman bishop physical support fast reduced low
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: repeat1-targeted-${{ matrix.suite }}
+          path: |
+            artifacts/**/summary*.json
+            artifacts/**/*.png
+            artifacts/**/*.mp4
+            artifacts/**/*.json
+          if-no-files-found: ignore
