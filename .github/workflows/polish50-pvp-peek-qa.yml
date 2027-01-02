@@ -1,0 +1,55 @@
+name: TowerBound read-only PvP card peek placement native A/B (isolated branch)
+on:
+  push:
+    branches: ['qa/polish50-pvp-peek-v1963-20270102']
+permissions:
+  contents: read
+concurrency:
+  group: towerbound-pvp-peek-native-qa
+  cancel-in-progress: true
+jobs:
+  audit:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [375x812, 440x770, 440x956, 1440x900]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned Chromium test runner
+        run: |
+          npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+          npx playwright install --with-deps chromium
+      - name: Restore canonical arena UI assets
+        run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - name: Native exact arena hold placement and resolver parity
+        env:
+          QA_PARITY_CASE: ${{ matrix.case }}
+        run: node tests/polish50-pvp-peek-native.cjs
+      - name: Native before and after screenshot evidence
+        if: always()
+        env:
+          QA_PARITY_CASE: ${{ matrix.case }}
+        run: |
+          node - <<'JS'
+          const fs=require('fs'),crypto=require('crypto');
+          const dir='qa-artifacts/polish50-parity';if(!fs.existsSync(dir))process.exit(0);
+          for(const filename of fs.readdirSync(dir).filter(x=>x.endsWith('.jpg')&&(x.includes('practice')||x.includes('ranked')))){
+            const tag=filename.slice(0,-4),d=fs.readFileSync(dir+'/'+filename),s=d.toString('base64');
+            console.log('TB_QA_IMAGE '+tag+' '+d.length+' '+crypto.createHash('sha256').update(d).digest('hex'));
+            for(let i=0;i<s.length;i+=4096)console.log('TB_QA_B64 '+tag+' '+String(i/4096)+' '+s.slice(i,i+4096));
+          }
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pvp-peek-${{ matrix.case }}
+          path: qa-artifacts/polish50-parity/
+          retention-days: 7

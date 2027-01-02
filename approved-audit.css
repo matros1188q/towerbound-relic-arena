@@ -193,3 +193,23 @@ html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-tn-screen .tb-
 html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-tn-screen .tb-tn.is-selected .tb-tn-ring{border:2px solid #f0c77f!important;box-shadow:0 0 10px #d9a24b88!important}
 html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-tn-screen .tb-tn-rank{font:700 9px/1 Georgia,serif!important;color:#c7af86!important;text-align:center!important}
 @media(prefers-reduced-motion:reduce){.tb-approved-stash-highlight{transition:none!important}}
+
+/* Read-only arena hold: preserve visible fighters, numeric HP, energy and timer.
+   Scope only to the existing transient card peek; other dialogs are unchanged. */
+.tb-approved-card-inspector[data-at-peek][data-at-peek-dock]{
+ position:fixed!important;inset:auto!important;left:var(--at-peek-x)!important;top:var(--at-peek-y)!important;margin:0!important;
+ width:var(--at-peek-w)!important;max-width:var(--at-peek-w)!important;height:auto!important;max-height:var(--at-peek-h)!important;transform:none!important;
+ z-index:2200!important;
+}
+.tb-approved-card-inspector[data-at-peek][data-at-peek-dock="hand"]{
+ display:grid;grid-template-columns:68px minmax(0,1fr);grid-template-rows:auto auto auto;gap:4px 8px;align-items:start;padding:7px 8px;
+}
+.tb-approved-card-inspector[data-at-peek][data-at-peek-dock="hand"] .tb-approved-card-inspector-head{grid-area:1/1/2/3;margin:0}
+.tb-approved-card-inspector[data-at-peek][data-at-peek-dock="hand"] .tb-approved-card-inspector-head h2{font:700 16px/1.1 Georgia,serif;overflow-wrap:anywhere}
+.tb-approved-card-inspector[data-at-peek][data-at-peek-dock="hand"] .tb-approved-card-inspector-art{grid-area:2/1/3/2;width:68px;height:76px;margin:0;border-width:1px;border-radius:4px;box-shadow:none}
+.tb-approved-card-inspector[data-at-peek][data-at-peek-dock="hand"] .tb-approved-card-inspector-info{grid-area:2/2/3/3;margin:0;padding:4px 5px;font:13px/1.18 system-ui,sans-serif;overflow-wrap:anywhere}
+.tb-approved-card-inspector[data-at-peek][data-at-peek-dock="hand"] .tb-approved-card-inspector-info p{margin:2px 0}
+.tb-approved-card-inspector[data-at-peek][data-at-peek-dock="hand"] .tb-approved-card-inspector-note{grid-area:3/1/4/3;margin:0;font:10px/1.1 system-ui,sans-serif}
+.tb-approved-card-inspector[data-at-peek][data-at-peek-dock="hand"][data-at-peek-text-only]{grid-template-columns:minmax(0,1fr)}
+.tb-approved-card-inspector[data-at-peek][data-at-peek-dock="hand"][data-at-peek-text-only] .tb-approved-card-inspector-art{display:none}
+.tb-approved-card-inspector[data-at-peek][data-at-peek-dock="hand"][data-at-peek-text-only] .tb-approved-card-inspector-head,.tb-approved-card-inspector[data-at-peek][data-at-peek-dock="hand"][data-at-peek-text-only] .tb-approved-card-inspector-info,.tb-approved-card-inspector[data-at-peek][data-at-peek-dock="hand"][data-at-peek-text-only] .tb-approved-card-inspector-note{grid-column:1}
