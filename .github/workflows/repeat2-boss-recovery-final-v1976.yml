@@ -1,0 +1,31 @@
+name: QA cycle 2 final combined boss and recovery regression
+on:
+  push:
+    branches: [qa/repeat2-boss-recovery-final-v1976]
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          git hash-object rpg-rework-v2.js
+          node tests/repeat2-checkpoint-triple-v1976.cjs
+          node tests/repeat2-boss-clear-receipt-v1976.cjs
+      - run: |
+          node tests/save-economy-audit.cjs
+          node tests/expedition-reward-conservation.test.cjs
+          node tests/visual210-rewards-xp.test.cjs
+          node tests/visual210-rewards-engine.test.cjs
+          node tests/visual210-rewards-runtime.test.cjs
+          node tests/audit-reward-flow.test.cjs
+          node tests/polish50-reward-policy.test.cjs
+          node tests/polish50-reward-production.test.cjs
+          node tests/roadmap20-reward-choice-runtime.test.cjs
+          node tests/aaa-save-durability.test.cjs
+          node tests/refuge-ngplus-runtime.test.cjs
+      - name: Compare legacy economy warning unchanged
+        run: node tests/economy-sim.cjs
