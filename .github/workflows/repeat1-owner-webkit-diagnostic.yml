@@ -1,0 +1,27 @@
+name: TowerBound repeat cycle 1 WebKit ownership diagnostic
+on:
+  push:
+    branches: ['qa/repeat1-owner-webkit-diagnostic-v1976']
+permissions:
+  contents: read
+jobs:
+  owner:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install --with-deps webkit
+      - run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - run: QA_BROWSER=webkit node tests/full-audit-home-pet-persistence.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: owner-diagnostic
+          path: artifacts
+          if-no-files-found: ignore
