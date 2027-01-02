@@ -1,0 +1,29 @@
+name: Community focus original nested native dialog and polling checks (isolated QA)
+on:
+  push:
+    branches: ['qa/polish50-social-focus-gates-v1964-20270102']
+permissions:
+  contents: read
+jobs:
+  dialogs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Original read-only guild polling checks
+        run: |
+          node tests/community-guild-poll.test.cjs
+          node tests/guild-poll-preservation.test.cjs
+      - name: Install pinned Chromium and WebKit
+        run: |
+          npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2
+          npx playwright install --with-deps chromium webkit
+      - name: Original dialog native cancel, accept, auth change and detached recovery
+        run: |
+          node --test tests/tower-dialog-runtime.test.cjs
+          TB_DIALOG_BROWSER=webkit node --test tests/tower-dialog-runtime.test.cjs
