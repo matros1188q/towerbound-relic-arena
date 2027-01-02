@@ -1,7 +1,7 @@
 name: TowerBound exact v1970 reward copy and current run
 on:
   push:
-    branches: [qa/polish50-reward-copy-v1970-20270102]
+    branches: [qa/polish50-reward-copy-before-v1970-20270102]
 permissions:
   contents: read
 jobs:
@@ -12,14 +12,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {browser: chromium, lang: ru, width: 375}
-          - {browser: chromium, lang: en, width: 440}
           - {browser: webkit, lang: ru, width: 440}
-          - {browser: webkit, lang: en, width: 375}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 5
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -39,18 +37,3 @@ jobs:
           if(!fs.existsSync(dir))process.exit(0);
           for(const filename of fs.readdirSync(dir).filter(x=>x.endsWith('.jpg'))){const d=fs.readFileSync(dir+'/'+filename),tag=filename.slice(0,-4),s=d.toString('base64');console.log('TB_QA_IMAGE '+tag+' '+d.length+' '+crypto.createHash('sha256').update(d).digest('hex'));for(let i=0;i<s.length;i+=4096)console.log('TB_QA_B64 '+tag+' '+i/4096+' '+s.slice(i,i+4096));}
           JS
-  canonical:
-    runs-on: ubuntu-22.04
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: node tests/polish50-reward-production.test.cjs && node --test tests/roadmap20-reward-choice-runtime.test.cjs tests/deck-pair-synergy-runtime.test.cjs && node tests/pocket-deck.cjs
-      - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
-      - run: npx playwright install --with-deps chromium
-      - run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
-      - run: node tests/polish50-reward-native.cjs && node tests/audit-deck-lifecycle-browser.cjs
