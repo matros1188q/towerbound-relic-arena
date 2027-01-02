@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1965';
+const CACHE = 'towerbound-v1966';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -949,7 +949,7 @@ const SHELL = [
   './class-2d-rigs.js?v=1684',
   './assets/vfx/physical-slash.svg',
   './progression-24.js?v=1894',
-  './social-endgame.js?v=1874',
+  './social-endgame.js?v=1966',
   './citadel.css?v=1760',
   './citadel-night-shell.css?v=1766',
   './citadel-guild-friends.css?v=1893',
