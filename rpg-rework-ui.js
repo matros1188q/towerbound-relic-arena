@@ -745,7 +745,7 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
   ensureBottomNav();
   openForgePickerModal();
   const forgeSet=root.querySelector(".tb-forge-set-panel");forgeSet?.addEventListener("toggle",()=>{if(forgeSet.isConnected)forgeSetOpen=forgeSet.open;});
-  window.TowerboundLocaleFlow?.mountScreen(root,screen,render);
+  window.TowerboundLocaleFlow?.mountScreen(root,screen,()=>{const preserve=!!root.querySelector(".tb-auth-landing .tb-character-login");if(preserve)captureLoginFormDraft();render();if(preserve&&!window.TowerboundCloud?.signedIn)restoreLoginFormDraft();});
   syncGameToast();
   if(isBattle){const arena=root.querySelector(".new-battle-wrap");if(arena){applyArenaBackground(arena,battle.stage);const hero=live();if(arena.classList.contains('tb-perspective-pve'))window.TowerboundPveWorldArt?.sync(arena,arenaLocationForStage(battle.stage),hero?.towerTrail?.familiar,hero?window.TowerboundReworkCore.familiarBond(hero,hero.towerTrail?.familiar):1);window.TowerboundPveCinema?.sync(arena.classList.contains("tb-perspective-pve")?arena:null,battle,hero,hero?engine.maxHp(hero):0,arenaLocationForStage(battle.stage).src,Math.floor((battle.stage-1)/50));}else clearArenaBackgroundWait();}else{clearArenaBackgroundWait();window.TowerboundPveCinema?.sync(null);}
   syncCardChoiceDialog();
@@ -6511,6 +6511,16 @@ function esc(value){return String(value===undefined||value===null?"":value).repl
 
   const classIconFiles={assassin:"assassin",bishop:"bishop",dragonkin:"dragoon",destroyer:"destroyer",elemental:"elementalist",duelist:"duelist",shaman:"shaman"};
   const classIcon=id=>'./assets/ui/hero-select/icon_class_'+classIconFiles[id]+'.png';
+ function loginLanding(){
+  const en=window.TowerboundLocale?.getLanguage?.()==="en",t=(ru,eng)=>en?eng:ru;
+  return '<main class="tb-character-select-shell tb-auth-landing" aria-labelledby="tb-auth-title">'+
+   '<div class="tb-auth-hero" aria-hidden="true"><div class="tb-auth-brand"><span class="tb-auth-wordmark">TOWERBOUND</span><span class="tb-auth-brand-sub"><i></i>RELIC ARENA<i></i></span></div><div class="tb-auth-hero-caption"><span>'+t("СЕМЬ КЛАССОВ · 250 ЭТАЖЕЙ","SEVEN CLASSES · 250 FLOORS")+'</span><b>'+t("Твой путь начинается здесь","Your ascent begins here")+'</b></div></div>'+
+   '<section class="tb-login-gate" aria-labelledby="tb-auth-title"><div class="tb-auth-kicker"><span></span>'+t("ВОЙДИ В БАШНЮ","ENTER THE TOWER")+'<span></span></div><h1 id="tb-auth-title">'+t("Башня ждёт тебя","The Tower awaits you")+'</h1><p class="tb-auth-description">'+t("Войди, чтобы продолжить восхождение.","Sign in to continue your ascent.")+'</p>'+
+   '<form class="tb-character-login" novalidate><label for="login">'+t("Логин","Username")+'</label><input aria-describedby="loginHelp" id="login" name="login" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="'+t("Твой логин","Your username")+'"><small id="loginHelp">'+t("3–32 знака: латиница, цифры, точка, дефис, _","3–32 characters: Latin letters, digits, dot, hyphen, _")+'</small>'+
+   '<label for="pass">'+t("Пароль","Password")+'</label><input id="pass" name="password" type="password" autocomplete="current-password" placeholder="'+t("Твой пароль","Your password")+'"><label class="tb-login-remember"><input id="rememberMe" type="checkbox"> <span>'+t("Запомнить меня","Remember me")+'</span></label>'+
+   '<button type="button" data-action="empty-login" class="tb-primary tb-login-submit">'+t("ВОЙТИ","SIGN IN")+'<span aria-hidden="true">›</span></button><button type="button" data-action="empty-register" class="tb-text-link tb-login-register"><span>'+t("Впервые в Башне?","New to the Tower?")+'</span><strong>'+t("Создать аккаунт","Create an account")+'</strong></button><p class="tb-login-message" role="status" aria-live="polite"></p></form>'+
+   '<div class="tb-auth-save-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3 4 6v6c0 4 3 7 8 9 5-2 8-5 8-9V6l-8-3Z"/><path d="m8 12 3 3 5-6"/></svg><span>'+t("Облачное сохранение · единый прогресс","Cloud saves · progress across devices")+'</span></div></section></main>';
+ }
  function characterList(){
   const chars=engine.state.characters;
   const selected=chars.find(c=>c.id===selectedId)||chars[0];
@@ -6524,8 +6534,9 @@ function esc(value){return String(value===undefined||value===null?"":value).repl
    ? '<div class="tb-empty"><div class="tb-empty-crest">✦</div><h2>Синхронизация сохранения</h2><p role="status">'+esc(cloudMessage)+'</p><button type="button" data-action="cloud-retry" class="tb-primary">ПОВТОРИТЬ ЗАГРУЗКУ</button><button type="button" data-action="account-logout" class="tb-secondary">ВОЙТИ В ДРУГОЙ АККАУНТ</button>'+(cloudReady&&localBackup?.available&&localBackup?.userMatch?'<button type="button" data-action="cloud-recover-local" class="tb-secondary">ПРОВЕРИТЬ РЕЗЕРВНУЮ КОПИЮ</button>':'')+'</div>'
    : authenticated
    ? '<div class="tb-empty"><div class="tb-empty-crest">✦</div><h2>Башня ждёт своего героя</h2><p>Создай персонажа одного из семи классов. Прогресс персонажа сохраняется между забегами.</p><button type="button" data-action="new" class="tb-primary">СОЗДАТЬ ПЕРВОГО ПЕРСОНАЖА</button></div>'
-   : '<div class="tb-empty tb-login-gate"><div class="tb-empty-crest">✦</div><h2>Вход в игру</h2><p>Войди в аккаунт или зарегистрируйся, чтобы создать персонажа и сохранить прогресс.</p><form class="tb-character-login" novalidate><small id="loginHelp">Логин от 3 до 32 знаков. Латиница, цифры, точка, дефис и _</small><label for="login">Логин</label><input aria-describedby="loginHelp" id="login" name="login" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Логин"><label for="pass">Пароль</label><input id="pass" name="password" type="password" autocomplete="current-password" placeholder="Пароль"><label class="tb-login-remember"><input id="rememberMe" type="checkbox"> Запомнить меня</label><button type="button" data-action="empty-login" class="tb-primary tb-login-submit">ВОЙТИ</button><div class="tb-login-or" aria-hidden="true">или</div><button type="button" data-action="empty-register" class="tb-text-link tb-login-register">Зарегистрироваться</button><p class="tb-login-message" role="status" aria-live="polite"></p></form><ul class="tb-login-perks" aria-hidden="true"><li><i>☁</i><span>Сохранение<br>в облаке</span></li><li><i>⛨</i><span>Прогресс<br>в безопасности</span></li><li><i>⟳</i><span>Синхронизация<br>на всех устройствах</span></li></ul></div>';
-  if(!authenticated||!chars.length||awaitingCloud)return header()+ '<section class="tb-character-select-shell"><div class="tb-character-select-heading"><span>АРЕНА РЕЛИКВИЙ</span><h1>ВЫБОР ГЕРОЯ</h1><p>Твой путь в Башне начинается здесь</p></div>'+emptyContent+'</section>'+createDialog();
+   : loginLanding();
+  if(!authenticated)return emptyContent+createDialog();
+  if(!chars.length||awaitingCloud)return header()+ '<section class="tb-character-select-shell"><div class="tb-character-select-heading"><span>АРЕНА РЕЛИКВИЙ</span><h1>ВЫБОР ГЕРОЯ</h1><p>Твой путь в Башне начинается здесь</p></div>'+emptyContent+'</section>'+createDialog();
   const max=Number(balance.account.max_characters)||6;
   const selectedData=selected?balance.classes.classes[selected.classId]:null;
   const branch=selected?.branch?selectedData?.branches?.find(b=>b.id===selected.branch)?.name||selected.branch:"Специализация не выбрана";
@@ -10337,6 +10348,7 @@ function deckCardDetailMarkup(c,pick,model){
  }
  root.addEventListener("click",loginGreetingForField,{capture:true,passive:true});
  root.addEventListener("keydown",loginGreetingForField,{capture:true,passive:true});
+ root.addEventListener("keydown",event=>{if(event.key!=="Enter"||event.isComposing||event.defaultPrevented)return;const field=event.target?.closest?.(".tb-auth-landing #login,.tb-auth-landing #pass");if(!field||!root.contains(field))return;const submit=field.form?.querySelector('[data-action="empty-login"]');if(submit&&!submit.disabled){event.preventDefault();submit.click();}});
  // Observe only top-level mount/removal of game screens, not card or battle subtrees.
  try{const observer=new MutationObserver(queueMusicSceneCheck);observer.observe(root,{childList:true});observer.observe(document.body,{childList:true});}catch(_){}
  document.addEventListener("click",event=>{if(event.target?.closest?.('[data-action^="bottom-"],[data-shop-open],[data-shop-close],#socPanel,#tbProgressionOverlay,.tb-shop-overlay'))queueMusicSceneCheck();},{capture:true,passive:true});
