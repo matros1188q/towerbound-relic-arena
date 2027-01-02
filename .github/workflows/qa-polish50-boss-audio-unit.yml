@@ -1,0 +1,22 @@
+name: Boss motion and SFX unit
+on:
+  push:
+    branches: ['qa/polish50-boss-audio-contact-v1969-20270102']
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          node --check boss-motion.js
+          node --check rpg-rework-ui.js
+          node tests/boss-motion.test.cjs
+          node tests/aaa-gameplay-sfx.test.cjs

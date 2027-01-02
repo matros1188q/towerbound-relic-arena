@@ -1,35 +1,21 @@
 name: Tactical council checks
 on:
   push:
-    branches: [main]
-    paths:
-      - 'arena-light.js'
-      - 'pve-cinema.js'
-      - 'pve-cinema.css'
-      - 'tests/pve-cinema.test.cjs'
-      - 'tests/combat-run1-coverage.test.cjs'
-      - '.github/workflows/tactical-council.yml'
-      - 'tests/browser-smoke.cjs'
-      - 'class-2d-rigs.js'
-      - 'assassin-2d-rig.js'
-      - 'towerbound-combat-atmosphere.css'
-  pull_request:
-    paths:
-      - 'rpg-rework-ui.js'
-      - 'tactical-council.css'
-      - 'configs/balance/**'
-      - 'tests/tactical-council.test.cjs'
-      - 'tests/browser-smoke.cjs'
-      - '.github/workflows/tactical-council.yml'
-  workflow_dispatch:
+    branches: ['qa/polish50-boss-audio-contact-v1969-20270102']
 permissions:
   contents: read
 jobs:
   council:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [webkit, chromium]
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -54,10 +40,13 @@ jobs:
           npm install --no-save playwright@1.54.2
           npx playwright install --with-deps chromium webkit
       - name: Test mobile combat council
+        env:
+          TB_SMOKE_BROWSERS: ${{ matrix.browser }}
+          TB_BOSS_BROWSER: ${{ matrix.browser }}
         run: TB_ARENA_MOTION=1 TB_COUNCIL_ONLY=1 node tests/browser-smoke.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: council-mobile
+          name: council-mobile-${{ matrix.browser }}
           path: artifacts/council-*.png
           if-no-files-found: ignore

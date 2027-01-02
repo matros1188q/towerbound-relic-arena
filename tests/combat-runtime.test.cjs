@@ -157,10 +157,22 @@ for(const classId of classes){
  assert.match(ui,/function playSfx\(kind,\{role=null\}=\{\}\)\{[\s\S]*?AudioContext[\s\S]*?catalogue=\{[^}]*?\bclick:[^}]*?\bhit:[^}]*?\bcrit:[^}]*?\bhurt:/,"Web Audio feedback covers click, hit, critical and player damage");
  assert.match(ui,/toggle\("sound_enabled"/,"settings expose a persisted sound toggle");
  assert.match(ui,/toggle\("music_enabled"/,"settings expose a persisted music toggle");
- assert.match(ui,/const hpBeforeImpact=Math\.max\(0,Number\(c\.run\.playerHp\)\|\|0\);damagePlayerHp\(c,incoming\);const actualDamage=Math\.max\(0,hpBeforeImpact-Math\.max\(0,Number\(c\.run\.playerHp\)\|\|0\)\)/,"enemy attacks derive displayed damage from actual HP loss");
+ assert.match(ui,/const hpBeforeImpact=Math\.max\(0,Number\(c\.run\.playerHp\)\|\|0\);damagePlayerHp\(c,incoming,attacker\.type==="boss"\?\(\)=>queueBossHurt\(bossHurtPose,attacker,c\):null\);const actualDamage=Math\.max\(0,hpBeforeImpact-Math\.max\(0,Number\(c\.run\.playerHp\)\|\|0\)\)/,"enemy attacks derive displayed damage from actual HP loss");
  assert.match(ui,/presentPlayerImpact\(cinema,c,actualDamage,impact\)/,"cinema displays the accepted actual HP delta");
  assert.match(ui,/if\(!presented\)\{showFloatingText\("player","-"\+actualDamage,"#ff596b"\)/,"fallback displays the same actual HP delta without duplication");
- assert.match(ui,/function damagePlayerHp\(c,amount\)\{[\s\S]*?if\(before>after&&battle\)playSfx\("hurt"\)/,"central damage handler plays hurt exactly on actual HP loss");
+ // Execute the actual central damage handler: the optional presentation
+ // callback cannot change HP, objective/history, charged-spell or haptic state.
+ const damageSource=ui.slice(ui.indexOf("function damagePlayerHp("),ui.indexOf("\nfunction announceCardUnlocks("));
+ assert.ok(damageSource.includes("return before-after"),"actual central accepted damage handler extracted");
+ const checkHurt=(amount,mode,expectedLoss,expectedSounds,expectedDeferred)=>{
+  const c={run:{playerHp:100}},b={buildCompareMetrics:{taken:0},objectiveStats:{damageTaken:0},actor:{type:"enemy"},chargedSpell:true},sounds=[],history=[],haptics=[],interrupted=[],callbacks=[];
+  const apply=require('node:vm').runInNewContext(damageSource+"\ndamagePlayerHp",{battle:b,engine:{maxHp:()=>100},playSfx:k=>sounds.push(k),interruptChargedSpell:hero=>interrupted.push(hero),window:{TowerboundCombatDepth:{recordDamage:(stats,before,after)=>({...stats,damageTaken:stats.damageTaken+before-after})},TowerboundHaptics:{}},tactileFeedback:k=>haptics.push(k),recordCardHistoryHeroDamage:value=>history.push(value)});
+  const defer=mode==="ordinary"?undefined:()=>{callbacks.push(c.run.playerHp);if(mode==="throws")throw Error("presentation callback");return mode==="accepted";};
+  assert.equal(apply(c,amount,defer),expectedLoss);assert.equal(c.run.playerHp,100-expectedLoss);assert.equal(b.buildCompareMetrics.taken,expectedLoss);assert.equal(b.objectiveStats.damageTaken,expectedLoss);
+  assert.deepEqual(history,[expectedLoss]);assert.deepEqual(haptics,expectedLoss?["hit"]:[]);assert.deepEqual(interrupted,expectedLoss?[c]:[]);
+  assert.deepEqual(sounds,expectedSounds?["hurt"]:[]);assert.deepEqual(callbacks,expectedDeferred?[100-expectedLoss]:[]);
+ };
+ checkHurt(21,"ordinary",21,true,false);checkHurt(0,"ordinary",0,false,false);checkHurt(21,"accepted",21,false,true);checkHurt(21,"declined",21,true,true);checkHurt(21,"throws",21,true,true);checkHurt(0,"accepted",0,false,false);
  assert.match(css,/tb-floating-damage\.is-damage\{color:#fff!important/,"ordinary floating damage is white");
  assert.match(ui,/root\.classList\.add\("tb-death-shaking"\)/,'death applies screen shake unless disabled');
  assert.match(ui,/function handleBattleKeys\([\s\S]*?event\.key==="Tab"[\s\S]*?\^\[1-9\]\$[\s\S]*?playCard\(handIndex,window\.TowerboundHaptics\?\.ticket\(event\)\)/,'keyboard supports target cycling and playing hand cards with keys 1–9');
