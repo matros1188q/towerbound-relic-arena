@@ -1,0 +1,34 @@
+name: One bounded actual manual earned route pilot
+on:
+  push:
+    branches: ['qa/polish50-manual-earned-pilot-v1971-20270102']
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+          npx playwright install --with-deps chromium
+          unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - name: Actual production manual resolver from fresh level1 hero, 12m gameplay bound
+        run: |
+          node --check tests/polish50-manual-earned-pilot.cjs
+          node tests/polish50-manual-earned-pilot.cjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: earned-manual-pilot
+          path: |
+            pilot-receipts.json
+            pilot-result.json
+            pilot-end.png
+          if-no-files-found: warn
