@@ -1,0 +1,23 @@
+name: TowerBound actual original dialogue gain audit (isolated)
+on:
+  push:
+    branches: ['qa/polish50-dialogue-native-gain-v1964-20270102']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned Chromium for original voice runtime
+        run: |
+          npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2
+          npx playwright install --with-deps chromium
+      - name: Real native original voice playback gain and output PCM
+        run: node tests/polish50-dialogue-native-gain.cjs
