@@ -12,16 +12,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {browser: chromium, view: 375x812, lang: ru}
-          - {browser: chromium, view: 440x770, lang: ru}
-          - {browser: chromium, view: 440x956, lang: ru}
-          - {browser: chromium, view: 1440x900, lang: ru}
-          - {browser: chromium, view: 440x770, lang: en}
-          - {browser: webkit, view: 440x956, lang: ru}
+          - {browser: chromium, view: 375x812, lang: ru, variant: after}
+          - {browser: chromium, view: 440x770, lang: ru, variant: after}
+          - {browser: chromium, view: 440x956, lang: ru, variant: after}
+          - {browser: chromium, view: 1440x900, lang: ru, variant: after}
+          - {browser: chromium, view: 440x770, lang: en, variant: after}
+          - {browser: webkit, view: 440x956, lang: ru, variant: after}
+          - {browser: chromium, view: 375x812, lang: ru, variant: before}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 5
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -33,6 +35,7 @@ jobs:
           TB_BROWSER: ${{ matrix.browser }}
           TB_VIEW: ${{ matrix.view }}
           TB_LANG: ${{ matrix.lang }}
+          TB_VARIANT: ${{ matrix.variant }}
       - name: Selected native screenshot evidence
         if: always()
         run: |
