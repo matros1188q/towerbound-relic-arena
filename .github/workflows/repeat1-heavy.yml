@@ -1,0 +1,33 @@
+name: TowerBound repeat cycle 1 heavy combat perspective
+on:
+  push:
+    branches: ['qa/repeat1-heavy-v1976']
+permissions:
+  contents: read
+jobs:
+  representative:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: |
+          QA_FPS_BASELINE=1 QA_BROWSER="${{ matrix.browser }}" QA_FPS_CASES=dense7-short440 node tests/polish50-fps-batch-native.cjs
+          QA_FPS_BASELINE=0 QA_BROWSER="${{ matrix.browser }}" QA_FPS_CASES=dense7-short440 node tests/polish50-fps-batch-native.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: heavy-440-${{ matrix.browser }}
+          path: artifacts/polish50-fps-batch
+          if-no-files-found: warn
