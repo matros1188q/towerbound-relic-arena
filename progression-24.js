@@ -3,7 +3,7 @@ const DAY=86400000,now=()=>Date.now(),$=(s,r=document)=>r.querySelector(s);let e
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tr=(ru,en)=>ru,state=()=>engine?.state,active=()=>{const s=state();return s?.characters?.find(c=>c.id===s.activeCharacterId)||s?.characters?.[0]||null;};
 const save=()=>{try{if(engine?.state)localStorage.setItem('tb-rpg-v2',JSON.stringify(engine.state))}catch(e){console.warn('Progression save failed',e)}},toast=m=>window.TowerboundDialog.toast(m);
-const prog=c=>c.progression||(c.progression={}),uid=()=>'tbp-'+now()+'-'+Math.random().toString(36).slice(2,7),add=(c,x)=>c.bag.push({id:uid(),...x}),stones=c=>c.bag.filter(x=>x.type==='enhancement_stone'),silver=(c,n)=>c.silver=Math.max(0,(c.silver||0)+n);
+const prog=c=>c.progression||(c.progression={}),uid=()=>'tbp-'+now()+'-'+Math.random().toString(36).slice(2,7),add=(c,x)=>c.bag.push({id:uid(),...x}),stones=c=>c.bag.filter(x=>x.type==='enhancement_stone'),silver=(c,n)=>{const before=c.silver,result=c.silver=Math.max(0,(c.silver||0)+n);if(n!==0&&result!==before)engine?.syncCheckpointSilver?.(c.id);return result};
 function score(x){const s=x.stats||{};return(s.attack||0)*2+(s.defense||0)*1.6+(s.health||s.hp||0)*.12+(s.crit||0)*4+(s.evasion||0)*3+(x.refine||0)*4}
 function slotOf(x){if(Number.isInteger(x?.slot))return x.slot;return ({weapon:0,chest:1,head:2,helmet:2,legs:3,hands:4,accessory:5})[x?.slot]??-1}
 function equip(c){return engine.equipBest(c.id)}
