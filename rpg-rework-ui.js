@@ -5607,59 +5607,80 @@ function openPocketEditor(c){
    if(typeof playSfx==="function"&&battle&&(owner===battle||Array.isArray(battle.enemies)&&battle.enemies.includes(owner))){const cue=({poison:"poison",poisonStacks:"poison",bleed:"bleed",playerBleed:"bleed",burn:"burn",weak:"weak",playerWeakTurns:"weak",vulnerable:"vulnerable",stunned:"stun"})[field];if(cue)playSfx(cue);}
   }else if(after===0&&owner.statusSources&&typeof owner.statusSources==="object")delete owner.statusSources[field];
  }
- function statusDescription(side,key,owner,character,rules){
+ function tooltipEnglish(){return window.TowerboundLocale?.getLanguage()==="en";}
+ function tooltipLabel(ru,en){return tooltipEnglish()?en:ru;}
+ function tooltipKnownSource(value){
+  const raw=String(value||""),locale=window.TowerboundLocale;
+  if(!tooltipEnglish())return raw;
+  const name=v=>locale?.text?.(v)||v;
+  const statusCard=v=>{const matches=Object.values(CARD_DATABASE).filter(c=>c.id===v||c.name===v);return matches.length===1?(locale?.card?.(matches[0])?.name||v):name(v);};
+  const fixed={"Неизвестен (старое сохранение или неотслеживаемое наложение)":"Unknown (old save or untracked application)","Реликвия · морозная печать":"Relic · frost seal","Доспех мстителя":"Avenger's armor","Академия гильдии":"Guild academy","Святилище":"Shrine","Сова затмения":"Eclipse owl","Связь с героем":"Bond with hero","Модификатор дня: огонь":"Daily modifier: fire","Разрыв защиты босса: урон за ход":"Boss guard break: damage this turn"};
+  if(fixed[raw])return fixed[raw];
+  const knownSuffix={"начальный барьер":"initial barrier","восстановление брони фазы":"phase armor restored","щит союзника":"ally shield","укрепление защиты":"guard strengthened","зеркало":"mirror","ядовитое дыхание":"poison breath","кровоточащая атака":"bleeding attack","ядовитая атака":"poison attack","проклятие":"curse","ярость финальной фазы":"final-phase rage","элитный яд":"elite poison","падение знамени":"banner falls"};
+  let match=raw.match(/^Карта «(.+)»$/);if(match)return "Card «"+statusCard(match[1])+"»";
+  match=raw.match(/^Навык «(.+)»$/);if(match)return "Skill «"+name(match[1])+"»";
+  match=raw.match(/^Талант: перенос яда от (.+)$/);if(match)return "Talent: poison spread from "+name(match[1]);
+  match=raw.match(/^Талант: критический удар · (.+)$/);if(match)return "Talent: critical hit · "+tooltipKnownSource(match[1]);
+  match=raw.match(/^Комбо: (.+)$/);if(match)return "Combo: "+name(match[1]);
+  match=raw.match(/^Карты в руке: (.+)$/);if(match)return "Cards in hand: "+match[1].split(", ").map(statusCard).join(", ");
+  match=raw.match(/^(.+) · ([^·]+)$/);if(match&&knownSuffix[match[2]])return name(match[1])+" · "+knownSuffix[match[2]];
+  return name(raw);
+ }
+ function statusDescription(side,key,owner,character,rules,english=false){
   const hero=side==="hero",field=hero?HERO_STATUS_FIELDS[key]:key;
   if(!STATUS_ART[key]||!field||!owner)return null;
   const value=statusNumber(owner[field]);if(!value)return null;
   const count=String(Number(value.toFixed(2))),ticks=Math.ceil(value),record=owner.statusSources?.[field];
-  const timingSummary={burn:"Горение: в конце хода игрока наносит урон, затем снимается."};
-  const info={key,name:STATUS_ART[key][1],value,count,source:typeof record?.label==="string"&&record.label.trim()?record.label:"Неизвестен (старое сохранение или неотслеживаемое наложение)",round:statusNumber(record?.round),amount:statusNumber(record?.amount),duration:"",stackLabel:"Стаков: "+count,mechanic:""};
-  const percent=n=>String(Number((n*100).toFixed(2))).replace(".",",")+"%";
+  const tr=(ru,en)=>english?en:ru,statusNames={poison:"Poison",bleed:"Bleed",burn:"Burn",weak:"Weak",vulnerable:"Vulnerable",shield:"Barrier",stunned:"Stun",reflectTurns:"Mirror barrier"};
+  const timingSummary={burn:tr("Горение: в конце хода игрока наносит урон, затем снимается.","Burn: deals damage at the end of the player’s turn, then expires.")};
+  const info={key,name:tr(STATUS_ART[key][1],statusNames[key]),value,count,source:typeof record?.label==="string"&&record.label.trim()?record.label:"Неизвестен (старое сохранение или неотслеживаемое наложение)",round:statusNumber(record?.round),amount:statusNumber(record?.amount),duration:"",stackLabel:tr("Стаков: ","Stacks: ")+count,mechanic:""};
+  const percent=n=>String(Number((n*100).toFixed(2))).replace(".",english?".":",")+"%";
   if(hero&&(key==="poison"||key==="bleed")){
    rules=engine.playerStatusRules(battle?.stage);
    const poison=key==="poison",per=Math.max(0,Number(poison?(rules?.poison_per_stack_max_hp_fraction??.02):(rules?.bleed_per_stack_max_hp_fraction??.0125)));
    const cap=Math.max(0,Math.min(.25,Number(rules?.combined_max_hp_fraction??.1)));
    const maxStacks=Math.max(1,Math.floor(Number(poison?rules?.poison_max_stacks:rules?.bleed_max_stacks)||(poison?4:3)));
-   info.stackLabel="Стаков: "+count+" / "+maxStacks;
-   info.duration="До "+ticks+" следующих ходов героя без обновления или очищения.";
-   info.mechanic="После всей очереди врагов, перед новым ходом героя: "+percent(per)+" максимального здоровья за стак (с округлением); яд и кровь вместе ограничены "+percent(cap)+" максимального здоровья за эту обработку. Затем снимается по 1 стаку каждого эффекта.";
+   info.stackLabel=tr("Стаков: ","Stacks: ")+count+" / "+maxStacks;
+   info.duration=tr("До "+ticks+" следующих ходов героя без обновления или очищения.","Up to "+ticks+" upcoming hero turns without refresh or cleansing.");
+   info.mechanic=tr("После всей очереди врагов, перед новым ходом героя: "+percent(per)+" максимального здоровья за стак (с округлением); яд и кровь вместе ограничены "+percent(cap)+" максимального здоровья за эту обработку. Затем снимается по 1 стаку каждого эффекта.","After the entire enemy queue, before the next hero turn: "+percent(per)+" of maximum health per stack (rounded); combined poison and bleed are capped at "+percent(cap)+" of maximum health for this tick. Then 1 stack of each effect expires.");
   }else if(hero&&key==="weak"){
-   info.stackLabel="Ходов: "+count;info.duration="Уменьшается на 1 после очереди врагов, перед ходом героя.";
-   info.mechanic="Умножает урон карт героя на 0,75 (−25%; не складывается по силе). Статус может закончиться до следующей карты.";
+   info.stackLabel=tr("Ходов: ","Turns: ")+count;info.duration=tr("Уменьшается на 1 после очереди врагов, перед ходом героя.","Decreases by 1 after the enemy queue, before the hero’s turn.");
+   info.mechanic=tr("Умножает урон карт героя на 0,75 (−25%; не складывается по силе). Статус может закончиться до следующей карты.","Multiplies the hero’s card damage by 0.75 (−25%; potency does not stack). The status may expire before the next card.");
   }else if(!hero&&(key==="poison"||key==="bleed")){
    const lingering=key==="poison"&&character&&treeEffect(character,"rulePoisonLinger")>0;
-   info.duration=lingering?"Не спадает за ход врага из-за таланта; до снятия или конца боя.":"До "+ticks+" ходов этого врага без нового наложения.";
-   info.mechanic="В начале собственного хода врага яд и кровотечение вместе отнимают ОЗ напрямую, минуя барьер. Базовый урон равен сумме стаков; "+(character?.classId==="assassin"&&character?.branch==="poison"?"ветка «Яд» усиливает обе составляющие на 50%, общий результат округляется.":"общий результат округляется.")+" "+(lingering?"Яд при активном таланте сохраняет стаки.":"После обработки снимается 1 стак этого эффекта.");
+   info.duration=lingering?tr("Не спадает за ход врага из-за таланта; до снятия или конца боя.","Does not decay on the enemy’s turn due to a talent; until removed or combat ends."):tr("До "+ticks+" ходов этого врага без нового наложения.","Up to "+ticks+" turns of this enemy without reapplication.");
+   info.mechanic=tr("В начале собственного хода врага яд и кровотечение вместе отнимают ОЗ напрямую, минуя барьер. Базовый урон равен сумме стаков; ","At the start of the enemy’s own turn, poison and bleed drain HP directly, bypassing barriers. Base damage equals the sum of stacks; ")+(character?.classId==="assassin"&&character?.branch==="poison"?tr("ветка «Яд» усиливает обе составляющие на 50%, общий результат округляется.","the Poison specialization increases both components by 50%, and the total is rounded."):tr("общий результат округляется.","the total is rounded."))+" "+(lingering?tr("Яд при активном таланте сохраняет стаки.","Poison retains its stacks while the talent is active."):tr("После обработки снимается 1 стак этого эффекта.","After the tick, 1 stack of this effect expires."));
   }else if(key==="burn"){
-   info.duration="До конца ближайшего хода игрока (если цель выживет).";
-   info.mechanic=timingSummary.burn+" Наносит огненный урон с базой "+count+"; сопротивления, уязвимость, барьер и ограничения босса могут изменить фактический урон. Затем весь эффект снимается.";
+   info.duration=tr("До конца ближайшего хода игрока (если цель выживет).","Until the end of the next player turn (if the target survives).");
+   info.mechanic=timingSummary.burn+tr(" Наносит огненный урон с базой "+count+"; сопротивления, уязвимость, барьер и ограничения босса могут изменить фактический урон. Затем весь эффект снимается."," Deals fire damage with a base of "+count+"; resistances, vulnerability, barriers and boss limits can affect actual damage. Then all stacks expire.");
   }else if(key==="weak"){
-   info.stackLabel="Ходов: "+count;info.duration="До "+ticks+" ходов этого врага; уменьшается на 1 по его ходу.";
-   info.mechanic="Сила обычного удара этого врага ×0,75 (−25%; не складывается по силе).";
+   info.stackLabel=tr("Ходов: ","Turns: ")+count;info.duration=tr("До "+ticks+" ходов этого врага; уменьшается на 1 по его ходу.","Up to "+ticks+" turns of this enemy; decreases by 1 on its own turn.");
+   info.mechanic=tr("Сила обычного удара этого врага ×0,75 (−25%; не складывается по силе).","This enemy’s normal strike strength ×0.75 (−25%; potency does not stack).");
   }else if(key==="vulnerable"){
-   info.stackLabel="Ходов: "+count;info.duration="До "+ticks+" ходов этого врага; уменьшается на 1 по его ходу.";
-   info.mechanic="В обычном расчёте входящего урона применяется множитель ×1,5 (+50%; не складывается по силе). Прямой тик яда/крови не усиливается.";
+   info.stackLabel=tr("Ходов: ","Turns: ")+count;info.duration=tr("До "+ticks+" ходов этого врага; уменьшается на 1 по его ходу.","Up to "+ticks+" turns of this enemy; decreases by 1 on its own turn.");
+   info.mechanic=tr("В обычном расчёте входящего урона применяется множитель ×1,5 (+50%; не складывается по силе). Прямой тик яда/крови не усиливается.","Normal incoming damage uses a ×1.5 multiplier (+50%; potency does not stack). Direct poison and bleed ticks are not amplified.");
   }else if(key==="stunned"){
-   info.stackLabel="Пропуск хода: 1";info.duration="До следующего собственного хода врага.";
-   info.mechanic="Пропускает следующее действие, но яд и кровь срабатывают до оглушения. Повторное оглушение не складывается.";
+   info.stackLabel=tr("Пропуск хода: 1","Skipped action: 1");info.duration=tr("До следующего собственного хода врага.","Until the enemy’s next own turn.");
+   info.mechanic=tr("Пропускает следующее действие, но яд и кровь срабатывают до оглушения. Повторное оглушение не складывается.","Skips the next action, but poison and bleed trigger before the stun. Repeated stuns do not stack.");
   }else if(key==="shield"){
-   info.stackLabel="Барьер: "+count+" ОЗ";info.duration="Пока барьер не израсходован или бой не окончен.";
-   info.mechanic="Поглощает рассчитанный входящий урон до здоровья. Прямой тик яда и кровотечения проходит мимо барьера.";
+   info.stackLabel=tr("Барьер: "+count+" ОЗ","Barrier: "+count+" HP");info.duration=tr("Пока барьер не израсходован или бой не окончен.","Until the barrier is depleted or combat ends.");
+   info.mechanic=tr("Поглощает рассчитанный входящий урон до здоровья. Прямой тик яда и кровотечения проходит мимо барьера.","Absorbs calculated incoming damage before it reaches health. Direct poison and bleed ticks bypass the barrier.");
   }else if(key==="reflectTurns"){
-   info.stackLabel="Заряд: "+count;info.duration="До следующего удара с фактическим уроном.";
-   info.mechanic="Возвращает герою 25% фактически нанесённого урона (минимум 1 ОЗ), затем снимается.";
+   info.stackLabel=tr("Заряд: ","Charge: ")+count;info.duration=tr("До следующего удара с фактическим уроном.","Until the next hit that deals actual damage.");
+   info.mechanic=tr("Возвращает герою 25% фактически нанесённого урона (минимум 1 ОЗ), затем снимается.","Reflects 25% of actual damage dealt back to the hero (minimum 1 HP), then expires.");
   }
+  if(english)info.source=tooltipKnownSource(info.source);
   return info;
  }
  function combatStatusMarkup(side,key,owner,index){
-  const info=statusDescription(side,key,owner,live(),balance.combat?.turn_based?.status_damage);
+  const info=statusDescription(side,key,owner,live(),balance.combat?.turn_based?.status_damage,tooltipEnglish());
   if(!info)return "";
   const icon=STATUS_ART[key][0],symbol=key==="stunned"?"✦":"◈";
   const atlasIcon=({poison:"poison",bleed:"bleed"})[key];
   // Use the already approved illustrated star and mirror, rather than bare glyphs.
   const statusArt=key==="stunned"?'<span class="new-enemy-status-icon" data-tb-art-token="star" aria-hidden="true"></span>':key==="reflectTurns"?'<img class="new-enemy-status-icon" src="./assets/relics/mirror.png" alt="" onerror="this.onerror=null;var s=document.createElement(&quot;span&quot;);s.className=&quot;tb-combat-status-symbol&quot;;s.setAttribute(&quot;aria-hidden&quot;,&quot;true&quot;);s.textContent=&quot;◈&quot;;this.replaceWith(s)">':"";
   const iconMarkup=atlasIcon?'<span class="new-enemy-status-icon tb-status-atlas tb-status-atlas-'+atlasIcon+'" aria-hidden="true"><span class="tb-status-atlas-crop"><img src="./assets/atlases/combat-status.webp" data-atlas-fallback="./art/assets/'+icon+'" onerror="this.onerror=null;var w=this.closest(&quot;.tb-status-atlas&quot;);if(w){this.className=&quot;new-enemy-status-icon&quot;;w.replaceWith(this);this.src=this.dataset.atlasFallback}" alt=""></span></span>':statusArt|| (icon?'<img class="new-enemy-status-icon" src="./art/assets/'+icon+'" alt="">':'<span class="tb-combat-status-symbol" aria-hidden="true">'+symbol+'</span>');
-  return '<button type="button" class="new-enemy-status tb-combat-status" data-combat-status="'+key+'" data-status-side="'+side+'"'+(side==="enemy"?' data-status-index="'+Number(index)+'"':'')+' aria-haspopup="dialog" aria-label="'+esc(info.name+" · "+info.stackLabel+" · подробнее")+'">'+iconMarkup+'<b class="tb-combat-status-count">'+esc(info.count)+'</b></button>';
+  return '<button type="button" class="new-enemy-status tb-combat-status" data-combat-status="'+key+'" data-status-side="'+side+'"'+(side==="enemy"?' data-status-index="'+Number(index)+'"':'')+' aria-haspopup="dialog" aria-label="'+esc(info.name+" · "+info.stackLabel+" · "+tooltipLabel("подробнее","details"))+'">'+iconMarkup+'<b class="tb-combat-status-count">'+esc(info.count)+'</b></button>';
  }
  function closeStatusTooltip(overlay=document.querySelector(".tb-status-tooltip-overlay"),restoreFocus=true){
   if(!overlay)return;
@@ -5671,23 +5692,23 @@ function openPocketEditor(c){
   if(screen!=="battle"||!battle){closeStatusTooltip(o,false);return;}
   const side=o.dataset.statusSide,key=o.dataset.statusKey,index=Number(o.dataset.statusIndex);
   const target=side==="hero"?battle:(battle.enemies||[]).find(e=>e.index===index&&e.alive&&e.hp>0);
-  const info=statusDescription(side,key,target,live(),balance.combat?.turn_based?.status_damage);
+  const info=statusDescription(side,key,target,live(),balance.combat?.turn_based?.status_damage,tooltipEnglish());
   if(!info){closeStatusTooltip(o,false);return;}
   const content=o.querySelector("[data-status-tooltip-content]");if(!content)return;
   const signature=JSON.stringify(info);if(o.dataset.signature===signature)return;o.dataset.signature=signature;
-  content.innerHTML='<h2 id="tbCombatStatusTitle">'+esc(info.name)+'</h2><p class="tb-status-owner">'+esc(side==="hero"?(live()?.name||"Герой"):statusSourceName(target))+'</p><dl><div><dt>Количество</dt><dd>'+esc(info.stackLabel)+'</dd></div><div><dt>Длительность</dt><dd>'+esc(info.duration)+'</dd></div><div><dt>Последнее наложение</dt><dd>'+esc(info.source)+(info.round?' · раунд '+info.round:'')+(info.amount?' · +'+esc(String(Number(info.amount.toFixed(2)))):'')+'</dd></div></dl><p>'+esc(info.mechanic)+'</p>';
+  content.innerHTML='<h2 id="tbCombatStatusTitle">'+esc(info.name)+'</h2><p class="tb-status-owner">'+esc(side==="hero"?(live()?.name||tooltipLabel("Герой","Hero")):tooltipKnownSource(statusSourceName(target)))+'</p><dl><div><dt>'+tooltipLabel("Количество","Amount")+'</dt><dd>'+esc(info.stackLabel)+'</dd></div><div><dt>'+tooltipLabel("Длительность","Duration")+'</dt><dd>'+esc(info.duration)+'</dd></div><div><dt>'+tooltipLabel("Последнее наложение","Last applied")+'</dt><dd>'+esc(info.source)+(info.round?' · '+tooltipLabel('раунд','round')+' '+info.round:'')+(info.amount?' · +'+esc(String(Number(info.amount.toFixed(2)))):'')+'</dd></div></dl><p>'+esc(info.mechanic)+'</p>';
  }
  function showStatusTooltip(side,key,index){
   if(screen!=="battle"||!battle||!(side==="hero"||side==="enemy")||!STATUS_ART[key])return;
   const target=side==="hero"?battle:(battle.enemies||[]).find(e=>e.index===Number(index)&&e.alive&&e.hp>0);
-  if(!statusDescription(side,key,target,live(),balance.combat?.turn_based?.status_damage))return;
+  if(!statusDescription(side,key,target,live(),balance.combat?.turn_based?.status_damage,tooltipEnglish()))return;
   closeStatusTooltip(undefined,false);
   // Trusted touch status activation runs on pointerup before the More menu
   // sees its click. Close that disclosure now so its outside-tap guard
   // cannot swallow the first tap on the modal’s existing close button.
   const openMore=root.querySelector(".tb-redesign-more[open]");if(openMore)openMore.open=false;
   const o=document.createElement("div");o.className="tb-status-tooltip-overlay tb-combat-status-overlay";o.dataset.statusSide=side;o.dataset.statusKey=key;o.dataset.statusIndex=String(index??"");
-  o.innerHTML='<section class="tb-status-tooltip" role="dialog" aria-modal="true" aria-labelledby="tbCombatStatusTitle"><div data-status-tooltip-content></div><button type="button" class="tb-event-choice" data-status-tooltip-close>ПОНЯТНО</button></section>';
+  o.innerHTML='<section class="tb-status-tooltip" role="dialog" aria-modal="true" aria-labelledby="tbCombatStatusTitle"><div data-status-tooltip-content></div><button type="button" class="tb-event-choice" data-status-tooltip-close>'+tooltipLabel("ПОНЯТНО","GOT IT")+'</button></section>';
   document.body.appendChild(o);refreshStatusTooltip();
   o.addEventListener("click",e=>{if(e.target===o||e.target.closest("[data-status-tooltip-close]")){e.preventDefault();e.stopPropagation();closeStatusTooltip(o);}});
   o.addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Escape"){e.preventDefault();closeStatusTooltip(o);}else if(e.key==="Tab"){e.preventDefault();o.querySelector("[data-status-tooltip-close]")?.focus();}});
@@ -7788,6 +7809,59 @@ function enemyTurnActual(enemy){
   else return false;
   state.classResourceSpentRound=state.round||1;return true;
  }
+ // Display-only English copies of the authored combo rules, rotation advice
+ // and risks in combat-combos.js. Their canonical IDs and resolvers stay intact.
+ const TOOLTIP_MASTERY_EN={
+  bleed:["Blood Sowing","Once per turn: a specialization bleed card against a target with 3+ wounds preserves accumulated wounds instead of opening them and adds 1 more.","Build 3 wounds → preserve them with a bleed card → a scaling card or heavy strike.","An early detonation consumes bleed; save it for a major target."],
+  poison:["Concentrated Dose","Once per turn: if only one enemy with 3+ poison remains, a poison card of the specialization adds 4 more poison and 2 weak.","Build 3 poison → strengthen the effect on a single target with a poison card, or spread it to the others.","Quickly dying enemies prevent poison from ticking; use direct damage."],
+  execution:["Victim’s Mark","Once per turn: a specialization skill on a target with 60% health or more applies 2 vulnerable, preparing the execution.","Prepare the mark with a skill on a healthy target → bring it to 35% → finish it.","Without intermediate damage and vulnerability, the execution takes longer to activate."],
+  exorcism:["Sacred Seal","Once per turn: a paid specialization skill on a vulnerable target applies 1 weak to it and the other enemies.","Apply vulnerable → weaken enemies with a paid skill → strike weakened enemies.","Changing targets or cleansing weak disrupts the combination."],
+  healing:["Miracle of Mercy","Once per turn: a specialization healing card at 65% health or lower restores an additional 2% of maximum health and grants 2 block.","Defend first → heal at 65% or lower → convert overheal into block.","Healing unnecessarily without a threat gives up initiative; keep a finishing card."],
+  buffs:["Consecrated Rite","Once per turn: a paid persistent specialization blessing immediately after defense restores 1 energy and grants 3 block.","Defense → paid blessing → attack: assemble all three action types.","A hand of only buffs triggers neither Choral nor accumulated damage."],
+  fire_dragon:["Heat Incineration","Once per turn: a specialization attack costing 2+ energy without applying new burn detonates and removes 4+ burn on the target: +55% damage instead of the blaze.","Ignite targets with precise attacks → build 4 burn → detonate with a heavy strike or spread the blaze.","Detonating too soon sacrifices future damage over time."],
+  ice_dragon:["Winter Ring","Once per turn: a specialization defense card against a weakened target grants 3 block and applies 1 weak to the others.","Weaken the key enemy → play specialization defense → spread weak to the entourage.","Without weak, ordinary block does not trigger Ice Shell."],
+  black_dragon:["Abyssal Hunger","Once per turn: a specialization poison card against a vulnerable target at 75% health or lower heals an additional 2% of maximum health and weakens the target.","Apply vulnerable → play poison after losing health → attack the marked target.","Healing from vulnerability may be too late against an enemy already near death."],
+  fists:["Knockout Rhythm","Once per turn: a multi-hit specialization card after an attack draws 1 card and grants 3 block.","Assemble two cheap attacks → a multi-hit specialization card ends the sequence.","A costly hand or energy spent on defense breaks the sequence."],
+  greatsword:["Blade Momentum","Once per turn: the first specialization attack costing 2+ energy immediately after a skill deals +30% damage and applies 1 vulnerable.","Choose: a heavy blade as the first card, or a preparatory skill before it.","A cheap first strike loses Heavy Swing’s bonus; conserve energy."],
+  wand_shield:["Bastion Discharge","Once per turn: a specialization attack costing 2+ energy while you have 8+ block spends 4 current block to deal an additional +20% damage and apply 1 weak.","Build 8 block → a costly specialization attack spends 4 for a boosted discharge.","The discharge reduces actual defense; read enemy intent before attacking."],
+  darkness:["Shadow Infection","Once per turn: a paid specialization skill on a target with 2+ different effects adds 1 vulnerable to it, and 1 weak to the others.","Apply two distinct effects → a paid specialization skill infects the target → attack.","Repeating one status does not replace variety; cleansing slows this build."],
+  water:["Returning Flow","Once per turn: a specialization defense card after an attack and skill (in either order) draws 1 card and grants 4 block.","Attack + skill → a third defense card restores tempo and draws a card.","An all-attack deck cannot trigger Returning Flow; leave room for support."],
+  earth:["Tectonic Shift","Once per turn: a specialization attack immediately after two defenses deals an additional +15% damage, grants 4 block and applies 1 weak to the other enemies.","Two defenses in a row → a specialization attack triggers Tectonic Shift and Collapse.","A hand without an attack after two defenses cannot turn accumulated block into pressure."],
+  dual_swords:["Bladeplay","Once per turn: a specialization attack costing 0–1 energy immediately after an attack against a target with 2+ bleed deals an additional +10% damage, draws 1 card and applies 1 bleed.","Apply 2 wounds → begin an attack → continue the dance with a cheap specialization strike.","Costly cards and extra pauses break the sequence; protect yourself with defense."],
+  sword_shield:["Return to Stance","Once per turn: a specialization defense card immediately after an attack grants an additional 30% of its own block, draws 1 card and applies 1 weak to the target.","Attack → specialization defense restores stance → next counter-thrust.","A sequence of only attacks or blocks wastes the specialization’s strength."],
+  rapier:["Opening Thrust","Once per turn: the first specialization attack after a skill against a vulnerable enemy deals an additional +15% damage; a kill restores 1 energy.","Mark an enemy with vulnerable → skill → boosted first specialization strike.","A weak strike at the start of the turn consumes the advantage of the first thrust."],
+  spirits:["Ancestral Veil","Once per turn: a non-attack specialization card against a target with poison and bleed heals 2% of maximum health and spreads 1 bleed to the others.","Apply poison and wounds to one target → specialization support spreads wounds → draw an attack.","A single status does not trigger Harvest or Ancestral Veil."],
+  dark_gods:["Abyssal Pact","Once per turn: a paid specialization skill at 50% health or lower restores 1 energy and applies 1 vulnerable to the target.","At 50% health or lower, play a paid specialization skill → play a boosted attack.","Staying at low health is risky; keep block and watch for a lethal strike."],
+  nature:["Binding Roots","Once per turn: a specialization defense card while poisoned enemies are present grants 4 block and applies 1 weak and 1 poison to each poisoned enemy.","Poison an enemy → strengthen living roots with specialization defense and spread weak.","If living enemies are not yet poisoned, defense does not activate the roots."]
+ };
+ const TOOLTIP_DOCTRINE_EN={
+  assassin:["Blood Rhythm","Before specialization · once per turn: the third attack in a row grants +20% damage and 1 bleed instead of Rush."],
+  destroyer:["Stance Break","Before specialization · once per turn: a heavy attack costing 2+ energy immediately after defense spends 2 block: +15% damage and weak instead of Counterattack."],
+  bishop:["Merciful Response","Before specialization · once per turn: an attack after defense at 85% health or lower grants +15% damage and restores 1% of maximum health instead of Counterattack."],
+  dragonkin:["Elemental Shift","Before specialization · once per turn: a paid attack with a new element applies 1 weak to the target."],
+  elemental:["Magic Circuit","Before specialization · once per turn: a paid magic attack immediately after a skill draws 1 card."],
+  duelist:["Return to Defense","Before specialization · once per turn: a paid defense immediately after an attack grants an additional 30% of its own block (up to 3 base block)."],
+  shaman:["Totem Whisper","Before specialization · once per turn: a paid skill on an already poisoned target adds 1 poison."]
+ };
+ const TOOLTIP_GEAR_MASTERY_EN={
+  weapon:["Mastery Weapon","When the active specialization’s mastery triggers, adds 1 to the first status applied to the target; if none is applied, grants 2 base block."],
+  chest:["Mastery Armor","When the active specialization’s mastery triggers, grants 2 base block."],
+  amulet:["Mastery Talisman","When the active specialization’s mastery triggers, draws 1 card."]
+ };
+ function localizedClassResource(c,state,d){
+  if(!tooltipEnglish())return d;
+  const desc={
+   assassin:["Combo","Every 3 attacks in a turn grant 1 combo. The next attack consumes combo: +50% damage per charge. Attacks in this set: "+Math.min(2,Number(state.assassinAttacksThisTurn)||0)+" / 3."],
+   destroyer:["Rage","A paid attack or taking damage grants 1 rage. Rage cards also fill the meter. Each point adds 1 base damage. You can spend 3 rage for "+scaledFlatArmor(c,6,state)+" block."],
+   duelist:["Charges","Attacks grant 1 charge. A finisher spends 3 and deals triple damage. Or spend 3 for +4 base damage on the next attack."],
+   bishop:["Faith","Healing cards and paid non-attack defense grant 1 faith. The next attack consumes all faith: +"+faithCardPoints(c,state)+" base damage per point."],
+   dragonkin:["Element","An elemental card changes the current element; each change grants "+scaledFlatArmor(c,5,state)+" block."],
+   elemental:["Magic","Paid non-magic skills and defense grant 1 charge. A magic card with no charge creates 1; with a charge it spends them all: +10% damage per charge."],
+   shaman:["Totems","Each new turn and paid support grant a totem. You can spend 3 totems on a free next card. An X-cost card in this mode spends 0 energy."]
+  }[c.classId];
+  const elements={fire:"Fire",ice:"Ice",dark:"Dark",lightning:"Lightning",water:"Water",earth:"Earth",arcane:"Arcane"};
+  return desc?{...d,label:desc[0],description:desc[1],text:d.key==="element"?(elements[d.value]||d.text):d.text}:d;
+ }
  function showClassResourceInfo(){
   const c=live(),b=battle,d=classResourceSpec(c,b);if(!d||!b||screen!=="battle"||b.pendingCardChoice)return;
   document.querySelector(".tb-card-inspect-overlay")?.remove();
@@ -7795,14 +7869,19 @@ function enemyTurnActual(enemy){
   const active=b.actor?.type==="player"&&!b.busy&&!b.paused&&!b.isCardAnimating&&!b.enemyQueueState&&!b.guildRaid;
   const mastery=!b.guildRaid?window.TowerboundCombos?.MASTERIES?.[c.branch]:null,masterySpent=!!b.comboUsed?.["mastery:"+c.branch];
   const comboApi=window.TowerboundCombos,guide=comboApi?.strategyGuide?.(c.classId,c.branch),doctrine=!c.branch&&!b.guildRaid?comboApi?.DOCTRINES?.[c.classId]:null,doctrineSpent=!!b.comboUsed?.["doctrine:"+c.classId];
-  const equippedTactics=mastery?engine.getMasteryEquipmentTactics?.(c)||[]:[];
-  const tacticMarkup=equippedTactics.map(slot=>comboApi?.GEAR_MASTERY?.[slot]).filter(Boolean).map(t=>'<p><b>'+esc(t.name)+':</b> '+esc(t.text)+'</p>').join("");
-  const masteryMarkup=mastery?'<div class="tb-class-mastery-info"><h3>Мастерство · '+esc(mastery.name)+'</h3><p><b>'+(masterySpent?"Использовано в этом ходу":"Не потрачено · один раз за ход")+'</b></p>'+(guide?'<p><b>Ритм:</b> '+esc(guide.sequence)+'</p><p><b>Риск:</b> '+esc(guide.risk)+'</p>':'')+'<p>'+esc(mastery.text)+'</p>'+tacticMarkup+'</div>':doctrine?'<div class="tb-class-mastery-info"><h3>Школа класса · '+esc(doctrine.name)+'</h3><p><b>'+(doctrineSpent?"Использовано в этом ходу":"Доступно · один раз за ход")+'</b></p><p>'+esc(doctrine.text)+'</p></div>':"";
+  const equippedTactics=mastery?engine.getMasteryEquipmentTactics?.(c)||[]:[],en=tooltipEnglish(),display=localizedClassResource(c,b,d),masteryEn=en?TOOLTIP_MASTERY_EN[c.branch]:null,doctrineEn=en?TOOLTIP_DOCTRINE_EN[c.classId]:null;
+  const tacticMarkup=equippedTactics.map(slot=>{const t=comboApi?.GEAR_MASTERY?.[slot],copy=en?TOOLTIP_GEAR_MASTERY_EN[slot]:null;return t?(copy?{name:copy[0],text:copy[1]}:t):null;}).filter(Boolean).map(t=>'<p><b>'+esc(t.name)+':</b> '+esc(t.text)+'</p>').join("");
+  const masteryMarkup=mastery?'<div class="tb-class-mastery-info"><h3>'+tooltipLabel("Мастерство","Mastery")+' · '+esc(masteryEn?.[0]||mastery.name)+'</h3><p><b>'+(masterySpent?tooltipLabel("Использовано в этом ходу","Used this turn"):tooltipLabel("Не потрачено · один раз за ход","Available · once per turn"))+'</b></p>'+(guide?'<p><b>'+tooltipLabel("Ритм:","Sequence:")+'</b> '+esc(masteryEn?.[2]||guide.sequence)+'</p><p><b>'+tooltipLabel("Риск:","Risk:")+'</b> '+esc(masteryEn?.[3]||guide.risk)+'</p>':'')+'<p>'+esc(masteryEn?.[1]||mastery.text)+'</p>'+tacticMarkup+'</div>':doctrine?'<div class="tb-class-mastery-info"><h3>'+tooltipLabel("Школа класса","Class doctrine")+' · '+esc(doctrineEn?.[0]||doctrine.name)+'</h3><p><b>'+(doctrineSpent?tooltipLabel("Использовано в этом ходу","Used this turn"):tooltipLabel("Доступно · один раз за ход","Available · once per turn"))+'</b></p><p>'+esc(doctrineEn?.[1]||doctrine.text)+'</p></div>':"";
   const button=c.classId==="shaman"&&active&&d.value>=3?(b.shamanFreeMode?"ОТМЕНИТЬ БЕСПЛАТНУЮ КАРТУ":"3 ТОТЕМА · БЕСПЛАТНАЯ КАРТА"):active&&d.value>=3&&b.classResourceSpentRound!==(b.round||1)?(c.classId==="destroyer"?"3 ЯРОСТИ · +"+scaledFlatArmor(c,6,b)+" БЛОКА":c.classId==="duelist"?"3 ЗАРЯДА · +4 К УДАРУ":""):"";
-  o.innerHTML='<section class="tb-card-inspect-modal" role="dialog" aria-modal="true" aria-labelledby="tbClassResourceTitle"><div class="tb-eyebrow">РЕСУРС КЛАССА</div><h2 id="tbClassResourceTitle">'+esc(d.label)+' · '+esc(d.text)+'</h2><p>'+esc(d.description)+'</p>'+((c.classId==="destroyer"||c.classId==="duelist")?'<p>Дополнительная трата: не чаще одного раза за ход.</p>':'')+masteryMarkup+(button?'<button type="button" class="tb-event-choice" data-resource-spend>'+esc(button)+'</button>':'')+'<button type="button" class="tb-event-choice" data-resource-close>ЗАКРЫТЬ</button></section>';
+  const displayButton=en&&button?(c.classId==="shaman"?(b.shamanFreeMode?"CANCEL FREE CARD":"3 TOTEMS · FREE CARD"):c.classId==="destroyer"?"3 RAGE · +"+scaledFlatArmor(c,6,b)+" BLOCK":"3 CHARGES · +4 TO STRIKE"):button;
+  o.innerHTML='<section class="tb-card-inspect-modal" role="dialog" aria-modal="true" aria-labelledby="tbClassResourceTitle"><div class="tb-eyebrow">'+tooltipLabel("РЕСУРС КЛАССА","CLASS RESOURCE")+'</div><h2 id="tbClassResourceTitle">'+esc(display.label)+' · '+esc(display.text)+'</h2><p>'+esc(display.description)+'</p>'+((c.classId==="destroyer"||c.classId==="duelist")?'<p>'+tooltipLabel("Дополнительная трата: не чаще одного раза за ход.","Additional spend: no more than once per turn.")+'</p>':"")+masteryMarkup+(button?'<button type="button" class="tb-event-choice" data-resource-spend>'+esc(displayButton)+'</button>':"")+'<button type="button" class="tb-event-choice" data-resource-close>'+tooltipLabel("ЗАКРЫТЬ","CLOSE")+'</button></section>';
   document.body.appendChild(o);const close=()=>{o.remove();root.querySelector(".tb-class-resource-control")?.focus({preventScroll:true});};
   o.addEventListener("click",e=>{if(e.target===o||e.target.closest("[data-resource-close]")){close();return;}if(!e.target.closest("[data-resource-spend]"))return;close();if(live()!==c||battle!==b)return;if(c.classId==="shaman"){toggleShamanFreeMode();return;}if(classResourceSpend(c,b)){const after=classResourceSpec(c,b);logCombatEvent("РЕСУРС · "+after.label+" "+d.text+" → "+after.text,"#e8c77e");showFloatingText("player",c.classId==="destroyer"?"ЯРОСТЬ · ЩИТ +"+scaledFlatArmor(c,6,b):"ЗАРЯДЫ · УДАР +4","#e8c77e");save();render();}});
-  o.addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Escape"){e.preventDefault();close();}});o.querySelector("[data-resource-close]")?.focus({preventScroll:true});
+  o.addEventListener("keydown",e=>{
+   e.stopPropagation();
+   if(e.key==="Escape"){e.preventDefault();close();return;}
+   if(e.key==="Tab"){const buttons=[...o.querySelectorAll("button:not(:disabled)")];if(buttons.length){e.preventDefault();const pos=buttons.indexOf(document.activeElement);buttons[pos<0?(e.shiftKey?buttons.length-1:0):(pos+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus({preventScroll:false});}}
+  });o.querySelector("[data-resource-close]")?.focus({preventScroll:true});
  }
  function classResourceMarkup(c){
   const id=String(c?.classId||"");
@@ -10158,6 +10237,7 @@ function deckCardDetailMarkup(c,pick,model){
    if((!inside&&["Enter"," "].includes(event.key))||/^[1-9]$/.test(event.key))event.preventDefault();return;
   }
   if(document.querySelector(".tb-status-tooltip-overlay")||event.target?.closest?.("[data-combat-status]"))return;
+  if(document.querySelector(".tb-class-resource-overlay")){if(["Tab","Enter"," "].includes(event.key)||/^[1-9]$/.test(event.key))event.preventDefault();return;}
   if(document.getElementById("tbCardFusion")?.open)return;
   if(document.getElementById("tbTactics")?.open||event.target?.dataset?.action==="open-tactics"&&event.key==="Enter")return;
   if(screen!=="battle"||!battle||battle.paused||event.repeat||event.ctrlKey||event.metaKey||event.altKey)return;
