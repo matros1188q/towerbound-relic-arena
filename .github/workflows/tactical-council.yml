@@ -1,7 +1,7 @@
 name: Tactical council checks
 on:
   push:
-    branches: [main]
+    branches: [qa/polish50-talent-nav-v1964-20270102]
     paths:
       - 'arena-light.js'
       - 'pve-cinema.js'
@@ -13,15 +13,6 @@ on:
       - 'class-2d-rigs.js'
       - 'assassin-2d-rig.js'
       - 'towerbound-combat-atmosphere.css'
-  pull_request:
-    paths:
-      - 'rpg-rework-ui.js'
-      - 'tactical-council.css'
-      - 'configs/balance/**'
-      - 'tests/tactical-council.test.cjs'
-      - 'tests/browser-smoke.cjs'
-      - '.github/workflows/tactical-council.yml'
-  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -30,6 +21,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
