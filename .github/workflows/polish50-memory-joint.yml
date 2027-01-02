@@ -1,0 +1,36 @@
+name: Exact joint UI cache lifetime representative
+on:
+  push:
+    branches:
+      - 'qa/polish50-memory-joint-v1972-20270102'
+permissions:
+  contents: read
+jobs:
+  representative:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          node --check rpg-rework-ui.js
+          node --check tests/polish50-memory-ab.cjs
+          node --check tests/polish50-arena-background-native.cjs
+          QA_MEMORY_BASELINE=1 QA_BROWSER=chromium QA_MEMORY_CYCLES=12 node tests/polish50-memory-ab.cjs
+          QA_MEMORY_BASELINE=0 QA_BROWSER=chromium QA_MEMORY_CYCLES=12 node tests/polish50-memory-ab.cjs
+          QA_MEMORY_BASELINE=1 QA_BROWSER=chromium QA_BG_CASE=replace-exit node tests/polish50-arena-background-native.cjs
+          QA_MEMORY_BASELINE=0 QA_BROWSER=chromium QA_BG_CASE=replace-exit node tests/polish50-arena-background-native.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: joint-memory-async
+          path: |
+            artifacts/polish50-memory-ab
+            artifacts/polish50-arena-background
+          if-no-files-found: warn
