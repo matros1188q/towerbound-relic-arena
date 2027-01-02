@@ -132,13 +132,14 @@ function power(rec,c,battle,focus,max,track,draw){
 }
 
 let burst=0,source='';
+const petMotionMedia=typeof w.matchMedia==='function'?w.matchMedia('(prefers-reduced-motion: reduce)'):null;
+const petRigs=new WeakMap(),petSelector='img.tb-hall-creature,.tb-world-companion img';
 function signal(id){source=id;burst=performance.now()+680;}
 function rig(img){
- if(!img.matches?.('img.tb-hall-creature,.tb-world-companion img')||img.dataset.rig||!img.src.includes('/familiars/ages/'))return;
+ if(!img?.isConnected||!img.complete||!img.naturalWidth||!img.matches?.(petSelector)||img.dataset.rig||petRigs.has(img)||!img.src.includes('/familiars/ages/'))return;
  const host=img.parentElement,id=host.dataset.creature;
  if(!book[id])return;
- const media=matchMedia('(prefers-reduced-motion: reduce)');
- if(media.matches)return;
+ if(petMotionMedia?.matches)return;
  const hall=img.classList.contains('tb-hall-creature');
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
  if(!ctx)return;
@@ -151,9 +152,16 @@ function rig(img){
  host.append(canvas);
  const wing=['bat','owl','raven'].includes(id),color={wolf:'#ff5334',golem:'#24deff',raven:'#9577ff',bat:'#ff254b',owl:'#ffd461'}[id];
  const clamp=x=>Math.min(1,Math.max(0,x));
- let prev=-100,visible=true;
+ let prev=-100,visible=true,raf=0,stopped=false;
+ const visibility=[img.style.getPropertyValue('visibility'),img.style.getPropertyPriority('visibility')];
  const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting});
  observer.observe(canvas);
+ const stop=()=>{
+  if(stopped)return;stopped=true;if(raf)cancelAnimationFrame(raf);raf=0;observer.disconnect();canvas.remove();
+  if(visibility[0])img.style.setProperty('visibility',visibility[0],visibility[1]);else img.style.removeProperty('visibility');
+  delete img.dataset.rig;petRigs.delete(img);
+ };
+ petRigs.set(img,stop);
  function face(a,b,c,flip){
   const k=flip?-1:1,dx=(b.x-a.x)*k/step,dy=(b.y-a.y)*k/step,hx=(c.x-a.x)*k/step,hy=(c.y-a.y)*k/step;
   ctx.save();ctx.setTransform(dx,dy,hx,hy,a.x,a.y);
@@ -161,8 +169,9 @@ function rig(img){
   ctx.drawImage(texture,-a.u,-a.v);ctx.restore();
  }
  function tick(t){
-  if(!canvas.isConnected||media.matches){observer.disconnect();canvas.remove();img.style.visibility='';delete img.dataset.rig;return;}
-  requestAnimationFrame(tick);
+  if(stopped)return;
+  if(!canvas.isConnected||petMotionMedia?.matches){stop();return;}
+  raf=requestAnimationFrame(tick);
   if(!visible||document.hidden||t-prev<32)return;prev=t;
   const pulse=!hall&&source===id?Math.sin(Math.PI*clamp((burst-t)/680)):0;
   const beat=Math.sin(t/(id==='bat'?110:id==='owl'?320:210)),breath=Math.sin(t/570);
@@ -200,10 +209,22 @@ function rig(img){
   }
   img.style.visibility='hidden';
  }
- requestAnimationFrame(tick);
+ raf=requestAnimationFrame(tick);
 }
 if(typeof document!=='undefined'){
  document.addEventListener('load',e=>{if(e.target.tagName==='IMG')rig(e.target)},true);
+ // The source is already loaded when an accessibility preference changes.
+ // A load-only listener cannot restore its live rig. Stop synchronously
+ // when reduced motion is enabled; on re-enable, remount only the current
+ // connected decoded images. The WeakMap prevents overlapping frame loops.
+ const changePetMotion=()=>{
+  for(const img of document.querySelectorAll(petSelector)){
+   if(petMotionMedia?.matches)petRigs.get(img)?.();
+   else rig(img);
+  }
+ };
+ if(petMotionMedia?.addEventListener)petMotionMedia.addEventListener('change',changePetMotion);
+ else petMotionMedia?.addListener?.(changePetMotion);
  // Only schedule a timer while an expedition is visible.
  let timer;
  function clock(){
