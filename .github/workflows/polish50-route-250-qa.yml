@@ -1,0 +1,56 @@
+name: Earned route 1 through 250 and native boss resolver audit
+on:
+  push:
+    branches: ['qa/polish50-route-250-20270102']
+permissions:
+  contents: read
+jobs:
+  route:
+    strategy:
+      fail-fast: false
+      matrix:
+        class: [assassin,bishop,dragonkin,destroyer,elemental,duelist,shaman]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Continuous earned simulation, current class 3 branches × 3 seeds
+        run: |
+          mkdir -p qa-artifacts
+          FILTER="${{ matrix.class }}" SEEDS=17,43,89 TALENTS=1 FIXTURES=1 OUTPUT=qa-artifacts/curve-${{ matrix.class }}.json node tests/polish50-route-250.cjs
+      - name: Install original pinned native dependencies
+        run: |
+          npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+          npx playwright install --with-deps chromium
+          unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - name: Actual local native card resolver on highest earned representative boss per branch
+        run: |
+          export CASES=$(node -e 'const fs=require("fs"),f=fs.readdirSync("fixtures").filter(x=>x.endsWith(".json"));const m=new Map();for(const n of f){const s=n.slice(0,-5),parts=s.split("-"),floor=+parts.at(-1),id=parts.slice(0,-1).join("-");if(!m.has(id)||m.get(id).floor<floor)m.set(id,{s,floor});}console.log([...m.values()].map(x=>x.s).join(","))')
+          test -n "$CASES"
+          FOCUSED=1 SHOTS=1 RESULT_NAME=qa-artifacts/native-${{ matrix.class }} node tests/polish50-route-native.cjs
+          mv native-*.png qa-artifacts/ || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: earned-route-${{ matrix.class }}
+          path: |
+            qa-artifacts
+            fixtures
+          if-no-files-found: warn
+  static:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          node tests/full-game-audit.cjs
+          node tests/combat-run1-coverage.test.cjs
