@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),crypto=require('node:crypto'),{execFileSync}=require('node:child_process'),{chromium,webkit}=require('playwright');
 const root=process.cwd(),base='http://127.0.0.1:8123/',parent='6379d82cc992b184ae7761bfce83e4448511b36e',uid='b0000000-0000-4000-8000-000000000075';
-const old=Object.fromEntries(['index.html','login-pass.css','rpg-rework-ui.js'].map(x=>[x,execFileSync('git',['show',parent+':'+x])]));
+const old=Object.fromEntries(['index.html','login-pass.css','rpg-rework-ui.js'].map(x=>[x,execFileSync('git',['show',parent+':'+x],{maxBuffer:8*1024*1024})]));
 const blobs={'index.html':'67ef38ac4ec70217a88f8b1b7d950ff5cb54cab9','login-pass.css':'fbce47c3519b1e83a6cdca3028eb6066d8473ab5','rpg-rework-ui.js':'0b81682fbe219e57157f9f7ea2444e6b1c500050','service-worker.js':'a32f944b190235724213ed994795a59fbe1ae012'};
 for(const [f,h] of Object.entries(blobs)){const b=fs.readFileSync(f);assert.equal(crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),h,'exact candidate '+f);}
 const sdk=fs.readFileSync(path.join(root,'node_modules/@supabase/supabase-js/dist/umd/supabase.js'));assert.equal(require('../node_modules/@supabase/supabase-js/package.json').version,'2.120.0');
