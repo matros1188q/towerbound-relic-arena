@@ -290,3 +290,29 @@ html body #tbRpg#tbRpg .tb-item-detail-overlay .tb-item-detail-art img{
  }
  @keyframes tb-modal-reveal{from{opacity:0}to{opacity:1}}
 }
+
+/* Responsive compact identity and forge labels. The portrait retains its actual
+   level badge; preserve the full class/level text instead of ellipsizing it.
+   Do not change the header dimensions, wallet, navigation or hit targets. */
+@media (max-width:430px){
+ html body #tbRpg#tbRpg .tb-home-topbar.tb-ch-topbar .tb-home-profile-copy>small.tb-home-sub:not([title]),
+ html body #tbProgressionOverlay#tbProgressionOverlay .tb-home-topbar.tb-ch-topbar .tb-home-profile-copy>small.tb-home-sub:not([title]),
+ html body #socPanel#socPanel .tb-home-topbar.tb-ch-topbar .tb-home-profile-copy>small.tb-home-sub:not([title]){
+  white-space:normal!important;text-overflow:clip!important;overflow:visible!important;
+  line-height:1!important;max-height:none!important;height:auto!important;display:block!important;
+ }
+}
+/* The earlier mobile Review layer overrides the forge's intended typography.
+   Resolve only the cramped empty labels, not the general paper-doll labels. */
+@layer mobileReview {
+ @media (max-width:460px) and (max-height:850px){
+  #tbRpg .tb-forge-equipment .tb-forge-slot.is-empty>small.tb-forge-empty-label{
+   font-size:10px!important;letter-spacing:0!important;overflow-wrap:normal!important;
+  }
+ }
+}
+@media (max-width:460px) and (max-height:850px){
+ html body.rpg-open #tbRpg#tbRpg .tb-v2[data-screen="profile"] .tb-forge-equipment .tb-forge-slot.is-empty>small.tb-forge-empty-label{
+  left:1px!important;right:1px!important;white-space:normal!important;
+ }
+}
