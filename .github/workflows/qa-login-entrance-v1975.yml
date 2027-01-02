@@ -1,0 +1,29 @@
+name: QA signed-out entrance mobile and desktop
+on:
+  push:
+    branches:
+      - qa/login-entrance-v1975-webkit-final-pair
+permissions:
+  contents: read
+jobs:
+  entrance:
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [en, desktop]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.54.2 @supabase/supabase-js@2.120.0
+      - run: npx playwright install --with-deps webkit
+      - run: node --check rpg-rework-ui.js
+      - run: node tests/qa-login-entrance-v1975.cjs
+        env:
+          QA_BROWSER: webkit
+          QA_CASE: ${{ matrix.case }}
