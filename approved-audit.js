@@ -65,7 +65,7 @@ function layoutPvpPeek(modal,hand){
  const r=hand.getBoundingClientRect(),a=arena.getBoundingClientRect(),vw=window.innerWidth,vh=window.innerHeight,pad=4;
  const place=(kind,x,y,w,maxH)=>{
    modal.dataset.atPeekDock=kind;
-   for(const [k,v] of [['--at-peek-x',x],['--at-peek-y',y],['--at-peek-w',w],['--at-peek-h',maxH]])modal.style.setProperty(k,Math.max(0,Math.floor(v))+'px');
+   for(const [k,v] of [['--at-peek-x',x],['--at-peek-y',y],['--at-peek-w',w],['--at-peek-h',maxH]])modal.style.setProperty(k,Math.max(0,k==='--at-peek-x'||k==='--at-peek-y'?Math.ceil(v):Math.floor(v))+'px');
  };
  delete modal.dataset.atPeekTextOnly;
  const left=Math.max(0,a.left-2*pad),right=Math.max(0,vw-a.right-2*pad);
@@ -83,7 +83,9 @@ function layoutPvpPeek(modal,hand){
    if(modal.scrollHeight>modal.clientHeight+1)place('hand',x,y,w,vh-y-pad);
  }
 }
-window.addEventListener('resize',()=>{if(preview&&preview.hasAttribute('data-at-peek')){const hand=document.querySelector('#tbRpg .tb-at-hand');if(hand?.dataset.handKey===previewHandKey)layoutPvpPeek(preview,hand);}}, {passive:true});
+let peekResizeFrame=0,peekResizeTimer=0;
+function refitActivePvpPeek(){peekResizeFrame=0;if(preview?.hasAttribute('data-at-peek')){const hand=document.querySelector('#tbRpg .tb-at-hand');if(hand?.dataset.handKey===previewHandKey)layoutPvpPeek(preview,hand);}}
+window.addEventListener('resize',()=>{if(!preview?.hasAttribute('data-at-peek'))return;if(!peekResizeFrame)peekResizeFrame=requestAnimationFrame(refitActivePvpPeek);clearTimeout(peekResizeTimer);peekResizeTimer=setTimeout(()=>{if(!peekResizeFrame)peekResizeFrame=requestAnimationFrame(refitActivePvpPeek);},96);},{passive:true});
 function cardPreview(card,hand){
  closePreview();
  const modal=make('dialog','tb-approved-card-inspector');modal.dataset.atPeek='';
