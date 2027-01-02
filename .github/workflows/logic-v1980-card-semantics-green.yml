@@ -1,0 +1,33 @@
+name: PvE logic v1980 canonical semantic GREEN and original resolver gates
+on:
+  push:
+    branches: ['qa/logic-v1980-card-semantics-green-20270102']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Canonical exact regression and original logic gates
+        run: |
+          node --check rpg-rework-ui.js
+          node tests/logic-v1980-card-semantics.cjs
+          node tests/card-outcome-preview.test.cjs
+          node tests/balance-package.test.cjs
+          node tests/tactical-council.test.cjs
+          node tests/combat-deep-regression.test.cjs
+          node tests/combat-runtime.test.cjs
+          node tests/turn-based-combat.cjs
+          node tests/rpg-rework-v2.test.cjs
+          node tests/combat-reliability.test.cjs
+          node tests/save-economy-audit.cjs
+          node tests/card-system-audit.cjs
+          node tests/combat-run1-coverage.test.cjs
+          node tests/pve-cinema.test.cjs
