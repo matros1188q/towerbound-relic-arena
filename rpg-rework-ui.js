@@ -10188,6 +10188,20 @@ function deckCardDetailMarkup(c,pick,model){
   handleShopAction(event);
  });
  shopDiag?.mark("1756-bound");
+ function rehydrateSavedEngine(){
+  if(!engine)return false;
+  const canonical=window.TowerboundSaveManager.load();
+  const restored=canonical||window.TowerboundReworkReadPersisted?.();
+  if(!restored||!Array.isArray(restored.characters))return false;
+  const changed=engine.hydrateSnapshot(restored);
+  // Persist the migrated snapshot itself, not save(), which could copy a
+  // stale still-mounted battle from the previous hero/account into this one.
+  if((changed||!canonical)&&!window.__TB_BALANCE_TEST_MODE){
+   if(window.TowerboundSaveManager.save(engine.state)!==true)throw new Error("Не удалось сохранить миграцию");
+   diagnosticLocalWriteObserved=true;diagnosticLocalSaveFailed=false;
+  }
+  return true;
+ }
  window.addEventListener("towerbound-auth-change",()=>{
   trainingNeedsRender=false;trainingResumePortal=null;
   if(trainingSession)finishTraining("abort",{silent:true});
@@ -10196,14 +10210,9 @@ function deckCardDetailMarkup(c,pick,model){
   const signedIn=!!window.TowerboundCloud?.signedIn;
   if(signedIn)loginFormDraft={login:"",password:"",remember:false};else captureLoginFormDraft();
   try{
-   if(engine){
-    const restored=window.TowerboundSaveManager.load();
-    if(restored&&Array.isArray(restored.characters)){
-     for(const key of Object.keys(engine.state))delete engine.state[key];
-     Object.assign(engine.state,restored);if(engine.normalizeCraftMaterialStacks?.())save();
-     selectedId=engine.state.activeCharacterId||engine.state.characters[0]?.id||null;
-     if(!engine.state.characters.some(character=>character.id===selectedId))selectedId=engine.state.characters[0]?.id||null;
-    }
+   if(rehydrateSavedEngine()){
+    selectedId=engine.state.activeCharacterId||engine.state.characters[0]?.id||null;
+    if(!engine.state.characters.some(character=>character.id===selectedId))selectedId=engine.state.characters[0]?.id||null;
    }
   }catch(error){window.TowerboundErrorJournal?.record("RESTORE_FAILED",{screen,error});console.error("[Towerbound] auth restore hydration failed · RESTORE_FAILED");}
   if(!signedIn){
@@ -10219,10 +10228,7 @@ function deckCardDetailMarkup(c,pick,model){
   if(towerFloorSession?.challengeOriginalEngine)finishChallengeTowerFloor(false,{abort:true,silent:true,skipResult:true});
   try{
    if(!engine)return;
-   const restored=window.TowerboundSaveManager.load();
-   if(!restored||!Array.isArray(restored.characters))throw new Error("Восстановленное сохранение не содержит список персонажей");
-   for(const key of Object.keys(engine.state))delete engine.state[key];
-   Object.assign(engine.state,restored);if(engine.normalizeCraftMaterialStacks?.())save();
+   if(!rehydrateSavedEngine())throw new Error("Восстановленное сохранение не содержит список персонажей");
    selectedId=engine.state.activeCharacterId||engine.state.characters[0]?.id||null;
    if(!engine.state.characters.some(character=>character.id===selectedId))selectedId=engine.state.characters[0]?.id||null;
    if(screen==="battle"){stopBattleStatusLoop();clearPendingTurnTimer();battle=null;screen="map";}
@@ -10433,7 +10439,7 @@ root.addEventListener("change",event=>{
    // Start from local data immediately. Cloud auth and remote-save hydration continue in parallel;
    // towerbound-auth-change / towerbound-cloud-restore rehydrate this state when the cloud is ready.
    engine=value;balance=engine.balance;registerLoadoutCardRules(engine);
-   try{const restored=window.TowerboundSaveManager.load();if(restored&&Array.isArray(restored.characters)){for(const key of Object.keys(engine.state))delete engine.state[key];Object.assign(engine.state,restored);if(engine.normalizeCraftMaterialStacks?.())save();}}catch(error){window.TowerboundErrorJournal?.record('LOCAL_READ_FAILED',{screen:'boot',error});console.error('[Towerbound] LOCAL_READ_FAILED');}
+   try{rehydrateSavedEngine();}catch(error){window.TowerboundErrorJournal?.record('LOCAL_READ_FAILED',{screen:'boot',error});console.error('[Towerbound] LOCAL_READ_FAILED');}
    const unlockedBefore=Array.isArray(engine.state.account?.unlockedCards)?engine.state.account.unlockedCards.length:0;unlockedCardIds();const discoveryChanged=engine.reconcileDiscoveryBook?.();if(discoveryChanged||engine.state.account.unlockedCards.length!==unlockedBefore)save();window.TowerboundLevelUpModal=(level,points,hero,before)=>{if(!window.__TB_BALANCE_TEST_MODE){queueLevelUpNotice(level,points,hero||live(),before);queueMicrotask(()=>pumpRewardFlow());}};window.TowerboundRewardFlow={pump:pumpRewardFlow};
    skills=[]; // Card-first combat: legacy skill catalogue is not loaded into the active UI.
    let active=null,resumedBattle=false;

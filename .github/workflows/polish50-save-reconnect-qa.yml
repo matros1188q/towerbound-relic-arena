@@ -1,7 +1,7 @@
 name: TowerBound exact v1966 isolated cloud and legacy native audit
 on:
   push:
-    branches: ['qa/polish50-save-reconnect-v1966-20270102']
+    branches: ['qa/polish50-save-migration-reconnect-candidate-v1966']
 permissions:
   contents: read
 jobs:
@@ -37,6 +37,12 @@ jobs:
           - {case: remote-v2, browser: chromium}
           - {case: remote-v1, browser: chromium}
           - {case: local-v1, browser: chromium}
+          - {case: remote-v1, browser: webkit}
+          - {case: remote-v2, browser: webkit}
+          - {case: remote-alias, browser: chromium}
+          - {case: remote-mixed, browser: chromium}
+          - {case: remote-current, browser: chromium}
+          - {case: empty-new, browser: chromium}
     steps:
       - uses: actions/checkout@v4
         with:
