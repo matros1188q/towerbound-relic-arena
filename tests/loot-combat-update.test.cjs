@@ -101,6 +101,23 @@ const ids=['assassin','duelist','destroyer','bishop','elemental','dragonkin','sh
 }
 
 {
+ const e=make(),created=e.createCharacter('Hydration Core QA','assassin'),reference=e.state;
+ const incoming=e.saveSnapshot(),hero=incoming.characters.find(c=>c.id===created.id);
+ hero.bag.push({id:'older-core-a',type:'craft_material',quantity:750},{id:'older-core-b',type:'craft_material',quantity:450});
+ hero.run.foundItemIds.push('older-core-b');const original=JSON.stringify(incoming);
+ assert.equal(e.hydrateSnapshot(incoming),true,'live hydration reports changed legacy state');
+ assert.equal(e.state,reference,'the live engine keeps its original state identity');
+ assert.equal(JSON.stringify(incoming),original,'source snapshot is never mutated');
+ const material=e.state.characters[0].bag.filter(x=>x.type==='craft_material');
+ assert.deepEqual(material.map(x=>x.quantity),[1000,200],'live cloud/auth hydration preserves the exact material total and stack cap');
+ assert.equal(material.reduce((sum,x)=>sum+x.quantity,0),1200);
+ assert.ok(e.state.characters[0].run.foundItemIds.includes(material[0].id)&&e.state.characters[0].run.foundItemIds.includes(material[1].id),'run loot provenance preserves both normalized stacks');
+ const stable=e.saveSnapshot();assert.equal(e.hydrateSnapshot(stable),false,'hydrating a normalized save is idempotent');
+ assert.deepEqual(e.saveSnapshot(),stable,'repeated hydration preserves exact stack and hero IDs');
+ const malformed=e.saveSnapshot();malformed.characters=[null];assert.throws(()=>e.hydrateSnapshot(malformed));
+ assert.equal(e.state,reference);assert.deepEqual(e.saveSnapshot(),stable,'a failed migration cannot expose a partially changed live roster');
+}
+{
  const e=make(),created=e.createCharacter('Core Stack QA','assassin');
  const live=e.state.characters.find(character=>character.id===created.id);
  live.bag.push({id:'overfull-core',type:'craft_material',quantity:2510});
@@ -136,7 +153,8 @@ const ids=['assassin','duelist','destroyer','bishop','elemental','dragonkin','sh
  assert.equal(selected(),null,'no automatic first item on open');ctx.selectedItemId='bag';assert.equal(selected(),bagItem);ctx.selectedItemId='gear';assert.equal(selected(),gearItem);ctx.selectedItemId='gone';assert.equal(selected(),null);
  assert.ok(uiSource.includes('invDetailOpen=!!selectedItemId;'),'tapping an item explicitly opens its description modal');
  assert.ok(uiSource.includes('class="tb-item-detail-close" data-item-select=""'),'the modal close control clears the current item selection');
- assert.equal((uiSource.match(/if\(engine\.normalizeCraftMaterialStacks\?\.\(\)\)save\(\);/g)||[]).length,3,'all local and cloud hydration paths persist inventory normalization when stacks change');
+ assert.equal((uiSource.match(/\brehydrateSavedEngine\(/g)||[]).length,4,'shared hydration plus all three boot/auth/cloud-restore call sites');
+ assert.match(uiSource,/function rehydrateSavedEngine\(\)\{[\s\S]*?const changed=engine\.hydrateSnapshot\(restored\);[\s\S]*?if\(\(changed\|\|!canonical\)&&!window\.__TB_BALANCE_TEST_MODE\)\{[\s\S]*?TowerboundSaveManager\.save\(engine\.state\)!==true/,'changed inventory schema writes the verified exact canonical hydrated state without reusing a stale battle snapshot');
 }
  
 {

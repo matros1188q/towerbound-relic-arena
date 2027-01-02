@@ -1,0 +1,29 @@
+name: TowerBound exact candidate strengthened static cloud guards
+on:
+  push:
+    branches: ['qa/polish50-save-migration-static-v1966']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          node --check towerbound-cloud.js
+          node --check rpg-rework-v2.js
+          node --check rpg-rework-ui.js
+          node tests/cloud-save-conflicts.test.cjs
+          node tests/cloud-save-safety.test.cjs
+          node tests/cloud-choice-race.cjs
+          node tests/save-economy-audit.cjs
+          node tests/deck-class-reconciliation.test.cjs
+          node tests/run-deck-systems.test.cjs
+          node tests/loot-combat-update.test.cjs
+          node tests/equipment-relic-card-synergy.test.cjs
