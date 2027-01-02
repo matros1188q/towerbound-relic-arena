@@ -1,0 +1,36 @@
+name: Media size and cleanup boundary audit only
+on:
+  push:
+    branches: ['qa/polish50-media-inventory-20270102']
+permissions:
+  contents: read
+jobs:
+  media:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 tests/polish50-media-inventory.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: exact-media-inventory
+          path: qa-artifacts/media-inventory
+          if-no-files-found: warn
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          node tests/cleanup-boundaries.test.cjs
+          node tests/repo-integrity.test.cjs
+          node --test tests/bundle-page-styles.test.cjs
+          node --test tests/duplicate-runtime-cleanup.test.cjs
