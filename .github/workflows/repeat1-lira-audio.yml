@@ -1,0 +1,73 @@
+name: TowerBound repeat cycle 1 Lira sound and scenes
+on:
+  push:
+    branches: ['qa/repeat1-lira-audio-v1976']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [lip, idle, gain-tail, attack-a, attack-b, mix-ambient, scenes-chromium, scenes-webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+          npx playwright install --with-deps chromium webkit
+          unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - name: Native exact existing assets and game runtime
+        env:
+          GROUP: ${{ matrix.group }}
+        run: |
+          set +e
+          status=0
+          run() { "$@" || status=1; }
+          case "$GROUP" in
+            lip) run node tests/repeat1-lira-output-clock.cjs;;
+            idle) for c in lira-smirk-idle lira-laugh-idle lira-annoyed-idle lira-flirt-idle lira-reduced-idle wolf-reduced-toggle; do run env QA_IDLE_CASE="$c" node tests/polish50-idle-breath-native.cjs; done;;
+            gain-tail) run node tests/polish50-dialogue-native-gain.cjs; run node tests/polish50-native-voice-tail.cjs;;
+            attack-a) for c in assassin bishop dragonkin destroyer; do run env QA_CLASS="$c" node tests/polish50-attack-sound-native.cjs; done;;
+            attack-b) for c in elemental duelist shaman; do run env QA_CLASS="$c" node tests/polish50-attack-sound-native.cjs; done;;
+            mix-ambient) run env TB_BROWSER=chromium node tests/polish50-mix-balance-native.cjs; run env TB_BROWSER=webkit node tests/polish50-mix-balance-native.cjs; run node tests/polish50-native-ambience.cjs;;
+            scenes-chromium) run env TB_BROWSER=chromium TB_MOTION=normal TB_LANG=ru TB_VIEW=375x812 node tests/polish50-cutscene-text-native.cjs; run env TB_BROWSER=chromium TB_MOTION=normal TB_LANG=en node tests/polish50-intro-fix-native.cjs; run env TB_BROWSER=chromium TB_MOTION=reduce TB_LANG=ru node tests/polish50-intro-fix-native.cjs;;
+            scenes-webkit) run env TB_BROWSER=webkit TB_MOTION=normal TB_LANG=en TB_VIEW=440x770 node tests/polish50-cutscene-text-native.cjs; run env TB_BROWSER=webkit TB_MOTION=normal TB_LANG=ru node tests/polish50-intro-fix-native.cjs;;
+          esac
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: repeat1-${{ matrix.group }}
+          path: qa-artifacts/
+          if-no-files-found: ignore
+  pcm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [loudness, phone, sfx]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg)
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Original user-authorized speech and nonmusical Foley measurements
+        env:
+          TEST: ${{ matrix.test }}
+        run: |
+          case "$TEST" in
+            loudness) python3 tests/polish50-dialogue-loudness.py;;
+            phone) python3 tests/polish50-phone-voice-clarity.py;;
+            sfx) node tests/polish50-attack-pcm.cjs && node tests/polish50-measure_ambience.cjs;;
+          esac
