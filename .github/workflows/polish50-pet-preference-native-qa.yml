@@ -1,0 +1,52 @@
+name: TowerBound actual native familiar motion preference A/B (isolated branch)
+on:
+  push:
+    branches: ['qa/polish50-pet-preference-v1958-20270102']
+permissions:
+  contents: read
+concurrency:
+  group: towerbound-pet-preference-native-qa
+  cancel-in-progress: true
+jobs:
+  targeted:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [assassin-wolf, bishop-golem, dragonkin-raven, destroyer-bat, elemental-owl, wolf-rapid, golem-initial-reduced, raven-reduced-control]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned Chromium test runner
+        run: |
+          npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+          npx playwright install --with-deps chromium
+      - name: Restore canonical arena UI assets
+        run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - name: Actual cached idle presentation
+        env:
+          QA_IDLE_CASE: ${{ matrix.case }}
+          QA_BASE_REF: ef90db4fad24fff8ea2a9812aff45c971bfb016b
+        run: node tests/polish50-pet-preference-ab.cjs
+      - name: Actual native idle evidence
+        if: always()
+        env:
+          QA_IDLE_CASE: ${{ matrix.case }}
+        run: |
+          node - <<'JS'
+          const fs=require('fs'),crypto=require('crypto');
+          for(const variant of ['before','after'])for(const side of ['initial','reduced','restored-a','restored-b']){
+            const tag=process.env.QA_IDLE_CASE+'-'+variant+'-'+side;
+            const f='qa-artifacts/polish50-pet-preference/'+tag+'.jpg';
+            if(!fs.existsSync(f))continue;
+            const data=fs.readFileSync(f),s=data.toString('base64');
+            console.log('TB_QA_IMAGE '+tag+' '+data.length+' '+crypto.createHash('sha256').update(data).digest('hex'));
+            for(let i=0;i<s.length;i+=4096)console.log('TB_QA_B64 '+tag+' '+String(i/4096)+' '+s.slice(i,i+4096));
+          }
+          JS
