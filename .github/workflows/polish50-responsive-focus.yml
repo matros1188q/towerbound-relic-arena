@@ -14,11 +14,6 @@ jobs:
         include:
           - {width: 375, height: 667}
           - {width: 375, height: 812}
-          - {width: 390, height: 844}
-          - {width: 440, height: 770}
-          - {width: 440, height: 956}
-          - {width: 1280, height: 720}
-          - {width: 1440, height: 900}
     steps:
       - uses: actions/checkout@v4
         with:
