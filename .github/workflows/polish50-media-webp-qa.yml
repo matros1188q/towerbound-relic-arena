@@ -1,0 +1,25 @@
+name: Exact decoded lossless texture alternatives
+on:
+  push:
+    branches: ['qa/polish50-media-inventory-20270102']
+permissions:
+  contents: read
+jobs:
+  webp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y webp
+          python3 -m pip install --disable-pip-version-check --user Pillow==11.3.0
+      - run: python3 tests/polish50-media-webp.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: exact-media-webp
+          path: qa-artifacts/media-webp
+          if-no-files-found: warn
