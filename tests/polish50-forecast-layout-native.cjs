@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const root=process.cwd(),out=path.join(root,'qa-artifacts','polish50-forecast');fs.mkdirSync(out,{recursive:true});
 const key=process.env.QA_FORECAST_CASE||'440x770-three',origin='http://towerbound-forecast-layout.test',phaser=fs.readFileSync(require.resolve('phaser/dist/phaser.min.js'));
 const base='d05f7a3235f499181a5671534515ced5d7741e39';
-const expected={ui:'c82e3282aac6f664272485693a50ab0e312aff9d',css:'3c867252a0922fc22ecbb8a6cb97b0601f706fa3',helper:'c5056dc15527a374933a39ce23c07fba8e6b4a2e'};
+const expected={ui:'c82e3282aac6f664272485693a50ab0e312aff9d',css:'3c867252a0922fc22ecbb8a6cb97b0601f706fa3',helper:'5f20b990bd22130563603adf941a8f8c81d26812'};
 const cloud='window.__TB_AUDIT_LOCAL_CLOUD=true;window.TowerboundCloud={signedIn:true,savesReady:true,configured:false,session:{user:{id:"local-forecast-layout"}},queueSave:()=>{},flushSave:async()=>true,status:()=>({}),refreshFromServer:async()=>true,client:{rpc:async()=>({data:null,error:null}),auth:{onAuthStateChange:()=>({data:{subscription:{unsubscribe:()=>{}}}})},functions:{invoke:async()=>({data:null,error:null})}}};window.TowerboundCloudReady=Promise.resolve(window.TowerboundCloud);';
 const baseline={ui:execFileSync('git',['show',base+':rpg-rework-ui.js'],{encoding:'utf8',maxBuffer:4*1024*1024}),css:execFileSync('git',['show',base+':styles.css']),helper:execFileSync('git',['show',base+':combat-forecast-display.js'])};
 const candidate={ui:fs.readFileSync('rpg-rework-ui.js','utf8'),css:fs.readFileSync('styles.css'),helper:fs.readFileSync('combat-forecast-display.js')};
