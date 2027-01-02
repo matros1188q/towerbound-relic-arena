@@ -1,0 +1,27 @@
+name: TowerBound original Bishop attack sound audit (isolated)
+on:
+  push:
+    branches: ['qa/polish50-attack-sound-bishop-v1964-20270102']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned Chromium for actual branch casts
+        run: |
+          npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+          npx playwright install --with-deps chromium
+      - name: Restore canonical arena UI assets
+        run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - name: Actual canonical Bishop branch attack and original PCM identity
+        env:
+          QA_CLASS: bishop
+        run: node tests/polish50-attack-sound-native.cjs
