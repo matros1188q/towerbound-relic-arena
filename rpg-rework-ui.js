@@ -10622,7 +10622,10 @@ root.addEventListener("change",event=>{
   const advance=v.n===oldN+1&&v.n<=6;
   if(!advance&&!(oldN===6&&v.n===6))return false;
   const gain=advance?50:0;
-  hero.liraName={n:v.n,gold:v.n===6&&!!v.gold,paid:v.n*50};
+  const validClaimKey=key=>typeof key==='string'&&/^[a-z0-9_:-]{1,160}$/i.test(key)&&!['__proto__','prototype','constructor'].includes(key),claimedIndices=new Set();
+  const claims=Object.fromEntries(Object.entries(prior?.claims&&typeof prior.claims==='object'?prior.claims:{}).filter(([key,index])=>validClaimKey(key)&&Number.isInteger(index)&&index>=1&&index<=oldN&&!claimedIndices.has(index)&&(claimedIndices.add(index),true)).slice(0,6));
+  if(advance){const incoming=Object.entries(v.claims&&typeof v.claims==='object'?v.claims:{}).filter(([key,index])=>validClaimKey(key)&&index===v.n&&!Object.hasOwn(claims,key));if(incoming.length>1)return false;if(incoming.length===1)claims[incoming[0][0]]=v.n;}
+  hero.liraName={n:v.n,gold:v.n===6&&!!v.gold,paid:v.n*50,...(Object.keys(claims).length?{claims}:{})};
   account.diamonds=(Number(balance)||0)+gain;
   try{
    if(!window.__TB_BALANCE_TEST_MODE&&window.TowerboundSaveManager?.save(engine.state)!==true)throw Error("LOCAL_WRITE_FAILED");

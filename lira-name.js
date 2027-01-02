@@ -2,7 +2,8 @@
 if(window.TowerboundLiraName)return;
 const NAME='МИРЕЛЬ',PER=50,FREE=3;
 const heroId=()=>window.TowerboundReworkUI?.liraNameHero?.();
-function norm(v){v=v||{};return{n:Math.max(0,Math.min(6,Math.floor(Number(v.n)||0))),gold:!!v.gold,paid:Math.max(0,Number(v.paid)||0)}}
+function validClaimKey(key){return typeof key==='string'&&/^[a-z0-9_:-]{1,160}$/i.test(key)&&!['__proto__','prototype','constructor'].includes(key)}
+function norm(v){v=v||{};const n=Math.max(0,Math.min(6,Math.floor(Number(v.n)||0))),used=new Set(),claims=Object.fromEntries(Object.entries(v.claims&&typeof v.claims==='object'?v.claims:{}).filter(([key,index])=>validClaimKey(key)&&Number.isInteger(index)&&index>=1&&index<=n&&!used.has(index)&&(used.add(index),true)).slice(0,6));return{n,gold:!!v.gold,paid:Math.max(0,Number(v.paid)||0),claims}}
 function read(){return norm(window.TowerboundReworkUI?.liraNameGet?.())}
 function write(v){return !!heroId()&&window.TowerboundReworkUI.liraNameSet(norm(v))}
 function progress(){let p={level:1,highest:0,tower:0};try{const r=window.TowerboundReworkUI?.progress?.();if(r)p={...p,...r}}catch(e){}try{p.tower=Number(window.TowerboundEndgame?.getTowerRecord?.())||0}catch(e){}return p}
@@ -10,7 +11,7 @@ function goals(){const p=progress();return[{t:'Пройти 250 этажей',v:
 function allGoals(){return goals().every(g=>g.v>=g.m)}
 function state(){const s=read();return{n:s.n,letters:NAME.slice(0,s.n),done:s.n>=6,gold:s.gold&&s.n>=6,gated:s.n>=FREE&&!allGoals()}}
 function conceal(value){const text=String(value??"");if(state().done)return text;return text.replace(/мирел[ьяиюем]+|mirel(?:le)?/giu,"…");}
-function grant(){const s=read();if(s.n>=6)return null;if(s.n>=FREE&&!allGoals())return{gated:true};const letter=NAME[s.n];s.n+=1;s.paid=s.n*PER;if(!write(s))return null;refresh();return{letter,diamonds:PER,done:s.n>=6}}
+function grant(choiceKey){const s=read(),key=validClaimKey(choiceKey)?choiceKey:null;if(key&&Object.hasOwn(s.claims,key))return{letter:NAME[s.claims[key]-1],diamonds:0,done:s.n>=6,already:true};if(s.n>=6)return null;if(s.n>=FREE&&!allGoals())return{gated:true};const letter=NAME[s.n];s.n+=1;s.paid=s.n*PER;if(key)s.claims[key]=s.n;if(!write(s))return null;refresh();return{letter,diamonds:PER,done:s.n>=6}}
 function applyGold(){document.documentElement.classList.toggle('tb-gold-nick',state().gold)}
 let shown=state().n,owner=heroId();
 function panel(){const s=state(),fresh=owner===heroId()&&s.n>shown,locale=window.TowerboundLocale,en=locale?.getLanguage?.()==='en',t=(ru,eng)=>en?eng:ru;owner=heroId();if(s.n!==shown)shown=s.n;const cells=NAME.split('').map((ch,i)=>'<i class="'+(i<s.n?'on':'')+(fresh&&i===s.n-1?' new':'')+'">'+(i<s.n?ch:'?')+'</i>').join('');
