@@ -1,0 +1,50 @@
+name: TowerBound exact v1969 full reward logic and reload
+on:
+  push:
+    branches: [qa/polish50-reward-full-v1969-20270102]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - run: node tests/polish50-reward-full-native.cjs
+        env:
+          TB_BROWSER: ${{ matrix.browser }}
+      - name: Native reward evidence
+        if: always()
+        run: |
+          node - <<'JS'
+          const fs=require('fs'),crypto=require('crypto'),dir='qa-artifacts/reward-full';
+          if(!fs.existsSync(dir))process.exit(0);
+          for(const filename of fs.readdirSync(dir).filter(x=>x.endsWith('.jpg'))){const d=fs.readFileSync(dir+'/'+filename),tag=filename.slice(0,-4),s=d.toString('base64');console.log('TB_QA_IMAGE '+tag+' '+d.length+' '+crypto.createHash('sha256').update(d).digest('hex'));for(let i=0;i<s.length;i+=4096)console.log('TB_QA_B64 '+tag+' '+i/4096+' '+s.slice(i,i+4096));}
+          JS
+  canonical:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/polish50-reward-production.test.cjs && node --test tests/roadmap20-reward-choice-runtime.test.cjs
+      - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install --with-deps chromium
+      - run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - run: node tests/polish50-reward-native.cjs
