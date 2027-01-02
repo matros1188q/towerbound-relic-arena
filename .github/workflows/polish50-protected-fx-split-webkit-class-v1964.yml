@@ -1,0 +1,28 @@
+name: TowerBound exact v1964 original WebKit motion classes retrievable evidence
+on:
+  push:
+    branches: ['qa/polish50-protected-fx-split-webkit-class-v1964-20270102']
+permissions:
+  contents: read
+jobs:
+  class:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [assassin,bishop,dragonkin,duelist,elemental,shaman]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          test "$(git hash-object pve-cinema.js)" = 737e29590b7b0a6a647bb72a1ba4e01465806082
+          test "$(git hash-object rpg-rework-ui.js)" = 51a85e01c04a60272bd493ecdfb9b96ff6a1c3cb
+          test "$(git hash-object tests/browser-smoke.cjs)" = 9d80f9241c23beb706a216b1090ea51735caf42c
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install --with-deps webkit
+      - run: TB_SMOKE_BROWSERS=webkit TB_COUNCIL_GROUP=class TB_COUNCIL_CASE="${{ matrix.scenario }}" TB_ARENA_MOTION=1 TB_COUNCIL_ONLY=1 node tests/browser-smoke.cjs
