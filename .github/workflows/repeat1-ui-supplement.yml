@@ -1,0 +1,35 @@
+name: Repeat 1 UI supplemental
+on:
+  push:
+    branches: [qa/repeat1-ui-supplement-v1976]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {suite: forecast, variables: 'QA_FORECAST_GROUP=status'}
+          - {suite: forecast, variables: 'QA_FORECAST_GROUP=special'}
+          - {suite: forecast, variables: 'QA_FORECAST_GROUP=incoming'}
+          - {suite: tips, variables: 'QA_TOOLTIP_CASE=profile-small-ru'}
+          - {suite: tips, variables: 'QA_TOOLTIP_CASE=profile-short-en'}
+          - {suite: tips, variables: 'QA_TOOLTIP_CASE=profile-desktop-en'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install --with-deps chromium
+      - run: env ${{ matrix.variables }} node tests/repeat1-ui-${{ matrix.suite }}.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: repeat1-supplement-${{ matrix.suite }}-${{ strategy.job-index }}
+          path: qa-artifacts/
