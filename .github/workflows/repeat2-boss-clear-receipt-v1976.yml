@@ -1,0 +1,31 @@
+name: QA cycle 2 exact boss clear award and summit ghost
+on:
+  push:
+    branches: [qa/repeat2-boss-clear-receipt-v1976]
+jobs:
+  receipt:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [baseline, candidate]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          if [ "${{ matrix.version }}" = baseline ]; then git show c1e223356c5a4ff6bdbacc2706e289a4103496c1:rpg-rework-v2.js > rpg-rework-v2.js; fi
+          git hash-object rpg-rework-v2.js
+          node tests/repeat2-boss-clear-receipt-v1976.cjs
+      - if: matrix.version == 'candidate'
+        run: |
+          node tests/save-economy-audit.cjs
+          node tests/expedition-reward-conservation.test.cjs
+          node tests/visual210-rewards-xp.test.cjs
+          node tests/polish50-reward-production.test.cjs
+          node tests/refuge-ngplus-runtime.test.cjs
+          node tests/economy-sim.cjs
