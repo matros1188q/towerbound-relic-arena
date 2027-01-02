@@ -1,4 +1,4 @@
-name: TowerBound repeat cycle 2 original and expanded logic
+name: TowerBound repeat cycle 2 fresh 114 checks
 on:
   push:
     branches:
