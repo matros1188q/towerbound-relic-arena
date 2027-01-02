@@ -1,0 +1,41 @@
+name: v1980 kill and exact legacy gate comparison
+on:
+  push:
+    branches: ['qa/logic-v1980-kill-rewards-green-20270102']
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact baseline kill semantics (expected red)
+        run: |
+          git show 8660f4138fe003cb292d861481380da72b963c76:rpg-rework-ui.js > /tmp/qa-base-ui.js
+          set +e
+          TB_TEST_UI=/tmp/qa-base-ui.js node tests/card-kill-semantics-v1980.cjs
+          echo "BASE_KILL_EXIT=$?"
+      - name: Candidate exact kill and card semantics
+        run: |
+          node --check rpg-rework-ui.js
+          node tests/card-kill-semantics-v1980.cjs
+          node tests/card-outcome-preview.test.cjs
+      - name: Compare legacy gate on exact base and candidate
+        if: always()
+        run: |
+          set +e
+          git show 8660f4138fe003cb292d861481380da72b963c76:rpg-rework-ui.js > /tmp/base-original-ui.js
+          cp rpg-rework-ui.js /tmp/candidate-ui.js
+          for variant in base candidate; do
+            cp /tmp/$([ "$variant" = base ] && echo base-original-ui || echo candidate-ui).js rpg-rework-ui.js
+            for file in turn-based-combat.cjs rpg-rework-v2.test.cjs combat-reliability.test.cjs save-economy-audit.cjs card-system-audit.cjs combat-run1-coverage.test.cjs pve-cinema.test.cjs; do
+              node tests/$file >/tmp/gate.log 2>&1
+              code=$?
+              echo "GATE $variant $file $code"
+              grep -E "AssertionError|actual:|expected:" /tmp/gate.log | head -5
+            done
+          done
+          cp /tmp/candidate-ui.js rpg-rework-ui.js
