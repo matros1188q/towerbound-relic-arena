@@ -216,6 +216,35 @@
    }
    return changes;
   }
+  // A stale character schema flag can survive an older cloud hydration even
+  // after real v3 loot has been acquired. The item's own current schema is
+  // authoritative for retirement; only old gear belongs in the archive.
+  function migrateEquipmentV3(character,priorGear){
+   if((Number(character.equipmentSystemVersion)||0)<3){
+    const current=item=>!!item&&item.type==="equipment"&&item.equipmentVersion===3&&item.legacyEquipment!==true;
+    const modernOwned=priorGear.some(current)||character.bag.some(current);
+    const retired=[...priorGear.filter(item=>item&&item.type!=="cosmetic"&&!current(item)),...character.bag.filter(item=>item?.type==="equipment"&&!current(item))];
+    if(retired.length){
+     const archive=Array.isArray(character.legacyEquipmentArchive)?character.legacyEquipmentArchive.slice():[];
+     for(const item of retired){
+      const existing=item.id?archive.findIndex(previous=>previous?.id===item.id):-1;
+      if(existing<0)archive.push(clone(item));else archive[existing]=clone(item);
+     }
+     character.legacyEquipmentArchive=archive.slice(-180);
+    }
+    character.gear=priorGear.map(item=>item&&(item.type==="cosmetic"||current(item))?item:null);
+    character.bag=character.bag.filter(item=>!item||item.type!=="equipment"||current(item));
+    if(character.run?.snapshot&&typeof character.run.snapshot==="object"){
+     // Use actual retained equipped items, not stale snapshot-only IDs or
+     // inventory items. This keeps modern gear without resurrecting sold loot.
+     character.run.snapshot.gear=modernOwned?Array.from({length:9},(_,i)=>character.gear[i]?clone(character.gear[i]):null):Array(9).fill(null);
+    }
+    if(!modernOwned||!character.equipmentGuaranteedAtStage||typeof character.equipmentGuaranteedAtStage!=="object"||Array.isArray(character.equipmentGuaranteedAtStage))character.equipmentGuaranteedAtStage={};
+    character.equipmentSystemVersion=3;
+   }else character.gear=priorGear;
+  }
+  // Shared schema normalization used at first load and authenticated rehydration.
+  function normalizeHydratedState(){
   state.account={diamonds:0,premiumUntil:0,unlocks:[],cosmetics:[],unlockedCards:[],xp:0,pvpPoints:0,ghosts:[],pvpDaily:null,starterPackClaimed:false,equipmentCollection:{},...(state.account||{})};state.account.equipmentCollection=state.account.equipmentCollection&&typeof state.account.equipmentCollection==="object"&&!Array.isArray(state.account.equipmentCollection)?state.account.equipmentCollection:{};
   state.account.unlockedCards=Array.isArray(state.account.unlockedCards)?state.account.unlockedCards:[];
   state.bank=state.bank||{silver:0,transfers:{}};
@@ -229,12 +258,14 @@
   for(const [id,n] of Object.entries(state.account.tomeCopies||{})){
    if(Number.isSafeInteger(n)&&n>0&&!state.account.unlockedCards.includes(id))state.account.unlockedCards.push(id);
   }
-  state.characters.forEach(character=>{character.gender=character.gender==="female"?"female":"male";const priorGear=Array.isArray(character.gear)?character.gear:[];character.bag=Array.isArray(character.bag)?character.bag:[];if((Number(character.equipmentSystemVersion)||0)<3){const retired=[...priorGear.filter(item=>item&&item.type!=="cosmetic"),...character.bag.filter(item=>item&&item.type==="equipment")];if(retired.length)character.legacyEquipmentArchive=[...(Array.isArray(character.legacyEquipmentArchive)?character.legacyEquipmentArchive:[]),...clone(retired)].slice(-180);character.gear=priorGear.map(item=>item&&item.type==="cosmetic"?item:null);character.bag=character.bag.filter(item=>!item||item.type!=="equipment");if(character.run?.snapshot&&typeof character.run.snapshot==="object")character.run.snapshot.gear=Array(9).fill(null);character.equipmentGuaranteedAtStage={};character.equipmentSystemVersion=3;}else character.gear=priorGear;character.gear=character.gear.slice(0,9);while(character.gear.length<9)character.gear.push(null);character.bag.forEach(item=>{if(item&&item.slot==="accessory")item.slot="amulet";});character.gear.forEach(item=>{if(item&&item.slot==="accessory")item.slot="amulet";});character.run=character.run||{};character.run.foundItemIds=Array.isArray(character.run.foundItemIds)?character.run.foundItemIds:[];normalizeCraftMaterialStacks(character);if(!Object.prototype.hasOwnProperty.call(character.run,"snapshot"))character.run.snapshot=null;character.run.campStopsUsed=Array.isArray(character.run.campStopsUsed)?character.run.campStopsUsed:[];character.deck=Array.isArray(character.deck)?character.deck:[];character.unlockedCards=Array.isArray(character.unlockedCards)?character.unlockedCards:[];character.relics=Array.isArray(character.relics)?character.relics:[];character.hand=Array.isArray(character.hand)?character.hand:[];character.discard=Array.isArray(character.discard)?character.discard:[];character.exhaustPile=Array.isArray(character.exhaustPile)?character.exhaustPile:[];character.combo=Math.max(0,Number(character.combo)||0);character.rage=Math.max(0,Number(character.rage)||0);character.charges=Math.max(0,Number(character.charges)||0);character.talents=character.talents&&typeof character.talents==="object"&&!Array.isArray(character.talents)?character.talents:{};character.talentPoints=Math.max(0,Number(character.talentPoints)||0,talentPointsForLevel(character.level));recalcParagon(character);});
+  state.characters.forEach(character=>{character.gender=character.gender==="female"?"female":"male";const priorGear=Array.isArray(character.gear)?character.gear:[];character.bag=Array.isArray(character.bag)?character.bag:[];migrateEquipmentV3(character,priorGear);character.gear=character.gear.slice(0,9);while(character.gear.length<9)character.gear.push(null);character.bag.forEach(item=>{if(item&&item.slot==="accessory")item.slot="amulet";});character.gear.forEach(item=>{if(item&&item.slot==="accessory")item.slot="amulet";});character.run=character.run||{};character.run.foundItemIds=Array.isArray(character.run.foundItemIds)?character.run.foundItemIds:[];normalizeCraftMaterialStacks(character);if(!Object.prototype.hasOwnProperty.call(character.run,"snapshot"))character.run.snapshot=null;character.run.campStopsUsed=Array.isArray(character.run.campStopsUsed)?character.run.campStopsUsed:[];character.deck=Array.isArray(character.deck)?character.deck:[];character.unlockedCards=Array.isArray(character.unlockedCards)?character.unlockedCards:[];character.relics=Array.isArray(character.relics)?character.relics:[];character.hand=Array.isArray(character.hand)?character.hand:[];character.discard=Array.isArray(character.discard)?character.discard:[];character.exhaustPile=Array.isArray(character.exhaustPile)?character.exhaustPile:[];character.combo=Math.max(0,Number(character.combo)||0);character.rage=Math.max(0,Number(character.rage)||0);character.charges=Math.max(0,Number(character.charges)||0);character.talents=character.talents&&typeof character.talents==="object"&&!Array.isArray(character.talents)?character.talents:{};character.talentPoints=Math.max(0,Number(character.talentPoints)||0,talentPointsForLevel(character.level));recalcParagon(character);});
   
   for(const c of state.characters){if(Object.prototype.hasOwnProperty.call(c,"friendRunGhost")){const summary=validFriendRunGhost(c.friendRunGhost,c.classId);if(summary)c.friendRunGhost=summary;else delete c.friendRunGhost;}}
   state.stash=Array.isArray(state.stash)?state.stash:[];
   state.season=state.season||null;
   state.weeklyRating=state.weeklyRating||[];
+  }
+  normalizeHydratedState();
   const classTable=balance.classes.classes;
   const RELICS_DATABASE=Object.freeze({
    bloodstone:{id:"bloodstone",name:"Кровавый камень",description:"В начале боя наносит 5 базового физического урона всем врагам. Учитываются уязвимости, сопротивление и щиты.",icon:"🩸",effect:{type:"start_damage_all",value:5}},
@@ -3010,7 +3041,10 @@
    const rows=Array.isArray(character.refinementHistory)?character.refinementHistory:[];
    return rows.filter(row=>row&&row.itemId!=null&&Number.isFinite(row.time)&&Math.abs(row.time)<=8640000000000000&&Number.isFinite(row.before)&&(row.after===null||Number.isFinite(row.after))&&Number.isFinite(row.chance)&&row.chance>=0&&row.chance<=1&&typeof row.success==="boolean"&&typeof row.destroyed==="boolean").slice(0,REFINEMENT_HISTORY_LIMIT);
   }
+  function normalizeRefinementHistory(){
   for(const character of state.characters){if(Array.isArray(character.refinementHistory)){const rows=refinementHistoryRows(character);if(rows.length!==character.refinementHistory.length)character.refinementHistory=rows;}}
+  }
+  normalizeRefinementHistory();
   function getRefinementHistory(characterId,itemId){
    const rows=refinementHistoryRows(getChar(characterId));return clone(itemId==null?rows:rows.filter(row=>String(row.itemId)===String(itemId)));
   }
@@ -4058,7 +4092,20 @@
     }),trophies,medals};
   }
   function selectRefugeDecoration(id){return !!refugeNG?.selectDecoration(state,id,(balance.achievements?.achievements||[]).map(x=>x.id));}
-  return{state,balance,accountRefugeView,selectRefugeDecoration,newGamePlusView,startNewGamePlus,abandonNewGamePlus,chronicleShopView,chronicleShopCommit,chronicleActiveTitle,chronicleEquipTitle,matchmakePvpBot,startArenaDuel,playArenaRound,familiarChestOffer:characterId=>familiarChestOffer(getChar(characterId)),openFamiliarChest:characterId=>openFamiliarChest(getChar(characterId)),familiarOffer:characterId=>familiarOffer(getChar(characterId)),familiarArtView:(characterId,id)=>{const c=state.characters.find(hero=>hero.id===characterId);return c?familiarArtView(c,id):null},chooseFamiliar:(characterId,value)=>chooseFamiliar(getChar(characterId),value),familiarOpening:characterId=>familiarOpening(getChar(characterId)),chooseHuntTrophy:(characterId,value)=>chooseHuntTrophy(getChar(characterId),value),huntTrophyOpening:characterId=>huntTrophyOpening(getChar(characterId)),familiarPrice:(characterId,cost,isX)=>familiarPrice(getChar(characterId),cost,isX),familiarSpend:(characterId,cost,isX)=>familiarSpend(getChar(characterId),cost,isX),accountLevel,getClassMastery,getBossRematchCatalog,getBossVictoryArchive,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,talentPointsForLevel,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
+  // Auth/cloud hydration preserves the live engine object and its registered
+  // card catalog/handlers. Apply exactly the same legacy migrations as boot.
+  // Never expose a partially migrated snapshot if a malformed record throws.
+  function hydrateSnapshot(snapshot){
+   if(!snapshot||typeof snapshot!=="object"||!Array.isArray(snapshot.characters))throw new Error("Сохранение не содержит список персонажей");
+   const raw=JSON.stringify(snapshot),candidate=JSON.parse(raw),previous={...state};
+   Object.values(candidate).forEach(reserveExisting);
+   function replace(next){for(const key of Object.keys(state))delete state[key];Object.assign(state,next);}
+   try{
+    replace(candidate);normalizeHydratedState();ensureFamiliarChest();normalizeRefinementHistory();
+    return JSON.stringify(state)!==raw;
+   }catch(error){replace(previous);throw error;}
+  }
+  return{state,balance,hydrateSnapshot,accountRefugeView,selectRefugeDecoration,newGamePlusView,startNewGamePlus,abandonNewGamePlus,chronicleShopView,chronicleShopCommit,chronicleActiveTitle,chronicleEquipTitle,matchmakePvpBot,startArenaDuel,playArenaRound,familiarChestOffer:characterId=>familiarChestOffer(getChar(characterId)),openFamiliarChest:characterId=>openFamiliarChest(getChar(characterId)),familiarOffer:characterId=>familiarOffer(getChar(characterId)),familiarArtView:(characterId,id)=>{const c=state.characters.find(hero=>hero.id===characterId);return c?familiarArtView(c,id):null},chooseFamiliar:(characterId,value)=>chooseFamiliar(getChar(characterId),value),familiarOpening:characterId=>familiarOpening(getChar(characterId)),chooseHuntTrophy:(characterId,value)=>chooseHuntTrophy(getChar(characterId),value),huntTrophyOpening:characterId=>huntTrophyOpening(getChar(characterId)),familiarPrice:(characterId,cost,isX)=>familiarPrice(getChar(characterId),cost,isX),familiarSpend:(characterId,cost,isX)=>familiarSpend(getChar(characterId),cost,isX),accountLevel,getClassMastery,getBossRematchCatalog,getBossVictoryArchive,dropEligibility,damageTypeMultiplier,bossPhaseInfo,resolveReaction,createCharacter,getChar:(idValue)=>clone(getChar(idValue)),normalizeCraftMaterialStacks:()=>{let changed=0;state.characters.forEach(character=>{if(normalizeCraftMaterialStacks(character))changed++;});return changed;},requiredXp,levelForXp,talentPointsForLevel,maxHp,combatPower,getCombatStats,getRefinementGlow,recalcLevel,
    gateAt,gateFor,getSkillUnlocks,skillAvailable,stagePlan,beginStage,setExpeditionEncounter,canUseSecretFloor,hasSecretFloorReceipt,grantExpeditionReward,grantLivingOathReward,livingRitualOffer,completeLivingRitual,currentEnemy,selectTarget,sanitizeActiveStage,getEnemyStats,cardEnemyStats,playerStatusRules,playerStatusDamage,cardHealAmount,cardBlockAmount,bishopFaithDamagePerPoint,mitigationMultiplier,resistanceMultiplier,capBossDamage,basicAttackStats,restoreResource,applyVampirism,combatIntervalMs,finishEnemy,useHealingPotion,potionHealAmount,potionBeltSnapshot,assignPotionBelt,usePotionBelt,setDifficulty,checkpointHeal,
    speed2Allowed,setSpeed2,xpMultiplier,awardXp,deathPreview,prepareRebirth,confirmDeath,voluntaryRestart,autoBattle,autoReplayReason,beginAutoReplayStage,
    rollLoot,rollEndlessEquipmentDrop,equipmentSlotUnlockLevel,equipmentSlotAvailable,mergeStones,craftStone,equipItem,equipBest,unequipItem,chooseSetStance,getSetBonuses,getEquipmentCardBonuses,getEquipmentCardBonus,getUniqueEquipmentProperty,getMasteryEquipmentTactics,getEquipmentCollection:equipmentCollectionSnapshot,getDiscoveryBook,registerDiscoveryCatalog,reconcileDiscoveryBook,recordCardDiscovery,recordRelicDiscovery,recordEquipmentDiscovery,recordGenericChestDiscovery,getEquipmentPresets,saveEquipmentPreset,applyEquipmentPreset,deleteEquipmentPreset,configureLoadoutCardRules,validateSavedDeck,migrateEquippedDeck,equippedSavedDeck,selectSavedDeck,selectedDeckMatches,purchaseRelic,claimRelic,getBossRelicOffer,dismissUnavailableBossRelicOffer,RELICS_DATABASE,relicEligible,getRelicRecyclingSnapshot,setRelicEchoLock,recycleRelicEcho,getRelicDustExchangeSnapshot,exchangeRelicDust,salvageGrayItems,salvageItem,setItemLock,protectionForItem,canSalvageItem,inventoryChestKind,inventoryChestDescription,openInventoryChest,workshopStoneInputs,consumeWorkshopStones,legendaryWorkshopInputs,forgeLegendaryWorkshop,mythicWorkshopInputs,forgeMythicWorkshop,addSocket,insertGem,socketStone,extractGem,refine,getRefinementHistory,previewEquipmentOperation,getReforgeOptions,applyReforge,rollEnchantScroll,applyEnchant,purchase,transferSilver,bindItemOnUse,
@@ -4090,10 +4137,15 @@ if(typeof window!=="undefined"){
    }));
    balance=Object.fromEntries(loaded);
   }
-  const persisted=(()=>{
+  // Call again after authenticated cloud restore, which may have delivered
+  // only an old save key after the engine was already created.
+  function readPersisted(){
    try{
-    const current=JSON.parse(localStorage.getItem("tb-rpg-v2")||"null");
-    if(current)return current;
+    const stored=localStorage.getItem("tb-rpg-v2");
+    if(stored!==null)return JSON.parse(stored);
+    window.TowerboundSaveManager?.migrateLegacy?.();
+    const converted=localStorage.getItem("tb-rpg-v2");
+    if(converted!==null)return JSON.parse(converted);
     const legacy=JSON.parse(localStorage.getItem("tb-rpg-v1")||"null");
     if(!legacy||!Array.isArray(legacy.chars)||!legacy.chars.length)return null;
     const classMap={warden:"destroyer",ranger:"duelist",arcanist:"elemental",reaper:"assassin"};
@@ -4109,6 +4161,12 @@ if(typeof window!=="undefined"){
      const mapped={...item,stats:{attack:stats.attack??stats.atk??0,defense:stats.defense??stats.def??0,health:stats.health??stats.hp??0},
       sockets:Array.isArray(item.sockets)?item.sockets:[],socketsAvailable:item.socketsAvailable||0,
       refine:item.refine||0,bossLoot:!!item.bossLoot};
+     // The original v1 renderer had untyped numeric-slot loot, not the
+     // modern equipment tag. Retire it into the same v3 archive as other
+     // old gear, retaining its original slot and complete stat values.
+     if(item.type==="equipment"||Number.isInteger(item.slot)&&item.slot>=0&&item.slot<6&&item.stat&&typeof item.stat==="object"){
+      mapped.type="equipment";mapped.legacySlot=item.slot; mapped.legacyStats={...stats};
+     }
      if(item.type==="potion"||item.type==="heal")mapped.type="healing_potion";
      if(mapped.type==="healing_potion")mapped.quantity=item.quantity||1;
      delete mapped.stat;
@@ -4118,7 +4176,7 @@ if(typeof window!=="undefined"){
      const classId=classMap[old.cls]||old.cls;
      if(!balance.classes.classes[classId])return null;
      const branches=branchMap[classId]||[];
-     const branchIndex=Number.isInteger(old.branch)?old.branch:(/^\\d+$/.test(String(old.branch))?Number(old.branch):-1);
+     const branchIndex=Number.isInteger(old.branch)?old.branch:(/^\d+$/.test(String(old.branch))?Number(old.branch):-1);
      const branch=branches.includes(old.branch)?old.branch:(branchIndex>=0?branches[branchIndex]||null:null);
      const gear=(old.gear||[]).map(item=>item?mapItem(item):null);
      const bag=(old.bag||[]).map(mapItem).filter(Boolean);
@@ -4130,7 +4188,7 @@ if(typeof window!=="undefined"){
       level,xp:Math.max(0,old.xp||0),talentPoints:Math.max(0,level-1),branch,
       talents:{},legacyTalents:old.tal||{},unlockedSkills:[],resource:0,
       resourceMax:balance.classes.classes[classId].resource_max||100,
-      silver:Math.max(0,old.silver||balance.economy.starting_silver),
+      silver:Math.max(0,Number(old.silver??balance.economy.starting_silver)||0),
       bag,gear:gear.length?gear.concat(Array(Math.max(0,9-gear.length)).fill(null)).slice(0,9):Array(9).fill(null),
       heroic:!!old.heroic,progress:{highestEver:best,currentStage:Math.max(1,Math.min(250,old.stage||1)),checkpoints:[50,100,150,200,250].filter(stage=>best>=stage)},
       run:{active:false,id:null,experience:0,foundItemIds:[],stage:null,playerHp:balance.classes.base_stats.base_health,
@@ -4143,11 +4201,17 @@ if(typeof window!=="undefined"){
     const account={diamonds:legacy.chars.reduce((sum,char)=>sum+Math.max(0,char.diamonds||0),0),
      premiumUntil:legacy.chars.reduce((max,char)=>Math.max(max,char.ext?.premiumUntil||0),0),unlocks:[],cosmetics:[]};
     const migrated={account,bank:{silver:0,transfers:{}},characters,activeCharacterId:active};
-    localStorage.setItem("tb-rpg-v2",JSON.stringify(migrated));
     return migrated;
    }catch(error){console.warn("[Towerbound] legacy save migration skipped",error);return null;}
-  })();
+  }
+  window.TowerboundReworkReadPersisted=readPersisted;
+  const persisted=readPersisted();
   const engine=window.TowerboundReworkCore.createEngine(balance,{state:persisted||undefined});
+  // Write only the fully normalized canonical result, never delete the old
+  // source key. If local storage is unavailable, the original remains intact.
+  if(persisted&&localStorage.getItem("tb-rpg-v2")===null){
+   try{localStorage.setItem("tb-rpg-v2",JSON.stringify(engine.state));}catch(error){window.TowerboundErrorJournal?.record("LOCAL_WRITE_FAILED",{error});console.warn("[Towerbound] legacy canonical save unavailable; source retained");}
+  }
   window.TowerboundRework=engine;
   window.saveTowerboundRework=()=>localStorage.setItem("tb-rpg-v2",JSON.stringify(engine.state));
   return engine;
