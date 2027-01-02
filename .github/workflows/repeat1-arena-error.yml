@@ -1,0 +1,20 @@
+name: TowerBound repeat cycle 1 arena delayed image error
+on:
+  push:
+    branches: ['qa/repeat1-arena-error-v1976']
+permissions:
+  contents: read
+jobs:
+  error:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install --with-deps chromium
+      - run: QA_BG_CASE=error node tests/repeat1-background-current.cjs
