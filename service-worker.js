@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1970';
+const CACHE = 'towerbound-v1971';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -808,7 +808,7 @@ const SHELL = [
   './pve-perspective.js?v=1950',
   './mob-motion.js?v=1880',
   './mob-motion.css?v=1812',
-  './boss-motion.js?v=1880',
+  './boss-motion.js?v=1971',
   './boss-motion.css?v=1816',
   './assets/vendor/gsap.min.js',
   './aaa-perspective-motion.js?v=1958',
@@ -931,7 +931,7 @@ const SHELL = [
   './aaa-tower-ambience.js?v=1754',
   './aaa-boss-audio-loader.js?v=1934',
   './aaa-gameplay-sfx.js?v=1934',
-  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1942', './day-chain.css?v=1891', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1959', './rpg-rework-ui.js?v=1969',
+  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1942', './day-chain.css?v=1891', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1959', './rpg-rework-ui.js?v=1971',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1964',
