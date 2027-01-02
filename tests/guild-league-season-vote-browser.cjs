@@ -46,9 +46,9 @@ function fixture(){
     await tap('#socPanel [data-league-open="league"]');
     const dlg=page.locator('#tbLeagueVote');await dlg.locator('.tblv-row').waitFor();
     assert.ok((await dlg.locator('.tblv-row strong').innerText()).includes('Лига <&> тест'));
-    await tap('#tbLeagueVote [data-tblv="enroll"]');assert.equal(await page.evaluate(()=>window.__communityCalls.filter(x=>x.name==='tb_guild_league_enroll').length),0);
+    await page.evaluate(()=>{window.__qaLeagueTouch=[];for(const type of ['pointerdown','pointerup','touchstart','touchend','click'])document.addEventListener(type,e=>{if(e.target?.closest?.('#tbLeagueVote'))window.__qaLeagueTouch.push({type,target:e.target.closest('[data-tblv]')?.getAttribute('data-tblv')||'',trusted:e.isTrusted});},true);});await tap('#tbLeagueVote [data-tblv="enroll"]');await dlg.locator('[data-tblv="cancel"]').waitFor({state:'visible',timeout:4000}).catch(async e=>{console.log('LEAGUE_TOUCH_DIAG '+JSON.stringify(await page.evaluate(()=>({events:window.__qaLeagueTouch,html:document.querySelector('#tbLeagueVote')?.innerText,buttons:[...document.querySelectorAll('#tbLeagueVote [data-tblv]')].map(b=>({id:b.dataset.tblv,disabled:b.disabled,rect:b.getBoundingClientRect().toJSON()}))}))));throw e;});assert.equal(await page.evaluate(()=>window.__communityCalls.filter(x=>x.name==='tb_guild_league_enroll').length),0);
     await tap('#tbLeagueVote [data-tblv="cancel"]');await tap('#tbLeagueVote [data-tblv="enroll"]');await tap('#tbLeagueVote [data-tblv="confirm"]');
-    await dlg.locator('.tblv-personal [data-tblv="play"]').waitFor();assert.match(await dlg.locator('.tblv-personal').innerText(),/1.?034/);
+    await dlg.locator('.tblv-personal [data-tblv="play"]').waitFor();assert.match(await dlg.locator('.tblv-personal').filter({has:page.locator('[data-tblv="play"]')}).innerText(),/1.?034/);
     const geometry=await dlg.evaluate(p=>{const r=p.getBoundingClientRect(),scroll=p.querySelector('.tblv-scroll');return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,scroll:scroll.scrollWidth,client:scroll.clientWidth};});
     assert.ok(geometry.x>=0&&geometry.y>=0&&geometry.right<=viewport.width&&geometry.bottom<=viewport.height&&geometry.scroll<=geometry.client+1,JSON.stringify(geometry));
     await tap('#tbLeagueVote [data-tblv="play"]');await dlg.waitFor({state:'detached'});

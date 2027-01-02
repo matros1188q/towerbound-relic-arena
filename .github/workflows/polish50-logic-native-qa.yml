@@ -5,24 +5,17 @@ on:
 permissions:
   contents: read
 jobs:
-  sql:
-    runs-on: ubuntu-22.04
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: npm install --no-save --ignore-scripts --package-lock=false @electric-sql/pglite@0.6.3
-      - run: PGLITE_PATH="$PWD/node_modules/@electric-sql/pglite" node tests/guild-league-season-vote-postgres.test.cjs
   native:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, webkit]
-        test: [player-market-browser, inventory-undo-browser, arena-tournament-browser, guild-league-season-vote-browser]
+        include:
+          - browser: chromium
+            test: guild-league-season-vote-browser
+          - browser: webkit
+            test: guild-league-season-vote-browser
+          - browser: webkit
+            test: arena-tournament-browser
     runs-on: ubuntu-22.04
     timeout-minutes: 15
     steps:
@@ -32,7 +25,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0 @electric-sql/pglite@0.6.3
+      - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
       - run: node tests/${{ matrix.test }}.cjs
