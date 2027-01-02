@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1973';
+const CACHE = 'towerbound-v1974';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -438,7 +438,7 @@ const SHELL = [
   './assets/map-icons/passage.svg',
   './assets/map-icons/boss.svg',
   './assets/icons/shield.svg?v=11',
-  './towerbound-engine.js?v=1647',
+  './towerbound-engine.js?v=1974',
   './aaa-onboarding.js?v=1932',
   './locale-core.js?v=1707',
   './locale-cycle2-shop-account.js?v=1910',

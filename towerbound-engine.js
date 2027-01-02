@@ -1,7 +1,7 @@
 /* TOWERBOUND ARENA LAYER FIX 11 — Phaser canvas is the single source of character rendering */
 (()=>{'use strict';
 const heroFiles={assassin:'image-Photoroom.png',bishop:'image_2-Photoroom(1).png',dragonkin:'image_3-Photoroom.png',destroyer:'image_4-Photoroom.png',elemental:'image_5-Photoroom.png',shaman:'image_6-Photoroom.png',duelist:'image_7-Photoroom.png',warden:'warden.png',ranger:'ranger.png',arcanist:'arcanist.png',reaper:'reaper.png'};
-if(!window.Phaser){document.documentElement.classList.add('phaser-fallback');/* keep DOM actors alive if the Phaser CDN fails */}
+
 const mount=document.getElementById('phaser-arena');
 const PALETTE={night:0x101326,stone:0x282b48,stone2:0x393858,edge:0x686184,cyan:0x78e7ef,gold:0xf8ce72,red:0xe85e78,purple:0x9b78ed};
 let arenaScene=null;
@@ -287,9 +287,21 @@ function ensureVisibleActors(){
  return layer;
 }
 ensureVisibleActors();
-if(!window.Phaser){console.warn('Towerbound: Phaser CDN unavailable; DOM actor fallback remains active.');return;}
 const tbMobilePerf=window.matchMedia('(max-width:700px)').matches;
-const game=new Phaser.Game({
+let game=null,vendorRequested=false;
+const legacyRendererActive=()=>!document.body?.classList.contains('rpg-open');
+const tbSetRenderSleep=()=>{try{if(!game)return;if(document.hidden||!legacyRendererActive()){if(game.loop&&game.loop.sleep)game.loop.sleep();}else if(game.loop&&game.loop.wake)game.loop.wake();}catch(e){console.warn('Towerbound renderer lifecycle:',e)}};
+function startLegacyCanvas(){
+ if(game||!legacyRendererActive())return;
+ if(!window.Phaser){
+  if(vendorRequested)return;vendorRequested=true;
+  const script=document.createElement('script');script.async=true;script.src='https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js';
+  script.onload=()=>{if(window.Phaser)startLegacyCanvas();else document.documentElement.classList.add('phaser-fallback');};
+  script.onerror=()=>{document.documentElement.classList.add('phaser-fallback');console.warn('Towerbound: Phaser CDN unavailable; DOM actor fallback remains active.');};
+  document.head.appendChild(script);return;
+ }
+ document.documentElement.classList.remove('phaser-fallback');
+ game=new Phaser.Game({
  type:Phaser.CANVAS,parent:mount,width:700,height:300,
  transparent:true,pixelArt:false,antialias:!tbMobilePerf,roundPixels:tbMobilePerf,
  scale:{mode:Phaser.Scale.RESIZE,autoCenter:Phaser.Scale.CENTER_BOTH},
@@ -297,10 +309,20 @@ const game=new Phaser.Game({
  render:{antialias:!tbMobilePerf,pixelArt:false,roundPixels:tbMobilePerf,powerPreference:'low-power',preserveDrawingBuffer:false},
  scene
 });
-/* tb-performance-guard-v1: suspend renderer while Safari is backgrounded */
-const tbSetRenderSleep=()=>{try{if(document.hidden){if(game.loop&&game.loop.sleep)game.loop.sleep();}else if(game.loop&&game.loop.wake)game.loop.wake();}catch(e){console.warn('Towerbound renderer lifecycle:',e)}};
+ tbSetRenderSleep();
+}
+// The detached legacy arena retains its immediate DOM actor/FX path.
+// Start its optional original canvas only on an actual legacy entry or if
+// the current UI never replaces it. The active card renderer is independent.
+const checkLegacyRenderer=()=>{if(legacyRendererActive())startLegacyCanvas();tbSetRenderSleep();};
+if(document.readyState==='complete')checkLegacyRenderer();else window.addEventListener('load',checkLegacyRenderer,{once:true});
+document.addEventListener('click',e=>{if(legacyRendererActive()&&e.target?.closest?.('main.app'))startLegacyCanvas();},true);
+let currentRendererSeen=document.body.classList.contains('rpg-open');
+if(typeof MutationObserver==='function')new MutationObserver(()=>{
+ if(!legacyRendererActive()){currentRendererSeen=true;tbSetRenderSleep();}
+ else if(currentRendererSeen)checkLegacyRenderer();
+}).observe(document.body,{attributes:true,attributeFilter:['class']});
 document.addEventListener('visibilitychange',tbSetRenderSleep,{passive:true});
-window.addEventListener('pagehide',()=>{try{if(game.loop&&game.loop.sleep)game.loop.sleep()}catch(e){}},{passive:true});
-tbSetRenderSleep();
+window.addEventListener('pagehide',()=>{try{if(game?.loop?.sleep)game.loop.sleep()}catch(e){}},{passive:true});
 window.TowerFX={enemyAttack:(boss,special,heavy,kind,dodged)=>{const token=(window._tbEnemyAttackToken||0)+1;window._tbEnemyAttackToken=token;setTimeout(()=>{if(window._tbEnemyAttackToken===token)domEnemyAttack(!!boss,!!special,!!heavy,kind,!!dodged)},260)},hit:(critical,boss,style='arcane')=>{domCombatHit(critical,boss,style);if(window.TowerModels&&window.TowerModels.hit)window.TowerModels.hit(critical,boss);if(!tbMobilePerf&&arenaScene&&scene.impact)scene.impact.call(arenaScene,critical,boss,style);},clear:()=>{const fx=mount.querySelector('.tb-dom-fx');if(fx){fx.querySelectorAll('*').forEach(n=>{if(n.getAnimations)n.getAnimations().forEach(a=>a.cancel());});fx.replaceChildren();}mount.querySelectorAll('.tb-visible-hero,.tb-visible-enemy').forEach(n=>{if(n.getAnimations)n.getAnimations().forEach(a=>a.cancel());});},win:()=>{if(arenaScene&&scene.victory)scene.victory.call(arenaScene);},hero:(heroId)=>{if(arenaScene&&scene.setHero)scene.setHero.call(arenaScene,heroId);else window.TowerboundHeroId=heroId||'warden';},wave:(wave,boss)=>{if(window.TowerModels&&window.TowerModels.wave)window.TowerModels.wave(wave,boss);if(arenaScene&&scene.setWave)scene.setWave.call(arenaScene,wave,boss);},phase:(phase)=>{if(arenaScene&&scene.setPhase)scene.setPhase.call(arenaScene,phase);}};
 })();
