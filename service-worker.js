@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1981';
+const CACHE = 'towerbound-v1982';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -733,7 +733,7 @@ const SHELL = [
   './tower-factions.js?v=1676',
   './arena-tournament.js?v=1871',
   './arena-tournament-profile.js?v=1871',
-  './arena-tournament-ui.js?v=1918',
+  './arena-tournament-ui.js?v=1982',
   './arena-tournament.css?v=1871',
   './assets/ui/arena-tournament/hall-shattered-crown.webp',
   './assets/ui/arena-tournament/deck-altar.webp',
@@ -948,7 +948,7 @@ const SHELL = [
   './assassin-2d-rig.js?v=1684',
   './class-2d-rigs.js?v=1684',
   './assets/vfx/physical-slash.svg',
-  './progression-24.js?v=1967',
+  './progression-24.js?v=1982',
   './social-endgame.js?v=1966',
   './citadel.css?v=1760',
   './citadel-night-shell.css?v=1766',
@@ -969,7 +969,7 @@ const SHELL = [
   './endgame-systems.js?v=1916',
   './juice-pwa.js?v=1821',
   './supabase-config.js?v=1',
-  './towerbound-cloud.js?v=1981', './towerbound-player-market.js?v=1938', './towerbound-player-market.css?v=1938', './towerbound-inventory-undo.js?v=1875', './towerbound-inventory-undo.css?v=1875',
+  './towerbound-cloud.js?v=1981', './towerbound-player-market.js?v=1982', './towerbound-player-market.css?v=1938', './towerbound-inventory-undo.js?v=1875', './towerbound-inventory-undo.css?v=1875',
   './towerbound-online.js?v=1854',
   './towerbound-guild.css?v=8',
   './fortress.css?v=1',

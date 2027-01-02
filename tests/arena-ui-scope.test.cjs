@@ -37,3 +37,22 @@ test('stale change-mode confirmation cannot switch the new hero arena',async()=>
  const h=fixture({autoMarkup:false});h.api.open();finish(h.calls[0],{status:'match',characterId:'a',mode:'ranked',match:{id:'qa-match',bot:true}});await turn();let confirm;h.root.TowerboundDialog={ask:()=>new Promise(resolve=>{confirm=resolve})};const pending=h.click('switch-legacy');assert.equal(typeof confirm,'function');
  h.changeHero('b');h.api.open();assert.equal(h.calls.length,2);confirm(true);await pending;await turn();assert.equal(h.calls.filter(c=>c.body.action==='switch_to_legacy').length,0);finish(h.calls[1],{status:'none',characterId:'b'});await turn();assert.match(h.markup(),/Начать драфт/);
 });
+
+test('queued next sends its original displayed result identity, not a newer status reply',async()=>{
+ const h=fixture({autoMarkup:false});h.api.open();const old={status:'between',mode:'legacy',characterId:'a',runId:'qa-run',controlRevision:11,match:{id:'qa-old-match'},results:[]};
+ finish(h.calls[0],old);await turn();
+ await h.click('retry');assert.equal(h.calls[1].body.action,'status');
+ await h.click('next');assert.equal(h.calls.length,2,'busy request defers the click');
+ finish(h.calls[1],{...old,controlRevision:17,match:{id:'qa-new-match'}});await turn();
+ assert.equal(h.calls.length,3);const body=h.calls[2].body;
+ assert.equal(body.action,'next');assert.equal(body.runId,'qa-run');assert.equal(body.controlRevision,11);assert.equal(body.matchId,'qa-old-match');
+ finish(h.calls[2],{...old,controlRevision:17,match:{id:'qa-new-match'}});await turn();
+});
+test('new frontend works with old Edge omitting controlRevision, and stamps current cancel when present',async()=>{
+ const h=fixture({autoMarkup:false});h.api.open();
+ finish(h.calls[0],{status:'queue',mode:'legacy',characterId:'a',runId:'old-edge-run',results:[]});await turn();await h.click('cancel');
+ assert.deepEqual(JSON.parse(JSON.stringify(h.calls[1].body)),{action:'abandon',mode:'legacy',runId:'old-edge-run'});
+ finish(h.calls[1],{status:'queue',mode:'legacy',characterId:'a',runId:'new-edge-run',controlRevision:9,results:[]});await turn();
+ await h.click('cancel');assert.equal(h.calls[2].body.runId,'new-edge-run');assert.equal(h.calls[2].body.controlRevision,9);
+ finish(h.calls[2],{status:'none'});await turn();
+});
