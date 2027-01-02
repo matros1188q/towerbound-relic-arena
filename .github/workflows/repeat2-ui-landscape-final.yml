@@ -1,0 +1,49 @@
+name: Repeat 2 landscape dock actual touch and invariants
+on:
+  push:
+    branches: [qa/repeat2-ui-landscape-final-v1976]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {width: 770, height: 440, touch: '0', group: social, ab: false}
+          - {width: 770, height: 440, touch: '1', group: main, ab: false}
+          - {width: 770, height: 440, touch: '1', group: social, ab: false}
+          - {width: 956, height: 440, touch: '1', group: main, ab: false}
+          - {width: 956, height: 440, touch: '1', group: social, ab: false}
+          - {width: 375, height: 812, touch: '1', group: main, ab: true}
+          - {width: 1440, height: 900, touch: '0', group: social, ab: true}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.54.2 phaser@3.90.0
+      - run: set -o pipefail; QA_MODE=candidate QA_FIXED=1 QA_TOUCH=${{ matrix.touch }} WIDTH=${{ matrix.width }} HEIGHT=${{ matrix.height }} TB_GEOMETRY_GROUP=${{ matrix.group }} TB_TEST_OUT=qa-artifacts/candidate node tests/repeat2-ui-landscape-trial.cjs | tee qa-candidate.log
+      - if: matrix.ab
+        run: |
+          set -o pipefail
+          QA_MODE=baseline QA_TOUCH=${{ matrix.touch }} WIDTH=${{ matrix.width }} HEIGHT=${{ matrix.height }} TB_GEOMETRY_GROUP=${{ matrix.group }} TB_TEST_OUT=qa-artifacts/baseline node tests/repeat2-ui-landscape-trial.cjs | tee qa-baseline.log
+          python - <<'PY'
+          import json
+          def metrics(f):
+              s=open(f).read().splitlines()
+              return json.loads(next(x for x in s if x.startswith("LANDSCAPE_DOCK ")).split(" ",1)[1])["metrics"]
+          a,b=metrics("qa-candidate.log"),metrics("qa-baseline.log")
+          assert a==b,(a,b)
+          print("DOCK_GEOMETRY_EXACT",a)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: repeat2-landscape-final-${{ matrix.width }}-${{ matrix.height }}-${{ matrix.touch }}-${{ matrix.group }}
+          path: qa-artifacts/
