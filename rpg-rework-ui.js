@@ -4242,8 +4242,18 @@ function beginStage(){
    case "bottom-account":activeNavSection="account";pendingBranchId=null;profileTab="account";statsOverlayOpen=false;screen="profile";render();break;
    case "return-character-select":save();activityScreen=null;pendingBranchId=null;statsOverlayOpen=false;profileTab="stats";screen="characters";render();break;
    case "refuge-decoration":{
-    const account=engine.state.account,previous=account.refugeV1;
-    if(engine.selectRefugeDecoration?.(t.dataset.key)){save();if(diagnosticLocalSaveFailed){if(previous===undefined)delete account.refugeV1;else account.refugeV1=previous;}renderWithScrollSave();}
+    const account=engine.state.account,previous=account.refugeV1,choice=t.dataset.key;
+    const collection=t.closest(".tb-account-refuge > details"),wasOpen=!!collection?.open,medalsOpen=!!collection?.querySelector(".tb-refuge-medals")?.open,hadFocus=document.activeElement===t;
+    if(engine.selectRefugeDecoration?.(choice)){
+     save();if(diagnosticLocalSaveFailed){if(previous===undefined)delete account.refugeV1;else account.refugeV1=previous;}
+     renderWithScrollSave();
+     const restored=root.querySelector(".tb-account-refuge > details");
+     if(wasOpen&&restored){
+      restored.open=true;
+      const medals=restored.querySelector(".tb-refuge-medals");if(medals&&medalsOpen)medals.open=true;
+      if(hadFocus)Array.from(restored.querySelectorAll('[data-action="refuge-decoration"]')).find(el=>el.dataset.key===choice)?.focus({preventScroll:true});
+     }
+    }
     break;
    }
    case "new-game-plus":await changeNewGamePlus(false);break;
