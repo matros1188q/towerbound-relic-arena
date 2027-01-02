@@ -1,0 +1,27 @@
+name: Original native ordinary arena tournament and PvP tactics gates (isolated QA)
+on:
+  push:
+    branches: ['qa/polish50-pvp-peek-gates-v1963-r2-20270102']
+permissions:
+  contents: read
+jobs:
+  arena:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned Chromium
+        run: |
+          npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+          npx playwright install --with-deps chromium
+      - name: Restore canonical assets
+        run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - name: Run existing native ordinary arena tournament and tactics tests
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          TB_ARENA_ONE_VIEWPORT=1 TB_DUELS=10 node tests/arena-tournament-browser.cjs

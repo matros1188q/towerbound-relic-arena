@@ -1,0 +1,29 @@
+name: PvP peek exact candidate original equipment gates (isolated QA)
+on:
+  push:
+    branches: ['qa/polish50-pvp-peek-gates-v1963-r2-20270102']
+permissions:
+  contents: read
+jobs:
+  equipment-v3:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate JavaScript syntax
+        run: |
+          node --check rpg-rework-v2.js
+          node --check rpg-rework-ui.js
+      - name: Validate equipment balance JSON
+        run: |
+          node -e "for (const file of ['configs/balance/equipment.json','configs/balance/item_level.json']) JSON.parse(require('node:fs').readFileSync(file,'utf8'))"
+      - name: Run equipment progression, migration and set-bonus tests
+        run: node tests/equipment-relic-card-synergy.test.cjs
+      - name: Run focused commercial runtime regressions
+        run: |
+          set -e
+          for test in tests/aaa-*.test.cjs tests/aaa-class-builds.cjs tests/native-gate-engine.cjs tests/ranked-standard.test.cjs tests/arena-tournament-server.test.mjs; do node "$test"; done
