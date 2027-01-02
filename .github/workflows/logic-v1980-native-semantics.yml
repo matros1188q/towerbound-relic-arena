@@ -1,0 +1,51 @@
+name: PvE v1980 native canonical logic RED and GREEN
+on:
+  push:
+    branches: ['qa/logic-v1980-native-card-semantics-20270102']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {browser: chromium, cases: 'chain'}
+          - {browser: webkit, cases: 'chain'}
+          - {browser: chromium, cases: 'crit'}
+          - {browser: webkit, cases: 'crit'}
+          - {browser: chromium, cases: 'x,exhaust'}
+          - {browser: webkit, cases: 'x,exhaust'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund --package-lock=false playwright@1.54.2 phaser@3.90.0
+          npx playwright install --with-deps ${{ matrix.browser }}
+      - run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - name: Exact current baseline native
+        env:
+          QA_BROWSER: ${{ matrix.browser }}
+          QA_CASES: ${{ matrix.cases }}
+          QA_VARIANT: before
+        run: node tests/logic-v1980-native-semantics.cjs
+      - name: Candidate same canonical accepted native actions
+        if: always()
+        env:
+          QA_BROWSER: ${{ matrix.browser }}
+          QA_CASES: ${{ matrix.cases }}
+          QA_VARIANT: after
+        run: node tests/logic-v1980-native-semantics.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v1980-native-${{ matrix.browser }}-${{ matrix.cases }}
+          path: artifacts/v1980-card-semantics
+          if-no-files-found: ignore
