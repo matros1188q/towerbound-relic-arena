@@ -414,3 +414,9 @@ html body .tb-cine-target-dialog > section > .tb-aaa-speech-controls > small{
 @keyframes tbCineFinaleCrest{0%{transform:scale(.84);opacity:.25}30%{transform:scale(1.13);opacity:1}72%,100%{transform:scale(1);opacity:1}}
 html body .tb-cine-victory[data-cine-climax] .tb-victory-modal{border-color:var(--cine-climax-color,#dab477)}
 @media(prefers-reduced-motion:reduce){.tb-cine-victory[data-cine-climax] .tb-aaa-victory-crest{animation:none!important;filter:none}}
+
+/* Scene-owned ghost below living actors; class glyph below its real HUD.
+   No masking, altered keyframes, input interception or extra FX nodes. */
+html body #tbRpg#tbRpg .tb-perspective-pve .new-battle-middle .tb-cine-scene-body{position:absolute!important;pointer-events:none!important;}
+html body #tbRpg#tbRpg .tb-perspective-pve .new-battle-middle>.tb-cine-scene-body{z-index:1!important;}
+html body #tbRpg#tbRpg .tb-perspective-pve .new-enemy-item>.tb-cine-scene-body.tb-cine-class-mark,html body #tbRpg#tbRpg .tb-perspective-pve .new-hero-stage>.tb-cine-scene-body.tb-cine-class-mark{z-index:5!important;}

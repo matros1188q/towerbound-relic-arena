@@ -1,0 +1,46 @@
+name: Structural arena FX prototype proof
+on:
+  push:
+    branches: [qa-polish50-fx-stacking-prototype-v1970]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {browser: chromium, cases: 'fatal375,rapid440'}
+          - {browser: chromium, cases: 'caster-status,fatal-reduced,final-kill'}
+          - {browser: webkit, cases: 'fatal375,rapid440'}
+          - {browser: webkit, cases: 'caster-status,fatal-reduced,final-kill'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts playwright@1.58.2 phaser@3.90.0
+      - run: npx playwright install ${{ matrix.browser }}
+      - name: Native exact baseline
+        env:
+          QA_BROWSER: ${{ matrix.browser }}
+          QA_FX_CASES: ${{ matrix.cases }}
+          QA_FX_BASELINE: 1
+        run: node tests/polish50-fx-stacking-native.cjs
+      - name: Native exact structural prototype
+        if: always()
+        env:
+          QA_BROWSER: ${{ matrix.browser }}
+          QA_FX_CASES: ${{ matrix.cases }}
+        run: node tests/polish50-fx-stacking-native.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fx-stacking-${{ matrix.browser }}-${{ strategy.job-index }}
+          path: artifacts/polish50-fx-hud-ab
+          retention-days: 7
