@@ -74,7 +74,7 @@ async function cloudRest(path,params,options,label,ms,fallback){
   const response=await fetch(uri.href,{method:options?.method||'GET',headers:{apikey:cfg.publishableKey,Authorization:'Bearer '+token,Accept:'application/json',...(options?.body?{'Content-Type':'application/json'}:{})},...(options?.body?{body:JSON.stringify(options.body)}:{}),signal:controller.signal,cache:'no-store',credentials:'omit'});
   let data;try{data=await response.json();}catch(error){if(!response.ok&&response.status!==401&&response.status!==403)return {error:{code:String(response.status),message:'Ошибка облачного сервера'}};throw error;}
   if(session?.user?.id!==userId||sessionGeneration!==generation)throw new Error('Сессия аккаунта изменилась');
-  if(!response.ok)return {error:{code:String(data?.code||response.status),message:String(data?.message||('Ошибка облачного сервера '+response.status))}};
+  if(!response.ok)return {error:{code:String(data?.code||response.status),message:String(data?.message||('Ошибка облачного сервера '+response.status)),httpStatus:response.status}};
   if(options?.single){if(!Array.isArray(data)||data.length>1)throw new Error('Некорректный ответ облачного сервера');data=data[0]||null;}
   return {data,error:null};
  }catch(error){
@@ -671,7 +671,8 @@ async function writeRemote(snapshot,expected){
    // SQL/API errors are explicit rejections, but never resend an ambiguous
    // mutation until a fresh authoritative read has resolved its revision.
    const code=String(error.code||''),message=String(error.message||'');
-   if(session?.user?.id===userId&&(!code||code==='CLOUD_REQUEST_TIMEOUT'||/^5\d\d$/.test(code)||/network|fetch|aborterror|gateway timeout/i.test(message))&&!['PGRST002','PGRST003'].includes(code))reconcilePending=true;
+   const gateway=Number(error.httpStatus||response.status)===504;
+   if(session?.user?.id===userId&&(gateway||(!code||code==='CLOUD_REQUEST_TIMEOUT'||/^5\d\d$/.test(code)||/network|fetch|aborterror|gateway timeout/i.test(message))&&!['PGRST002','PGRST003'].includes(code)))reconcilePending=true;
    throw error;
   }
   if(session?.user?.id!==userId||localStorage.getItem('tb-cloud-user-id')&&localStorage.getItem('tb-cloud-user-id')!==userId)throw new Error('Сессия аккаунта изменилась во время записи; локальная версия сохранена');
@@ -786,8 +787,17 @@ async function reconcileStaleRevision(){
  const userId=session?.user?.id;
  const remote=await readRemote();
  if(session?.user?.id!==userId)throw new Error('Сессия аккаунта изменилась');
- if(!remote?.save_data)throw new Error('Сервер сообщил о конфликте, но актуальное сохранение не найдено');
  const latestLocal=localSnapshot();
+ if(!remote?.save_data){
+  // A first save can fail before the server creates its row. Only a fresh
+  // absent row and an acknowledged empty revision-zero base prove a retry.
+  const base=knownSyncedBase();
+  if(!remote&&revision===0&&base?.userId===userId&&Number(base.revision)===0&&!snapshotHasCharacters(base.snapshot)&&localStorage.getItem('tb-cloud-user-id')===userId&&localOriginMatches(base)&&snapshotHasWritableCharacters(latestLocal)){
+   reconcilePending=false;dirty=true;cloudRetryCount=0;retryAfter=0;
+   setStatus('ЛОКАЛЬНО · ОБЛАКО ОЖИДАЕТ','pending');return null;
+  }
+  throw new Error('Сервер сообщил о конфликте, но актуальное сохранение не найдено');
+ }
  if(sameSave(latestLocal,remote.save_data)){
   revision=Number(remote.revision)||0;await rememberSynced(remote.save_data,revision);
   if(session?.user?.id!==userId)throw new Error('Сессия аккаунта изменилась');

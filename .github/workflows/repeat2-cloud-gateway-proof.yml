@@ -1,0 +1,44 @@
+name: TowerBound exact cloud ambiguity gate C2 candidate
+on:
+  push:
+    branches: ['qa/repeat2-cloud-gateway-proof-v1976']
+permissions:
+  contents: read
+jobs:
+  cases:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {browser: chromium, case: cloud, gateway: '1'}
+          - {browser: webkit, case: cloud, gateway: '1'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0 @supabase/supabase-js@2.120.0
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - env:
+          QA_BROWSER: ${{ matrix.browser }}
+          QA_SAVE_CASE: ${{ matrix.case }}
+          QA_LOST_GATEWAY: ${{ matrix.gateway }}
+        run: node tests/repeat2-cloud-ambiguity-native.cjs
+  static:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check towerbound-cloud.js
+          node tests/cloud-save-safety.test.cjs
+          node tests/cloud-save-conflicts.test.cjs
+          node tests/aaa-save-durability.test.cjs
