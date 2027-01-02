@@ -137,18 +137,30 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
   const prefetch=()=>{if(scheduledArenaPrefetch===next.src)scheduledArenaPrefetch="";if(latestArenaBackground!==location.src||document.hidden||navigator.onLine===false||arenaImageCache.has(next.src))return;arenaImage(next.src,"low");};
   if(typeof requestIdleCallback==="function")requestIdleCallback(prefetch,{timeout:2500});else setTimeout(prefetch,1200);
  }
+ let arenaBackgroundWait=null;
+ function clearArenaBackgroundWait(){
+  if(!arenaBackgroundWait)return;
+  const {image,load,error}=arenaBackgroundWait;arenaBackgroundWait=null;image.removeEventListener("load",load);image.removeEventListener("error",error);
+ }
  function applyArenaBackground(arena,stage){
-  if(!arena)return;
+  if(!arena){clearArenaBackgroundWait();return;}
   const location=arenaLocationForStage(stage),src=location.src;latestArenaBackground=src;
   let layer=arena.querySelector(":scope > .tb-arena-bg-layer");
   if(!layer){layer=document.createElement("div");layer.className="tb-arena-bg-layer";layer.setAttribute("aria-hidden","true");arena.prepend(layer);}
-  if(layer.dataset.src===src&&layer.classList.contains("is-visible"))return;
+  if(layer.dataset.src===src&&layer.classList.contains("is-visible")){clearArenaBackgroundWait();return;}
+  if(arenaBackgroundWait?.layer===layer&&arenaBackgroundWait.src===src)return;
+  clearArenaBackgroundWait();
   layer.dataset.src=src;layer.classList.remove("is-visible");
   const apply=()=>{if(!layer.isConnected||layer.dataset.src!==src)return;layer.style.backgroundImage='url("'+src+'")';layer.classList.add("is-visible");arena.style.setProperty("--tb-arena-background",'url("'+src+'")');arena.style.setProperty("--tb-arena-bg",'url("'+src+'")');arena.style.backgroundColor="#101722";preloadNextArenaLocation(location);};
+  const fallback=()=>{if(!layer.isConnected||layer.dataset.src!==src)return;const fallback=ARENA_LOCATIONS[0].src;layer.style.backgroundImage='url("'+fallback+'")';layer.classList.add("is-visible");arena.style.setProperty("--tb-arena-background",'url("'+fallback+'")');arena.style.backgroundColor="#101722";};
   const image=arenaImage(src,"high");
-  image.addEventListener('load',apply,{once:true});
-  image.addEventListener('error',()=>{if(!layer.isConnected||layer.dataset.src!==src)return;const fallback=ARENA_LOCATIONS[0].src;layer.style.backgroundImage='url("'+fallback+'")';layer.classList.add("is-visible");arena.style.setProperty("--tb-arena-background",'url("'+fallback+'")');arena.style.backgroundColor="#101722";}, {once:true});
-  if(image.complete&&image.naturalWidth>0)apply();
+  // A completed cached image will not emit another load/error event. Do
+  // not attach callbacks capturing a newly rendered arena to that cache.
+  if(image.complete){if(image.naturalWidth>0)apply();else fallback();return;}
+  const wait={image,layer,src,load:null,error:null};
+  const finish=action=>{if(arenaBackgroundWait!==wait)return;clearArenaBackgroundWait();action();};
+  wait.load=()=>finish(apply);wait.error=()=>finish(fallback);arenaBackgroundWait=wait;
+  image.addEventListener("load",wait.load,{once:true});image.addEventListener("error",wait.error,{once:true});
  }
  const classPortraits={assassin:"hero-assassin-cutout.png",bishop:"hero-bishop-cutout.png",dragonkin:"hero-dragonkin-cutout.png",destroyer:"hero-destroyer-cutout.png",elemental:"hero-elemental-lord-cutout.png",shaman:"hero-shaman-cutout.png",duelist:"hero-duelist-cutout.png"};
  const classEmblems={assassin:"class-emblem-eye.png",bishop:"class-emblem-crossed-blades.png",dragonkin:"class-emblem-fire.png",destroyer:"class-emblem-arrows.png",elemental:"class-emblem-lightning.png",shaman:"class-emblem-elements.png",duelist:"class-emblem-crossed-blades.png"};
@@ -735,7 +747,7 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
   const forgeSet=root.querySelector(".tb-forge-set-panel");forgeSet?.addEventListener("toggle",()=>{if(forgeSet.isConnected)forgeSetOpen=forgeSet.open;});
   window.TowerboundLocaleFlow?.mountScreen(root,screen,render);
   syncGameToast();
-  if(isBattle){const arena=root.querySelector(".new-battle-wrap");if(arena){applyArenaBackground(arena,battle.stage);const hero=live();if(arena.classList.contains('tb-perspective-pve'))window.TowerboundPveWorldArt?.sync(arena,arenaLocationForStage(battle.stage),hero?.towerTrail?.familiar,hero?window.TowerboundReworkCore.familiarBond(hero,hero.towerTrail?.familiar):1);window.TowerboundPveCinema?.sync(arena.classList.contains("tb-perspective-pve")?arena:null,battle,hero,hero?engine.maxHp(hero):0,arenaLocationForStage(battle.stage).src,Math.floor((battle.stage-1)/50));}}else window.TowerboundPveCinema?.sync(null);
+  if(isBattle){const arena=root.querySelector(".new-battle-wrap");if(arena){applyArenaBackground(arena,battle.stage);const hero=live();if(arena.classList.contains('tb-perspective-pve'))window.TowerboundPveWorldArt?.sync(arena,arenaLocationForStage(battle.stage),hero?.towerTrail?.familiar,hero?window.TowerboundReworkCore.familiarBond(hero,hero.towerTrail?.familiar):1);window.TowerboundPveCinema?.sync(arena.classList.contains("tb-perspective-pve")?arena:null,battle,hero,hero?engine.maxHp(hero):0,arenaLocationForStage(battle.stage).src,Math.floor((battle.stage-1)/50));}else clearArenaBackgroundWait();}else{clearArenaBackgroundWait();window.TowerboundPveCinema?.sync(null);}
   syncCardChoiceDialog();
  }
 function enforceReadableText(){
