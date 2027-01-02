@@ -1,0 +1,10 @@
+'use strict';
+const assert=require('node:assert/strict');
+const t=require('./deep-economy-v1980.cjs'),original=require('./balance-simulation.test.cjs');
+process.env.QA_TRACE='1';delete process.env.QA_LEGAL_REST;
+const a=t.simulateBuild('assassin','execution',2,1),b=original.simulateBuild('assassin','execution',2,1);
+assert.deepEqual(a,b);console.log('EXACT_LEGACY '+JSON.stringify({cleared:a.cleared,deathStage:a.deathStage,deathReason:a.deathReason,potions:a.potions,potionCooldownBlocks:a.potionCooldownBlocks,netSilver:a.netSilver}));
+assert.equal(a.cleared,171);assert.equal(a.deathStage,172);
+process.env.QA_LEGAL_REST='1';const c=t.simulateBuild('assassin','execution',2,1);
+console.log('LEGAL_REST_COUNTERFACTUAL '+JSON.stringify({cleared:c.cleared,deathStage:c.deathStage,deathReason:c.deathReason,potions:c.potions,potionCooldownBlocks:c.potionCooldownBlocks,netSilver:c.netSilver}));
+assert.ok(c.cleared>=172,'same legacy heuristic with one legal camp rest must pass its exact failing floor');

@@ -1,0 +1,14 @@
+name: Deep logic exact legacy economy warning
+on:
+  push:
+    branches: [qa/deep-logic-legacy-v1980]
+jobs:
+  trace:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/deep-economy-driver-v1980.cjs
