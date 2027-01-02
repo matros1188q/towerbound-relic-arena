@@ -1,0 +1,41 @@
+name: QA-only polish50 gear comparison v1964
+on:
+  push:
+    branches: [qa-polish50-gear-comparison-v1964]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: narrow
+            cases: 375-short-ru 375-full-en-numeric
+          - id: large
+            cases: 440-short-ru 440-full-en desktop-ru
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --ignore-scripts playwright@1.54.2 phaser@3.90.0
+          npx playwright install --with-deps chromium
+      - name: Native isolated gear compare audit
+        env:
+          QA_CASES: ${{ matrix.cases }}
+        run: |
+          node --check tests/polish50-gear-comparison-native.cjs
+          node tests/polish50-gear-comparison-native.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gear-compare-${{ matrix.id }}
+          path: artifacts/polish50-gear-comparison/
+          retention-days: 7
+          if-no-files-found: warn
