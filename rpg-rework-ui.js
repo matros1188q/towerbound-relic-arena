@@ -7047,16 +7047,23 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
  // Boss outgoing hurt is a pure presentation receipt, never part of HP,
  // queue progression or persistence. Only a supported isolated authored
  // swing may own a delayed cue; a later enemy/DOT retains the legacy mix.
- const bossHurtBatches=new Map();
+ const bossHurtBatches=new Map(),bossHurtSwingOrdinals=new WeakMap();
+ function noteBossHurtPose(pose,attacker){
+  if(attacker?.type!=="boss"||pose?.kind!=="enemy-attack")return;
+  const previous=bossHurtSwingOrdinals.get(attacker),same=previous?.battle===battle&&previous.turnCount===pose.enemyTurnCount&&previous.round===pose.round;
+  const ordinal=pose.bossAction==="boss_double"&&same?Math.min(1,previous.ordinal+1):0;
+  bossHurtSwingOrdinals.set(attacker,{battle,turnCount:pose.enemyTurnCount,round:pose.round,ordinal});pose.bossHurtOrdinal=ordinal;
+  const batch=bossHurtBatches.get(attacker);if(batch?.battle===battle&&batch.turnCount===pose.enemyTurnCount&&batch.round===pose.round)batch.eventId=pose.eventId;
+ }
  function bossHurtCurrent(batch){
   if(screen!=="battle"||battle!==batch.battle||live()?.id!==batch.characterId||document.hidden||battle.paused||battle.pendingCardChoice||!battle.enemies?.includes(batch.actor)||!batch.actor.alive||batch.actor.hp<=0||Number(batch.actor.turnsTaken)!==batch.turnCount||Number(live()?.run?.playerHp)<=0||document.querySelector('[aria-modal="true"]:not([hidden])')&&[...document.querySelectorAll('[aria-modal="true"]:not([hidden])')].some(n=>n.getClientRects().length&&getComputedStyle(n).visibility!=="hidden"))return false;
   const round=Number(battle.round)||1,token=Number(battle.enemyQueueToken)||0,turn=Number(battle.playerTurnCount)||0;
   return round===batch.round&&token===batch.queueToken&&turn===batch.playerTurnCount&&battle.actor?.type==="enemy"||round===batch.round+1&&token===batch.queueToken+1&&turn===batch.playerTurnCount+1&&battle.actor?.type==="player"&&!battle.busy&&!battle.isCardAnimating&&!battle.enemyQueueState&&Number(battle.cardsPlayedThisTurn)===0;
  }
- function finishBossHurt(batch,drop=false,all=true){
+ function finishBossHurt(batch,drop=false,all=true,ordinal=0){
   if(bossHurtBatches.get(batch.actor)!==batch)return false;
   if(drop||!bossHurtCurrent(batch)){bossHurtBatches.delete(batch.actor);clearTimeout(batch.timer);return false;}
-  batch.remaining--;if(all||batch.remaining<=0){bossHurtBatches.delete(batch.actor);clearTimeout(batch.timer);}
+  if(!all&&!batch.ordinals.delete(ordinal))return false;if(all||!batch.ordinals.size){bossHurtBatches.delete(batch.actor);clearTimeout(batch.timer);}
   playSfx("hurt");return true;
  }
  function flushBossHurt(drop=true){for(const batch of [...bossHurtBatches.values()])finishBossHurt(batch,drop);}
@@ -7069,16 +7076,16 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   if(!Array.isArray(indexes)||Number(indexes[cursor])!==Number(attacker.index)||indexes.slice(cursor+1).some(index=>current.enemies.some(e=>Number(e.index)===Number(index)&&e.alive&&e.hp>0))||Number(current.poisonStacks)>0||Number(current.playerBleed)>0||/boss_(poison|bleed|quake)/.test(action))return false;
   let batch=bossHurtBatches.get(attacker);
   if(batch&&(batch.battle!==current||batch.turnCount!==pose.enemyTurnCount)){finishBossHurt(batch,true);batch=null;}
-  if(!batch){batch={battle:current,actor:attacker,characterId:c.id,round:pose.round,queueToken:pose.queueToken,playerTurnCount:pose.playerTurnCount,turnCount:pose.enemyTurnCount,eventId:pose.eventId,remaining:1,double:action==="boss_double",nextOrdinal:0,timer:0};bossHurtBatches.set(attacker,batch);batch.timer=setTimeout(()=>finishBossHurt(batch),1800);}
-  else{batch.eventId=pose.eventId;if(batch.double&&action==="boss_double")batch.remaining=Math.min(2,batch.remaining+1);}
-  return true;
+  if(!batch){batch={battle:current,actor:attacker,characterId:c.id,round:pose.round,queueToken:pose.queueToken,playerTurnCount:pose.playerTurnCount,turnCount:pose.enemyTurnCount,eventId:pose.eventId,ordinals:new Set(),timer:0};bossHurtBatches.set(attacker,batch);batch.timer=setTimeout(()=>finishBossHurt(batch),1800);}
+  else batch.eventId=pose.eventId;
+  batch.ordinals.add(pose.bossHurtOrdinal||0);return true;
  }
  function bossContactHurt(event,missed=false){
   const id=event.detail?.eventId,node=event.target;
   if(!Number.isSafeInteger(id)||!node?.matches?.(".tb-boss-rig[data-boss-rig-pose='attack']")||node.dataset.bossRigEvent!==String(id)||!root.contains(node))return;
   const batch=[...bossHurtBatches.values()].find(x=>x.eventId===id);
-  if(!batch||node.parentElement!==combatActorElement(batch.actor)||event.detail.ordinal!==batch.nextOrdinal)return;
-  batch.nextOrdinal++;finishBossHurt(batch,false,missed||!batch.double);
+  if(!batch||node.parentElement!==combatActorElement(batch.actor)||!Number.isInteger(event.detail.ordinal))return;
+  finishBossHurt(batch,false,missed,event.detail.ordinal);
  }
  document.addEventListener("tb:boss-attack-contact",event=>bossContactHurt(event),true);
  document.addEventListener("tb:boss-attack-contact-missed",event=>bossContactHurt(event,true),true);
@@ -7288,7 +7295,7 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
  }
  function applyEnemyHit(attacker,raw){
   if(!battle||!attacker||attacker.alive!==true||Number(attacker.hp)<=0){if(attacker){attacker.alive=false;attacker.dead=true;attacker.hp=0;attacker.pendingAttack=false;}return;}
-  const bossHurtPose=queueLunge(attacker,"down");
+  const bossHurtPose=queueLunge(attacker,"down");noteBossHurtPose(bossHurtPose,attacker);
   const c=live(),phase=attacker.type==="boss"?Math.max(Number(attacker.phase)||1,engine.bossPhaseInfo(attacker.hp,attacker.maxHp).phase):0;
   let counterDamageMultiplier=1;
   if(battle.counterPrimed&&!battle.counterConsumed&&(battle.counterTargetIndex===undefined||battle.counterTargetIndex===attacker.index)){
