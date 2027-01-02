@@ -1,0 +1,36 @@
+name: TowerBound refuge all-rank layout audit (isolated)
+on:
+  push:
+    branches: ['qa/polish50-refuge-layout-v1964-20270102']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {width: 375, height: 667, lang: ru}
+          - {width: 375, height: 812, lang: ru}
+          - {width: 440, height: 770, lang: ru}
+          - {width: 440, height: 956, lang: ru}
+          - {width: 1440, height: 900, lang: en}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned Chromium test runner
+        run: |
+          npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2
+          npx playwright install --with-deps chromium
+      - name: Actual synthetic refuge all-room audit
+        env:
+          QA_WIDTH: ${{ matrix.width }}
+          QA_HEIGHT: ${{ matrix.height }}
+          QA_LANG: ${{ matrix.lang }}
+        run: node tests/polish50-refuge-layout.cjs
