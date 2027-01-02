@@ -1,0 +1,77 @@
+name: Exact current perspective batch original gates
+on:
+  push:
+    branches:
+      - 'qa/polish50-fps-gates-v1970-20270102'
+permissions:
+  contents: read
+jobs:
+  static:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check rpg-rework-v2.js
+          node --check rpg-rework-ui.js
+          node --check pve-perspective.js
+          node -e "for (const file of ['configs/balance/equipment.json','configs/balance/item_level.json']) JSON.parse(require('node:fs').readFileSync(file,'utf8'))"
+          node tests/equipment-relic-card-synergy.test.cjs
+          for test in tests/aaa-*.test.cjs tests/aaa-class-builds.cjs tests/native-gate-engine.cjs tests/ranked-standard.test.cjs tests/arena-tournament-server.test.mjs; do node "$test"; done
+          node tests/balance-package.test.cjs
+          node tests/tactical-council.test.cjs
+          node tests/combat-deep-regression.test.cjs
+          node tests/combat-runtime.test.cjs
+          node tests/turn-based-combat.cjs
+          node tests/rpg-rework-v2.test.cjs
+          node tests/combat-reliability.test.cjs
+          node tests/save-economy-audit.cjs
+          node tests/card-system-audit.cjs
+          node tests/class-2d-rigs.test.cjs
+          node tests/combat-animation-integration.test.cjs
+          node tests/combat-run1-coverage.test.cjs
+          node tests/motion-runtime.test.cjs
+          node tests/pve-cinema.test.cjs
+  council:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: TB_ARENA_MOTION=1 TB_COUNCIL_ONLY=1 TB_SMOKE_BROWSERS="${{ matrix.browser }}" TB_BOSS_BROWSER="${{ matrix.browser }}" node tests/browser-smoke.cjs
+  representative:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: |
+          QA_FPS_BASELINE=1 QA_BROWSER="${{ matrix.browser }}" QA_FPS_CASES=dense7-short440 node tests/polish50-fps-batch-native.cjs
+          QA_FPS_BASELINE=0 QA_BROWSER="${{ matrix.browser }}" QA_FPS_CASES=dense7-short440 node tests/polish50-fps-batch-native.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: latest-fps-440-${{ matrix.browser }}
+          path: artifacts/polish50-fps-batch
+          if-no-files-found: warn
