@@ -1,0 +1,56 @@
+name: QA polish50 magic trail v1957 (isolated)
+on:
+  push:
+    branches:
+      - qa-polish50-magic-trail-v1957
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: elemental
+            cases: elemental
+            logs: '1'
+          - id: caster
+            cases: shaman bishop
+            logs: '1'
+          - id: controls
+            cases: physical support fast reduced low
+            logs: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Pinned browser and game dependency
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.54.2 phaser@3.90.0
+          npx playwright install --with-deps chromium
+      - name: Synthetic account native card playback and ordinary cache
+        env:
+          CASES: ${{ matrix.cases }}
+          QA_LOG_VIDEO: ${{ matrix.logs }}
+        run: |
+          set -euo pipefail
+          node --check arena-light.js
+          node --check tests/polish50-magic-trail-native.cjs
+          read -r -a selected <<< "$CASES"
+          node tests/polish50-magic-trail-native.cjs "${selected[@]}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: magic-trail-${{ matrix.id }}
+          path: |
+            artifacts/polish50-magic-trail/*.mp4
+            artifacts/polish50-magic-trail/*.json
+            artifacts/polish50-magic-trail/failure-*.png
+          retention-days: 7
+          if-no-files-found: warn
