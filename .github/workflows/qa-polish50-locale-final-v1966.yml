@@ -1,0 +1,68 @@
+name: QA-only polish50 locale final v1966
+on:
+  push:
+    branches: [qa-polish50-locale-final-v1966]
+permissions:
+  contents: read
+jobs:
+  payload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 10
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          for f in rpg-rework-ui.js aaa-card-locale-en.js cards-battle-mods.js deck-synergy.js deck-pair-synergy.js lira-name.js living-tower-adventures.js locale-canon.js locale-social.js locale-flow.js progression-24.js; do node --check "$f"; done
+          node tests/polish50-locale-payload.cjs
+          node tests/polish50-pair-locale.cjs
+  native:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: gear-narrow
+            script: gear
+            gear: 375-short-ru 375-full-en-numeric desktop-en
+          - id: talent-mobile-en
+            script: talent
+            talent: assassin-small-en
+          - id: synergy-desktop-en
+            script: synergy
+            card: 1440x900-ru-assassin
+          - id: lore-mobile-en
+            script: lore
+            card: 375x812-en-assassin
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --ignore-scripts playwright@1.54.2 phaser@3.90.0
+          npx playwright install --with-deps chromium
+      - name: Native selected locale audit
+        env:
+          QA_CASES: ${{ matrix.gear }}
+          QA_TALENT_CASE: ${{ matrix.talent }}
+          QA_CARD_CASE: ${{ matrix.card }}
+          QA_SCRIPT: ${{ matrix.script }}
+        run: |
+          node --check tests/polish50-locale-"$QA_SCRIPT"-native.cjs
+          node tests/polish50-locale-"$QA_SCRIPT"-native.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: locale-final-${{ matrix.id }}
+          path: |
+            artifacts/polish50-locale-gear/
+            qa-artifacts/polish50-locale-*/
+          retention-days: 7
+          if-no-files-found: warn
