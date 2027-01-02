@@ -1,0 +1,19 @@
+name: Legacy execution exact trace only
+on:
+  push:
+    branches: ['qa/polish50-legacy-execution-trace-20270102']
+permissions:
+  contents: read
+jobs:
+  legacy-trace:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Unchanged deterministic Assassin execution seed1 with extra observability
+        run: QA_TRACE=1 node -e 'const t=require("./tests/polish50-economy-execution-trace.cjs"); const original=require("./tests/balance-simulation.test.cjs"); const a=t.simulateBuild("assassin","execution",2,1),b=original.simulateBuild("assassin","execution",2,1); require("assert/strict").deepEqual(a,b); console.log("TRACE_EQUIVALENCE "+JSON.stringify({cleared:a.cleared,deathStage:a.deathStage,deathReason:a.deathReason,potions:a.potions,potionCooldownBlocks:a.potionCooldownBlocks,netSilver:a.netSilver}));'
