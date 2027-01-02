@@ -1,0 +1,73 @@
+name: TowerBound repeat cycle 1 state and performance
+on:
+  push:
+    branches: ['qa/repeat1-sdk-current-v1976']
+permissions:
+  contents: read
+jobs:
+  state:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+        case: [cloud, migration]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0 @supabase/supabase-js@2.120.0
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - name: Current state fixture
+        env:
+          QA_BROWSER: ${{ matrix.browser }}
+          TB_REFUGE_BROWSER: ${{ matrix.browser }}
+          QA_SAVE_CAPTURE: artifacts/save
+        run: |
+          case '${{ matrix.case }}' in
+            cloud) QA_SAVE_CASE=cloud node tests/repeat1-save-current.cjs;;
+            migration) for c in remote-v1 remote-v2 remote-modern-gear remote-mixed; do QA_SAVE_CASE="$c" node tests/repeat1-save-current.cjs; done;;
+            refuge) node tests/refuge-ngplus-browser.cjs;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: state-${{ matrix.case }}-${{ matrix.browser }}
+          path: artifacts
+          if-no-files-found: ignore
+  perf:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [cold]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0 @supabase/supabase-js@2.120.0
+      - run: npx playwright install --with-deps chromium
+      - run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - name: Current performance fixture
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          case '${{ matrix.case }}' in
+            home) node tests/polish50-home-native.cjs; node tests/polish50-stale-version-modern-gear.cjs;;
+            memory) QA_MEMORY_CYCLES=12 node tests/repeat1-memory-current.cjs; QA_BG_CASE=replace-exit node tests/repeat1-background-current.cjs; QA_BG_CASE=error-retry node tests/repeat1-background-current.cjs;;
+            cold) node tests/repeat1-cold-current.cjs;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: perf-${{ matrix.case }}
+          path: artifacts
+          if-no-files-found: ignore
