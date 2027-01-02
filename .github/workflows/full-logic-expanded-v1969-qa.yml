@@ -1,0 +1,31 @@
+name: Expanded original local logic system gates
+on:
+  push:
+    branches: ['qa/full-logic-expanded-v1969']
+permissions:
+  contents: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [progression,cards,pvp,guild,home,inventory,cloud]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Individual original local gates
+        run: node tests/full-logic-expanded-v1969.cjs
+        env:
+          TB_GROUP: ${{ matrix.group }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logic-expanded-${{ matrix.group }}
+          path: qa-artifacts/logic-expanded
+          if-no-files-found: warn
