@@ -1,0 +1,72 @@
+name: Repeat2 art screens v1976
+on:
+  push:
+    branches: ['qa/repeat2-art-screens-v1976']
+permissions:
+  contents: read
+jobs:
+  geometry:
+    strategy:
+      fail-fast: false
+      matrix:
+        size: [{w: 390, h: 844},{w: 1280,h: 720}]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/repeat2-art-geometry.cjs
+        env:
+          WIDTH: ${{ matrix.size.w }}
+          HEIGHT: ${{ matrix.size.h }}
+          TB_GEOMETRY_GROUP: main
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: repeat2-art-geometry-${{ matrix.size.w }}
+          path: qa-artifacts/
+  webkit-home:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install --with-deps webkit
+      - run: node tests/repeat2-art-home.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: repeat2-art-home
+          path: artifacts/
+  webkit-battle:
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [assassin-female-dark-390,bishop-female-portal-440,dragonkin-female-tower-1280]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install --with-deps webkit
+      - run: node tests/repeat2-art-battle.cjs
+        env:
+          QA_BASE_REF: 9e9d6a54defd8e5dea4104cc2260add28e5a050c
+          TB_CASE: ${{ matrix.case }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: repeat2-art-battle-${{ matrix.case }}
+          path: artifacts/
