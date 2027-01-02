@@ -39,9 +39,15 @@ const shopArtIds=['xp_10','xp_20','xp_50','xp_100','heal_10','heal_25','heal_35'
 const itemArtMap=ui.slice(ui.indexOf('const ITEM_ART_BY_ID='),ui.indexOf('const NEW_ITEM_ART='));
 for(const id of shopArtIds){
  assert.ok(shopArt.includes('"'+id+'":ITEM_ART_BY_ID.'+id),'shop product uses its semantic art mapping: '+id);
- const match=itemArtMap.match(new RegExp('^\\s*'+id+':NEW_ITEM_ART_ROOT\\+"([^"]+)"','m'));
- assert.ok(match,'shop product has a packaged source illustration: '+id);
- assert.ok(fs.existsSync(path.join(root,'assets/item-art',match[1])),'shop illustration exists in the repository deployment bundle: '+id);
+ const directApproved={repair_kit:"./assets/ui/visual210/rewards/category-forge.webp",potion_case:"./assets/gothic/slots/belt.webp",refine_guard:"./assets/ui/visual210/hero/material-guard.webp",extra_socket:"./assets/ui/visual210/hero/material-chisel.webp",pity_token:"./assets/ui/equipment-sheet/badges/star_badge.png"};
+ if(directApproved[id]){
+  assert.ok(itemArtMap.includes(id+':"'+directApproved[id]+'"'),'approved semantic source mapping: '+id);
+  assert.ok(fs.existsSync(path.join(root,directApproved[id])),'approved source illustration exists: '+id);
+ }else{
+  const match=itemArtMap.match(new RegExp('^\\s*'+id+':NEW_ITEM_ART_ROOT\\+"([^"]+)"','m'));
+  assert.ok(match,'shop product has a packaged source illustration: '+id);
+  assert.ok(fs.existsSync(path.join(root,'assets/item-art',match[1])),'shop illustration exists in the repository deployment bundle: '+id);
+ }
 }
 assert.ok(css.includes('Character menu thumbnail sizing fix')&&css.includes('.tb-profile-hub-emoji img{display:block!important;'),'character menu thumbnails render at their own image dimensions');
 assert.ok(css.includes('.tb-skip-floors-overlay{position:fixed!important;inset:0!important;z-index:1000002!important;'),'skip confirmation stacks above the fixed game root');

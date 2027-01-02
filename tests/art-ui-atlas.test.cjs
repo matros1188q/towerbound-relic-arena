@@ -51,7 +51,7 @@ for(const file of equipmentFiles)assert.ok(runtime.includes(file),'Equipment map
 assert.ok(runtime.includes('const EQUIPMENT_ART_ROOT="./assets/equipment-art/"'),'Class and rarity equipment PNG pack is active');
 assert.ok(runtime.includes('const EQUIPMENT_ART_CLASS_FILES=Object.freeze'),'Equipment art availability is class-specific');
 assert.ok(runtime.includes('const EQUIPMENT_ART_RARITY=Object.freeze'),'Equipment art is mapped by rarity');
-for(const file of ['status-poison.png','status-bleed.png','status-fire.png','status-weakness.png','status-vulnerability.png','status-armor.png']){
+for(const file of ['status-poison.png','status-bleed.png','status-fire.png','status-weakness.png','status-vulnerability.png','status-defense.png']){
  assert.ok(runtime.includes(file),'Status icon mapping missing: '+file);
  if(['status-poison.png','status-bleed.png'].includes(file)){
   assert.ok(sw.includes('./assets/atlases/combat-status.webp'),'active poison/bleed atlas must be precached for offline combat');
@@ -61,6 +61,7 @@ for(const file of ['status-poison.png','status-bleed.png','status-fire.png','sta
   assert.ok(media.includes('"art/assets/'+file+'"'),'original fallback remains in verified lazy media cache');
  }else assert.ok(sw.includes('./art/assets/'+file),'Status icon missing from offline shell: '+file);
 }
+assert.ok(runtime.includes('shield:["status-defense.png","Барьер"]'),'barrier chooses approved defense art rather than crossed blades');
 assert.ok(runtime.includes('equipment-potion-red.png'),'Battle potion is not wired to the new equipment sheet art');
 
 for(const file of supplementalFiles)assert.ok(sw.includes('./'+file),'Service worker shell missing supplemental atlas asset: '+file);
