@@ -7,7 +7,7 @@ for(const file of ['configs/balance/bundle.json','configs/balance/equipment.json
 const bundle=JSON.parse(current('configs/balance/bundle.json')).configs;
 assert.deepEqual(bundle.equipment,JSON.parse(current('configs/balance/equipment.json')));
 assert.deepEqual(bundle.lore,JSON.parse(current('configs/balance/lore.json')));
-const dictionary={};const w={TowerboundLocale:{register:(keys,map)=>Object.assign(dictionary,map)}};
+const dictionary={};const w={TowerboundLocale:{register:(keys,map)=>Object.assign(dictionary,map),registerPatterns:()=>{}}};
 vm.runInNewContext(current('locale-canon.js'),{window:w});
 const talents=JSON.parse(current('configs/talents_tree.json')).nodes,names=new Set(talents.map(n=>n.name));
 assert.equal(names.size,447);assert.equal(talents.length,490);
