@@ -34,7 +34,7 @@ assert.match(ui,/if\(enemy\.role==="saboteur"[\s\S]*?decayEnemyDebuffs\(enemy\);
 // than requiring one Russian-only object literal in source.
 const statusInfoStart=ui.indexOf('const STATUS_ART={'),statusInfoEnd=ui.indexOf('function combatStatusMarkup(',statusInfoStart);
 assert.ok(statusInfoStart>=0&&statusInfoEnd>statusInfoStart,'production status formatter exists');
-const burnInfo=require('node:vm').runInNewContext(ui.slice(statusInfoStart,statusInfoEnd)+'\\nstatusDescription',{window:{TowerboundLocale:{getLanguage:()=> 'en',text:value=>value}},CARD_DATABASE:{}});
+const burnInfo=require('node:vm').runInNewContext(ui.slice(statusInfoStart,statusInfoEnd)+'\nstatusDescription',{window:{TowerboundLocale:{getLanguage:()=> 'en',text:value=>value}},CARD_DATABASE:{}});
 const burnRu=burnInfo('enemy','burn',{burn:5},null,{},false),burnEn=burnInfo('enemy','burn',{burn:5},null,{},true);
 assert.equal(burnRu.duration,'До конца ближайшего хода игрока (если цель выживет).','Russian burn duration is explained');
 assert.equal(burnEn.duration,'Until the end of the next player turn (if the target survives).','English burn duration is explained');
