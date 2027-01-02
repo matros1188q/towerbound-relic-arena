@@ -101,6 +101,8 @@
    // Only the accepted support-card receipt reaches this path, after actual effects.
    if(support)w.TowerboundAAASpriteMotion?.support?.(hero(),supportKind,fast);
    w.TowerboundPveCinema?.noteCast();const node=d.createElement('i');node.className='tb-rear-cast-effect '+(support?'tb-rear-support'+(kind?' tb-rear-support-'+kind:''):'tb-rear-trail');
+   // Only existing magical caster attacks receive the soft plume; melee and support retain their authored trails.
+   if(!support&&['elemental','shaman','bishop'].includes(id)&&['water','earth','arcane','light','frost','fire','ice','poison','dark','holy','lightning','magic','burn'].includes(fx))node.classList.add('tb-rear-magic');
    node.setAttribute('aria-hidden','true');node.style.setProperty('--rear-cast-color',c);
    const fromX=a.x,fromY=a.y-a.h*.05,toX=b.x,toY=b.y,dx=toX-fromX,dy=toY-fromY;
    if(support){node.style.left=toX+'px';node.style.top=toY+'px';node.style.width=kind==='ward'?'66px':'54px';node.style.height=kind==='ward'?'76px':'54px';}
