@@ -1,0 +1,36 @@
+name: TowerBound v1980 exact first-receipt adjacent save regression
+on:
+  push:
+    branches: ['qa/logic-v1980-initial-adjacent']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {browser: chromium, case: cloud, gateway: '1'}
+          - {browser: webkit, case: cloud, gateway: '1'}
+          - {browser: chromium, case: cloud, gateway: '0'}
+          - {browser: webkit, case: cloud, gateway: '0'}
+          - {browser: chromium, case: remote-v1, gateway: '0'}
+          - {browser: webkit, case: remote-v2, gateway: '0'}
+          - {browser: chromium, case: remote-modern-gear, gateway: '0'}
+          - {browser: webkit, case: remote-mixed, gateway: '0'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0 @supabase/supabase-js@2.120.0
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - env:
+          QA_BROWSER: ${{ matrix.browser }}
+          QA_SAVE_CASE: ${{ matrix.case }}
+          QA_LOST_GATEWAY: ${{ matrix.gateway }}
+        run: node tests/logic-v1980-first-save-native.cjs
