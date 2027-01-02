@@ -1,0 +1,33 @@
+name: Attribute native retained DOM and listener ownership
+on:
+  push:
+    branches:
+      - 'qa/polish50-memory-attribution-v1966-20270102'
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        route: [training, home, profile]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          node --check tests/polish50-memory-attribution.cjs
+          QA_BROWSER=chromium QA_MEMORY_CYCLES=12 QA_MEMORY_ROUTE="${{ matrix.route }}" node tests/polish50-memory-attribution.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: memory-attribution-${{ matrix.route }}
+          path: artifacts/polish50-memory
+          if-no-files-found: warn
