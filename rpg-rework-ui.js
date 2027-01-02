@@ -10444,7 +10444,24 @@ root.addEventListener("change",event=>{
  }battle.autoPausedForBlur=false;battle.paused=false;battle.isCardAnimating=false;if(battle.enemyQueueState&&battle.actor?.type==="enemy"){resumeEnemyTurnQueue(140);save();render();return;}battle.busy=false;battle.isPlayerTurn=true;battle.actor={type:"player",id:"player",name:live()?.name||"Игрок"};battle.telegraph=null;save();render();}
  document.addEventListener("visibilitychange",()=>{if(document.hidden){pendingAnims.length=0;animationRenderSerial++;pauseForFocusLoss();}else resumeAfterFocusLoss();});window.addEventListener("blur",pauseForFocusLoss);window.addEventListener("focus",resumeAfterFocusLoss);window.addEventListener("pageshow",()=>{if(trainingNeedsRender){trainingNeedsRender=false;const portal=trainingResumePortal;trainingResumePortal=null;renderTrainingReturn(portal);return;}resumeAfterFocusLoss();});
  window.addEventListener("pagehide",()=>{stopAutoReplay();clearEnemyQueueWatchdog();if(trainingSession){trainingResumePortal=trainingSession.portal||null;finishTraining("abort",{silent:true});trainingNeedsRender=true;return;}if(towerFloorSession?.challengeOriginalEngine){trainingResumePortal=null;finishChallengeTowerFloor(false,{abort:true,silent:true});trainingNeedsRender=true;return;}try{if(engine&&live()){if(!battle?.guildRaid)flushPendingCardAction();engine.publishGhostSnapshot(live().id,"exit");save();window.TowerboundCloud?.flushSave?.();}}catch(error){console.warn("Ghost snapshot on exit failed",error);}});
+ function discardTemporarySavedBattle(character){
+  const stage=character?.run?.stage,snapshot=stage?.uiBattleSnapshot;
+  if(!stage)return false;
+  const combat=snapshot?.combatState||{},map=character.run?.expeditionMap,currentNode=map?.nodes?.find(node=>node.id===map.currentNodeId);
+  const legacyGuildRaid=(Array.isArray(snapshot?.enemies)&&snapshot.enemies.some(enemy=>/Древний Пожиратель/i.test(String(enemy?.name||""))))||
+   (stage.mobs?.length===1&&stage.mobs[0]?.type==="boss"&&currentNode&&currentNode.type!=="boss");
+  if(!(combat.guildRaid||combat.dailyBoss||stage.temporaryEncounterType==="guildRaid"||stage.temporaryEncounterType==="dailyBoss"||stage.temporaryEncounterType==="tower"||legacyGuildRaid))return false;
+  // Older builds could persist a temporary guild/daily/tower boss as the active Tower battle.
+  // Never send such snapshots through campaign kill/route settlement, even if every enemy is dead.
+  releaseCardTheft(character,snapshot?.combatState);
+  character.run.stage=null;
+  character.run.active=true;
+  save();
+  notify("Временная битва очищена · возвращаемся к карте Башни");
+  return true;
+ }
  function restoreSavedBattle(character){
+  if(discardTemporarySavedBattle(character))return false;
   const stage=character?.run?.stage,snapshot=stage?.uiBattleSnapshot;
   if(autoReplayDead(character))return false;
   if(stage?.encounterResolution?.kind==="blockade")return false;
@@ -10482,18 +10499,6 @@ root.addEventListener("change",event=>{
   }
   const card=snapshot.cardState||{},combat=snapshot.combatState||{};
   const map=character.run?.expeditionMap,currentNode=map?.nodes?.find(node=>node.id===map.currentNodeId);
-  const legacyGuildRaid=snapshot.enemies.some(enemy=>/Древний Пожиратель/i.test(String(enemy?.name||"")))||
-   (stage.mobs?.length===1&&stage.mobs[0]?.type==="boss"&&currentNode&&currentNode.type!=="boss");
-  if(combat.guildRaid||combat.dailyBoss||stage.temporaryEncounterType==="guildRaid"||stage.temporaryEncounterType==="dailyBoss"||stage.temporaryEncounterType==="tower"||legacyGuildRaid){
-   // Older builds could persist a temporary guild boss as the active Tower battle.
-   // Discard only that temporary stage; keep the character, progress, and expedition map intact.
-   releaseCardTheft(character,snapshot.combatState);
-   character.run.stage=null;
-   character.run.active=true;
-   save();
-   notify("Временная битва гильдии очищена · возвращаемся к карте Башни");
-   return false;
-  }
   const state={actorType:card.actorType==="enemy"?"enemy":"player"},actorType=state.actorType;
   if(Array.isArray(card.deck))character.deck=JSON.parse(JSON.stringify(card.deck));
   if(Array.isArray(card.hand))character.hand=JSON.parse(JSON.stringify(card.hand));
@@ -10572,6 +10577,8 @@ root.addEventListener("change",event=>{
     selectedId=engine.state.activeCharacterId||engine.state.characters[0].id;
     active=engine.state.characters.find(character=>character.id===selectedId);
     if(active?.run?.stage){
+     if(discardTemporarySavedBattle(active)){battle=null;postBattleSummary=null;}
+     else{
      const pendingCombat=active.run.stage.uiBattleSnapshot?.combatState;
     const repaired=engine.sanitizeActiveStage(active.id);
      if(repaired.completed||repaired.encounterComplete)releaseCombatManeuvers(active,{reservedReaction:pendingCombat?.reservedReaction,chargedSpell:pendingCombat?.chargedSpell,cardTheftPlan:pendingCombat?.cardTheftPlan});
@@ -10600,6 +10607,7 @@ root.addEventListener("change",event=>{
       active.run.active=true;
       battle=null;postBattleSummary=null;
       save();notify("Повреждённое сохранение схватки очищено · можно повторить событие");
+     }
      }
     }
     // Always land on character selection after opening the link. Keep a restored battle in memory,
