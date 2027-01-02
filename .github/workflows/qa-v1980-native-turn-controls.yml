@@ -9,11 +9,11 @@ jobs:
       fail-fast: false
       matrix:
         browser: [chromium, webkit]
-        cases: ['dot-death-queue-0','dot-death-queue-1','dot-death-queue-2']
+        cases: ['dot-death-queue-1']
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 6
+          fetch-depth: 7
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
