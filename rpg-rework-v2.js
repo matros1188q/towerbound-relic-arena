@@ -1330,20 +1330,23 @@
    const character=getChar(characterId),used=Array.isArray(character.run.campStopsUsed)?character.run.campStopsUsed:[];
    return campStopEligible(character,stage)&&!used.includes(Number(stage));
   }
-  function syncCheckpointSnapshot(character,options){
-   const snapshot=character.run?.snapshot;
-   const checkpointStage=Number(snapshot?.stage),progressStage=Number(character.progress?.currentStage);
-   if(!snapshot||!Number.isFinite(checkpointStage)||!Number.isFinite(progressStage)||checkpointStage>progressStage)return false;
-   const includeHealth=options===true||options?.includeHealth===true;
+  function checkpointDurableDeck(character){
    const cardPool=[
     ...(character.deck||[]),...(character.hand||[]),...(character.discard||[]),...(character.exhaustPile||[])
    ],seen=new Set();
-   const deck=cardPool.filter(card=>{
+   return cardPool.filter(card=>{
     if(!durableCombatCard(card))return false;
     const key=card.instanceId||String(card.id||"card")+"-"+seen.size;
     if(seen.has(key))return false;
     seen.add(key);return true;
    });
+  }
+  function syncCheckpointSnapshot(character,options){
+   const snapshot=character.run?.snapshot;
+   const checkpointStage=Number(snapshot?.stage),progressStage=Number(character.progress?.currentStage);
+   if(!snapshot||!Number.isFinite(checkpointStage)||!Number.isFinite(progressStage)||checkpointStage>progressStage)return false;
+   const includeHealth=options===true||options?.includeHealth===true;
+   const deck=checkpointDurableDeck(character);
    if(includeHealth)snapshot.hp=Math.max(0,Math.min(maxHp(character),Number(character.run.playerHp)||0));
    snapshot.silver=Math.max(0,Number(character.silver)||0);
    snapshot.deck=clone(deck);
@@ -2518,8 +2521,8 @@
     if(firstClear&&!relicChoices.length)relicEcho=grantEmptyBossEcho(character,stageData,stage);
    }
    const bossEvery=Math.max(1,Number(balance.map.boss_every)||10);
-   if(done&&enemy.type==="boss"&&stage%bossEvery===0&&difficultyOf(character).checkpoints){
-    const checkpointCardPool=[...(character.deck||[]),...(character.hand||[]),...(character.discard||[]),...(character.exhaustPile||[])],checkpointCardIds=new Set(),checkpointDeck=checkpointCardPool.filter(card=>{if(!durableCombatCard(card))return false;const key=card.instanceId||String(card.id||"card")+"-"+checkpointCardIds.size;if(checkpointCardIds.has(key))return false;checkpointCardIds.add(key);return true;});character.run.snapshot={stage:character.progress.currentStage,hp:character.run.playerHp,silver:character.silver,deck:clone(checkpointDeck),relics:clone(character.relics||[]),gear:clone(character.gear||[]),createdAt:now()};
+   if(completedBoss&&stage%bossEvery===0&&difficultyOf(character).checkpoints){
+    character.run.snapshot={stage:character.progress.currentStage,hp:character.run.playerHp,silver:character.silver,deck:clone(checkpointDurableDeck(character)),relics:clone(character.relics||[]),gear:clone(character.gear||[]),createdAt:now()};
    }
    syncCheckpointSnapshot(character);
    return{...(summitNotices.length?{summitNotices}:{}),xp:gained.amount+(done?(clearAward?.amount||0):0),loot:clone(loot.concat(materials)),silver,autoEquipped:autoResult.equipped,...(pursuitReward?{pursuitReward:clone(pursuitReward)}:{}),stageComplete:done,encounterComplete,killedIndex:targetIndex,nextTargetIndex:done?null:stageData.targetIndex,progress:clone(character.progress),playerHp:character.run.playerHp,firstClear,...(bossFirstClear?{bossFirstClear}:{}),relicChoices:clone(relicChoices),...(relicEcho?{relicEcho}:{})};
@@ -2652,7 +2655,7 @@
    // Backfill a checkpoint for older saves that reached a boss before checkpoint snapshots were persisted.
    if(!checkpoint&&difficulty.checkpoints){
     const previousBossStage=Math.floor((deathStage-1)/bossEvery)*bossEvery;
-    if(previousBossStage>0)checkpoint={stage:previousBossStage+1,hp:maxHp(character),silver:character.silver,deck:clone(character.deck||[]),relics:clone(character.relics||[]),gear:clone(character.gear||[]),createdAt:now(),legacyFallback:true};
+    if(previousBossStage>0)checkpoint={stage:previousBossStage+1,hp:maxHp(character),silver:character.silver,deck:clone(checkpointDurableDeck(character)),relics:clone(character.relics||[]),gear:clone(character.gear||[]),createdAt:now(),legacyFallback:true};
    }
    const wasActive=!!character.run.active;
    if(!autoReplayDeath&&Number(character.run.playerHp)<=0&&Number.isInteger(character.run.stage?.stage))recordFriendRunGhost(character,character.run.stage.stage,"defeat");
@@ -2689,7 +2692,7 @@
     character.progress.currentStage=checkpointStage;
     if(Array.isArray(checkpoint.relics))character.relics=clone(checkpoint.relics);
     if(Array.isArray(checkpoint.gear))character.gear=clone(checkpoint.gear);
-    character.run.playerHp=Math.max(1,Number(checkpoint.hp)||maxHp(character));
+    character.run.playerHp=Math.max(1,Math.min(maxHp(character),Number(checkpoint.hp)||maxHp(character)));
     character.silver=Math.max(0,Number(checkpoint.silver)||0);
     character.deck=Array.isArray(checkpoint.deck)?clone(checkpoint.deck):[];
     character.hand=[];character.discard=[];character.exhaustPile=[];character.cardDeckVersion=3;

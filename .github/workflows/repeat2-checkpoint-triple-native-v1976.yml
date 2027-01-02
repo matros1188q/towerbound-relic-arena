@@ -1,0 +1,36 @@
+name: QA cycle 2 native complete checkpoint gift paths
+on:
+  push:
+    branches: [qa/repeat2-checkpoint-triple-native-v1976]
+jobs:
+  checkpoint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        legacy: ['0','1']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install chromium --with-deps
+      - name: Native clear tenth boss, actual death, deterministic gift fixture and real UI
+        env:
+          TB_CLASS: duelist
+          TB_BRANCH: sword_shield
+          TB_SEED: '73'
+          TB_DEATH: '1'
+          TB_LEGACY: ${{ matrix.legacy }}
+          TB_CANDIDATE: '1'
+          TB_OUTPUT: ${{ runner.temp }}/earned-route
+        run: |
+          mkdir -p "$TB_OUTPUT"
+          node tests/repeat2-checkpoint-triple-native-v1976.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: checkpoint-triple-native-legacy-${{ matrix.legacy }}
+          path: ${{ runner.temp }}/earned-route/pilot-*
