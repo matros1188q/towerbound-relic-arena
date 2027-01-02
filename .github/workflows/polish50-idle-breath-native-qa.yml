@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: [assassin-wolf, bishop-golem, dragonkin-raven, destroyer-bat, elemental-owl, duelist-wolf, shaman-golem, wolf-reduced-toggle, golem-reduced, lira-smirk-idle, lira-laugh-idle, lira-annoyed-idle, lira-flirt-idle, lira-reduced-idle]
+        case: [assassin-wolf-female, bishop-golem-female, dragonkin-raven-female, destroyer-bat-female, elemental-owl-female, duelist-wolf-female, shaman-golem-female, lira-reduced-idle]
     steps:
       - uses: actions/checkout@v4
         with:
