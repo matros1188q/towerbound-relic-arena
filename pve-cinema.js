@@ -212,7 +212,22 @@ function add(kind,p,options={}){if(!d||d.hidden||(!options.static&&blocked())||!
  });}
  if(isNumber){
   if(!numberLayer?.isConnected){numberLayer=d.createElement('span');numberLayer.className='tb-cine-number-layer';numberLayer.setAttribute('aria-hidden','true');numberLayer.style.display='contents';numberLayer.style.pointerEvents='none';d.body.append(numberLayer);}
-  numberLayer.append(node);numberLive.set(node,w.setTimeout(()=>remove(node),lifetime));numberPeak=Math.max(numberPeak,numberLive.size);
+  numberLayer.append(node);const hasPaintClock=typeof w.requestAnimationFrame==='function';
+  numberLive.set(node,w.setTimeout(()=>remove(node),hasPaintClock?2000:lifetime));numberPeak=Math.max(numberPeak,numberLive.size);
+  // A dense resolver can spend hundreds of milliseconds rebuilding the
+  // arena before it paints. Two frame callbacks give the text a real paint
+  // opportunity; the original visual lifetime starts here, not in the
+  // synchronous receipt loop. The watchdog still bounds detached/hidden UI.
+  if(hasPaintClock)w.requestAnimationFrame(()=>w.requestAnimationFrame(()=>{
+   if(!numberLive.has(node))return;
+   if(!node.isConnected||d.hidden||Date.now()-issued>=2000){remove(node);return;}
+   if(!options.static){
+    const animation=node.getAnimations?.().find(a=>a.animationName==='tbCineReceiptNumber'||a.animationName==='tbCineNumber'),elapsed=Number(animation?.currentTime);
+    if(Number.isFinite(elapsed)&&elapsed>180)try{animation.currentTime=80;}catch(_){}
+   }
+   node.dataset.cineNumberPainted='true';
+   w.clearTimeout(numberLive.get(node));numberLive.set(node,w.setTimeout(()=>remove(node),lifetime));
+  }));
  }else{d.body.append(node);live.set(node,w.setTimeout(()=>remove(node),paintTicket?2000:lifetime));stats.peak=Math.max(stats.peak,live.size);}
  if(paintTicket)w.requestAnimationFrame(()=>{
   if(!live.has(node))return;
