@@ -5607,7 +5607,7 @@ function openPocketEditor(c){
    if(typeof playSfx==="function"&&battle&&(owner===battle||Array.isArray(battle.enemies)&&battle.enemies.includes(owner))){const cue=({poison:"poison",poisonStacks:"poison",bleed:"bleed",playerBleed:"bleed",burn:"burn",weak:"weak",playerWeakTurns:"weak",vulnerable:"vulnerable",stunned:"stun"})[field];if(cue)playSfx(cue);}
   }else if(after===0&&owner.statusSources&&typeof owner.statusSources==="object")delete owner.statusSources[field];
  }
- function tooltipEnglish(){return window.TowerboundLocale?.getLanguage()==="en";}
+ function tooltipEnglish(){return typeof window!=="undefined"&&window.TowerboundLocale?.getLanguage()==="en";}
  function tooltipLabel(ru,en){return tooltipEnglish()?en:ru;}
  function tooltipKnownSource(value){
   const raw=String(value||""),locale=window.TowerboundLocale;
