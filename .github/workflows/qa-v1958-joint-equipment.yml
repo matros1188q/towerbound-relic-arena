@@ -2,25 +2,6 @@ name: QA-only Equipment v3 regression checks (joint 15+17+19)
 on:
   push:
     branches: [qa-polish50-v1958-joint-regression]
-    paths:
-      - 'rpg-rework-v2.js'
-      - 'rpg-rework-ui.js'
-      - 'styles.css'
-      - 'index.html'
-      - 'service-worker.js'
-      - 'aaa-*.js'
-      - 'aaa-*.css'
-      - 'living-tower-*.js'
-      - 'tower-expedition-map.js'
-      - 'pve-*.js'
-      - 'pve-*.css'
-      - 'arena-tournament*.js'
-      - 'tests/aaa-*.test.cjs'
-      - 'utils.js'
-      - 'configs/balance/equipment.json'
-      - 'configs/balance/item_level.json'
-      - 'tests/equipment-relic-card-synergy.test.cjs'
-      - '.github/workflows/equipment-v3-checks.yml'
 permissions:
   contents: read
 jobs:
