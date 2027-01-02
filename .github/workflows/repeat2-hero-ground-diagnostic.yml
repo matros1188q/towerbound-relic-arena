@@ -1,0 +1,32 @@
+name: Repeat2 hero ground diagnostic
+on:
+  push:
+    branches: ['qa/repeat2-hero-ground-diagnostic']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium,webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: node tests/repeat2-hero-ground-diagnostic.cjs
+        env:
+          QA_BASE_REF: 9e9d6a54defd8e5dea4104cc2260add28e5a050c
+          QA_BROWSER: ${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ground-diagnostic-${{ matrix.browser }}
+          path: artifacts/
