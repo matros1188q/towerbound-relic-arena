@@ -1,0 +1,56 @@
+name: QA one final fusion A/B and unreached native groups
+on:
+  push:
+    branches: ['qa/polish50-final-combined-v1974']
+permissions:
+  contents: read
+jobs:
+  fusion-ab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install --with-deps webkit
+      - name: Exact unchanged fusion assertions baseline and candidate
+        run: |
+          git worktree add --detach /tmp/tb-v1973 33584156b56a62a033287590b7b461d884a11b51
+          set +e
+          TB_FUSION_VARIANT=baseline TB_FUSION_ROOT=/tmp/tb-v1973 node tests/polish50-final-fusion-ab.cjs
+          a=$?
+          TB_FUSION_VARIANT=candidate TB_FUSION_ROOT="$PWD" node tests/polish50-final-fusion-ab.cjs
+          b=$?
+          echo "FUSION_AB_EXIT baseline=$a candidate=$b"
+          test "$a" -eq 0 && test "$b" -eq 0
+  chromium-council:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install --with-deps chromium
+      - run: TB_SMOKE_BROWSERS=chromium TB_ARENA_MOTION=1 TB_COUNCIL_ONLY=1 node tests/polish50-final-chromium.cjs
+  boss-motion:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node tests/boss-motion-browser.cjs
