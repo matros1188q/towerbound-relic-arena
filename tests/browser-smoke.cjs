@@ -952,7 +952,21 @@ await page.locator('[data-action="bottom-progress"]').click();
 // The injected helper sets only deterministic QA encounter/card fixtures; no
 // gameplay or UI result is mocked. The local auth shim and routing rule forbid
 // access to a real account or any external requests.
-async function advancedCombatJourney(browser,name,url){
+// Isolate independent native fixtures and retry only a browser-process crash
+// during navigation, before any real encounter/action/assertion has run.
+async function openNativeNavigation(type,label,url,options,setup){
+ for(let attempt=1;attempt<=2;attempt++){
+  const browser=await type.launch({headless:true});let page;
+  try{
+   page=await browser.newPage(options);await setup(page);
+   try{await page.goto(url,{waitUntil:'domcontentloaded'});}
+   catch(error){if(attempt===1&&/^page\.goto: Page crashed\b/i.test(String(error?.message||error))){console.warn('RETRY '+label+' after transient Page crashed on navigation');await page.close().catch(()=>{});await browser.close().catch(()=>{});continue;}throw error;}
+   return {browser,page};
+  }catch(error){if(page)await page.close().catch(()=>{});await browser.close().catch(()=>{});throw error;}
+ }
+ throw Error('native navigation retry exhausted');
+}
+async function advancedCombatJourney(type,name,url){
  const src=fs.readFileSync(path.join(root,'rpg-rework-ui.js'),'utf8'),marker=' boot();';
  assert.ok(src.includes(marker),'advanced combat QA injection marker');
  const fixture=src.replace(marker,` window.__TBAdvancedCombatFixture=(kind)=>{
@@ -982,15 +996,16 @@ async function advancedCombatJourney(browser,name,url){
  };boot();`);
  const cloudShim='window.__TB_AUDIT_LOCAL_CLOUD=true;window.TowerboundCloud={signedIn:true,savesReady:true,configured:false,queueSave:()=>{},flushSave:async()=>true,status:()=>({})};window.TowerboundCloudReady=Promise.resolve(window.TowerboundCloud);';
  for(const [kind,height] of [['fusion',956],['anatomy',770]]){
-  const page=await browser.newPage({viewport:{width:440,height},isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'}),errors=[];
-  page.on('pageerror',e=>errors.push(e.message));
-  const shot=async label=>{try{await page.screenshot({path:path.join(root,'artifacts','council-'+name+'-'+kind+'-'+label+'-440x'+height+'.png'),timeout:6000});}catch(error){console.warn(name+' '+kind+' screenshot-only limitation',String(error).slice(0,200));}};
-  try{
+  const errors=[];
+  const {browser,page}=await openNativeNavigation(type,name+' '+kind,url,{viewport:{width:440,height},isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'},async page=>{
+   page.on('pageerror',e=>errors.push(e.message));
    await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
    await page.route('**/towerbound-cloud.js*',r=>r.fulfill({contentType:'application/javascript',body:cloudShim}));
    await page.route('**/rpg-rework-ui.js*',r=>r.fulfill({contentType:'application/javascript',body:fixture}));
    await page.addInitScript(()=>{window.__TB_BALANCE_TEST_MODE=true;localStorage.setItem('tb-new-player-guide-v1','1');});
-   await page.goto(url,{waitUntil:'domcontentloaded'});
+  });
+  const shot=async label=>{try{await page.screenshot({path:path.join(root,'artifacts','council-'+name+'-'+kind+'-'+label+'-440x'+height+'.png'),timeout:6000});}catch(error){console.warn(name+' '+kind+' screenshot-only limitation',String(error).slice(0,200));}};
+  try{
    await page.waitForFunction(()=>window.TowerboundRework&&window.TowerboundBalanceQA&&window.__TBAdvancedCombatFixture&&window.__TB_AUDIT_LOCAL_CLOUD&&window.TowerboundCloud?.signedIn&&window.TowerboundCloud?.savesReady&&document.querySelector('#tbRpg .tb-v2'),null,{timeout:15000});
    await page.evaluate(()=>window.dispatchEvent(new Event('towerbound-auth-change')));
    const before=await page.evaluate(kind=>window.__TBAdvancedCombatFixture(kind),kind);
@@ -1044,7 +1059,7 @@ async function advancedCombatJourney(browser,name,url){
     await shot('result');
    }
    assert.deepEqual(errors,[]);console.log(name+' native '+kind+' at 440×'+height+' PASS');
-  }finally{await page.close();}
+  }finally{await page.close();await browser.close();}
  }
 }
 // Passive observation of the real enemy queue in an isolated local combat.
@@ -1173,7 +1188,7 @@ async function nativeArenaStatsJourney(browser,name,url){
 // These are native touch journeys against deterministic starting fixtures only.
 // A real gameplay resolver must accept each action and create the corresponding
 // short-lived, visible motion. No generated animation event is injected.
-async function nativeCinematicReceiptJourney(browser,name,url){
+async function nativeCinematicReceiptJourney(type,name,url){
  const src=fs.readFileSync(path.join(root,'rpg-rework-ui.js'),'utf8'),marker=' boot();';
  const fixture=src.replace(marker,` window.__TBCinematicFixture=(kind)=>{
   if(!window.__TB_BALANCE_TEST_MODE)throw Error('QA only');
@@ -1199,11 +1214,14 @@ async function nativeCinematicReceiptJourney(browser,name,url){
  assert.notEqual(fixture,src);
  const specs=[['part','.tb-boss-part-fragment[data-boss-part-fragment="staff"]'],['fusion','.tb-cine-transformation[data-transform-kind="fusion"]'],['revive','.tb-cine-transformation[data-transform-kind="revive"]'],['execution','.tb-cine-finisher[data-cine-finisher="assassin.bleed"]'],['ordinary','.tb-cine-finisher']];
  for(const [kind,selector] of specs){
-  const page=await browser.newPage({viewport:{width:440,height:956},isMobile:true,hasTouch:true,reducedMotion:'no-preference',serviceWorkers:'block'}),errors=[];
-  page.on('pageerror',e=>errors.push(e.message));
-  try{
+  const errors=[];
+  const {browser,page}=await openNativeNavigation(type,name+' cinematic '+kind,url,{viewport:{width:440,height:956},isMobile:true,hasTouch:true,reducedMotion:'no-preference',serviceWorkers:'block'},async page=>{
+   page.on('pageerror',e=>errors.push(e.message));
    await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());await page.route('**/towerbound-cloud.js*',r=>r.fulfill({contentType:'application/javascript',body:'window.__TB_AUDIT_LOCAL_CLOUD=true;window.TowerboundCloud={signedIn:true,savesReady:true,configured:false,queueSave:()=>{},flushSave:async()=>true,status:()=>({})};window.TowerboundCloudReady=Promise.resolve(window.TowerboundCloud);'}));await page.route('**/rpg-rework-ui.js*',r=>r.fulfill({contentType:'application/javascript',body:fixture}));
-   await page.addInitScript(()=>{window.__TB_BALANCE_TEST_MODE=true;localStorage.setItem('tb-new-player-guide-v1','1');});await page.goto(url,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.TowerboundBalanceQA&&window.__TBCinematicFixture&&window.TowerboundCloud?.savesReady&&document.querySelector('#tbRpg .tb-v2'));await page.evaluate(()=>window.dispatchEvent(new Event('towerbound-auth-change')));await page.locator('#tbxSplash').waitFor({state:'detached',timeout:10000});
+   await page.addInitScript(()=>{window.__TB_BALANCE_TEST_MODE=true;localStorage.setItem('tb-new-player-guide-v1','1');});
+  });
+  try{
+   await page.waitForFunction(()=>window.TowerboundBalanceQA&&window.__TBCinematicFixture&&window.TowerboundCloud?.savesReady&&document.querySelector('#tbRpg .tb-v2'));await page.evaluate(()=>window.dispatchEvent(new Event('towerbound-auth-change')));await page.locator('#tbxSplash').waitFor({state:'detached',timeout:10000});
    const before=await page.evaluate(kind=>window.__TBCinematicFixture(kind),kind);if(kind==='fusion')assert.equal(before.intent,'enemy_fuse');if(kind==='revive')assert.equal(before.intent,'enemy_revive');
    await page.waitForFunction(()=>{const imgs=[...document.querySelectorAll('.new-enemy-img,.new-hero-stage-img')];return imgs.length>1&&imgs.every(img=>img.complete&&img.naturalWidth>0);},null,{timeout:10000});
    await page.evaluate(selector=>{const obs=window.__cinematicObserved={seen:0,frame:null,kind:null};const deadline=performance.now()+14000;
@@ -1223,7 +1241,7 @@ async function nativeCinematicReceiptJourney(browser,name,url){
     if(kind==='part'||kind==='fusion'||kind==='revive'){try{await page.screenshot({path:path.join(root,'artifacts','council-'+name+'-cinema-'+kind+'-after.png'),animations:'disabled',timeout:6000});}catch(error){console.warn(name+' cinema screenshot-only limitation',String(error).slice(0,200));}}
    }
    assert.deepEqual(errors,[]);console.log(name+' cinematic '+kind+' native PASS');
-  }finally{await page.close();}
+  }finally{await page.close();await browser.close();}
  }
 }
 async function mobileDialogsAndTomes(page,name){
@@ -1456,15 +1474,22 @@ async function councilJourney(type,name,url){
   }
   await closeNativeCardHistory(page);
   console.log(name+' card receipt rail: real tap, image, damage and close at three mobile sizes PASS');
-  await advancedCombatJourney(browser,name,url);
+  // Like the class rigs below, each independent GPU-heavy journey gets a
+  // fresh browser process. The receipt page has completed all its assertions.
+  const errors=[];
   if(process.env.TB_ARENA_MOTION==='1'){
-   const errors=[];
    page.on('pageerror',e=>errors.push(e.message));
    page.on('console',m=>{if(/Skipped (cast animation|damage light)/.test(m.text()))errors.push(m.text())});
-   await page.close();
+  }
+  await page.close();await browser.close();
+  await advancedCombatJourney(type,name,url);
+  if(process.env.TB_ARENA_MOTION==='1'){
+   browser=await type.launch({headless:true});
    await nativeMobMotionJourney(browser,name,url);
+   await browser.close();browser=await type.launch({headless:true});
    await nativeArenaStatsJourney(browser,name,url);
-   await nativeCinematicReceiptJourney(browser,name,url);
+   await browser.close();
+   await nativeCinematicReceiptJourney(type,name,url);
    for(const id of ['assassin','bishop','dragonkin','destroyer','duelist','elemental','shaman']){
     // Give each GPU-heavy animation an isolated browser process on CI.
     await browser.close();
