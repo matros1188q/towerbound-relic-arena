@@ -9054,21 +9054,32 @@ function cardMerchantMarkup(c){
  }
  function openBattleSettings(){
   const open=document.getElementById("tbBattleSettings");
-  if(open){open.remove();return;}
+  if(open){open.querySelector('[data-bs="close"]')?.click();return;}
   const sound=settings().sound_enabled!==false;
   const node=document.createElement("div");
   node.id="tbBattleSettings";node.className="tb-battle-settings-backdrop";
-  node.innerHTML='<section class="tb-battle-settings-card" role="dialog" aria-label="Настройки боя"><h3>НАСТРОЙКИ БОЯ</h3><button type="button" data-bs="sound">Звук: '+(sound?"включён":"выключен")+'</button><button type="button" data-bs="speed">Скорость: '+(battle?.fastBattle?"×2":"×1")+'</button><button type="button" data-bs="close">Закрыть</button></section>';
+  node.innerHTML='<section class="tb-battle-settings-card" role="dialog" aria-modal="true" aria-label="Настройки боя"><h3>НАСТРОЙКИ БОЯ</h3><button type="button" data-bs="sound">Звук: '+(sound?"включён":"выключен")+'</button><button type="button" data-bs="speed">Скорость: '+(battle?.fastBattle?"×2":"×1")+'</button><button type="button" data-bs="close">Закрыть</button></section>';
+  // The compact combat menu closes before the settings dialog opens, and speed
+  // or sound rerenders the HUD. Return focus to the current visible invoker.
+  const close=()=>{
+   node.remove();
+   requestAnimationFrame(()=>{
+    if(screen!=="battle"||!battle||document.getElementById("tbBattleSettings"))return;
+    const trigger=[...root.querySelectorAll('[data-action="battle-settings"],.tb-redesign-more-summary')].find(el=>el.getClientRects().length&&el.getBoundingClientRect().width>0);
+    trigger?.focus({preventScroll:true});
+   });
+  };
   node.addEventListener("click",event=>{
     const button=event.target.closest("[data-bs]");
-    if(!button){if(event.target===node)node.remove();return;}
+    if(!button){if(event.target===node)close();return;}
     const kind=button.dataset.bs;
-    node.remove();
+    close();
     if(kind==="sound"){engine.saveSettings({sound_enabled:!sound});save();render();notify(sound?"Звук выключен":"Звук включён");}
     else if(kind==="speed"&&battle){toggleBattleSpeed();}
   });
   window.TowerboundLocaleFlow?.translate(node);
   document.body.appendChild(node);
+  node.querySelector('[data-bs="close"]')?.focus({preventScroll:true});
 }
  function diagnosticFlags(mode){
   const cloud=window.TowerboundCloud?.recoveryStatus?.(),online=window.TowerboundOnline?.recoveryStatus?.(),c=live();
@@ -10359,6 +10370,21 @@ function deckCardDetailMarkup(c,pick,model){
 
  function handleBattleKeys(event){
   if(trainingSession?.compare)return;
+  // Settings is a body-level modal, not a descendant of the combat HUD.
+  // Never send its keyboard input to the live battle resolver.
+  const battleSettings=document.getElementById("tbBattleSettings");
+  if(battleSettings){
+   if(event.ctrlKey||event.metaKey||event.altKey)return;
+   if(event.key==="Escape"){event.preventDefault();battleSettings.querySelector('[data-bs="close"]')?.click();return;}
+   if(event.key==="Tab"){
+    event.preventDefault();
+    const buttons=[...battleSettings.querySelectorAll("button:not(:disabled)")],pos=buttons.indexOf(document.activeElement);
+    if(buttons.length)buttons[pos<0?(event.shiftKey?buttons.length-1:0):(pos+(event.shiftKey?-1:1)+buttons.length)%buttons.length].focus({preventScroll:true});
+    return;
+   }
+   if((!battleSettings.contains(event.target)&&["Enter"," "].includes(event.key))||/^[1-9]$/.test(event.key))event.preventDefault();
+   return;
+  }
   if(screen==="battle"&&battle?.pendingCardChoice){
    const overlay=root.querySelector("#tbCardChoice"),inside=overlay?.contains(event.target);
    if(event.key==="Escape"){event.preventDefault();cancelCardChoice(battle.pendingCardChoice.token);return;}
