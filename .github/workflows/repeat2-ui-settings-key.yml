@@ -1,0 +1,29 @@
+name: Repeat 2 actual keyboard settings isolation
+on:
+  push:
+    branches: [qa/repeat2-ui-settings-key-baseline-v1976]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        size: [1280x720, 375x667]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install --with-deps chromium
+      - run: QA_PARITY_CASE=${{ matrix.size }} node tests/repeat2-ui-settings-keys.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: repeat2-settings-key-${{ matrix.size }}
+          path: qa-artifacts/
