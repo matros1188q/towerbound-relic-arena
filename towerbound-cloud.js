@@ -8,7 +8,7 @@ const SAVE_KEYS=new Set(['tb-rpg-v2','tb-rpg-v1','towerbound-save-v1','towerboun
 const isSaveKey=k=>SAVE_KEYS.has(String(k))||String(k).startsWith('towerbound-profile-save-')||String(k).startsWith('tb-lira-companion-v2-');
 const $=s=>document.querySelector(s);
 let client=null,session=null,revision=0,syncing=false,dirty=false,timer=0,conflict=false,restoring=false,handledSessionKey='',authInitialized=false,authEventSequence=0,ignoreSignedOutEvents=0,sessionGeneration=0,savesReady=false,remoteHasCharacters=false,retryAfter=0,sessionBusy=false,lastCloudError='',cloudRetryCount=0;
-let sessionTask=Promise.resolve(),syncedBase=null,pendingConflict=null,choiceEpoch=0,reconcilePending=false;
+let sessionTask=Promise.resolve(),syncedBase=null,pendingConflict=null,choiceEpoch=0,reconcilePending=false,firstSaveReceipt=null,firstSaveExternalEpoch=0;
 const saveWaiters=[];
 let diagnosticAuthTasks=0,diagnosticCloudOps=0;
 const trackedCloud=fn=>async(...args)=>{diagnosticCloudOps++;try{return await fn(...args);}finally{diagnosticCloudOps--;}};
@@ -422,6 +422,24 @@ function localOriginMatches(base){
   return origin.userId===base.userId&&Number(origin.revision)===Number(base.revision);
  }catch(_){return false;}
 }
+// First-save recovery must never bless a different tab, owner, or origin.
+function firstSaveOriginAt(userId,serverRevision,originRevisions){
+ try{
+  if(localStorage.getItem('tb-cloud-user-id')!==userId||localStorage.getItem('tb-cloud-revision')!==String(serverRevision))return false;
+  const origin=JSON.parse(localStorage.getItem('tb-cloud-local-origin-v1')||'null');
+  return origin?.userId===userId&&originRevisions.includes(origin.revision);
+ }catch(_){return false;}
+}
+function retainsFirstRoster(submitted,current){
+ try{
+  const ids=snapshot=>JSON.parse(snapshot.keys['tb-rpg-v2']).characters.map(c=>c.id);
+  const old=ids(submitted),now=ids(current);
+  return old.length>0&&old.every(id=>typeof id==='string'&&id&&now.includes(id));
+ }catch(_){return false;}
+}
+window.addEventListener('storage',event=>{
+ if(event.storageArea===localStorage&&(event.key===null||isSaveKey(event.key)||['tb-cloud-user-id','tb-cloud-revision','tb-cloud-local-origin-v1'].includes(event.key)))firstSaveExternalEpoch++;
+});
 function stampRestoredOrigin(userId,serverRevision){
  if(!userId||session?.user?.id!==userId)return;
  try{localStorage.setItem('tb-cloud-local-origin-v1',JSON.stringify({userId,revision:Number(serverRevision)||0}));}catch(_){}
@@ -661,24 +679,30 @@ async function writeRemote(snapshot,expected){
  return await withAccountDbLock(async()=>{
   if(session?.user?.id!==userId)throw new Error('Сессия аккаунта изменилась; запись отменена');
   const owner=localStorage.getItem('tb-cloud-user-id');if(owner&&owner!==userId)throw new Error('Локальные данные принадлежат другому аккаунту; запись отменена');
-  const expectedRevision=Number(expected)||0;
+  const expectedRevision=Number(expected)||0,generation=sessionGeneration;
+  const emptyBase=expectedRevision===0&&revision===0&&syncing&&savesReady?knownSyncedBase():null;
+  const firstAttempt=emptyBase?.userId===userId&&emptyBase.revision===0&&!snapshotHasCharacters(emptyBase.snapshot)&&firstSaveOriginAt(userId,0,[0])&&snapshotHasWritableCharacters(snapshot)&&retainsFirstRoster(snapshot,snapshot)?{
+   userId,generation,base:emptyBase,submitted:JSON.parse(JSON.stringify(snapshot)),externalEpoch:firstSaveExternalEpoch
+  }:null;
+  const rememberAmbiguousFirst=()=>{if(firstAttempt&&session?.user?.id===userId&&sessionGeneration===generation)firstSaveReceipt=firstAttempt;};
   let response;
   try{response=await cloudRest('rpc/save_player_game',{}, {method:'POST',body:{p_save_data:snapshot,p_expected_revision:expectedRevision}},'Запись облачного сохранения',30000,()=>client.rpc('save_player_game',{p_save_data:snapshot,p_expected_revision:expectedRevision}));}
-  catch(error){if(session?.user?.id===userId)reconcilePending=true;throw error;}
+  catch(error){if(session?.user?.id===userId){reconcilePending=true;rememberAmbiguousFirst();}throw error;}
   const {data,error}=response;
   if(error){
    // A transport failure can happen after the transaction committed. Known
    // SQL/API errors are explicit rejections, but never resend an ambiguous
    // mutation until a fresh authoritative read has resolved its revision.
    const code=String(error.code||''),message=String(error.message||'');
-   const establishedGateway=expectedRevision>0&&Number(error.httpStatus||response.status)===504;
-   if(session?.user?.id===userId&&(establishedGateway||(!code||code==='CLOUD_REQUEST_TIMEOUT'||/^5\d\d$/.test(code)||/network|fetch|aborterror|gateway timeout/i.test(message))&&!['PGRST002','PGRST003'].includes(code)))reconcilePending=true;
+   const gateway=Number(error.httpStatus||response.status)===504;
+   const guardedGateway=gateway&&(expectedRevision>0||!!firstAttempt);
+   if(session?.user?.id===userId&&(guardedGateway||(!code||code==='CLOUD_REQUEST_TIMEOUT'||/^5\d\d$/.test(code)||/network|fetch|aborterror|gateway timeout/i.test(message))&&!['PGRST002','PGRST003'].includes(code))){reconcilePending=true;rememberAmbiguousFirst();}
    throw error;
   }
   if(session?.user?.id!==userId||localStorage.getItem('tb-cloud-user-id')&&localStorage.getItem('tb-cloud-user-id')!==userId)throw new Error('Сессия аккаунта изменилась во время записи; локальная версия сохранена');
   const row=Array.isArray(data)?data[0]:data;
   if(!row||!Number.isFinite(Number(row.revision)))throw new Error('Сервер не вернул новую версию сохранения');
-  revision=Number(row.revision);cloudRetryCount=0;
+  revision=Number(row.revision);cloudRetryCount=0;firstSaveReceipt=null;
   await rememberSynced(snapshot,revision);
   if(session?.user?.id!==userId)throw new Error('Сессия аккаунта изменилась во время записи');
   return row;
@@ -749,7 +773,7 @@ async function onSession(next,force=false){
  const sessionKey=next?.user?.id||'signed-out';
  if(sessionKey===handledSessionKey&&(sessionBusy||!force))return sessionTask;
  handledSessionKey=sessionKey;sessionBusy=true;lastCloudError='';
- const generation=++sessionGeneration,isCurrent=()=>generation===sessionGeneration;
+ const generation=++sessionGeneration,isCurrent=()=>generation===sessionGeneration;firstSaveReceipt=null;
  sessionTask=(async()=>{
   if(session?.user?.id!==next?.user?.id){syncedBase=null;dirty=false;retryAfter=0;reconcilePending=false;}pendingConflict=null;conflict=false;session=next;savesReady=false;remoteHasCharacters=false;
   if(!session){
@@ -787,8 +811,35 @@ async function reconcileStaleRevision(){
  const userId=session?.user?.id;
  const remote=await readRemote();
  if(session?.user?.id!==userId)throw new Error('Сессия аккаунта изменилась');
- if(!remote?.save_data)throw new Error('Сервер сообщил о конфликте, но актуальное сохранение не найдено');
  const latestLocal=localSnapshot();
+ const receipt=firstSaveReceipt;
+ if(receipt){
+  const base=knownSyncedBase(),sameSource=receipt.userId===userId&&receipt.generation===sessionGeneration&&receipt.externalEpoch===firstSaveExternalEpoch&&revision===0&&base===receipt.base&&firstSaveOriginAt(userId,0,[0])&&snapshotHasWritableCharacters(latestLocal)&&retainsFirstRoster(receipt.submitted,latestLocal);
+  // A fresh absent row is the only basis for retrying the original CAS0.
+  if(sameSource&&!remote){
+   firstSaveReceipt=null;reconcilePending=false;dirty=true;cloudRetryCount=0;retryAfter=0;
+   setStatus('ЛОКАЛЬНО · ОБЛАКО ОЖИДАЕТ','pending');return null;
+  }
+  // Exact immutable submitted payload (including top-level metadata and
+  // every key) on revision 1 proves this first write committed. Do not compare
+  // only the newest local snapshot: the same tab may have continued playing.
+  if(sameSource&&remote?.revision===1&&!remote.recoveredFromHistory&&sameJsonValue(remote.save_data,receipt.submitted)){
+   revision=1;await rememberSynced(remote.save_data,revision);
+   if(session?.user?.id!==userId||sessionGeneration!==receipt.generation)throw new Error('Сессия аккаунта изменилась');
+   const current=localSnapshot();
+   firstSaveReceipt=null;reconcilePending=false;cloudRetryCount=0;retryAfter=0;
+   if(sameSave(current,remote.save_data)){
+    dirty=false;setStatus('ОБЛАКО · СИНХРОНИЗИРОВАНО','online');say('Облако уже содержит актуальную копию прогресса · версия '+revision+'.');return true;
+   }
+   if(receipt.externalEpoch===firstSaveExternalEpoch&&firstSaveOriginAt(userId,1,[0,1])&&snapshotHasWritableCharacters(current)&&retainsFirstRoster(receipt.submitted,current)){
+    stampRestoredOrigin(userId,1);
+    if(firstSaveOriginAt(userId,1,[1])){dirty=true;setStatus('ЛОКАЛЬНО · ОБЛАКО ОЖИДАЕТ','pending');return null;}
+   }
+   await openSaveConflict(current,remote);if(session?.user?.id!==userId)throw new Error('Сессия аккаунта изменилась');dirty=false;return false;
+  }
+  firstSaveReceipt=null; // No proof: preserve original explicit conflict path.
+ }
+ if(!remote?.save_data)throw new Error('Сервер сообщил о конфликте, но актуальное сохранение не найдено');
  if(sameSave(latestLocal,remote.save_data)){
   revision=Number(remote.revision)||0;await rememberSynced(remote.save_data,revision);
   if(session?.user?.id!==userId)throw new Error('Сессия аккаунта изменилась');
