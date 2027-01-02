@@ -1,0 +1,27 @@
+name: TowerBound v1980 real SDK distinct owner switch
+on:
+  push:
+    branches: ['qa/logic-v1980-account-switch']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0 @supabase/supabase-js@2.120.0
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - env:
+          QA_BROWSER: ${{ matrix.browser }}
+          QA_SAVE_CASE: account-switch
+        run: node tests/logic-v1980-account-switch-native.cjs
