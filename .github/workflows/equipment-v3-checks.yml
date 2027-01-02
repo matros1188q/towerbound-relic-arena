@@ -1,7 +1,7 @@
 name: Equipment v3 regression checks
 on:
   push:
-    branches: [main]
+    branches: ['qa/polish50-boss-audio-contact-v1967-20270102']
     paths:
       - 'rpg-rework-v2.js'
       - 'rpg-rework-ui.js'
@@ -28,6 +28,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
