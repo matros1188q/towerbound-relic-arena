@@ -5,7 +5,7 @@ const q=(s,r=d)=>r?.querySelector(s),asset=n=>'./assets/ui/visual210/p5/'+n+'.sv
 function height(current,record){const n=Number(current),r=Number(record);return Number.isInteger(n)&&n>=1&&n<=250&&Number.isInteger(r)&&r>=0&&r<=250?{current:n,record:r,level:Math.max(1,Math.ceil(n/50))}:null;}
 const artMap={'gear':'forge','craft':'forge','talents':'temple','lore':'archive','achievements':'throne','bag':'treasure'};
 if(typeof module==='object'&&module.exports){module.exports={height,artMap};return;}
-let pending=false,prev='',introDone=false,introArmed=false,dialog;
+let pending=false,introDone=false,introArmed=false,dialog;
 function model(host){
  const card=q('.tb-home-floor-card',host),floor=q('strong',card),record=q('.tb-progressline span:first-child b',host),data=height(floor?.textContent,record?.textContent?.split('/')[0]);
  if(!card||!data||q('.v210-tower-model',card))return;
@@ -32,15 +32,15 @@ function sceneArt(host){
  else (heading||panel).prepend(img);
 }
 function intro(){if(introDone||w.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;introDone=true;
- const layer=d.createElement('div');layer.className='v210-intro';layer.setAttribute('aria-hidden','true');const img=d.createElement('img');img.alt='';img.src='./assets/ui/visual210/p5/intro-storm.webp';img.decoding='async';const brand=d.createElement('div');brand.className='v210-intro-brand';brand.innerHTML='<small>ВОСХОЖДЕНИЕ В БАШНЮ</small><strong>TOWERBOUND</strong><span>RELIC ARENA</span>';layer.append(img,brand);d.body.append(layer);layer.addEventListener('animationend',e=>{if(e.target===layer)layer.remove();});setTimeout(()=>layer.remove(),2150);}
+ const layer=d.createElement('div');layer.className='v210-intro';layer.setAttribute('aria-hidden','true');const img=d.createElement('img');img.alt='';img.src='./assets/ui/visual210/p5/intro-storm.webp';img.decoding='async';const brand=d.createElement('div');brand.className='v210-intro-brand';const subtitle=w.TowerboundLocale?.getLanguage?.()==='en'?'ASCENT INTO THE TOWER':'ВОСХОЖДЕНИЕ В БАШНЮ';brand.innerHTML='<small>'+subtitle+'</small><strong>TOWERBOUND</strong><span>RELIC ARENA</span>';layer.append(img,brand);d.body.append(layer);layer.addEventListener('animationend',e=>{if(e.target===layer)layer.remove();});setTimeout(()=>layer.remove(),2150);}
 function scan(){pending=false;const host=q('#tbRpg .tb-v2');if(!host)return;const s=host.dataset.screen;
- if(s==='map'){model(host);if(prev==='characters'&&introArmed&&!introDone){introArmed=false;setTimeout(()=>{if(q('#tbRpg .tb-v2')?.dataset.screen==='map')intro();},680);}}
+ if(s==='map'){model(host);if(introArmed&&!introDone){introArmed=false;setTimeout(()=>{if(q('#tbRpg .tb-v2')?.dataset.screen==='map')intro();},680);}}
  portrait(q('.tb-forge-hero',host),q('.tb-forge-stage',host));
  portrait(q('.tb-selected-hero-art > img',host),q('.tb-selected-hero-art',host));
  portrait(q('.tb-sheet-art > img',host),q('.tb-sheet-art',host));
  if(s==='profile')sceneArt(host);
  if(s==='death')q('.tb-death',host)?.classList.add('v210-outcome');
- q('.tb-victory-modal')?.classList.add('v210-outcome');prev=s;
+ q('.tb-victory-modal')?.classList.add('v210-outcome');
 }
 function schedule(){if(!pending){pending=true;requestAnimationFrame(scan);}}
 function start(){d.addEventListener('click',e=>{if(q('#tbRpg .tb-v2')?.dataset.screen==='characters'&&e.target?.closest?.('[data-action=play]'))introArmed=true;},true);new MutationObserver(records=>{if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&!n.matches?.('[class^="v210-"]')&&(n.matches?.('#tbRpg,.tb-v2,.tb-victory-overlay,.tb-forge-modal')||n.querySelector?.('.tb-v2,.tb-forge-modal,.tb-victory-overlay')))))schedule();}).observe(d.body,{subtree:true,childList:true});scan();}
