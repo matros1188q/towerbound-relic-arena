@@ -1,0 +1,50 @@
+name: TowerBound native v1 migration before-and-after proof
+on:
+  push:
+    branches: ['qa/full-audit-save-before-after-proof']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: baseline-remote-v1
+          path: before
+          run-id: 53239374330
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: save-migration-remote-v1-chromium
+          path: after
+          run-id: 53240202613
+          github-token: ${{ github.token }}
+      - run: |
+          python -m pip install --quiet pillow
+          python - <<'PY'
+          from PIL import Image, ImageDraw, ImageFont
+          from pathlib import Path
+          a=list(Path('before').rglob('*.png'));b=list(Path('after').rglob('*.png'))
+          print('exact native image files',a,b)
+          assert len(a)==len(b)==1
+          a,b=[Image.open(p).convert('RGB') for p in (a[0],b[0])]
+          w,h=max(a.width,b.width),max(a.height,b.height)
+          canvas=Image.new('RGB',(w*2+42,h+112),(20,21,24));d=ImageDraw.Draw(canvas)
+          font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',24)
+          small=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',16)
+          d.text((14,12),'ДО: старое сохранение v1',font=font,fill=(244,180,159))
+          d.text((w+28,12),'ПОСЛЕ: два героя сохранены',font=font,fill=(164,224,182))
+          d.text((14,46),'v1967 · пустой список',font=small,fill=(219,219,219))
+          d.text((w+28,46),'v1968 · миграция и выбор героя',font=small,fill=(219,219,219))
+          canvas.paste(a,(14,74));canvas.paste(b,(w+28,74))
+          d.text((14,h+84),'Изолированная проверка в Chromium · синтетические данные',font=small,fill=(219,219,219))
+          canvas.save('TowerBound-43-save-migration-before-after.png')
+          print('native proof size',canvas.size)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: towerbound-save-migration-before-after
+          path: TowerBound-43-save-migration-before-after.png
