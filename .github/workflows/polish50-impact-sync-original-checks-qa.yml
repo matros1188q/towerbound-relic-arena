@@ -1,0 +1,57 @@
+name: TowerBound original Equipment + Tactical checks (isolated)
+on:
+  push:
+    branches: ['qa/polish50-impact-sync-original-checks-20270102']
+permissions:
+  contents: read
+jobs:
+  equipment-v3:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate JavaScript syntax
+        run: |
+          node --check rpg-rework-v2.js
+          node --check rpg-rework-ui.js
+      - name: Validate equipment balance JSON
+        run: |
+          node -e "for (const file of ['configs/balance/equipment.json','configs/balance/item_level.json']) JSON.parse(require('node:fs').readFileSync(file,'utf8'))"
+      - name: Run equipment progression, migration and set-bonus tests
+        run: node tests/equipment-relic-card-synergy.test.cjs
+      - name: Run focused commercial runtime regressions
+        run: |
+          set -e
+          for test in tests/aaa-*.test.cjs tests/aaa-class-builds.cjs tests/native-gate-engine.cjs tests/ranked-standard.test.cjs tests/arena-tournament-server.test.mjs; do node "$test"; done
+  council:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check combat and browser configuration
+        run: |
+          node tests/balance-package.test.cjs
+          node tests/tactical-council.test.cjs
+          node tests/combat-deep-regression.test.cjs
+          node tests/combat-runtime.test.cjs
+          node tests/turn-based-combat.cjs
+          node tests/rpg-rework-v2.test.cjs
+          node tests/combat-reliability.test.cjs
+          node tests/save-economy-audit.cjs
+          node tests/card-system-audit.cjs
+          node tests/class-2d-rigs.test.cjs
+          node tests/combat-animation-integration.test.cjs
+          node tests/combat-run1-coverage.test.cjs
+          node tests/motion-runtime.test.cjs
+          node tests/pve-cinema.test.cjs
+      - name: Prepare browser engines
+        run: |
+          npm install --no-save playwright@1.54.2
+          npx playwright install --with-deps chromium webkit
+      - name: Test mobile combat council
+        run: TB_ARENA_MOTION=1 TB_COUNCIL_ONLY=1 node tests/browser-smoke.cjs
