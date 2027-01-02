@@ -1,0 +1,61 @@
+name: Responsive final v1968
+on:
+  push:
+    branches: [qa-polish50-responsive-final-v1968]
+permissions:
+  contents: read
+jobs:
+  focus:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {width: 375, height: 667, class: elemental, focus: true, disclosure: false}
+          - {width: 440, height: 770, class: duelist, focus: true, disclosure: true}
+          - {width: 440, height: 956, class: shaman, focus: true, disclosure: true}
+          - {width: 1440, height: 900, class: assassin, focus: true, disclosure: true}
+          - {width: 1280, height: 720, class: assassin, focus: false, disclosure: true}
+          - {width: 390, height: 844, class: assassin, focus: false, disclosure: true}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts playwright@1.58.2 phaser@3.90.0
+      - run: npx playwright install --with-deps chromium
+      - name: Native comparison baseline
+        if: matrix.focus
+        env:
+          WIDTH: ${{ matrix.width }}
+          HEIGHT: ${{ matrix.height }}
+          QA_CLASS: ${{ matrix.class }}
+          QA_MODE: baseline
+          TB_TEST_OUT: qa-artifacts/responsive-focus/before
+        run: node tests/polish50-responsive-focus.cjs
+      - name: Exact runtime candidate
+        if: always() && matrix.focus
+        env:
+          WIDTH: ${{ matrix.width }}
+          HEIGHT: ${{ matrix.height }}
+          QA_CLASS: ${{ matrix.class }}
+          QA_MODE: candidate
+          TB_TEST_OUT: qa-artifacts/responsive-focus/after
+        run: node tests/polish50-responsive-focus.cjs
+      - name: Actual closed disclosure open and trial
+        if: always() && matrix.disclosure
+        env:
+          WIDTH: ${{ matrix.width }}
+          HEIGHT: ${{ matrix.height }}
+          TB_TEST_OUT: qa-artifacts/responsive-focus/disclosure
+        run: node tests/polish50-responsive-disclosure.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: responsive-focus-${{ matrix.width }}x${{ matrix.height }}-${{ matrix.class }}
+          path: qa-artifacts/responsive-focus
+          retention-days: 7
