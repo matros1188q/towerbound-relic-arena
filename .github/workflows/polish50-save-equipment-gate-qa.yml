@@ -1,7 +1,7 @@
 name: Save hydration exact candidate original equipment gates (isolated QA)
 on:
   push:
-    branches: ['qa/polish50-save-migration-reconnect-candidate-v1966']
+    branches: ['qa/polish50-save-migration-reconnect-final-v1966']
 permissions:
   contents: read
 jobs:

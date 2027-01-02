@@ -10194,9 +10194,15 @@ function deckCardDetailMarkup(c,pick,model){
   const restored=canonical||window.TowerboundReworkReadPersisted?.();
   if(!restored||!Array.isArray(restored.characters))return false;
   const changed=engine.hydrateSnapshot(restored);
+  // Cloud-only saves must receive the same existing starter/account-card
+  // and discovery reconciliation as an ordinary page boot.
+  const unlockedBefore=engine.state.account.unlockedCards.length;
+  unlockedCardIds();
+  const discoveriesChanged=engine.reconcileDiscoveryBook?.();
+  const catalogChanged=discoveriesChanged||engine.state.account.unlockedCards.length!==unlockedBefore;
   // Persist the migrated snapshot itself, not save(), which could copy a
   // stale still-mounted battle from the previous hero/account into this one.
-  if((changed||!canonical)&&!window.__TB_BALANCE_TEST_MODE){
+  if((changed||catalogChanged||!canonical)&&!window.__TB_BALANCE_TEST_MODE){
    if(window.TowerboundSaveManager.save(engine.state)!==true)throw new Error("Не удалось сохранить миграцию");
    diagnosticLocalWriteObserved=true;diagnosticLocalSaveFailed=false;
   }

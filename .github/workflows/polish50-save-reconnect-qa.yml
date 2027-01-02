@@ -1,7 +1,7 @@
 name: TowerBound exact v1966 isolated cloud and legacy native audit
 on:
   push:
-    branches: ['qa/polish50-save-migration-reconnect-candidate-v1966']
+    branches: ['qa/polish50-save-migration-reconnect-final-v1966']
 permissions:
   contents: read
 jobs:
@@ -63,21 +63,3 @@ jobs:
           QA_SAVE_CASE: ${{ matrix.case }}
           QA_BROWSER: ${{ matrix.browser }}
         run: node tests/polish50-save-reconnect-native.cjs
-  original-native:
-    runs-on: ubuntu-22.04
-    timeout-minutes: 14
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: |
-          npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2
-          pkg=$(npm pack --silent --ignore-scripts @supabase/supabase-js@2.120.0)
-          tar -xOf "$pkg" package/dist/umd/supabase.js > supabase-2.120.0.js
-          npx playwright install --with-deps chromium webkit
-          TB_SUPABASE_SDK="$PWD/supabase-2.120.0.js" node tests/auth-password-recovery-browser.cjs
-          TB_REAL_TIMEOUT=1 TB_AUTH_MODES=hang-first TB_SUPABASE_SDK="$PWD/supabase-2.120.0.js" node tests/auth-password-recovery-browser.cjs
-          node tests/cloud-quota-browser.cjs

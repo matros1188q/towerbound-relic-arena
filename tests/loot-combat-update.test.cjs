@@ -154,7 +154,7 @@ const ids=['assassin','duelist','destroyer','bishop','elemental','dragonkin','sh
  assert.ok(uiSource.includes('invDetailOpen=!!selectedItemId;'),'tapping an item explicitly opens its description modal');
  assert.ok(uiSource.includes('class="tb-item-detail-close" data-item-select=""'),'the modal close control clears the current item selection');
  assert.equal((uiSource.match(/\brehydrateSavedEngine\(/g)||[]).length,4,'shared hydration plus all three boot/auth/cloud-restore call sites');
- assert.match(uiSource,/function rehydrateSavedEngine\(\)\{[\s\S]*?const changed=engine\.hydrateSnapshot\(restored\);[\s\S]*?if\(\(changed\|\|!canonical\)&&!window\.__TB_BALANCE_TEST_MODE\)\{[\s\S]*?TowerboundSaveManager\.save\(engine\.state\)!==true/,'changed inventory schema writes the verified exact canonical hydrated state without reusing a stale battle snapshot');
+ assert.match(uiSource,/function rehydrateSavedEngine\(\)\{[\s\S]*?const changed=engine\.hydrateSnapshot\(restored\);[\s\S]*?if\(\(changed\|\|catalogChanged\|\|!canonical\)&&!window\.__TB_BALANCE_TEST_MODE\)\{[\s\S]*?TowerboundSaveManager\.save\(engine\.state\)!==true/,'changed inventory schema writes the verified exact canonical hydrated state without reusing a stale battle snapshot');
 }
  
 {
