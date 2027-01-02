@@ -1,0 +1,40 @@
+name: v1980 actual practice win and queued-abort isolation
+on:
+  push:
+    branches: ['qa/logic-v1980-native-practice-isolation-20270102']
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+        cases: ['practice-win', 'practice-abort-pending-enemy-queue']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund --package-lock=false playwright@1.54.2 phaser@3.90.0
+          npx playwright install --with-deps ${{ matrix.browser }}
+      - name: exact baseline
+        env:
+          QA_CASES: ${{ matrix.cases }}
+          QA_VARIANT: before
+          QA_BROWSER: ${{ matrix.browser }}
+        run: node tests/logic-v1980-native-practice.cjs
+      - name: candidate
+        if: always()
+        env:
+          QA_CASES: ${{ matrix.cases }}
+          QA_VARIANT: after
+          QA_BROWSER: ${{ matrix.browser }}
+        run: node tests/logic-v1980-native-practice.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-${{ matrix.browser }}-${{ matrix.cases }}
+          path: artifacts/v1980-card-semantics
