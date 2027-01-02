@@ -567,7 +567,7 @@
   function weeklyState(c){const key=weekKey();if(!state.account.weekly||state.account.weekly.week!==key)state.account.weekly={week:key,progress:{},claimed:[]};return state.account.weekly;}
   function recordWeeklyProgress(c,metric,n){const w=weeklyState(c);w.progress[metric]=(w.progress[metric]||0)+Math.max(0,Number(n)||0);return w.progress[metric];}function recordWeeklyRun(c){if(c.run.weeklyCompletionCounted)return false;recordWeeklyProgress(c,"runs_completed",1);c.run.weeklyCompletionCounted=true;return true;}
   function weeklySnapshot(cid){const c=getChar(cid),w=weeklyState(c);return(balance.weekly_quests?.quests||[]).map(q=>({...clone(q),week:w.week,progress:w.progress[q.metric]||0,complete:(w.progress[q.metric]||0)>=q.target,claimed:w.claimed.includes(q.id)}));}
-  function claimWeeklyQuest(cid,qid){const c=getChar(cid),w=weeklyState(c),q=weeklySnapshot(cid).find(x=>x.id===qid);if(!q||!q.complete||q.claimed)throw new Error("Еженедельное задание пока недоступно");w.claimed.push(qid);c.silver+=(q.reward.silver||0);state.account.diamonds+=(q.reward.diamonds||0);const eventSeals=grantChronicleSeal("weekly",qid);return {...clone(q.reward),eventSeals};}
+  function claimWeeklyQuest(cid,qid){const c=getChar(cid),w=weeklyState(c),q=weeklySnapshot(cid).find(x=>x.id===qid);if(!q||!q.complete||q.claimed)throw new Error("Еженедельное задание пока недоступно");w.claimed.push(qid);c.silver+=(q.reward.silver||0);if(q.reward.silver)syncCheckpointSilver(c);state.account.diamonds+=(q.reward.diamonds||0);const eventSeals=grantChronicleSeal("weekly",qid);return {...clone(q.reward),eventSeals};}
   function runModifierOptions(cid){const c=getChar(cid);if(c.run.active||c.run.stage)return[];if(!Array.isArray(c.run.offeredModifierIds)||c.run.offeredModifierIds.length!==3){const pool=(balance.run_modifiers?.modifiers||[]).slice(),picked=[];while(pool.length&&picked.length<3)picked.push(pool.splice(Math.floor(random()*pool.length),1)[0].id);c.run.offeredModifierIds=picked;}return c.run.offeredModifierIds.map(id=>(balance.run_modifiers.modifiers||[]).find(x=>x.id===id)).filter(Boolean).map(clone);}
   function setRunModifier(cid,mid){const c=getChar(cid);if(c.run.active||c.run.stage)throw new Error("Перед началом забега выбери модификатор");const m=(balance.run_modifiers?.modifiers||[]).find(x=>x.id===mid);if(!m)throw new Error("Неизвестный модификатор");if(!runModifierOptions(cid).some(x=>x.id===mid))throw new Error("Выбери один из трёх предложенных модификаторов");c.run.runModifierId=mid;return clone(m);}
   function reviveFromDeath(cid){const c=getChar(cid);if(c.run.autoReplayDeathPending)throw new Error("Сначала подтверди смерть персонажа");if(!c.run.stage)throw new Error("Нет активного боя для воскрешения");if(c.run.playerHp>0)throw new Error("Воскрешение доступно только после гибели");if(c.run.rescueUsed)throw new Error("В этом забеге воскрешение уже использовано");const stage=c.run.stage.stage||c.progress.currentStage,price=Math.max(5,Math.min(50,Math.round(5+(stage-50)*.225)));if((state.account.diamonds||0)<price)throw new Error("Нужно "+price+" алмазов");state.account.diamonds-=price;c.run.rescueUsed=true;c.run.playerHp=Math.max(1,Math.round(maxHp(c)*.5));c.run.active=true;return{price,hp:c.run.playerHp,maxHp:maxHp(c)};}
@@ -742,7 +742,7 @@
     c.daily.chainStep=v.taken+1;
     if(c.daily.chainStep===3&&!v.days.includes(date))state.account.weekly.chainDays=[...v.days,date];
    }
-   c.silver=next;
+   c.silver=next;syncCheckpointSilver(c);
    return {silver:row.silver,weekly};
   }
   function recordBranchUse(cid,branch){
@@ -766,7 +766,7 @@
     {type:"materials",amount:10}
    ];
    const reward=clone(rewardPool[Math.min(rewardPool.length-1,Math.floor(random()*rewardPool.length))]);
-   if(reward.type==="silver")character.silver=(character.silver||0)+reward.amount;
+   if(reward.type==="silver"){character.silver=(character.silver||0)+reward.amount;syncCheckpointSilver(character);}
    if(reward.type==="potion"){
     const stack=character.bag.find(item=>item.type==="healing_potion");
     if(stack)stack.quantity=(stack.quantity||1)+1;
@@ -781,7 +781,7 @@
    if(!quest)throw new Error("Неизвестное ежедневное задание");
    if(daily.claimed.includes(questId))throw new Error("Награда за ежедневное задание уже получена");
    if((daily.progress[quest.metric]||0)<quest.target)throw new Error("Ежедневное задание ещё не выполнено");
-   daily.claimed.push(questId);character.silver+=quest.reward_silver||0;
+   daily.claimed.push(questId);character.silver+=quest.reward_silver||0;if(quest.reward_silver)syncCheckpointSilver(character);
    const eventSeals=grantChronicleSeal("daily",questId);return{questId,rewardSilver:quest.reward_silver||0,silver:character.silver,eventSeals};
   }
   function startDailyBoss(characterId,currency){
@@ -790,7 +790,7 @@
    const wallet=currency==="diamonds"?"diamonds":"silver",amount=cost[wallet]||0;
    if(wallet==="silver"){
     if(character.silver<amount)throw new Error("Недостаточно серебра для битвы с ежедневным боссом");
-    character.silver-=amount;
+    character.silver-=amount;if(amount)syncCheckpointSilver(character);
    }else{
     if(state.account.diamonds<amount)throw new Error("На аккаунте недостаточно алмазов для битвы с ежедневным боссом");
     state.account.diamonds-=amount;
@@ -804,7 +804,7 @@
    daily.boss.completed=true;daily.boss.won=!!won;
    if(!won)return{won:false,reward:null};
    const reward=balance.heroic.daily_boss_reward||{};
-   character.silver+=reward.silver||0;state.account.diamonds+=reward.diamonds||0;
+   character.silver+=reward.silver||0;if(reward.silver)syncCheckpointSilver(character);state.account.diamonds+=reward.diamonds||0;
    return{won:true,reward:clone(reward),silver:character.silver,diamonds:state.account.diamonds};
   }
   function pvpRankStats(tierId){
@@ -1153,7 +1153,7 @@
    const collection=ensureFamiliarChest();
    // Commit debit, prize and receipt synchronously, before any presentation plays.
    state.account.diamonds=wallet-familiarChestCost+(reward.kind==="diamonds"?reward.amount:0);
-   if(reward.kind==="silver"||duplicate)c.silver=silver+(duplicate?10000:reward.amount);
+   if(reward.kind==="silver"||duplicate){c.silver=silver+(duplicate?10000:reward.amount);syncCheckpointSilver(c);}
    if(reward.kind==="familiar"&&!duplicate)collection.owned.push(reward.id);
    if(item)c.bag.push(item);
    collection.last=receipt;
@@ -1340,6 +1340,15 @@
     if(seen.has(key))return false;
     seen.add(key);return true;
    });
+  }
+  // Durable silver transactions are not rewound with a failed encounter.
+  // Keep the existing valid checkpoint scope, without copying live battle gear,
+  // card piles, relics or health from an unrelated shop/reward transaction.
+  function syncCheckpointSilver(character){
+   const snapshot=character.run?.snapshot,checkpointStage=Number(snapshot?.stage),progressStage=Number(character.progress?.currentStage);
+   const silver=Number(character.silver);
+   if(!snapshot||!Number.isInteger(checkpointStage)||checkpointStage<1||!Number.isInteger(progressStage)||checkpointStage>progressStage||!Number.isSafeInteger(silver)||silver<0)return false;
+   snapshot.silver=silver;return true;
   }
   function syncCheckpointSnapshot(character,options){
    const snapshot=character.run?.snapshot;
@@ -3288,6 +3297,7 @@
     state.account.premiumUntil=Math.max(state.account.premiumUntil||0,now())+days*86400000;
    }else if(entry&&typeof entry==="object")character.bag.push({id:id(),type:entry.effect||catalogItem,itemId:catalogItem,quantity:1});
    else character.bag.push({id:id(),type:catalogItem,quantity:1});
+   if(store==="silver")syncCheckpointSilver(character);
    return{characterSilver:character.silver,accountDiamonds:state.account.diamonds,premiumUntil:state.account.premiumUntil};
   }
   function transferSilver(fromId,toId,amount){
@@ -3301,6 +3311,7 @@
    const fee=Math.ceil(value*balance.economy.bank_fee),received=value-fee;
    donor.silver-=value;receiver.silver+=received;state.bank.silver+=fee;
    record.sent+=value;state.bank.transfers[key]=record;
+   syncCheckpointSilver(donor);syncCheckpointSilver(receiver);
    return{sent:value,fee,received,donorSilver:donor.silver,receiverSilver:receiver.silver};
   }
   function chooseBranch(characterId,branchId,price){
@@ -3608,7 +3619,7 @@
    // inventory cosmetic or a gameplay stat bonus.
    if(!Array.isArray(character.achievements))character.achievements=[];
    character.achievements.push(achievementId);
-   const silver=achievementNumber(entry.reward?.silver);if(silver)character.silver+=silver;
+   const silver=achievementNumber(entry.reward?.silver);if(silver){character.silver+=silver;syncCheckpointSilver(character);}
    for(const cosmetic of entry.reward?.cosmetic||[])if(!state.account.cosmetics.includes(cosmetic))state.account.cosmetics.push(cosmetic);
    return clone(entry.reward||{silver:0,cosmetic:[]});
   }
