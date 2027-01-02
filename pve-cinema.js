@@ -5,7 +5,7 @@
 const d=w.document,rig=()=>w.TowerboundAAASpriteMotion,colors={physical:'#f3d09a',bleed:'#e44b6d',poison:'#89ca63',fire:'#ff9d54',burn:'#ff9d54',ice:'#91dfff',frost:'#91dfff',water:'#65cee9',earth:'#c8ae77',dark:'#a68be9',arcane:'#c5a5ef',magic:'#c5a5ef',holy:'#ffe0a2',light:'#ffe0a2',lightning:'#b3dfff',heal:'#85e2a5',block:'#83bbef',evade:'#cee3fa'};
 const classColors={assassin:'#db5d77',bishop:'#ffe3a2',dragonkin:'#ff9658',destroyer:'#dfac72',elemental:'#77c8ed',duelist:'#dcc6a2',shaman:'#a9d890'};
 const symbols={assassin:'blood',bishop:'idol',dragonkin:'fireball',destroyer:'axe',elemental:'lightning',duelist:'axe',shaman:'nature'};
-const cap=5,numberCap=8,live=new Map(),numberLive=new Map(),impactReceipts=new Set();let numberLayer=null,numberPeak=0;let protectedFxLayer=null,protectedFxFrame=0;let cameraImpact=null,cameraTimer=0,cameraHost=null;let transformation=null,transformNode=null,transformEpoch=0,transformTimer=null,transformArt=null;const acceptedTransforms=new WeakSet(),transformWaiting=new WeakSet();let scene=null,roster=new Set(),bossPhase=0,hand=new Set(),zoom=0,lastBackground='',lastArenaAt=0,serial=0,lastBoss=null,armor=new Map(),armorContacts=new Set(),evadeSerial=0,stats={classFx:0,bossCinematic:0,victoryReveal:0,peak:0,hit:0,cast:0,ghost:0,card:0,draw:0,summon:0,intro:0,phase:0,combo:0,critical:0,armorBreak:0,evade:0,execution:0,fusion:0,revive:0,impact:0,impactDuplicates:0,blockImpact:0};
+const cap=5,numberCap=8,live=new Map(),numberLive=new Map(),impactReceipts=new Set();let numberLayer=null,numberPeak=0;let protectedFxLayer=null,protectedFxFrame=0,protectedFxObserver=null,protectedFxObservedHost=null;let cameraImpact=null,cameraTimer=0,cameraHost=null;let transformation=null,transformNode=null,transformEpoch=0,transformTimer=null,transformArt=null;const acceptedTransforms=new WeakSet(),transformWaiting=new WeakSet();let scene=null,roster=new Set(),bossPhase=0,hand=new Set(),zoom=0,lastBackground='',lastArenaAt=0,serial=0,lastBoss=null,armor=new Map(),armorContacts=new Set(),evadeSerial=0,stats={classFx:0,bossCinematic:0,victoryReveal:0,peak:0,hit:0,cast:0,ghost:0,card:0,draw:0,summon:0,intro:0,phase:0,combo:0,critical:0,armorBreak:0,evade:0,execution:0,fusion:0,revive:0,impact:0,impactDuplicates:0,blockImpact:0};
 const arena=()=>d?.querySelector('#tbRpg .tb-perspective-pve');
 const isActive=()=>!!arena();
 const blocked=()=>!d||d.hidden||w.matchMedia?.('(prefers-reduced-motion: reduce)').matches||d.body?.classList.contains('tbp-low-effects')||d.body?.classList.contains('tbv2199-low')||w.TowerboundRework?.state?.account?.settings?.disable_particles===true;
@@ -189,7 +189,8 @@ function protectedFxClip(input,width,height,pad=2){
  for(const r of holes){points.push(pt(r.left,r.top),pt(r.right,r.top),pt(r.right,r.bottom),pt(r.left,r.bottom),pt(r.left,r.top),origin);winding.push(pt(r.left,r.top),pt(r.left,r.bottom),pt(r.right,r.bottom),pt(r.right,r.top),pt(r.left,r.top),origin);}
  return {polygon:'polygon(evenodd,'+points.join(',')+')',fallbackPolygon:'polygon('+winding.join(',')+')',holes};
 }
-function pruneProtectedFx(){if(protectedFxLayer&&!protectedFxLayer.childElementCount){if(protectedFxFrame)w.cancelAnimationFrame?.(protectedFxFrame);protectedFxFrame=0;protectedFxLayer.remove();protectedFxLayer=null;}}
+function disconnectProtectedFxObserver(){protectedFxObserver?.disconnect();protectedFxObserver=null;protectedFxObservedHost=null;}
+function pruneProtectedFx(){if(protectedFxLayer&&!protectedFxLayer.childElementCount){disconnectProtectedFxObserver();if(protectedFxFrame)w.cancelAnimationFrame?.(protectedFxFrame);protectedFxFrame=0;protectedFxLayer.remove();protectedFxLayer=null;}}
 function paintProtectedFx(host,b){
  const layer=protectedFxLayer;if(!layer?.isConnected)return;
  const bounds=layer.getBoundingClientRect(),alive=new Set((b?.enemies||[]).filter(e=>e.alive&&n(e.hp)>0).map(e=>String(e.index))),rects=[];
@@ -201,7 +202,16 @@ function paintProtectedFx(host,b){
  }
  const clip=protectedFxClip(rects,bounds.width,bounds.height),value=(layer.dataset.cineProtectedRule==='nonzero'?clip?.fallbackPolygon:clip?.polygon)||'none';layer.style.clipPath=value;layer.style.webkitClipPath=value;layer.dataset.cineProtectedHoles=String(clip?.holes.length||0);
 }
-function syncProtectedFx(host,b){if(!protectedFxLayer)return;paintProtectedFx(host,b);if(protectedFxFrame)w.cancelAnimationFrame?.(protectedFxFrame);protectedFxFrame=0;if(w.requestAnimationFrame)protectedFxFrame=w.requestAnimationFrame(()=>{protectedFxFrame=0;paintProtectedFx(arena(),scene);});}
+function observeProtectedFx(host,b){
+ if(!host?.isConnected||!b||!protectedFxLayer?.isConnected||typeof w.ResizeObserver!=='function'){disconnectProtectedFxObserver();return;}
+ if(protectedFxObserver&&protectedFxObservedHost===host)return;
+ disconnectProtectedFxObserver();const layer=protectedFxLayer;protectedFxObservedHost=host;
+ // WebKit can deliver resize before the new viewport/arena layout is painted.
+ // A size observer follows actual layout changes, only while these two FX live.
+ protectedFxObserver=new w.ResizeObserver(()=>{if(protectedFxLayer===layer&&protectedFxObservedHost===host&&host.isConnected&&arena()===host)syncProtectedFx(host,scene);});
+ protectedFxObserver.observe(layer);protectedFxObserver.observe(host);const field=host.querySelector('.new-battle-middle');if(field)protectedFxObserver.observe(field);
+}
+function syncProtectedFx(host,b){if(!protectedFxLayer)return;observeProtectedFx(host,b);paintProtectedFx(host,b);if(protectedFxFrame)w.cancelAnimationFrame?.(protectedFxFrame);protectedFxFrame=0;if(w.requestAnimationFrame)protectedFxFrame=w.requestAnimationFrame(()=>{protectedFxFrame=0;paintProtectedFx(arena(),scene);});}
 function appendProtectedFx(node,kind){
  if(!['ghost','class-mark'].includes(kind)){d.body.append(node);return;}
  const supports=value=>w.CSS?.supports?.('clip-path',value)||w.CSS?.supports?.('-webkit-clip-path',value),rule=supports('polygon(evenodd,0 0,100% 0,100% 100%,0 100%)')?'evenodd':supports('polygon(0 0,100% 0,100% 100%,0 100%)')?'nonzero':null;
