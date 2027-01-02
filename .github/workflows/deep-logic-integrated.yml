@@ -1,0 +1,94 @@
+name: TowerBound integrated deep logic v1983
+on:
+  push:
+    branches:
+      - qa/deep-logic-integrated-v1983
+permissions:
+  contents: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [base-progression, base-cards, base-combat, base-equipment, base-social, base-interface, base-model, extended-progression, extended-cards, extended-pvp, extended-guild, extended-home, extended-inventory, extended-cloud]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - if: matrix.group == 'extended-guild'
+        run: npm install --prefix /tmp/tb-guild-rank-deps --no-save --ignore-scripts --no-audit --no-fund @electric-sql/pglite@0.6.4 linkedom@0.18.12
+      - if: matrix.group == 'extended-cards'
+        run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.54.2
+      - if: matrix.group == 'extended-cards'
+        run: npx playwright install --with-deps chromium webkit
+      - run: node tests/repeat50-fresh-logic.cjs
+        env:
+          TB_GROUP: ${{ matrix.group }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: deep1983-${{ matrix.group }}
+          path: qa-artifacts/logic-fresh
+          if-no-files-found: warn
+
+  focused:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --package-lock=false --no-audit --no-fund jsdom@26.1.0
+      - name: Exact combined regression contracts
+        run: |
+          set +e
+          fail=0
+          for t in rpg-rework-v2.test.cjs deep-boss-potion-encounter.cjs deep-potion-belt-exhausted.cjs deep-strict-saved-evidence-v1980.cjs guild-raid-isolation.test.cjs logic-v1980-card-semantics.cjs card-kill-semantics-v1980.cjs logic-v1980-checkpoint-conservation.cjs logic-v1980-development-wallet.cjs logic-v1980-inventory-conservation.cjs calendar-clock-v1980.cjs market-state-isolation-v1980.cjs arena-ui-scope.test.cjs; do
+            echo "========== $t =========="
+            node "tests/$t" || fail=1
+          done
+          node --experimental-strip-types tests/arena-tournament-server.test.mjs || fail=1
+          exit "$fail"
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+        group: [lira, potion, cards]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --package-lock=false --no-audit --no-fund playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: unzip -o -q art/assets/TowerBound_Arena_UI_Assets.zip
+      - name: Native gameplay regressions
+        env:
+          TB_BROWSER: ${{ matrix.browser }}
+          QA_BROWSER: ${{ matrix.browser }}
+          QA_VARIANT: after
+          QA_EXPECT_FIXED: '1'
+          QA_EXPECT_BASELINE: '0'
+          TB_GROUP: ${{ matrix.group }}
+        run: |
+          set +e
+          fail=0
+          case "$TB_GROUP" in
+            lira) for t in logic-lira-v1980.cjs logic-lira-name-v1980.cjs logic-lira-save-fail-v1980.cjs logic-lira-scope-v1980.cjs logic-lira-story-write-v1980.cjs; do node "tests/$t" || fail=1; done ;;
+            potion) node tests/deep-boss-potion-native.cjs || fail=1 ;;
+            cards) node tests/logic-v1980-native-semantics.cjs || fail=1 ;;
+          esac
+          exit "$fail"
