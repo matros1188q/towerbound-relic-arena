@@ -920,7 +920,7 @@ function enforceReadableText(){
     logCombatEvent("Лира · "+line,"#f1bcda");
     notify("Лира · "+line);
    }
-   if(mob.mechanic==="shield")trackStatusValue(enemy,"shield",Math.round(hp*balance.elite_mechanics.shield.absorb_fraction),statusSourceName(enemy)+" · начальный барьер");if(stage.autoReplay&&stage.killedIndices?.includes(i)){enemy.hp=0;enemy.alive=false;enemy.dead=true;}return enemy;});restoreEnemyTransforms(c,battle,true);index=stage.targetIndex??0;}
+   if(mob.mechanic==="shield")trackStatusValue(enemy,"shield",Math.round(hp*balance.elite_mechanics.shield.absorb_fraction),statusSourceName(enemy)+" · начальный барьер");if(stage.killedIndices?.includes(i)){enemy.hp=0;enemy.alive=false;enemy.dead=true;}return enemy;});restoreEnemyTransforms(c,battle,true);index=stage.targetIndex??0;}
   window.TowerboundTactics?.projectLinkedDeaths?.(stage,battle.enemies);
   if(index===undefined||index===null||!battle.enemies[index]?.alive)index=battle.enemies.findIndex(enemy=>enemy.alive&&enemy.hp>0);
   if(index<0)return;
@@ -10444,7 +10444,24 @@ root.addEventListener("change",event=>{
  }battle.autoPausedForBlur=false;battle.paused=false;battle.isCardAnimating=false;if(battle.enemyQueueState&&battle.actor?.type==="enemy"){resumeEnemyTurnQueue(140);save();render();return;}battle.busy=false;battle.isPlayerTurn=true;battle.actor={type:"player",id:"player",name:live()?.name||"Игрок"};battle.telegraph=null;save();render();}
  document.addEventListener("visibilitychange",()=>{if(document.hidden){pendingAnims.length=0;animationRenderSerial++;pauseForFocusLoss();}else resumeAfterFocusLoss();});window.addEventListener("blur",pauseForFocusLoss);window.addEventListener("focus",resumeAfterFocusLoss);window.addEventListener("pageshow",()=>{if(trainingNeedsRender){trainingNeedsRender=false;const portal=trainingResumePortal;trainingResumePortal=null;renderTrainingReturn(portal);return;}resumeAfterFocusLoss();});
  window.addEventListener("pagehide",()=>{stopAutoReplay();clearEnemyQueueWatchdog();if(trainingSession){trainingResumePortal=trainingSession.portal||null;finishTraining("abort",{silent:true});trainingNeedsRender=true;return;}if(towerFloorSession?.challengeOriginalEngine){trainingResumePortal=null;finishChallengeTowerFloor(false,{abort:true,silent:true});trainingNeedsRender=true;return;}try{if(engine&&live()){if(!battle?.guildRaid)flushPendingCardAction();engine.publishGhostSnapshot(live().id,"exit");save();window.TowerboundCloud?.flushSave?.();}}catch(error){console.warn("Ghost snapshot on exit failed",error);}});
+ function discardTemporarySavedBattle(character){
+  const stage=character?.run?.stage,snapshot=stage?.uiBattleSnapshot;
+  if(!stage)return false;
+  const combat=snapshot?.combatState||{},map=character.run?.expeditionMap,currentNode=map?.nodes?.find(node=>node.id===map.currentNodeId);
+  const legacyGuildRaid=(Array.isArray(snapshot?.enemies)&&snapshot.enemies.some(enemy=>/Древний Пожиратель/i.test(String(enemy?.name||""))))||
+   (stage.mobs?.length===1&&stage.mobs[0]?.type==="boss"&&currentNode&&currentNode.type!=="boss");
+  if(!(combat.guildRaid||combat.dailyBoss||stage.temporaryEncounterType==="guildRaid"||stage.temporaryEncounterType==="dailyBoss"||stage.temporaryEncounterType==="tower"||legacyGuildRaid))return false;
+  // Older builds could persist a temporary guild/daily/tower boss as the active Tower battle.
+  // Never send such snapshots through campaign kill/route settlement, even if every enemy is dead.
+  releaseCardTheft(character,snapshot?.combatState);
+  character.run.stage=null;
+  character.run.active=true;
+  save();
+  notify("Временная битва очищена · возвращаемся к карте Башни");
+  return true;
+ }
  function restoreSavedBattle(character){
+  if(discardTemporarySavedBattle(character))return false;
   const stage=character?.run?.stage,snapshot=stage?.uiBattleSnapshot;
   if(autoReplayDead(character))return false;
   if(stage?.encounterResolution?.kind==="blockade")return false;
@@ -10460,19 +10477,21 @@ root.addEventListener("change",event=>{
   // A non-empty saved enemy list can still represent an already-finished expedition
   // encounter. Restoring it would create an arena with no target and a stuck end-turn UI.
   if(stage.expedition&&snapshot.enemies.length&&!snapshot.enemies.some(enemy=>enemy&&enemy.alive!==false&&enemy.dead!==true&&Number(enemy.hp)>0)){
-   let recoveryVerified=false;
-   try{
-    const repaired=engine.sanitizeActiveStage(character.id);recoveryVerified=!!repaired.encounterComplete;
-    if(!repaired.encounterComplete&&character.run.stage&&Array.isArray(character.run.stage.mobs)){
-     const currentStage=character.run.stage;
-     const remaining=currentStage.mobs.map((_,index)=>index).filter(index=>!(currentStage.killedIndices||[]).includes(index));
-     if(remaining.length===1){const recovered=engine.finishEnemy(character.id,{targetIndex:remaining[0],speed2:!!character.run.speed2});recoveryVerified=!!(recovered?.encounterComplete||character.run.stage?.mobs?.every((_,i)=>(character.run.stage?.killedIndices||[]).includes(i)));}
-    }
-   }catch(recoveryError){console.warn("[Towerbound] completed expedition snapshot reconciliation failed",recoveryError);}
-   const API=window.TowerboundExpeditionMap,map=character.run.expeditionMap;
-   if(API&&map){if(recoveryVerified)completePortalVictoryNode(character,map);else API.completeCurrentNode(map);}
+   let recovered=null;
+   try{recovered=engine.sanitizeActiveStage(character.id);}
+   catch(recoveryError){console.warn("[Towerbound] completed expedition snapshot reconciliation failed",recoveryError);}
    // Committed cards lived only in the combat snapshot; recover them before clearing it.
    releaseCombatManeuvers(character,{reservedReaction:snapshot.combatState?.reservedReaction,chargedSpell:snapshot.combatState?.chargedSpell,cardTheftPlan:snapshot.combatState?.cardTheftPlan});
+   const API=window.TowerboundExpeditionMap,map=character.run.expeditionMap;
+   if(!recovered?.encounterComplete&&!recovered?.completed){
+    // An absent UI enemy is not a defeat receipt. Preserve canonical enemies and
+    // paid killedIndices, then let Continue rebuild only the unresolved fight.
+    if(character.run.stage)delete character.run.stage.uiBattleSnapshot;
+    character.run.active=true;battle=null;postBattleSummary=null;save();
+    notify("Сохранение схватки неполное · продолжи незавершённый бой");
+    return false;
+   }
+   if(API&&map){if(recovered.encounterComplete)completePortalVictoryNode(character,map);else API.completeCurrentNode(map);}
    character.run.stage=null;
    character.run.active=true;
    battle=null;postBattleSummary=null;
@@ -10482,18 +10501,6 @@ root.addEventListener("change",event=>{
   }
   const card=snapshot.cardState||{},combat=snapshot.combatState||{};
   const map=character.run?.expeditionMap,currentNode=map?.nodes?.find(node=>node.id===map.currentNodeId);
-  const legacyGuildRaid=snapshot.enemies.some(enemy=>/Древний Пожиратель/i.test(String(enemy?.name||"")))||
-   (stage.mobs?.length===1&&stage.mobs[0]?.type==="boss"&&currentNode&&currentNode.type!=="boss");
-  if(combat.guildRaid||combat.dailyBoss||stage.temporaryEncounterType==="guildRaid"||stage.temporaryEncounterType==="dailyBoss"||stage.temporaryEncounterType==="tower"||legacyGuildRaid){
-   // Older builds could persist a temporary guild boss as the active Tower battle.
-   // Discard only that temporary stage; keep the character, progress, and expedition map intact.
-   releaseCardTheft(character,snapshot.combatState);
-   character.run.stage=null;
-   character.run.active=true;
-   save();
-   notify("Временная битва гильдии очищена · возвращаемся к карте Башни");
-   return false;
-  }
   const state={actorType:card.actorType==="enemy"?"enemy":"player"},actorType=state.actorType;
   if(Array.isArray(card.deck))character.deck=JSON.parse(JSON.stringify(card.deck));
   if(Array.isArray(card.hand))character.hand=JSON.parse(JSON.stringify(card.hand));
@@ -10572,6 +10579,8 @@ root.addEventListener("change",event=>{
     selectedId=engine.state.activeCharacterId||engine.state.characters[0].id;
     active=engine.state.characters.find(character=>character.id===selectedId);
     if(active?.run?.stage){
+     if(discardTemporarySavedBattle(active)){battle=null;postBattleSummary=null;}
+     else{
      const pendingCombat=active.run.stage.uiBattleSnapshot?.combatState;
     const repaired=engine.sanitizeActiveStage(active.id);
      if(repaired.completed||repaired.encounterComplete)releaseCombatManeuvers(active,{reservedReaction:pendingCombat?.reservedReaction,chargedSpell:pendingCombat?.chargedSpell,cardTheftPlan:pendingCombat?.cardTheftPlan});
@@ -10596,10 +10605,12 @@ root.addEventListener("change",event=>{
      // that empty arena; also discard its stale stage so Continue cannot reopen it.
      const savedSnapshot=active.run.stage?.uiBattleSnapshot;
      if(!repaired.encounterComplete&&!repaired.completed&&!resumedBattle&&active.run.stage?.expedition&&savedSnapshot&&Array.isArray(savedSnapshot.enemies)&&savedSnapshot.enemies.length===0){
-      active.run.stage=null;
+      releaseCombatManeuvers(active,{reservedReaction:savedSnapshot.combatState?.reservedReaction,chargedSpell:savedSnapshot.combatState?.chargedSpell,cardTheftPlan:savedSnapshot.combatState?.cardTheftPlan});
+      delete active.run.stage.uiBattleSnapshot;
       active.run.active=true;
       battle=null;postBattleSummary=null;
-      save();notify("Повреждённое сохранение схватки очищено · можно повторить событие");
+      save();notify("Повреждённое сохранение схватки очищено · продолжи незавершённый бой");
+     }
      }
     }
     // Always land on character selection after opening the link. Keep a restored battle in memory,
