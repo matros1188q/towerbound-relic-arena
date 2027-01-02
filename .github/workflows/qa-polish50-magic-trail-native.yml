@@ -34,6 +34,8 @@ jobs:
         run: |
           npm install --no-save --ignore-scripts playwright@1.54.2 phaser@3.90.0
           npx playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
       - name: Synthetic account native card playback and ordinary cache
         env:
           CASES: ${{ matrix.cases }}
