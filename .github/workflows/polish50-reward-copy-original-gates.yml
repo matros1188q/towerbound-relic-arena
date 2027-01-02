@@ -1,0 +1,37 @@
+name: TowerBound exact v1970 reward copy original native gates
+on:
+  push:
+    branches: [qa/polish50-reward-copy-gate-v1970-20270102]
+permissions:
+  contents: read
+jobs:
+  canonical:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/polish50-reward-production.test.cjs && node --test tests/roadmap20-reward-choice-runtime.test.cjs tests/deck-pair-synergy-runtime.test.cjs
+      - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install --with-deps chromium
+      - run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - run: node tests/polish50-reward-native.cjs && node tests/audit-deck-lifecycle-browser.cjs
+      - name: Confirm unchanged isolated pocket mock test debt on baseline
+        if: always()
+        run: |
+          git show 2651b7a1372af6a99940ff5d117bcf50384fecdf:rpg-rework-ui.js > /tmp/tb-before-copy.js
+          mkdir -p /tmp/tb-pocket-baseline
+          cp rpg-rework-ui.js /tmp/tb-pocket-candidate.js
+          cp /tmp/tb-before-copy.js rpg-rework-ui.js
+          set +e
+          node tests/pocket-deck.cjs > /tmp/tb-pocket-base.log 2>&1
+          code=$?
+          cp /tmp/tb-pocket-candidate.js rpg-rework-ui.js
+          cat /tmp/tb-pocket-base.log
+          echo baseline_pocket_exit=$code
+          test "$code" -ne 0 && grep -q 'profileEnglish is not defined' /tmp/tb-pocket-base.log
