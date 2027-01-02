@@ -766,7 +766,7 @@
     {type:"materials",amount:10}
    ];
    const reward=clone(rewardPool[Math.min(rewardPool.length-1,Math.floor(random()*rewardPool.length))]);
-   if(reward.type==="silver")character.silver=(character.silver||0)+reward.amount;
+   if(reward.type==="silver"){character.silver=(character.silver||0)+reward.amount;syncCheckpointSilver(character);}
    if(reward.type==="potion"){
     const stack=character.bag.find(item=>item.type==="healing_potion");
     if(stack)stack.quantity=(stack.quantity||1)+1;
@@ -1153,7 +1153,7 @@
    const collection=ensureFamiliarChest();
    // Commit debit, prize and receipt synchronously, before any presentation plays.
    state.account.diamonds=wallet-familiarChestCost+(reward.kind==="diamonds"?reward.amount:0);
-   if(reward.kind==="silver"||duplicate)c.silver=silver+(duplicate?10000:reward.amount);
+   if(reward.kind==="silver"||duplicate){c.silver=silver+(duplicate?10000:reward.amount);syncCheckpointSilver(c);}
    if(reward.kind==="familiar"&&!duplicate)collection.owned.push(reward.id);
    if(item)c.bag.push(item);
    collection.last=receipt;
@@ -1340,6 +1340,14 @@
     if(seen.has(key))return false;
     seen.add(key);return true;
    });
+  }
+  // Durable silver transactions are not rewound with a failed encounter.
+  // Keep the existing valid checkpoint scope, without copying live battle gear,
+  // card piles, relics or health from an unrelated shop/reward transaction.
+  function syncCheckpointSilver(character){
+   const snapshot=character.run?.snapshot,checkpointStage=Number(snapshot?.stage),progressStage=Number(character.progress?.currentStage);
+   if(!snapshot||!Number.isFinite(checkpointStage)||!Number.isFinite(progressStage)||checkpointStage>progressStage)return false;
+   snapshot.silver=Math.max(0,Number(character.silver)||0);return true;
   }
   function syncCheckpointSnapshot(character,options){
    const snapshot=character.run?.snapshot;
@@ -3288,6 +3296,7 @@
     state.account.premiumUntil=Math.max(state.account.premiumUntil||0,now())+days*86400000;
    }else if(entry&&typeof entry==="object")character.bag.push({id:id(),type:entry.effect||catalogItem,itemId:catalogItem,quantity:1});
    else character.bag.push({id:id(),type:catalogItem,quantity:1});
+   if(store==="silver")syncCheckpointSilver(character);
    return{characterSilver:character.silver,accountDiamonds:state.account.diamonds,premiumUntil:state.account.premiumUntil};
   }
   function transferSilver(fromId,toId,amount){
@@ -3301,6 +3310,7 @@
    const fee=Math.ceil(value*balance.economy.bank_fee),received=value-fee;
    donor.silver-=value;receiver.silver+=received;state.bank.silver+=fee;
    record.sent+=value;state.bank.transfers[key]=record;
+   syncCheckpointSilver(donor);syncCheckpointSilver(receiver);
    return{sent:value,fee,received,donorSilver:donor.silver,receiverSilver:receiver.silver};
   }
   function chooseBranch(characterId,branchId,price){

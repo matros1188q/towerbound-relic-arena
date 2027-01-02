@@ -1,0 +1,23 @@
+name: TowerBound v1980 narrow checkpoint silver candidate
+on:
+  push:
+    branches: ['qa/logic-v1980-checkpoint-economy-candidate']
+permissions:
+  contents: read
+jobs:
+  checkpoint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check rpg-rework-v2.js
+          node tests/logic-v1980-checkpoint-conservation.cjs
+          node tests/logic-v1980-inventory-conservation.cjs
+          node tests/combat-deep-regression.test.cjs
+          node tests/polish50-stale-version-modern-gear.cjs
