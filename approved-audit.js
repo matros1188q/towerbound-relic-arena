@@ -57,6 +57,35 @@ function closePreview(){
  if(trigger?.isConnected)try{trigger.focus({preventScroll:true});}catch(_){}
 }
 const pvpText=(ru,en)=>window.TowerboundLocale?.getLanguage?.()==='en'?en:ru;
+// Keep the read-only PvP peek out of the combat stage, HP, timer and energy.
+// Position from the real hand/arena boxes, once per opening and on resize.
+function layoutPvpPeek(modal,hand){
+ if(!modal?.isConnected||!hand?.isConnected||!modal.hasAttribute('data-at-peek'))return;
+ const arena=hand.closest('.tb-at-screen.is-combat');if(!arena)return;
+ const r=hand.getBoundingClientRect(),a=arena.getBoundingClientRect(),vw=window.innerWidth,vh=window.innerHeight,pad=4;
+ const place=(kind,x,y,w,maxH)=>{
+   modal.dataset.atPeekDock=kind;
+   for(const [k,v] of [['--at-peek-x',x],['--at-peek-y',y],['--at-peek-w',w],['--at-peek-h',maxH]])modal.style.setProperty(k,Math.max(0,k==='--at-peek-x'||k==='--at-peek-y'?Math.ceil(v):Math.floor(v))+'px');
+ };
+ delete modal.dataset.atPeekTextOnly;
+ const left=Math.max(0,a.left-2*pad),right=Math.max(0,vw-a.right-2*pad);
+ if(window.matchMedia('(min-width:900px) and (hover:hover) and (pointer:fine)').matches&&Math.max(left,right)>=282){
+   const w=Math.min(360,Math.max(left,right)),x=left>=right?a.left-pad-w:a.right+pad,y=Math.max(pad,Math.min(a.top+pad,vh-280));
+   place('side',x,y,w,vh-y-pad);return;
+ }
+ const x=Math.max(pad,r.left),y=Math.max(pad,r.top),w=Math.min(vw-pad,r.right)-x,h=Math.min(vh-pad,r.bottom)-y;
+ if(w<220||h<68)return;
+ place('hand',x,y,w,h);
+ // Prefer the card illustration and full actual effect text. On a particularly
+ // short hand, trade illustration size for the unchanged effect wording.
+ if(modal.scrollHeight>modal.clientHeight+1){
+   modal.dataset.atPeekTextOnly='';
+   if(modal.scrollHeight>modal.clientHeight+1)place('hand',x,y,w,vh-y-pad);
+ }
+}
+let peekResizeFrame=0,peekResizeTimer=0;
+function refitActivePvpPeek(){peekResizeFrame=0;if(preview?.hasAttribute('data-at-peek')){const hand=document.querySelector('#tbRpg .tb-at-hand');if(hand?.dataset.handKey===previewHandKey)layoutPvpPeek(preview,hand);}}
+window.addEventListener('resize',()=>{if(!preview?.hasAttribute('data-at-peek'))return;if(!peekResizeFrame)peekResizeFrame=requestAnimationFrame(refitActivePvpPeek);clearTimeout(peekResizeTimer);peekResizeTimer=setTimeout(()=>{if(!peekResizeFrame)peekResizeFrame=requestAnimationFrame(refitActivePvpPeek);},96);},{passive:true});
 function cardPreview(card,hand){
  closePreview();
  const modal=make('dialog','tb-approved-card-inspector');modal.dataset.atPeek='';
@@ -72,6 +101,9 @@ function cardPreview(card,hand){
  modal.append(header,figure,info,note);document.body.append(modal);
  preview=modal;previewTrigger=null;previewHandKey=hand.dataset.handKey;
  try{modal.show();}catch(_){modal.open=true;}
+ layoutPvpPeek(modal,hand);
+ const refit=()=>{if(preview===modal&&hand.isConnected&&hand.dataset.handKey===previewHandKey)layoutPvpPeek(modal,hand);};
+ requestAnimationFrame(refit);const peekImage=figure.querySelector('img');if(peekImage&&!peekImage.complete)peekImage.addEventListener('load',refit,{once:true});
 }
 function decorateHand(hand){
  if(!hand)return;
