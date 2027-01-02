@@ -127,7 +127,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0,
-      "description": "+1.6 к атаке, +0.15 к защите, +0,2% к критическому шансу"
+      "description": "За каждый уровень камня +1,6 к атаке, +0,15 к защите, +0,2% к шансу критического удара."
     },
     {
       "id": "assassin.bleed.armor",
@@ -143,7 +143,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0,
-      "description": "+0.25 к атаке, +1.1 к защите, +3 к здоровью"
+      "description": "За каждый уровень камня +0,25 к атаке, +1,1 к защите, +3 к здоровью."
     },
     {
       "id": "assassin.poison.weapon",
@@ -159,7 +159,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0,
-      "description": "+1.6 к атаке, +0.15 к защите, +0,2% к критическому шансу"
+      "description": "За каждый уровень камня +1,6 к атаке, +0,15 к защите, +0,2% к шансу критического удара."
     },
     {
       "id": "assassin.poison.armor",
@@ -175,7 +175,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0,
-      "description": "+0.25 к атаке, +1.1 к защите, +3 к здоровью"
+      "description": "За каждый уровень камня +0,25 к атаке, +1,1 к защите, +3 к здоровью."
     },
     {
       "id": "assassin.execution.weapon",
@@ -191,7 +191,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0,
-      "description": "+1.6 к атаке, +0.15 к защите, +0,2% к критическому шансу"
+      "description": "За каждый уровень камня +1,6 к атаке, +0,15 к защите, +0,2% к шансу критического удара."
     },
     {
       "id": "assassin.execution.armor",
@@ -207,7 +207,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0,
-      "description": "+0.25 к атаке, +1.1 к защите, +3 к здоровью"
+      "description": "За каждый уровень камня +0,25 к атаке, +1,1 к защите, +3 к здоровью."
     },
     {
       "id": "bishop.exorcism.weapon",
@@ -223,7 +223,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0,
-      "description": "+1.6 к атаке, +0.15 к защите, +1.5 к силе магии"
+      "description": "За каждый уровень камня +1,6 к атаке, +0,15 к защите, +1,5 к силе магии."
     },
     {
       "id": "bishop.exorcism.armor",
@@ -239,7 +239,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0,
-      "description": "+0.25 к атаке, +1.1 к защите, +3 к здоровью, +1.5 к силе магии"
+      "description": "За каждый уровень камня +0,25 к атаке, +1,1 к защите, +3 к здоровью, +1,5 к силе магии."
     },
     {
       "id": "bishop.healing.weapon",
@@ -255,7 +255,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0,
-      "description": "+1.6 к атаке, +0.15 к защите, +1.5 к силе магии"
+      "description": "За каждый уровень камня +1,6 к атаке, +0,15 к защите, +1,5 к силе магии."
     },
     {
       "id": "bishop.healing.armor",
@@ -271,7 +271,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0,
-      "description": "+0.25 к атаке, +1.1 к защите, +3 к здоровью, +1.5 к силе магии"
+      "description": "За каждый уровень камня +0,25 к атаке, +1,1 к защите, +3 к здоровью, +1,5 к силе магии."
     },
     {
       "id": "bishop.buffs.weapon",
@@ -287,7 +287,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0,
-      "description": "+1.6 к атаке, +0.15 к защите, +1.5 к силе магии"
+      "description": "За каждый уровень камня +1,6 к атаке, +0,15 к защите, +1,5 к силе магии."
     },
     {
       "id": "bishop.buffs.armor",
@@ -303,7 +303,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0,
-      "description": "+0.25 к атаке, +1.1 к защите, +3 к здоровью, +1.5 к силе магии"
+      "description": "За каждый уровень камня +0,25 к атаке, +1,1 к защите, +3 к здоровью, +1,5 к силе магии."
     },
     {
       "id": "dragonkin.fire_dragon.weapon",
@@ -319,7 +319,7 @@
       "fire_damage_per_level": 0.015,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0,
-      "description": "+1.6 к атаке, +0.15 к защите, +1,5% к урону огнём"
+      "description": "За каждый уровень камня +1,6 к атаке, +0,15 к защите, +1,5% к урону огнём."
     },
     {
       "id": "dragonkin.fire_dragon.armor",
@@ -335,7 +335,7 @@
       "fire_damage_per_level": 0.015,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0,
-      "description": "+0.25 к атаке, +1.1 к защите, +3 к здоровью, +1,5% к урону огнём"
+      "description": "За каждый уровень камня +0,25 к атаке, +1,1 к защите, +3 к здоровью, +1,5% к урону огнём."
     },
     {
       "id": "dragonkin.ice_dragon.weapon",
@@ -351,7 +351,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0.015,
       "dark_damage_per_level": 0,
-      "description": "+1.6 к атаке, +0.15 к защите, +1,5% к урону льдом"
+      "description": "За каждый уровень камня +1,6 к атаке, +0,15 к защите, +1,5% к урону льдом."
     },
     {
       "id": "dragonkin.ice_dragon.armor",
@@ -367,7 +367,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0.015,
       "dark_damage_per_level": 0,
-      "description": "+0.25 к атаке, +1.1 к защите, +3 к здоровью, +1,5% к урону льдом"
+      "description": "За каждый уровень камня +0,25 к атаке, +1,1 к защите, +3 к здоровью, +1,5% к урону льдом."
     },
     {
       "id": "dragonkin.black_dragon.weapon",
@@ -383,7 +383,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0.015,
-      "description": "+1.6 к атаке, +0.15 к защите, +1,5% к урону тьмой"
+      "description": "За каждый уровень камня +1,6 к атаке, +0,15 к защите, +1,5% к урону тьмой."
     },
     {
       "id": "dragonkin.black_dragon.armor",
@@ -399,7 +399,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0.015,
-      "description": "+0.25 к атаке, +1.1 к защите, +3 к здоровью, +1,5% к урону тьмой"
+      "description": "За каждый уровень камня +0,25 к атаке, +1,1 к защите, +3 к здоровью, +1,5% к урону тьмой."
     },
     {
       "id": "destroyer.fists.weapon",
@@ -415,7 +415,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0,
-      "description": "+1.6 к атаке, +0.15 к защите"
+      "description": "За каждый уровень камня +1,6 к атаке, +0,15 к защите."
     },
     {
       "id": "destroyer.fists.armor",
@@ -431,7 +431,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0,
-      "description": "+0.25 к атаке, +1.1 к защите, +3 к здоровью"
+      "description": "За каждый уровень камня +0,25 к атаке, +1,1 к защите, +3 к здоровью."
     },
     {
       "id": "destroyer.greatsword.weapon",
@@ -447,7 +447,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0,
-      "description": "+1.6 к атаке, +0.15 к защите"
+      "description": "За каждый уровень камня +1,6 к атаке, +0,15 к защите."
     },
     {
       "id": "destroyer.greatsword.armor",
@@ -463,7 +463,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0,
-      "description": "+0.25 к атаке, +1.1 к защите, +3 к здоровью"
+      "description": "За каждый уровень камня +0,25 к атаке, +1,1 к защите, +3 к здоровью."
     },
     {
       "id": "destroyer.wand_shield.weapon",
@@ -479,7 +479,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0,
-      "description": "+1.6 к атаке, +0.15 к защите"
+      "description": "За каждый уровень камня +1,6 к атаке, +0,15 к защите."
     },
     {
       "id": "destroyer.wand_shield.armor",
@@ -495,7 +495,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0,
-      "description": "+0.25 к атаке, +1.1 к защите, +3 к здоровью"
+      "description": "За каждый уровень камня +0,25 к атаке, +1,1 к защите, +3 к здоровью."
     },
     {
       "id": "elemental.darkness.weapon",
@@ -511,7 +511,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0.015,
-      "description": "+1.6 к атаке, +0.15 к защите, +1.5 к силе магии, +1,5% к урону тьмой"
+      "description": "За каждый уровень камня +1,6 к атаке, +0,15 к защите, +1,5 к силе магии, +1,5% к урону тьмой."
     },
     {
       "id": "elemental.darkness.armor",
@@ -527,7 +527,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0.015,
-      "description": "+0.25 к атаке, +1.1 к защите, +3 к здоровью, +1.5 к силе магии, +1,5% к урону тьмой"
+      "description": "За каждый уровень камня +0,25 к атаке, +1,1 к защите, +3 к здоровью, +1,5 к силе магии, +1,5% к урону тьмой."
     },
     {
       "id": "elemental.water.weapon",
@@ -543,7 +543,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0.015,
       "dark_damage_per_level": 0,
-      "description": "+1.6 к атаке, +0.15 к защите, +1.5 к силе магии, +1,5% к урону льдом"
+      "description": "За каждый уровень камня +1,6 к атаке, +0,15 к защите, +1,5 к силе магии, +1,5% к урону льдом."
     },
     {
       "id": "elemental.water.armor",
@@ -559,7 +559,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0.015,
       "dark_damage_per_level": 0,
-      "description": "+0.25 к атаке, +1.1 к защите, +3 к здоровью, +1.5 к силе магии, +1,5% к урону льдом"
+      "description": "За каждый уровень камня +0,25 к атаке, +1,1 к защите, +3 к здоровью, +1,5 к силе магии, +1,5% к урону льдом."
     },
     {
       "id": "elemental.earth.weapon",
@@ -575,7 +575,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0,
-      "description": "+1.6 к атаке, +0.15 к защите, +1.5 к силе магии"
+      "description": "За каждый уровень камня +1,6 к атаке, +0,15 к защите, +1,5 к силе магии."
     },
     {
       "id": "elemental.earth.armor",
@@ -591,7 +591,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0,
-      "description": "+0.25 к атаке, +1.1 к защите, +3 к здоровью, +1.5 к силе магии"
+      "description": "За каждый уровень камня +0,25 к атаке, +1,1 к защите, +3 к здоровью, +1,5 к силе магии."
     },
     {
       "id": "duelist.dual_swords.weapon",
@@ -607,7 +607,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0,
-      "description": "+1.6 к атаке, +0.15 к защите"
+      "description": "За каждый уровень камня +1,6 к атаке, +0,15 к защите."
     },
     {
       "id": "duelist.dual_swords.armor",
@@ -623,7 +623,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0,
-      "description": "+0.25 к атаке, +1.1 к защите, +3 к здоровью"
+      "description": "За каждый уровень камня +0,25 к атаке, +1,1 к защите, +3 к здоровью."
     },
     {
       "id": "duelist.sword_shield.weapon",
@@ -639,7 +639,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0,
-      "description": "+1.6 к атаке, +0.15 к защите"
+      "description": "За каждый уровень камня +1,6 к атаке, +0,15 к защите."
     },
     {
       "id": "duelist.sword_shield.armor",
@@ -655,7 +655,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0,
-      "description": "+0.25 к атаке, +1.1 к защите, +3 к здоровью"
+      "description": "За каждый уровень камня +0,25 к атаке, +1,1 к защите, +3 к здоровью."
     },
     {
       "id": "duelist.rapier.weapon",
@@ -671,7 +671,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0,
-      "description": "+1.6 к атаке, +0.15 к защите"
+      "description": "За каждый уровень камня +1,6 к атаке, +0,15 к защите."
     },
     {
       "id": "duelist.rapier.armor",
@@ -687,7 +687,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0,
-      "description": "+0.25 к атаке, +1.1 к защите, +3 к здоровью"
+      "description": "За каждый уровень камня +0,25 к атаке, +1,1 к защите, +3 к здоровью."
     },
     {
       "id": "shaman.spirits.weapon",
@@ -703,7 +703,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0,
-      "description": "+1.6 к атаке, +0.15 к защите, +1.5 к силе магии"
+      "description": "За каждый уровень камня +1,6 к атаке, +0,15 к защите, +1,5 к силе магии."
     },
     {
       "id": "shaman.spirits.armor",
@@ -719,7 +719,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0,
-      "description": "+0.25 к атаке, +1.1 к защите, +3 к здоровью, +1.5 к силе магии"
+      "description": "За каждый уровень камня +0,25 к атаке, +1,1 к защите, +3 к здоровью, +1,5 к силе магии."
     },
     {
       "id": "shaman.dark_gods.weapon",
@@ -735,7 +735,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0.015,
-      "description": "+1.6 к атаке, +0.15 к защите, +1.5 к силе магии, +1,5% к урону тьмой"
+      "description": "За каждый уровень камня +1,6 к атаке, +0,15 к защите, +1,5 к силе магии, +1,5% к урону тьмой."
     },
     {
       "id": "shaman.dark_gods.armor",
@@ -751,7 +751,7 @@
       "fire_damage_per_level": 0,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0.015,
-      "description": "+0.25 к атаке, +1.1 к защите, +3 к здоровью, +1.5 к силе магии, +1,5% к урону тьмой"
+      "description": "За каждый уровень камня +0,25 к атаке, +1,1 к защите, +3 к здоровью, +1,5 к силе магии, +1,5% к урону тьмой."
     },
     {
       "id": "shaman.nature.weapon",
@@ -767,7 +767,7 @@
       "fire_damage_per_level": 0.015,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0,
-      "description": "+1.6 к атаке, +0.15 к защите, +1.5 к силе магии, +1,5% к урону огнём"
+      "description": "За каждый уровень камня +1,6 к атаке, +0,15 к защите, +1,5 к силе магии, +1,5% к урону огнём."
     },
     {
       "id": "shaman.nature.armor",
@@ -783,7 +783,7 @@
       "fire_damage_per_level": 0.015,
       "ice_damage_per_level": 0,
       "dark_damage_per_level": 0,
-      "description": "+0.25 к атаке, +1.1 к защите, +3 к здоровью, +1.5 к силе магии, +1,5% к урону огнём"
+      "description": "За каждый уровень камня +0,25 к атаке, +1,1 к защите, +3 к здоровью, +1,5 к силе магии, +1,5% к урону огнём."
     }
   ],
   "stone_source_types": [
@@ -843,19 +843,19 @@
         "effect": "bleed",
         "per_item": 0.15,
         "label": "Кровотечение",
-        "description": "Карты ветки накладывают больше кровотечения."
+        "description": "Карты этой специализации накладывают больше кровотечения."
       },
       "poison": {
         "effect": "poison",
         "per_item": 0.15,
         "label": "Яд",
-        "description": "Карты ветки накладывают больше яда."
+        "description": "Карты этой специализации накладывают больше яда."
       },
       "execution": {
         "effect": "damage",
         "per_item": 0.5,
         "label": "Урон казни",
-        "description": "Карты ветки наносят больше прямого урона."
+        "description": "Карты этой специализации наносят больше прямого урона."
       }
     },
     "bishop": {
@@ -903,7 +903,7 @@
         "effect": "damage",
         "per_item": 0.4,
         "label": "Урон ударов",
-        "description": "Карты кастетов усиливают каждый приём."
+        "description": "Карты кастетов наносят больше урона."
       },
       "greatsword": {
         "effect": "damage",
@@ -923,7 +923,7 @@
         "effect": "vulnerable",
         "per_item": 0.15,
         "label": "Уязвимость",
-        "description": "Карты тьмы сильнее раскрывают уязвимость врага."
+        "description": "Карты тьмы накладывают больше уязвимости."
       },
       "water": {
         "effect": "draw",

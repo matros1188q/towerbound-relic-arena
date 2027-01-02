@@ -5,34 +5,34 @@
  const TAGS=[
   {id:"bleed",label:"Кровотечение",icon:"🩸",thresholds:[3,6],
    test:card=>num(card?.effects?.bleed)>0||num(card?.upgradedEffects?.bleed)>0||card?.branchId==="bleed",
-   hint:t=>t===1?"+1 к наложению кровотечения":"Атаки наносят +2 урона"},
+   hint:t=>t<2?"+1 ед. кровотечения":"+1 ед. кровотечения и +2 к урону атак"},
   {id:"poison",label:"Яд",icon:"☠",thresholds:[3,6],
    test:card=>num(card?.effects?.poison)>0||num(card?.upgradedEffects?.poison)>0||card?.branchId==="poison",
-   hint:t=>t===1?"+1 к наложению яда":"Атаки наносят +2 урона"},
+   hint:t=>t<2?"+1 ед. яда":"+1 ед. яда и +2 к урону атак"},
   {id:"burn",label:"Горение",icon:"🔥",thresholds:[3,6],
    test:card=>num(card?.effects?.burn)>0||num(card?.upgradedEffects?.burn)>0||card?.branchId==="fire_dragon",
-   hint:t=>t===1?"+1 к наложению горения":"Атаки наносят +2 урона"},
+   hint:t=>t<2?"+1 ед. горения":"+1 ед. горения и +2 к урону атак"},
   {id:"block",label:"Броня",icon:"🛡",thresholds:[3,6],
    test:card=>num(card?.effects?.block)>0||num(card?.upgradedEffects?.block)>0||num(card?.upgradedEffects?.block)>0||card?.type==="defense",
-   hint:t=>t===1?"Карты брони дают +15% брони":"Карты брони дают +25% брони"},
+   hint:t=>t<2?"Карты брони дают +15% брони":"Карты брони дают +25% брони"},
   {id:"draw",label:"Добор",icon:"🎴",thresholds:[3,6],
    test:card=>num(card?.effects?.draw)>0||num(card?.upgradedEffects?.draw)>0||card?.effects?.draw===0&&card?.id==="dash",
-   hint:t=>t===1?"Карты добора добирают +1 карту":"Карты добора добирают ещё +1 карту"},
+   hint:t=>t<2?"Добор даёт на 1 карту больше":"Добор даёт на 2 карты больше"},
   {id:"energy",label:"Энергия",icon:"⚡",thresholds:[2,5],
    test:card=>num(card?.effects?.energy)>0||num(card?.upgradedEffects?.energy)>0,
-   hint:t=>t===1?"Карты энергии дают +1 энергии":"Карты энергии дают ещё +1 энергии"},
+   hint:t=>t<2?"Карты энергии дают на 1 ед. больше":"Карты энергии дают на 2 ед. больше"},
   {id:"combo",label:"Комбо",icon:"⚔",thresholds:[3,6],
    test:card=>num(card?.effects?.nextAttackDamage)>0||num(card?.effects?.hits)>1||num(card?.effects?.damagePerCardPlayed)>0||card?.finisher===true,
-   hint:t=>t===1?"Карты усиления дают +2 к следующей атаке":"Карты усиления дают +4 к следующей атаке"},
+   hint:t=>t<2?"Карты усиления дают +2 к урону следующей атаки":"Карты усиления дают +4 к урону следующей атаки"},
   {id:"weak",label:"Слабость",icon:"💧",thresholds:[3,6],
    test:card=>num(card?.effects?.weak)>0||num(card?.upgradedEffects?.weak)>0,
-   hint:t=>t===1?"+1 к наложению слабости":"+1 к наложению слабости и +2 урона по ослабленным"},
+   hint:t=>t<2?"+1 к наложению слабости":"+1 ед. слабости и +2 к прямому урону атак"},
   {id:"vulnerable",label:"Уязвимость",icon:"🎯",thresholds:[3,6],
    test:card=>num(card?.effects?.vulnerable)>0||num(card?.upgradedEffects?.vulnerable)>0,
-   hint:t=>t===1?"+1 к наложению уязвимости":"+1 к наложению уязвимости, атаки игнорируют броню"},
+   hint:t=>t<2?"+1 к наложению уязвимости":"+1 к наложению уязвимости, атаки игнорируют броню"},
   {id:"heal",label:"Лечение",icon:"💚",thresholds:[3,6],
    test:card=>num(card?.effects?.heal)>0||num(card?.upgradedEffects?.heal)>0||num(card?.effects?.healPerBleed)>0||card?.branchId==="healing",
-   hint:t=>t===1?"Лечение +3":"Лечение +3 и +2 брони"}
+   hint:t=>t<2?"Лечение +3":"Лечение +3 и +2 брони"}
  ];
  const TAG_MAP=Object.fromEntries(TAGS.map(tag=>[tag.id,tag]));
  const num=value=>Math.max(0,Number(value)||0);
@@ -73,7 +73,7 @@
   if(num(effects.draw)>0&&tags.draw.tier>0){effects.draw=num(effects.draw)+tags.draw.tier;applied.push("🎴 +"+tags.draw.tier+" добор");}
   if(num(effects.energy)>0&&tags.energy.tier>0){effects.energy=num(effects.energy)+tags.energy.tier;applied.push("⚡ +"+tags.energy.tier+" энергия");}
   if(num(effects.nextAttackDamage)>0&&tags.combo.tier>0){const bonus=tags.combo.tier>=2?4:2;effects.nextAttackDamage=num(effects.nextAttackDamage)+bonus;applied.push("⚔ +"+bonus+" к атаке");}
-  if(num(effects.heal)>0&&tags.heal.tier>0){effects.heal=num(effects.heal)+3;if(tags.heal.tier>=2){effects.block=num(effects.block)+2;applied.push("💚 +3 лечение, +2 броня");}else applied.push("💚 +3 лечение");}
+  if(num(effects.heal)>0&&tags.heal.tier>0){effects.heal=num(effects.heal)+3;if(tags.heal.tier>=2){effects.block=num(effects.block)+2;applied.push("💚 +3 к лечению, +2 к броне");}else applied.push("💚 +3 к лечению");}
   if(isAttack&&tags.vulnerable.tier>=2){effects.ignoreArmor=true;applied.push("🎯 броня игнорируется");}
   if(isAttack&&tags.weak.tier>=2&&(num(effects.damage)>0||num(effects.damageAll)>0)){boostDamage(2);applied.push("💧 +2 урона");}
   return applied;
@@ -90,8 +90,9 @@
   return items;
  }
  function summaryHtml(character){
-  const items=summary(character);if(!items.length)return '<p class="tb-synergy-empty">Собери 3 карты одного тега, чтобы включить синергию колоды.</p>';
-  return '<div class="tb-synergy-summary">'+items.map(item=>'<span class="tb-synergy-chip '+(item.tier?'is-active':'')+'"><b>'+item.icon+' '+item.label+' '+item.count+(item.next?' / '+item.next:'')+'</b>'+(item.text?'<small>'+item.text+'</small>':'<small>Синергия активна</small>')+'</span>').join("")+'</div>';
+  const items=summary(character),locale=root.TowerboundLocale,en=locale?.getLanguage?.()==="en",t=value=>locale?.text?.(value)??value;
+  if(!items.length)return '<p class="tb-synergy-empty">'+t('Собери 3 карты одного тега, чтобы включить синергию колоды.')+'</p>';
+  return '<div class="tb-synergy-summary">'+items.map(item=>'<span class="tb-synergy-chip '+(item.tier?'is-active':'')+'"><b>'+item.icon+' '+t(item.label)+' '+item.count+(item.next?' / '+item.next:'')+'</b>'+(item.text?'<small>'+(!item.tier?(en?'Upcoming bonus: ':'Следующий бонус: '):'')+t(item.text)+'</small>':'<small>'+t('Синергия активна')+'</small>')+'</span>').join("")+'</div>';
  }
 
  // Card roles: quick read of what the card does for the deck.
@@ -113,26 +114,26 @@
  const SIG=(id,name,classId,branchId,cost,type,description,effects,rarity)=>({id,name,classId,branchId,type,rarity:rarity||"legendary",cost,description,upgradedDescription:description,effects,upgradedEffects:effects,signature:true,image:"./assets/cards/strike.png"});
  const SIGNATURE_CARDS={
   sig_bleed:SIG("sig_bleed","Багровая клятва","assassin","bleed",2,"attack","8 тёмного урона дважды · 5 ед. кровотечения",{damage:8,hits:2,bleed:5,damageType:"dark"}),
-  sig_poison:SIG("sig_poison","Тысяча доз","assassin","poison",2,"attack","7 тёмного урона · 5 ед. яда · +2 урона за каждую единицу яда",{damage:7,poison:5,damagePerPoison:2,damageType:"dark"}),
+  sig_poison:SIG("sig_poison","Тысяча доз","assassin","poison",2,"attack","7 тёмного урона · 5 ед. яда · +2 урона за каждую единицу яда на цели",{damage:7,poison:5,damagePerPoison:2,damageType:"dark"}),
   sig_execution:SIG("sig_execution","Приговор без права","assassin","execution",2,"attack","11 тёмного урона · 2 ед. уязвимости · игнорирует броню",{damage:11,vulnerable:2,ignoreArmor:true,damageType:"dark"}),
-  sig_exorcism:SIG("sig_exorcism","Соборный свет","bishop","exorcism",2,"attack","9 светлого урона всем · 2 ед. слабости",{damageAll:9,weak:2,damageType:"light"}),
-  sig_healing:SIG("sig_healing","Источник благодати","bishop","healing",2,"skill","9 лечения · 8 брони",{heal:9,block:8}),
-  sig_buffs:SIG("sig_buffs","Небесный хор","bishop","buffs",1,"skill","+2 энергии · добор 2 · +4 к следующей атаке",{energy:2,draw:2,nextAttackDamage:4}),
-  sig_fire:SIG("sig_fire","Алое дыхание","dragonkin","fire_dragon",2,"attack","8 огненного урона всем · 4 ед. горения",{damageAll:8,burn:4,damageType:"fire"}),
-  sig_ice:SIG("sig_ice","Вечная мерзлота","dragonkin","ice_dragon",2,"defense","14 брони · 2 ед. слабости · +4 к следующей атаке",{block:14,weak:2,nextAttackDamage:4}),
-  sig_black:SIG("sig_black","Пасть бездны","dragonkin","black_dragon",2,"attack","10 тёмного урона · 2 ед. уязвимости · 5 лечения",{damage:10,vulnerable:2,heal:5,damageType:"dark"}),
+  sig_exorcism:SIG("sig_exorcism","Соборный свет","bishop","exorcism",2,"attack","9 светлого урона всем врагам · 2 ед. слабости",{damageAll:9,weak:2,damageType:"light"}),
+  sig_healing:SIG("sig_healing","Источник благодати","bishop","healing",2,"skill","восстанавливает 9 ОЗ · 8 брони",{heal:9,block:8}),
+  sig_buffs:SIG("sig_buffs","Небесный хор","bishop","buffs",1,"skill","+2 энергии · добор 2 · +4 к урону следующей атаки",{energy:2,draw:2,nextAttackDamage:4}),
+  sig_fire:SIG("sig_fire","Алое дыхание","dragonkin","fire_dragon",2,"attack","8 огненного урона всем врагам · 4 ед. горения",{damageAll:8,burn:4,damageType:"fire"}),
+  sig_ice:SIG("sig_ice","Вечная мерзлота","dragonkin","ice_dragon",2,"defense","14 брони · 2 ед. слабости · +4 к урону следующей атаки",{block:14,weak:2,nextAttackDamage:4}),
+  sig_black:SIG("sig_black","Пасть бездны","dragonkin","black_dragon",2,"attack","10 тёмного урона · 2 ед. уязвимости · восстанавливает 5 ОЗ",{damage:10,vulnerable:2,heal:5,damageType:"dark"}),
   sig_fists:SIG("sig_fists","Град тысячи рук","destroyer","fists",2,"attack","4 урона четыре раза",{damage:4,hits:4}),
   sig_greatsword:SIG("sig_greatsword","Раскол мира","destroyer","greatsword",3,"attack","16 урона · игнорирует броню",{damage:16,ignoreArmor:true}),
-  sig_wand_shield:SIG("sig_wand_shield","Бастион арканы","destroyer","wand_shield",2,"defense","12 брони · +6 к следующей атаке · +2 силы магии",{block:12,nextAttackDamage:6,spellPower:2}),
-  sig_darkness:SIG("sig_darkness","Затмение","elemental","darkness",2,"attack","8 тёмного урона всем · 2 ед. слабости · 2 ед. уязвимости",{damageAll:8,weak:2,vulnerable:2,damageType:"dark"}),
-  sig_water:SIG("sig_water","Великий круговорот","elemental","water",1,"skill","добор 3 · +1 энергия · 6 брони · 4 лечения",{draw:3,energy:1,block:6,heal:4}),
+  sig_wand_shield:SIG("sig_wand_shield","Бастион арканы","destroyer","wand_shield",2,"defense","12 брони · +6 к урону следующей атаки · +2 силы магии",{block:12,nextAttackDamage:6,spellPower:2}),
+  sig_darkness:SIG("sig_darkness","Затмение","elemental","darkness",2,"attack","8 тёмного урона всем врагам · 2 ед. слабости · 2 ед. уязвимости",{damageAll:8,weak:2,vulnerable:2,damageType:"dark"}),
+  sig_water:SIG("sig_water","Великий круговорот","elemental","water",1,"skill","добор 3 · +1 энергия · 6 брони · восстанавливает 4 ОЗ",{draw:3,energy:1,block:6,heal:4}),
   sig_earth:SIG("sig_earth","Сердце горы","elemental","earth",2,"defense","12 брони · 2 ед. слабости · +1 энергия",{block:12,weak:2,energy:1}),
   sig_dual_swords:SIG("sig_dual_swords","Вихрь клинков","duelist","dual_swords",2,"attack","5 урона дважды · 3 ед. кровотечения · добор 1",{damage:5,hits:2,bleed:3,draw:1}),
-  sig_sword_shield:SIG("sig_sword_shield","Несокрушимый ответ","duelist","sword_shield",2,"defense","10 брони · 6 урона · +5 к следующей атаке",{block:10,damage:6,nextAttackDamage:5}),
+  sig_sword_shield:SIG("sig_sword_shield","Несокрушимый ответ","duelist","sword_shield",2,"defense","10 брони · 6 урона · +5 к урону следующей атаки",{block:10,damage:6,nextAttackDamage:5}),
   sig_rapier:SIG("sig_rapier","Укол в сердце","duelist","rapier",2,"attack","9 урона · 2 ед. уязвимости · игнорирует броню · добор 1",{damage:9,vulnerable:2,ignoreArmor:true,draw:1}),
-  sig_spirits:SIG("sig_spirits","Хоровод духов","shaman","spirits",2,"attack","7 урона · 3 ед. яда · 3 ед. кровотечения · 3 лечения",{damage:7,poison:3,bleed:3,heal:3}),
-  sig_dark_gods:SIG("sig_dark_gods","Жертвенный залп","shaman","dark_gods",3,"attack","10 тёмного урона всем · 2 ед. уязвимости · 1 ед. слабости",{damageAll:10,vulnerable:2,weak:1,damageType:"dark"}),
-  sig_nature:SIG("sig_nature","Цветение яда","shaman","nature",2,"skill","4 ед. яда · 2 ед. слабости · 5 лечения · 6 брони",{poison:4,weak:2,heal:5,block:6})
+  sig_spirits:SIG("sig_spirits","Хоровод духов","shaman","spirits",2,"attack","7 урона · 3 ед. яда · 3 ед. кровотечения · восстанавливает 3 ОЗ",{damage:7,poison:3,bleed:3,heal:3}),
+  sig_dark_gods:SIG("sig_dark_gods","Жертвенный залп","shaman","dark_gods",3,"attack","10 тёмного урона всем врагам · 2 ед. уязвимости · 1 ед. слабости",{damageAll:10,vulnerable:2,weak:1,damageType:"dark"}),
+  sig_nature:SIG("sig_nature","Цветение яда","shaman","nature",2,"skill","4 ед. яда · 2 ед. слабости · восстанавливает 5 ОЗ · 6 брони",{poison:4,weak:2,heal:5,block:6})
  };
  function signatureForClass(classId,branchId){return Object.values(SIGNATURE_CARDS).filter(card=>(!classId||card.classId===classId)&&(!branchId||card.branchId===branchId));}
 
