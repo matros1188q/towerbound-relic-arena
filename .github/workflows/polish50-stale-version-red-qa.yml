@@ -1,7 +1,7 @@
-name: TowerBound stale-version modern gear conservation RED
+name: TowerBound genuine stale-version current gear regression RED
 on:
   push:
-    branches: ['qa/polish50-stale-version-modern-gear-red-v1967']
+    branches: ['qa/polish50-stale-version-modern-gear-corrected-red-v1967']
 permissions:
   contents: read
 jobs:
