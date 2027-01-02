@@ -100,6 +100,8 @@ function cardPreview(card,hand){
  preview=modal;previewTrigger=null;previewHandKey=hand.dataset.handKey;
  try{modal.show();}catch(_){modal.open=true;}
  layoutPvpPeek(modal,hand);
+ const refit=()=>{if(preview===modal&&hand.isConnected&&hand.dataset.handKey===previewHandKey)layoutPvpPeek(modal,hand);};
+ requestAnimationFrame(refit);const peekImage=figure.querySelector('img');if(peekImage&&!peekImage.complete)peekImage.addEventListener('load',refit,{once:true});
 }
 function decorateHand(hand){
  if(!hand)return;
