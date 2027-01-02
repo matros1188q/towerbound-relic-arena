@@ -1,0 +1,26 @@
+name: TowerBound v1980 verified 13 durable checkpoint currency cases
+on:
+  push:
+    branches: ['qa/logic-v1980-checkpoint-development-candidate']
+permissions:
+  contents: read
+jobs:
+  all:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check rpg-rework-v2.js
+          node tests/logic-v1980-checkpoint-conservation.cjs
+          node tests/logic-v1980-development-wallet.cjs
+          node tests/logic-v1980-inventory-conservation.cjs
+          node tests/combat-deep-regression.test.cjs
+          node tests/combat-runtime.test.cjs
+          node tests/polish50-stale-version-modern-gear.cjs
+          node tests/equipment-relic-card-synergy.test.cjs
