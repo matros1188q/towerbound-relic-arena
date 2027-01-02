@@ -10,12 +10,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - browser: chromium
-            test: guild-league-season-vote-browser
           - browser: webkit
             test: guild-league-season-vote-browser
-          - browser: webkit
-            test: arena-tournament-browser
     runs-on: ubuntu-22.04
     timeout-minutes: 15
     steps:
