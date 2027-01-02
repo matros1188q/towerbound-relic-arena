@@ -6422,11 +6422,13 @@ function esc(value){return String(value===undefined||value===null?"":value).repl
  function portrait(id){return CHARACTER_ART_ROOT+"portraits/portrait-"+(id||"assassin")+".webp";}
  // Only optimized male portrait paths fall back to their original PNG;
  // female portraits, full-body sprites and other artwork remain untouched.
- function originalPortraitPath(path){return /(?:^|\/)assets\/characters\/portraits\/portrait-(?:assassin|bishop|dragonkin|destroyer|elemental|duelist|shaman)\.webp$/.test(path)?path.replace(/\.webp$/,".png"):"";}
+ const losslessEnemyPortraits=new Set(["./assets/characters/enemies/root-colossus.png"]);
+ function originalPortraitPath(path){const candidate=String(path||"").endsWith(".webp")?String(path).replace(/\.webp$/,".png"):"";if(losslessEnemyPortraits.has(candidate))return candidate;return /(?:^|\/)assets\/characters\/portraits\/portrait-(?:assassin|bishop|dragonkin|destroyer|elemental|duelist|shaman)\.webp$/.test(path)?path.replace(/\.webp$/,".png"):"";}
  document.addEventListener("error",event=>{const img=event.target;if(img?.tagName!=="IMG")return;const fallback=originalPortraitPath(img.getAttribute("src")||"");if(fallback)img.src=fallback;},true);
  function fullBody(id){const file=heroFullBody[id]||heroFullBody.assassin;return "./assets/characters/heroes/"+encodeURIComponent(file).replace(/%28/g,"(").replace(/%29/g,")");}
  function wardenArt(id){return CHARACTER_ART_ROOT+"wardens/"+id.split("-")[1].padStart(2,"0")+".webp";}
- function enemyPortrait(target){
+ function enemyPortrait(target){const path=enemyPortraitSource(target);return losslessEnemyPortraits.has(path)?path.replace(/\.png$/,".webp"):path;}
+ function enemyPortraitSource(target){
   // Named champion transformations inherit the floor mobId for combat state.
   // The actual Phantom Duelist has an approved canonical portrait; its
   // original floor creature art must not override its explicit identity.

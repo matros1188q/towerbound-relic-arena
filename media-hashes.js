@@ -1187,6 +1187,7 @@ self.TB_MEDIA_HASHES = {
  "assets/characters/enemies/plague-witch.png": "193d17d55545bc5b216627328bf228e114724973",
  "assets/characters/enemies/rift-guardian.webp": "29639a11238f34ef11d10fdf10394171a279d301",
  "assets/characters/enemies/root-colossus.png": "425d40edff57e028438a22fd594741fd7a076a34",
+ "assets/characters/enemies/root-colossus.webp": "e5210d3191a05f7562f9280f73a056385e6fb214",
  "assets/characters/enemies/rune-golem.png": "46122a47bc505298cce95f6cf28ae747728eaf0e",
  "assets/characters/enemies/shadow-goblin.png": "34a9ce06c2b6da501bbd35fe6c8a50398c9293c9",
  "assets/characters/enemies/soul-harvester.png": "aef4b6e9f992eeb77230d48746a8e08cb86120f7",
