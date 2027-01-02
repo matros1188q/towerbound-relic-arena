@@ -1,0 +1,33 @@
+name: Final forecast display suppression proof
+on:
+  push:
+    branches:
+      - 'qa/polish50-forecast-display-v1966-20270102'
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: |
+          QA_FX_BASELINE=1 QA_BROWSER="${{ matrix.browser }}" QA_LOG_FRAMES=0 QA_LOG_VIDEO=0 node tests/polish50-protected-fx-forecast.cjs
+          QA_FX_BASELINE=0 QA_BROWSER="${{ matrix.browser }}" QA_LOG_FRAMES=0 QA_LOG_VIDEO=0 node tests/polish50-protected-fx-forecast.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: polish50-fx-hud-ab-${{ matrix.browser }}
+          path: artifacts/polish50-fx-hud-ab
+          if-no-files-found: warn
