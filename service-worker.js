@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1969';
+const CACHE = 'towerbound-v1970';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -193,7 +193,7 @@ const SHELL = [
   './visual210-combat-status.css?v=1',
   './visual210-rig-direction.js?v=1662',
   './visual210-combat-cinema.js?v=1651',
-  './visual210-scenes.js?v=1707',
+  './visual210-scenes.js?v=1970',
   './visual210-art-polish.js?v=1',
   './visual210-art-polish.css?v=1',
   './visual210-art-scenes.css?v=1',
@@ -386,7 +386,7 @@ const SHELL = [
   './assets/Akk.jpg',
   './',
   './index.html',
-  './mobile-readability.css?v=1882',
+  './mobile-readability.css?v=1970',
   './lira-companion.css?v=26',
   './sheet-assets-v4.css?v=6',
   './animations-v1.css?v=13',
