@@ -1,0 +1,37 @@
+name: Repeat 2 landscape dock actual control fix
+on:
+  push:
+    branches: [qa/repeat2-ui-landscape-fix-v1976]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {width: 770, height: 440, touch: '0', group: main}
+          - {width: 770, height: 440, touch: '0', group: social}
+          - {width: 770, height: 440, touch: '1', group: main}
+          - {width: 770, height: 440, touch: '1', group: social}
+          - {width: 956, height: 440, touch: '1', group: main}
+          - {width: 956, height: 440, touch: '1', group: social}
+          - {width: 375, height: 812, touch: '1', group: main}
+          - {width: 1440, height: 900, touch: '0', group: social}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install --with-deps chromium
+      - run: QA_FIXED=1 QA_TOUCH=${{ matrix.touch }} WIDTH=${{ matrix.width }} HEIGHT=${{ matrix.height }} TB_GEOMETRY_GROUP=${{ matrix.group }} node tests/repeat2-ui-landscape-trial.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: repeat2-landscape-fixed-${{ matrix.width }}-${{ matrix.height }}-${{ matrix.touch }}-${{ matrix.group }}
+          path: qa-artifacts/
