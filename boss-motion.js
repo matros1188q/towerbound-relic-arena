@@ -253,7 +253,7 @@ const FREEZE_KEYS=['animation-name','translate','scale','rotate'];
 function freezeSource(img){return w.TowerboundAAASpriteMotion?.freezeSource?.(img)||FREEZE_KEYS.map(key=>{const before=[key,img.style.getPropertyValue(key),img.style.getPropertyPriority(key)];img.style.setProperty(key,'none','important');return before;});}
 function thawSource(img,values){if(w.TowerboundAAASpriteMotion?.thawSource)return w.TowerboundAAASpriteMotion.thawSource(img,values);for(const [key,value,priority] of values||[]){if(value)img.style.setProperty(key,value,priority);else img.style.removeProperty(key);}}
 function stop(img){
- const a=active.get(img);if(!a)return;active.delete(img);w.TowerboundAAASpriteMotion?.releaseSlot?.(a.lease);clearTimeout(a.timer);
+ const a=active.get(img);if(!a)return;active.delete(img);w.TowerboundAAASpriteMotion?.releaseSlot?.(a.lease);clearTimeout(a.timer);if(a.contactFrame)w.cancelAnimationFrame?.(a.contactFrame);
  for(const clip of a.clips)try{clip.cancel()}catch(_){}
  a.node.remove();img.classList.remove('tb-boss-rig-original');thawSource(img,a.frozen);
  if(a.opacity)img.style.setProperty('opacity',a.opacity,a.priority);else img.style.removeProperty('opacity');
@@ -272,6 +272,26 @@ function animateParts(a,poses,mode,elapsed=0,timing=0){
  for(const [part,keys] of [[a.upper,poses.body],[a.head,poses.head],...(a.arm?[[a.arm,poses.limb]]:[]),...(mode==='death'?[[a.ground,poses.ground]]:[])]){
   const clip=part.animate(mode==='death'?keys:w.TowerboundAAASpriteMotion?.easeTrack?.(keys,mode)||keys,{duration,easing:mode==='death'?'ease-in':'linear',fill:'both'});clip.currentTime=clamp(Math.max(elapsed,timing),0,duration-35);a.clips.push(clip);
  }return duration;
+}
+// Presentation-only cue. Observe the actual live authored upper track; a skipped
+// compositor frame is an unavailable contact, never a fabricated hit time.
+function watchAttackContacts(img,a,pose,request){
+ if(request.fast||!Number.isSafeInteger(request.eventId)||typeof w.requestAnimationFrame!=='function')return;
+ const action=String(request.action||'attack'),dx=k=>Number((/translate\((-?[0-9.]+)%/.exec(k.transform)||[])[1])||0;
+ const offsets=action==='boss_double'?[.32,.68]:action==='boss_guard'||/adaptive_|boss_mirror|boss_summon/.test(action)?[.52]:[pose.body.reduce((best,k)=>dx(k)<dx(best)?k:best,pose.body[0]).offset];
+ const clip=a.clips[0],node=a.node;let next=0;
+ function sample(){
+  a.contactFrame=0;if(active.get(img)!==a||blocked()||!node.isConnected||!clip)return;
+  const time=Number(clip.currentTime);if(!Number.isFinite(time)){if(clip.playState!=='finished')a.contactFrame=w.requestAnimationFrame(sample);return;}
+  while(next<offsets.length&&time>=offsets[next]*pose.duration){
+   const ordinal=next++,contactMs=offsets[ordinal]*pose.duration,r=node.getBoundingClientRect(),cs=w.getComputedStyle(a.upper);
+   const visible=r.width>15&&r.height>15&&r.bottom>0&&r.right>0&&r.top<w.innerHeight&&r.left<w.innerWidth&&cs.visibility==='visible'&&cs.display!=='none'&&Number(w.getComputedStyle(img).opacity)<.05;
+   const observed=visible&&time-contactMs<=100;
+   node.dispatchEvent(new CustomEvent(observed?'tb:boss-attack-contact':'tb:boss-attack-contact-missed',{bubbles:true,detail:{eventId:request.eventId,ordinal,contactMs,elapsed:time}}));
+   if(!observed){next=offsets.length;break;}
+  }
+  if(next<offsets.length&&clip.playState!=='finished')a.contactFrame=w.requestAnimationFrame(sample);
+ }a.contactFrame=w.requestAnimationFrame(sample);
 }
 function play(img,request={}){
  if(blocked()||!img?.isConnected||!img.parentElement?.classList?.contains('tb-boss-enemy'))return false;
@@ -299,12 +319,12 @@ function play(img,request={}){
  img.classList.add('tb-boss-rig-original');const frozen=freezeSource(img);let b=null;try{b=imageBox(img,parent)}catch(_){}
  if(!b){img.classList.remove('tb-boss-rig-original');thawSource(img,frozen);budget?.releaseSlot?.(lease);return false;}
  Object.assign(node.style,{left:b.x+'px',top:b.y+'px',width:b.width+'px',height:b.height+'px',zIndex:w.getComputedStyle(img).zIndex||'2'});
- node.dataset.bossRigIdentity=p.id;node.dataset.bossRigPose=mode;if(request.impactId)node.dataset.bossImpactReceipt=String(request.impactId);node.dataset.bossRigAction=String(request.action||'');node.dataset.bossRigSerial=String(++serial);
+ node.dataset.bossRigIdentity=p.id;node.dataset.bossRigPose=mode;if(request.impactId)node.dataset.bossImpactReceipt=String(request.impactId);node.dataset.bossRigAction=String(request.action||'');node.dataset.bossRigSerial=String(++serial);if(Number.isSafeInteger(request.eventId))node.dataset.bossRigEvent=String(request.eventId);
  let a;
  try{
   a={...build(node,source,p,img.dataset.bossPartState),node,mode,opacity:img.style.getPropertyValue('opacity'),priority:img.style.getPropertyPriority('opacity'),timer:0,lease,frozen,source,requestedSrc:img.src,parent};
   parent.append(node);active.set(img,a);img.style.setProperty('opacity','0','important');
-  const duration=animateParts(a,pose,mode,elapsed,mode==='attack'?pose.duration*.12:0);
+  const duration=animateParts(a,pose,mode,elapsed,mode==='attack'?pose.duration*.12:0);if(mode==='attack')watchAttackContacts(img,a,pose,request);
   a.timer=setTimeout(()=>stop(img),Math.max(45,duration-elapsed)+70);
   painted++;lastMode=mode;lastId=p.id;return true;
  }catch(_){if(active.has(img))stop(img);else{node.remove();img.classList.remove('tb-boss-rig-original');thawSource(img,frozen);budget?.releaseSlot?.(lease);}return false;}
@@ -330,7 +350,7 @@ function event(e){
  if(w.TowerboundAAASpriteMotion?.acceptActorReceipt?.(img,detail.eventId)===false)return;
  cancelIdle();
  const reaction=img.dataset.tbReaction,fast=!!img.closest?.('.tb-fast-battle');
- play(img,{mode:attack?'attack':reaction==='block'?'block':'hit',action:detail.bossAction||img.parentElement.dataset.tbBossAction||'attack',critical:reaction==='critical',phase:Number(img.parentElement.dataset.bossPhase)||1,elapsed:detail.elapsed,impactId:detail.impactId,fast});
+ play(img,{mode:attack?'attack':reaction==='block'?'block':'hit',action:detail.bossAction||img.parentElement.dataset.tbBossAction||'attack',critical:reaction==='critical',phase:Number(img.parentElement.dataset.bossPhase)||1,elapsed:detail.elapsed,impactId:detail.impactId,eventId:detail.eventId,fast});
 }
 function bossKey(boss){return String(boss.index)+'|'+String(boss.mobId||boss.bossArchetype||boss.id||'');}
 function queuePhase(key,boss,mode,b){
