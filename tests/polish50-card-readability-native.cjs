@@ -1,0 +1,75 @@
+'use strict';
+// Exact v1957 read-only visual audit; only synthetic local hero/hand, no production cloud.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright'),{execFileSync}=require('node:child_process');
+const root=process.cwd(),out=path.join(root,'qa-artifacts','polish50-card-readability');fs.mkdirSync(out,{recursive:true});
+const [dimension,lang]=(process.env.QA_CARD_CASE||'375x812-ru').split('-'),[width,height]=dimension.split('x').map(Number),caseId=dimension+'-'+lang;
+const origin='http://towerbound-card-text-qa.test',phaser=fs.readFileSync(require.resolve('phaser/dist/phaser.min.js'));
+const cloud='window.__TB_AUDIT_LOCAL_CLOUD=true;window.TowerboundCloud={signedIn:true,savesReady:true,configured:false,session:{user:{id:"local-card-readability-audit"}},queueSave:()=>{},flushSave:async()=>true,status:()=>({}),refreshFromServer:async()=>true,client:{rpc:async()=>({data:null,error:null}),auth:{onAuthStateChange:()=>({data:{subscription:{unsubscribe:()=>{}}}})},functions:{invoke:async()=>({data:null,error:null})}}};window.TowerboundCloudReady=Promise.resolve(window.TowerboundCloud);';
+const source=fs.readFileSync(path.join(root,'rpg-rework-ui.js'),'utf8'),marker=' boot();';assert.equal(execFileSync('git',['hash-object','rpg-rework-ui.js'],{encoding:'utf8'}).trim(),'22b0f57c3c6653986caa971fa9d98a1efba4704b','exact v1957 UI');
+const fixture=source.replace(marker,` window.__cardTextAudit={
+  setup:()=>{const q=TowerboundBalanceQA,e=q.engine();q.createCharacter('QA Bishop','bishop');const db=q.cardDatabase(),scope=Object.values(db).filter(c=>c.classId==='bishop'&&c.branchId&&!c.eliteTrophy&&!['status','curse'].includes(c.type));const loc=c=>TowerboundLocale.card(c);const long=scope.filter(c=>c.rarity==='rare').sort((a,b)=>loc(b).description.length-loc(a).description.length)[0];q.prepareSpecialization(long.branchId,20);const c=live(),same=scope.filter(x=>x.branchId===c.branch).sort((a,b)=>loc(b).description.length-loc(a).description.length);const cards=[long,...same.filter(x=>x.id!==long.id)].slice(0,5);const ids=cards.map(x=>x.id);e.state.account.unlockedCards=[...new Set([...(e.state.account.unlockedCards||[]),...ids])];c.progress.highestEver=49;c.progress.currentStage=50;c.run.active=true;c.run.id='readability-local-run';c.run.playerHp=e.maxHp(c);return cards.map(x=>({id:x.id,rarity:x.rarity,name:loc(x).name,description:loc(x).description,upgrade:loc(x).upgradedDescription,branch:x.branchId}));},
+  battle:ids=>{const c=live();screen='map';selectedStage=50;render();TowerboundBalanceQA.startStage(50);c.hand=ids.map(createCardInstance);c.currentEnergy=3;render();return c.hand.map(x=>({id:x.id,description:battleCardDescription(x),savable:canSaveCard(x),instanceId:x.instanceId}));},
+  state:()=>{const c=live();return {classId:c.classId,branch:c.branch,deck:c.deck.map(x=>[x.id,x.instanceId]),hand:c.hand.map(x=>[x.id,x.instanceId]),discard:c.discard.map(x=>[x.id,x.instanceId]),saved:c.cardDecks,energy:c.currentEnergy,playerHp:c.run.playerHp,stage:c.run.stage?.stage,target:battle?.targetIndex,played:battle?.cardsPlayedThisTurn,round:battle?.round,silver:c.silver,enemy:battle?.enemies.map(x=>[x.index,x.hp])};}
+ };boot();`);
+const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'application/javascript; charset=utf-8','.json':'application/json','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.svg':'image/svg+xml','.woff2':'font/woff2','.woff':'font/woff'};
+const report={caseId,width,height,lang,source:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),screens:[],issues:[],errors:[],missing:[]};
+async function tap(p,loc){await loc.waitFor({state:'visible',timeout:20000});await loc.scrollIntoViewIfNeeded();await loc.tap({timeout:15000});}
+async function shot(p,tag){await p.evaluate(async()=>{for(const i of document.images){const b=i.getBoundingClientRect();if(b.width&&b.height&&b.bottom>0&&b.top<innerHeight)i.loading='eager'}await Promise.all([...document.images].filter(i=>{const b=i.getBoundingClientRect();return b.width&&b.height&&b.bottom>0&&b.top<innerHeight}).map(i=>i.decode().catch(()=>{})));});await p.screenshot({path:path.join(out,caseId+'-'+tag+'.jpg'),type:'jpeg',quality:78});report.screens.push(tag);}
+async function scan(locator){return locator.evaluate(el=>{
+ const box=e=>{const b=e.getBoundingClientRect();return{x:b.left,y:b.top,r:b.right,b:b.bottom,w:b.width,h:b.height}},clipFor=e=>{let c={x:0,y:0,r:innerWidth,b:innerHeight};for(let n=e;n&&n!==document.documentElement;n=n.parentElement){const s=getComputedStyle(n),z=box(n);if(/hidden|clip|auto|scroll/.test(s.overflowX)){c.x=Math.max(c.x,z.x);c.r=Math.min(c.r,z.r)}if(/hidden|clip|auto|scroll/.test(s.overflowY)){c.y=Math.max(c.y,z.y);c.b=Math.min(c.b,z.b)}}return c};
+ const walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),lines=[];let n;while(n=walk.nextNode()){if(!n.textContent.trim())continue;const parent=n.parentElement,style=getComputedStyle(parent);if(style.display==='none'||style.visibility!=='visible'||!parent.getClientRects().length)continue;const r=document.createRange();r.selectNodeContents(n);const clip=clipFor(parent);for(const q of r.getClientRects()){if(q.width<=0||q.height<=0)continue;const area=Math.max(0,Math.min(q.right,clip.r)-Math.max(q.left,clip.x))*Math.max(0,Math.min(q.bottom,clip.b)-Math.max(q.top,clip.y));lines.push({text:n.textContent,rect:{x:q.left,y:q.top,r:q.right,b:q.bottom,w:q.width,h:q.height},ratio:+(area/(q.width*q.height)).toFixed(3)})}}
+ const style=getComputedStyle(el);return{text:el.innerText||el.textContent,box:box(el),font:style.fontSize,color:style.color,overflow:style.overflow,scrollHeight:el.scrollHeight,clientHeight:el.clientHeight,lineClamp:style.webkitLineClamp,lines};
+ });}
+const visible=s=>s.lines.length>0&&s.lines.every(x=>x.ratio>=.94);
+async function coverage(p,locator,scroller){const results=[];const dims=await scroller.evaluate(n=>({client:n.clientHeight,max:Math.max(0,n.scrollHeight-n.clientHeight),top:n.scrollTop}));for(let y=0;y<dims.max;y+=Math.max(12,Math.floor(dims.client*.45))){await scroller.evaluate((n,y)=>n.scrollTop=y,y);await p.waitForTimeout(20);results.push(await scan(locator));}await scroller.evaluate((n,y)=>n.scrollTop=y,dims.max);await p.waitForTimeout(40);results.push(await scan(locator));const max=results.reduce((a,s)=>{s.lines.forEach((v,i)=>a[i]=Math.max(a[i]||0,v.ratio));return a},[]);await scroller.evaluate((n,y)=>n.scrollTop=y,dims.top);return {fullyReachable:max.length>0&&max.every(x=>x>=.94),max,dims,examples:results.slice(0,1).concat(results.slice(-1))};}
+(async()=>{const browser=await chromium.launch({headless:true,args:['--disable-dev-shm-usage','--disable-gpu']});let p;
+try{
+ p=await browser.newPage({viewport:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:'reduce',locale:lang==='ru'?'ru-RU':'en-US',serviceWorkers:'block'});p.on('pageerror',e=>report.errors.push(String(e)));p.on('response',r=>{if(r.status()>=400&&r.url().startsWith(origin)&&!r.url().includes('favicon'))report.missing.push([r.status(),r.url()])});
+ await p.route('**/*',async r=>{const u=r.request().url();if(u==='https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js')return r.fulfill({contentType:'application/javascript',body:phaser});if(!u.startsWith(origin)||/\.(?:mp3|wav|ogg|mp4)(?:\?|$)/i.test(u))return r.abort();let name=new URL(u).pathname;if(name==='/towerbound-cloud.js')return r.fulfill({contentType:'application/javascript',body:cloud});if(name==='/rpg-rework-ui.js')return r.fulfill({contentType:'application/javascript',body:fixture});const file=path.resolve(root,'.'+decodeURIComponent(name==='/'?'/index.html':name));if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return r.fulfill({status:404,body:''});return r.fulfill({path:file,contentType:mime[path.extname(file)]||'application/octet-stream'});});
+ await p.addInitScript(lang=>{window.__TB_BALANCE_TEST_MODE=true;window.__TB_BALANCE_SYNC_TURNS=true;localStorage.setItem('tb-new-player-guide-v1','1');localStorage.setItem('tb-language-v1',lang);let seed=5192;Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);},lang);
+ await p.goto(origin,{waitUntil:'domcontentloaded',timeout:120000});await p.waitForFunction(()=>window.TowerboundBalanceQA?.engine()&&TowerboundCloud?.signedIn,null,{timeout:120000});
+ report.cards=await p.evaluate(()=>{window.dispatchEvent(new Event('towerbound-auth-change'));const cards=__cardTextAudit.setup();TowerboundReworkUI.showMap();TowerboundLira?.close(true);TowerboundSpeech?.cancel();document.querySelector('[data-aaa-intro-skip]')?.click();return cards});
+ assert.equal(report.cards.length,5);assert.equal(report.cards[0].rarity,'rare');assert.equal(await p.evaluate(()=>TowerboundLocale.getLanguage()),lang);
+ // Actual deck navigation and collection-card detail. The grip opens inspection rather than editing a deck.
+ await tap(p,p.locator('[data-action="bottom-profile"]:visible').first());await tap(p,p.locator('[data-tab="skills"]:visible').first());
+ const pocket=p.locator('#tbPocket');if(!await pocket.isVisible())await tap(p,p.locator('[data-pocket-open]:visible').first());
+ await pocket.waitFor({state:'visible',timeout:20000});const primary=report.cards[0],grip=pocket.locator('[data-pk="grip"][data-id="'+primary.id+'"]');
+ const collectionState=await p.evaluate(()=>__cardTextAudit.state());await tap(p,grip);
+ const panel=pocket.locator('.pk-panel');await panel.waitFor({state:'visible'});const detail=panel.locator('.pk-preview p').first();
+ report.collection={detail:await scan(detail),coverage:await coverage(p,detail,panel),title:await scan(panel.locator('.pk-title h3'))};
+ await shot(p,'collection-detail');
+ if(!report.collection.coverage.fullyReachable)report.issues.push({kind:'collection-description',detail:report.collection});
+ await tap(p,panel.locator('[data-pk="back"]'));assert.deepEqual(await p.evaluate(()=>__cardTextAudit.state()),collectionState,'collection detail read-only');
+ await tap(p,pocket.locator('[data-pk="close"]'));await p.evaluate(()=>{TowerboundLira?.close(true);TowerboundSpeech?.cancel()});
+ // Actual legacy/main full deck detail, if visible in the user's expanded builder.
+ const expanded=p.locator('[data-deck-card="'+primary.id+'"]:visible').first();
+ if(await expanded.count()){const before=await p.evaluate(()=>__cardTextAudit.state());await tap(p,expanded);const d=p.locator('.tb-dkx-modal[open] .tb-dk-detail');if(await d.count()){const t=d.locator('.tb-dk-desc');report.expanded={detail:await scan(t),coverage:await coverage(p,t,d)};await shot(p,'expanded-detail');if(!report.expanded.coverage.fullyReachable)report.issues.push({kind:'expanded-description',detail:report.expanded});await tap(p,d.locator('.tb-dkx-close'));assert.deepEqual(await p.evaluate(()=>__cardTextAudit.state()),before,'expanded detail read-only');}}
+ report.battleCards=await p.evaluate(ids=>__cardTextAudit.battle(ids),report.cards.map(x=>x.id));
+ assert.deepEqual(report.battleCards.map(c=>c.id),report.cards.map(c=>c.id));
+ const hand=p.locator('#cardHand');await hand.waitFor({state:'visible'});assert.equal(await hand.locator('[data-card-play]').count(),5);
+ const before=await p.evaluate(()=>__cardTextAudit.state()),cdp=await p.context().newCDPSession(p);report.modes=[];
+ for(const mode of ['row','list']){
+  if(mode==='list'){await tap(p,p.locator('[data-action="hand-mode-toggle"]:visible'));assert.equal(await p.evaluate(()=>TowerboundHandModes.isList()),true)}else assert.equal(await p.evaluate(()=>TowerboundHandModes.isList()),false);
+  const card=hand.locator('[data-card-play="0"]');await card.scrollIntoViewIfNeeded();
+  const modeResult={mode,name:await scan(card.locator('.card-name')),effect:await scan(card.locator('.tb-card-live-effect')),rule:null,inspect:null};
+  if(mode==='list'){const rule=card.locator('.tb-hand-list-rule');if(await rule.isVisible()){modeResult.rule=await scan(rule);modeResult.ruleCoverage=await coverage(p,rule,hand);if(!modeResult.ruleCoverage.fullyReachable)report.issues.push({kind:'list-rule',mode,detail:modeResult.ruleCoverage});}}
+  await shot(p,mode+'-hand');
+  // Genuine touchStart/hold/touchEnd through Chromium. Do not call showCardInspect directly.
+  const art=card.locator('.card-img-wrapper');await art.scrollIntoViewIfNeeded();const b=await art.boundingBox();assert.ok(b&&b.width>0&&b.height>0);
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:Math.round(b.x+b.width/2),y:Math.round(b.y+b.height/2)}]});await p.waitForTimeout(1250);
+  const overlay=p.locator('.tb-card-inspect-overlay:not(.tb-class-resource-overlay)'),modal=overlay.locator('.tb-card-inspect-modal');
+  if(!await overlay.isVisible()){report.issues.push({kind:'hold-no-inspector',mode});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});report.modes.push(modeResult);continue;}
+  const desc=modal.locator('.card-desc'),peek=await overlay.evaluate(n=>n.hasAttribute('data-card-peek'));
+  modeResult.inspect={peek,placement:await overlay.evaluate(n=>n.dataset.tbHandPlacement||'center'),name:await scan(modal.locator('.card-name')),desc:await scan(desc),modal:await modal.evaluate(n=>({scroll:n.scrollHeight,client:n.clientHeight})),live:await scan(modal.locator('.tb-card-inspect-live'))};
+  await shot(p,mode+'-hold');
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(100);
+  if(await overlay.isVisible()){
+    modeResult.inspect.coverage=await coverage(p,desc,modal);
+    if(!modeResult.inspect.coverage.fullyReachable)report.issues.push({kind:'persistent-desc',mode,detail:modeResult.inspect});
+    const close=modal.locator('[data-card-inspect-close]');if(await close.count())await tap(p,close);
+  }else if(!visible(modeResult.inspect.desc))report.issues.push({kind:'held-readonly-desc',mode,detail:modeResult.inspect});
+  report.modes.push(modeResult);
+  assert.deepEqual(await p.evaluate(()=>__cardTextAudit.state()),before,'hold and scroll must not play/reorder cards');
+ }
+ assert.deepEqual(report.errors,[],'JS errors');console.log('CARD_TEXT_SUMMARY '+JSON.stringify({caseId,cards:report.cards.map(x=>[x.id,x.name,x.description.length]),collection:{coverage:report.collection.coverage.fullyReachable,desc:report.collection.detail.text},expanded:report.expanded?.coverage.fullyReachable,modes:report.modes.map(m=>({mode:m.mode,name:m.name.text,nameFont:m.name.font,nameVisible:visible(m.name),rule:m.ruleCoverage?.fullyReachable,desc:m.inspect?.desc?.text,peek:m.inspect?.peek,placement:m.inspect?.placement,heldVisible:m.inspect?visible(m.inspect.desc):false,persistent:m.inspect?.coverage?.fullyReachable})),issues:report.issues.map(x=>[x.kind,x.mode]),errors:report.errors,missing:report.missing.length,screens:report.screens}));
+}finally{fs.writeFileSync(path.join(out,caseId+'.json'),JSON.stringify(report,null,2));await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1;});
