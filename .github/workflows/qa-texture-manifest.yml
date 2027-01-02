@@ -1,0 +1,18 @@
+name: QA exact texture media manifest
+on:
+  push:
+    branches: ['qa/polish50-texture-manifest-v1967']
+permissions:
+  contents: read
+jobs:
+  manifest:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/build-media-manifest.cjs --check
