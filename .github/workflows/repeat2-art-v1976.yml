@@ -1,0 +1,34 @@
+name: Repeat2 art v1976
+on:
+  push:
+    branches: ['qa/repeat2-art-v1976']
+permissions:
+  contents: read
+jobs:
+  vectors:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: python tests/repeat2-art-vector.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: repeat2-art-vector
+          path: artifacts/repeat2-art/
+  webkit-art:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install --with-deps webkit
+      - run: node tests/repeat2-art-webkit.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: repeat2-art-webkit
+          path: artifacts/repeat2-art/
