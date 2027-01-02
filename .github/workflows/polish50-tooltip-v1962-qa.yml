@@ -1,0 +1,81 @@
+name: TowerBound exact v1962 tooltip locale and access (isolated branch)
+on:
+  push:
+    branches: ['qa/polish50-tooltip-v1962-20270102']
+permissions:
+  contents: read
+concurrency:
+  group: towerbound-tooltip-v1962-qa
+  cancel-in-progress: true
+jobs:
+  targeted:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - case: assassin-small-ru
+            kind: status-resource
+          - case: assassin-tall-en
+            kind: status-resource
+          - case: assassin-desktop-en
+            kind: status-resource
+          - case: destroyer-desktop-en
+            kind: status-resource
+          - case: duelist-short-en
+            kind: status-resource
+          - case: bishop-mobile-en
+            kind: status-resource
+          - case: dragonkin-desktop-en
+            kind: status-resource
+          - case: elemental-desktop-en
+            kind: status-resource
+          - case: shaman-mobile-en
+            kind: status-resource
+          - case: destroyer-desktop-ru
+            kind: status-resource
+          - case: profile-small-ru
+            kind: items
+          - case: profile-short-en
+            kind: items
+          - case: profile-desktop-en
+            kind: items
+          - case: profile-empty-en
+            kind: items
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned Chromium test runner
+        run: |
+          npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+          npx playwright install --with-deps chromium
+      - name: Restore canonical arena UI assets
+        run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - name: Actual cached tooltip input
+        env:
+          QA_TOOLTIP_CASE: ${{ matrix.case }}
+          QA_KIND: ${{ matrix.kind }}
+          QA_BASE_REF: 3c4bc7b64f8df57b88bea2490d64dde415949dad
+        run: node "tests/polish50-tooltip-${QA_KIND}-ab.cjs"
+      - name: Actual native evidence
+        if: always()
+        env:
+          QA_TOOLTIP_CASE: ${{ matrix.case }}
+          QA_KIND: ${{ matrix.kind }}
+        run: |
+          node - <<'JS'
+          const fs=require('fs'),crypto=require('crypto');
+          for(const variant of ['before','after'])for(const side of ['status-shield','status-poison','resource','resource-focus-escape','hero-status-board','item','potion']){
+            const tag=process.env.QA_TOOLTIP_CASE+'-'+variant+'-'+side,f='qa-artifacts/polish50-tooltip-'+process.env.QA_KIND+'/'+tag+'.jpg';
+            if(!fs.existsSync(f))continue;
+            const data=fs.readFileSync(f),s=data.toString('base64');
+            console.log('TB_QA_IMAGE '+tag+' '+data.length+' '+crypto.createHash('sha256').update(data).digest('hex'));
+            for(let i=0;i<s.length;i+=4096)console.log('TB_QA_B64 '+tag+' '+String(i/4096)+' '+s.slice(i,i+4096));
+          }
+          JS
