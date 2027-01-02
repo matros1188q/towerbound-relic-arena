@@ -1,0 +1,53 @@
+name: TowerBound nested social windows native read-only QA (isolated branch)
+on:
+  push:
+    branches: ['qa/polish50-social-v1964-20270102']
+permissions:
+  contents: read
+concurrency:
+  group: towerbound-social-nested-native-qa
+  cancel-in-progress: true
+jobs:
+  audit:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [375x812, 440x770, 440x956, 1280x720, 1440x900]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned Chromium test runner
+        run: |
+          npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+          npx playwright install --with-deps chromium
+      - name: Restore canonical arena UI assets
+        run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - name: Native social routes, nested modal focus and local-only cancel
+        env:
+          QA_SOCIAL_CASE: ${{ matrix.case }}
+        run: node tests/polish50-social-native.cjs
+      - name: Native issue screenshot evidence
+        if: always()
+        env:
+          QA_SOCIAL_CASE: ${{ matrix.case }}
+        run: |
+          node - <<'JS'
+          const fs=require('fs'),crypto=require('crypto');
+          const dir='qa-artifacts/polish50-social',key=process.env.QA_SOCIAL_CASE;
+          if(!fs.existsSync(dir+'/'+key+'.json'))process.exit(0);
+          const report=JSON.parse(fs.readFileSync(dir+'/'+key+'.json'));let files=[...new Set(report.issues.map(x=>x.file).filter(Boolean))].slice(0,10);
+          for(const row of report.rows)if(['home','friends','guild-raid','pass','rating','arena','market'].includes(row.label)&&files.length<13)files.push(row.file);
+          for(const filename of files){const file=dir+'/'+filename;if(!fs.existsSync(file))continue;const tag=filename.slice(0,-4),d=fs.readFileSync(file),s=d.toString('base64');console.log('TB_QA_IMAGE '+tag+' '+d.length+' '+crypto.createHash('sha256').update(d).digest('hex'));for(let i=0;i<s.length;i+=4096)console.log('TB_QA_B64 '+tag+' '+String(i/4096)+' '+s.slice(i,i+4096));}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: social-${{ matrix.case }}
+          path: qa-artifacts/polish50-social/
+          retention-days: 7
