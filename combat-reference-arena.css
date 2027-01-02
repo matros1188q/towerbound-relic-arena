@@ -152,3 +152,21 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"
   bottom:auto!important;
   translate:-50% -50%!important;
 }
+
+/* WebKit: the reference wrapper is also the original perspective wrapper.
+   Keep the precise ground contact rules more specific than the old
+   perspective defaults, without moving sprites/receipts/fallback portraits. */
+html:root body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap.tb-reference-combat.tb-perspective-pve .new-hero-stage[data-tb-hero-ground="true"]::after{
+  left:var(--tb-hero-foot-x)!important;
+  top:var(--tb-hero-foot-y)!important;
+  bottom:auto!important;
+  transform-origin:center center!important;
+  transform:translate(-50%,-50%) scaleY(.24)!important;
+}
+html:root body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap.tb-reference-combat.tb-perspective-pve .new-hero-stage[data-tb-hero-aura-ground="true"]:not([class*="tb-combat-pulse-v210-"]):not(.tb-combat-pulse-v210-block):not(.tb-combat-pulse-v210-blessing):not(.tb-combat-pulse-v210-evade):not(.tb-combat-pulse-v210-heal)>.new-hero-stage-aura::after{
+  left:var(--tb-hero-aura-foot-x)!important;
+  right:calc(20% - var(--tb-hero-aura-foot-x))!important;
+  top:var(--tb-hero-aura-foot-y)!important;
+  bottom:auto!important;
+  translate:-50% -50%!important;
+}
