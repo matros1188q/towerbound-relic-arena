@@ -1,0 +1,21 @@
+name: QA-only polish50 locale text payload
+on:
+  push:
+    branches: [qa-polish50-locale-payload-v1964]
+permissions:
+  contents: read
+jobs:
+  payload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          for f in aaa-card-locale-en.js cards-battle-mods.js deck-synergy.js deck-pair-synergy.js lira-name.js living-tower-adventures.js locale-canon.js locale-social.js progression-24.js; do node --check "$f"; done
+          node tests/polish50-locale-payload.cjs
+          node tests/polish50-pair-locale.cjs
