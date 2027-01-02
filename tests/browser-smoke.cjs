@@ -952,7 +952,7 @@ await page.locator('[data-action="bottom-progress"]').click();
 // The injected helper sets only deterministic QA encounter/card fixtures; no
 // gameplay or UI result is mocked. The local auth shim and routing rule forbid
 // access to a real account or any external requests.
-async function advancedCombatJourney(browser,name,url){
+async function advancedCombatJourney(type,name,url){
  const src=fs.readFileSync(path.join(root,'rpg-rework-ui.js'),'utf8'),marker=' boot();';
  assert.ok(src.includes(marker),'advanced combat QA injection marker');
  const fixture=src.replace(marker,` window.__TBAdvancedCombatFixture=(kind)=>{
@@ -982,6 +982,7 @@ async function advancedCombatJourney(browser,name,url){
  };boot();`);
  const cloudShim='window.__TB_AUDIT_LOCAL_CLOUD=true;window.TowerboundCloud={signedIn:true,savesReady:true,configured:false,queueSave:()=>{},flushSave:async()=>true,status:()=>({})};window.TowerboundCloudReady=Promise.resolve(window.TowerboundCloud);';
  for(const [kind,height] of [['fusion',956],['anatomy',770]]){
+  const browser=await type.launch({headless:true});
   const page=await browser.newPage({viewport:{width:440,height},isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   const shot=async label=>{try{await page.screenshot({path:path.join(root,'artifacts','council-'+name+'-'+kind+'-'+label+'-440x'+height+'.png'),timeout:6000});}catch(error){console.warn(name+' '+kind+' screenshot-only limitation',String(error).slice(0,200));}};
@@ -1044,7 +1045,7 @@ async function advancedCombatJourney(browser,name,url){
     await shot('result');
    }
    assert.deepEqual(errors,[]);console.log(name+' native '+kind+' at 440×'+height+' PASS');
-  }finally{await page.close();}
+  }finally{await page.close();await browser.close();}
  }
 }
 // Passive observation of the real enemy queue in an isolated local combat.
@@ -1456,14 +1457,21 @@ async function councilJourney(type,name,url){
   }
   await closeNativeCardHistory(page);
   console.log(name+' card receipt rail: real tap, image, damage and close at three mobile sizes PASS');
-  await advancedCombatJourney(browser,name,url);
+  // Like the class rigs below, each independent GPU-heavy journey gets a
+  // fresh browser process. The receipt page has completed all its assertions.
+  const errors=[];
   if(process.env.TB_ARENA_MOTION==='1'){
-   const errors=[];
    page.on('pageerror',e=>errors.push(e.message));
    page.on('console',m=>{if(/Skipped (cast animation|damage light)/.test(m.text()))errors.push(m.text())});
-   await page.close();
+  }
+  await page.close();await browser.close();
+  await advancedCombatJourney(type,name,url);
+  if(process.env.TB_ARENA_MOTION==='1'){
+   browser=await type.launch({headless:true});
    await nativeMobMotionJourney(browser,name,url);
+   await browser.close();browser=await type.launch({headless:true});
    await nativeArenaStatsJourney(browser,name,url);
+   await browser.close();browser=await type.launch({headless:true});
    await nativeCinematicReceiptJourney(browser,name,url);
    for(const id of ['assassin','bishop','dragonkin','destroyer','duelist','elemental','shaman']){
     // Give each GPU-heavy animation an isolated browser process on CI.
