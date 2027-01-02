@@ -1,0 +1,39 @@
+name: QA cycle 1 earned live routes
+on:
+  push:
+    branches: [qa/repeat1-progression-v1976]
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - cls: bishop
+            branch: exorcism
+            seed: 29
+          - cls: duelist
+            branch: sword_shield
+            seed: 73
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install chromium --with-deps
+      - name: Real earned progression, native production rules, 12m bound
+        env:
+          TB_CLASS: ${{ matrix.cls }}
+          TB_BRANCH: ${{ matrix.branch }}
+          TB_SEED: ${{ matrix.seed }}
+          TB_OUTPUT: ${{ runner.temp }}/earned-route
+        run: |
+          mkdir -p "$TB_OUTPUT"
+          node tests/repeat1-progression-v1976.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: earned-route-${{ matrix.cls }}
+          path: ${{ runner.temp }}/earned-route/pilot-*
