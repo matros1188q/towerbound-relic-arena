@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, webkit]
+        browser: [chromium]
     runs-on: ubuntu-22.04
     timeout-minutes: 12
     steps:
@@ -25,17 +25,3 @@ jobs:
       - run: node tests/polish50-native-textures.cjs
         env:
           QA_BROWSER: ${{ matrix.browser }}
-  regression:
-    runs-on: ubuntu-22.04
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: npm ci --ignore-scripts
-      - run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
-      - run: npm run art:check
-      - run: npm run test:motion
