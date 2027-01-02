@@ -10340,7 +10340,8 @@ function deckCardDetailMarkup(c,pick,model){
  });
  try{window.TowerboundCharacterVoice?.configure({prefs:settings,activeHero:live,context:()=>audioContext,authState:()=>!!window.TowerboundCloud?.signedIn});}catch(_){}
  try{window.TowerboundSpeech?.configure?.({prefs:settings,context:()=>audioContext});}catch(_){}
- function loginGreetingForField(event){
+ root.addEventListener("keydown",event=>{if(event.key!=="Enter"||event.isComposing||event.defaultPrevented)return;const field=event.target?.closest?.(".tb-auth-landing #login,.tb-auth-landing #pass");if(!field||!root.contains(field))return;const submit=field.form?.querySelector('[data-action="empty-login"]');if(submit&&!submit.disabled){event.preventDefault();submit.click();}});
+  function loginGreetingForField(event){
   const field=event.target?.closest?.(".tb-login-gate .tb-character-login #login,.tb-login-gate .tb-character-login #pass");
   if(!field||!root.contains(field)||event.isTrusted!==true)return;
   // Do not access field values, keys, or the authentication flow.
@@ -10348,7 +10349,6 @@ function deckCardDetailMarkup(c,pick,model){
  }
  root.addEventListener("click",loginGreetingForField,{capture:true,passive:true});
  root.addEventListener("keydown",loginGreetingForField,{capture:true,passive:true});
- root.addEventListener("keydown",event=>{if(event.key!=="Enter"||event.isComposing||event.defaultPrevented)return;const field=event.target?.closest?.(".tb-auth-landing #login,.tb-auth-landing #pass");if(!field||!root.contains(field))return;const submit=field.form?.querySelector('[data-action="empty-login"]');if(submit&&!submit.disabled){event.preventDefault();submit.click();}});
  // Observe only top-level mount/removal of game screens, not card or battle subtrees.
  try{const observer=new MutationObserver(queueMusicSceneCheck);observer.observe(root,{childList:true});observer.observe(document.body,{childList:true});}catch(_){}
  document.addEventListener("click",event=>{if(event.target?.closest?.('[data-action^="bottom-"],[data-shop-open],[data-shop-close],#socPanel,#tbProgressionOverlay,.tb-shop-overlay'))queueMusicSceneCheck();},{capture:true,passive:true});

@@ -271,7 +271,8 @@ async function journey(type,name,viewport,url,lite=false){
   await page.waitForSelector('#tbRpg .tb-login-gate');
   await page.waitForFunction(()=>window.TowerboundCloud?.configured&&window.TowerboundCloud.status?.().text==='АККАУНТ · НУЖЕН ВХОД',{timeout:10000});
   assert.equal(await page.evaluate(()=>window.TowerboundCloud?.client?.__tbQaStub===true),true,name+' uses the isolated browser auth adapter rather than the live Supabase CDN');
-  assert.equal(await page.locator('.tb-login-gate h2').innerText(),'Вход в игру',name+' starts with centered login gate');
+  assert.equal(await page.locator('.tb-auth-landing .tb-login-gate #tb-auth-title').innerText(),'Башня ждёт тебя',name+' starts with approved Tower entrance');
+  assert(await page.locator('.tb-auth-landing .tb-login-gate #login').isVisible()&&await page.locator('.tb-auth-landing .tb-login-gate #pass').isVisible()&&await page.locator('.tb-auth-landing [data-action="empty-login"]').isVisible(),name+' exposes both login fields and the actual sign-in action');
   await page.locator('#login').fill('BrowserQA');
   await page.locator('#pass').fill('qa-password');
   await page.locator('#rememberMe').check();
