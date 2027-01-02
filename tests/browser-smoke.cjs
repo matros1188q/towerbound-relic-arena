@@ -1063,14 +1063,15 @@ async function advancedCombatJourney(type,name,url){
  }
 }
 // Passive observation of the real enemy queue in an isolated local combat.
-async function nativeMobMotionJourney(browser,name,url){
- const page=await browser.newPage({viewport:{width:440,height:956},isMobile:true,hasTouch:true,reducedMotion:'no-preference',serviceWorkers:'block'}),errors=[];
- page.on('pageerror',e=>errors.push(e.message));
- try{
+async function nativeMobMotionJourney(type,name,url){
+ const errors=[];
+ const {browser,page}=await openNativeNavigation(type,name+' nativeMobMotionJourney',url,{viewport:{width:440,height:956},isMobile:true,hasTouch:true,reducedMotion:'no-preference',serviceWorkers:'block'},async page=>{
+  page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
   await page.route('**/towerbound-cloud.js*',r=>r.fulfill({contentType:'application/javascript',body:'window.__TB_AUDIT_LOCAL_CLOUD=true;window.TowerboundCloud={signedIn:true,savesReady:true,configured:false,queueSave:()=>{},flushSave:async()=>true,status:()=>({})};window.TowerboundCloudReady=Promise.resolve(window.TowerboundCloud);'}));
   await page.addInitScript(()=>{window.__TB_BALANCE_TEST_MODE=true;localStorage.setItem('tb-new-player-guide-v1','1');});
-  await page.goto(url,{waitUntil:'domcontentloaded'});
+ });
+ try{
   await page.waitForFunction(()=>window.TowerboundRework&&window.TowerboundBalanceQA&&window.TowerboundMobMotion&&window.TowerboundCloud?.savesReady&&document.querySelector('#tbRpg .tb-v2'),null,{timeout:15000});
   await page.evaluate(()=>window.dispatchEvent(new Event('towerbound-auth-change')));
   await page.locator('#tbxSplash').waitFor({state:'detached',timeout:10000});
@@ -1146,19 +1147,21 @@ async function nativeMobMotionJourney(browser,name,url){
   await page.waitForFunction(()=>!document.querySelector('.new-battle-wrap,.tb-mob-motion-rig,.tb-mob-segment-original')&&window.TowerboundMobMotion.status().active===0,null,{timeout:5000});
   assert.equal(await page.evaluate(()=>window.councilMobMotion.maxRigs),1,name+' no extra mob rig over the observed enemy turn');
   assert.deepEqual(errors,[]);console.log(name+' native mob attack receipt, visible articulation, cleanup PASS');
- }finally{await page.close();}
+ }finally{await page.close();await browser.close();}
 }
 // Two mobile sizes, actual card-description touch and a full-health real-stat
 // practice match. No production account or ranked run is used.
-async function nativeArenaStatsJourney(browser,name,url){
- const page=await browser.newPage({viewport:{width:440,height:956},isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'}),errors=[];
- page.on('pageerror',e=>errors.push(e.message));
- const tap=async n=>{await n.waitFor({state:'visible',timeout:12000});await n.evaluate(e=>e.scrollIntoView({block:'center',inline:'nearest'}));await page.waitForTimeout(100);const v=await n.evaluate(e=>{const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return{x,y,hit:e.contains(document.elementFromPoint(x,y)),enabled:!e.disabled};});assert.ok(v.hit&&v.enabled,name+' native arena touch hit '+JSON.stringify(v));await page.touchscreen.tap(v.x,v.y);};
- try{
+async function nativeArenaStatsJourney(type,name,url){
+ const errors=[];
+ const {browser,page}=await openNativeNavigation(type,name+' nativeArenaStatsJourney',url,{viewport:{width:440,height:956},isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'},async page=>{
+  page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
   await page.route('**/towerbound-cloud.js*',r=>r.fulfill({contentType:'application/javascript',body:'window.__TB_AUDIT_LOCAL_CLOUD=true;window.TowerboundCloud={signedIn:true,savesReady:true,configured:false,session:{user:{id:"arena-role-test"}},queueSave:()=>{},flushSave:async()=>true,status:()=>({})};window.TowerboundCloudReady=Promise.resolve(window.TowerboundCloud);'}));
   await page.addInitScript(()=>{window.__TB_BALANCE_TEST_MODE=true;localStorage.setItem('tb-new-player-guide-v1','1');});
-  await page.goto(url,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.TowerboundBalanceQA&&window.TowerboundReworkUI&&window.TowerboundCloud?.savesReady);
+ });
+ const tap=async n=>{await n.waitFor({state:'visible',timeout:12000});await n.evaluate(e=>e.scrollIntoView({block:'center',inline:'nearest'}));await page.waitForTimeout(100);const v=await n.evaluate(e=>{const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return{x,y,hit:e.contains(document.elementFromPoint(x,y)),enabled:!e.disabled};});assert.ok(v.hit&&v.enabled,name+' native arena touch hit '+JSON.stringify(v));await page.touchscreen.tap(v.x,v.y);};
+ try{
+  await page.waitForFunction(()=>window.TowerboundBalanceQA&&window.TowerboundReworkUI&&window.TowerboundCloud?.savesReady);
   await page.evaluate(()=>window.dispatchEvent(new Event('towerbound-auth-change')));await page.locator('#tbxSplash').waitFor({state:'detached',timeout:10000});
   const expected=await page.evaluate(()=>{const qa=window.TowerboundBalanceQA;qa.createCharacter('Артур','assassin');qa.prepareSpecialization('bleed',10);const e=qa.engine(),c=e.state.characters[0],stats=e.getCombatStats(c);window.TowerboundReworkUI.showMap();window.TowerboundReworkUI.openCommunityArena();return {hp:stats.maxHp,attack:stats.attack,bp:Math.round(e.combatPower(c))};});
   assert.ok(expected.hp>100);await tap(page.locator('.tb-at-home [data-at-action="practice"]'));
@@ -1183,7 +1186,7 @@ async function nativeArenaStatsJourney(browser,name,url){
   await tap(page.locator('[data-at-action="ready"]'));await page.locator('.tb-at-hand').waitFor({state:'visible',timeout:8000});
   const health=await page.locator('.tb-at-hps').innerText();assert.ok(health.includes('Атака')&&health.includes('Защита')&&health.includes('Мощь'));
   assert.equal(await page.locator('.tb-at-hand-card').count(),5);assert.deepEqual(errors,[]);console.log(name+' real-stat arena description and both hero profiles native PASS',JSON.stringify({hp:stats.own.maxHp,opponentHp:stats.foe.maxHp,ownPower:stats.own.bp,opponentPower:stats.foe.bp}));
- }finally{await page.close();}
+ }finally{await page.close();await browser.close();}
 }
 // These are native touch journeys against deterministic starting fixtures only.
 // A real gameplay resolver must accept each action and create the corresponding
@@ -1484,11 +1487,8 @@ async function councilJourney(type,name,url){
   await page.close();await browser.close();
   await advancedCombatJourney(type,name,url);
   if(process.env.TB_ARENA_MOTION==='1'){
-   browser=await type.launch({headless:true});
-   await nativeMobMotionJourney(browser,name,url);
-   await browser.close();browser=await type.launch({headless:true});
-   await nativeArenaStatsJourney(browser,name,url);
-   await browser.close();
+   await nativeMobMotionJourney(type,name,url);
+   await nativeArenaStatsJourney(type,name,url);
    await nativeCinematicReceiptJourney(type,name,url);
    for(const id of ['assassin','bishop','dragonkin','destroyer','duelist','elemental','shaman']){
     // Give each GPU-heavy animation an isolated browser process on CI.

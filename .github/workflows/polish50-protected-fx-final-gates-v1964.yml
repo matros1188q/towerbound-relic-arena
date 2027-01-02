@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -30,7 +30,7 @@ jobs:
             test "$(git hash-object pve-cinema.js)" = 737e29590b7b0a6a647bb72a1ba4e01465806082
             test "$(git hash-object rpg-rework-ui.js)" = 51a85e01c04a60272bd493ecdfb9b96ff6a1c3cb
           fi
-          test "$(git hash-object tests/browser-smoke.cjs)" = 249307dbaa7dc826370231080cab98646ee2195e
+          test "$(git hash-object tests/browser-smoke.cjs)" = 30865b70a229afbffd44464313da92110cc7c79d
           test "$(git hash-object tests/combat-deep-regression.test.cjs)" = bc3c2c1330817d0919223618f87b586f213a6ce6
       - run: |
           node --check rpg-rework-v2.js
