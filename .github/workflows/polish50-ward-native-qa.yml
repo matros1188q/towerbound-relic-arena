@@ -1,0 +1,24 @@
+name: TowerBound deterministic paid ward A/B (isolated)
+on:
+  push:
+    branches: ['qa/polish50-impact-sync-ward-ab-20270102']
+permissions:
+  contents: read
+jobs:
+  ward:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 15
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install original pinned WebKit test runner
+        run: |
+          npm install --no-save playwright@1.54.2
+          npx playwright install --with-deps webkit
+      - name: Same real ward journey before and after
+        run: QA_BASE_REF=98e946c2acff2483e6bb9e4031129e53811e7288 node tests/polish50-ward-native.cjs
