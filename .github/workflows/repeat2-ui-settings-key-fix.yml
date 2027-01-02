@@ -1,0 +1,35 @@
+name: Repeat 2 actual keyboard settings isolation fix
+on:
+  push:
+    branches: [qa/repeat2-ui-settings-key-fix-v1976]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {suite: settings-keys, size: 1280x720, keys: 'Tab,1,Enter,Escape', browser: chromium}
+          - {suite: settings-keys, size: 375x667, keys: 'Tab,1,Enter,Escape', browser: chromium}
+          - {suite: settings-keys-webkit, size: 375x812, keys: 'Tab,Enter', browser: webkit}
+          - {suite: settings-keys-webkit, size: 440x770, keys: '1,Escape', browser: webkit}
+          - {suite: speed, size: 375x667, modes: 'tower,guild', browser: chromium}
+          - {suite: speed, size: 1280x720, modes: 'tower,guild', browser: chromium}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: QA_FIXED=1 QA_PARITY_CASE=${{ matrix.size }} QA_KEYS="${{ matrix.keys }}" QA_MODES="${{ matrix.modes }}" node tests/repeat2-ui-${{ matrix.suite }}.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: repeat2-settings-fixed-${{ strategy.job-index }}
+          path: qa-artifacts/
