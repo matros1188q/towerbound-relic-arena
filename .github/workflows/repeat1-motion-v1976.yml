@@ -1,0 +1,66 @@
+name: Repeat 1 v1976 combat motion native audit
+on:
+  push:
+    branches: ['qa/repeat1-combat-motion-v1976-20270102']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {suite: foot, browser: chromium}
+          - {suite: cloth, browser: chromium}
+          - {suite: contact, browser: chromium}
+          - {suite: boss-identity, browser: chromium}
+          - {suite: magic, browser: chromium}
+          - {suite: fx-hud, browser: chromium}
+          - {suite: fx-hud, browser: webkit}
+          - {suite: boss-audio, browser: chromium, case: staff-heavy-chromium}
+          - {suite: boss-audio, browser: chromium, case: beast-double-chromium}
+          - {suite: boss-audio, browser: chromium, case: beast-partial-block-chromium}
+          - {suite: boss-audio, browser: webkit, case: staff-heavy-webkit}
+          - {suite: boss-audio, browser: webkit, case: beast-double-webkit}
+          - {suite: boss-original, browser: chromium}
+          - {suite: boss-original, browser: webkit}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund --package-lock=false playwright@1.54.2 phaser@3.90.0
+          npx playwright install --with-deps ${{ matrix.browser }}
+      - run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - name: Current exact source and actual accepted game actions
+        env:
+          QA_BASE_REF: c1e223356c5a4ff6bdbacc2706e289a4103496c1
+          QA_FX_BASELINE: 1
+          QA_FX_CASES: fatal375,rapid440
+          QA_BROWSER: ${{ matrix.browser }}
+          QA_BOSS_AUDIO_CASE: ${{ matrix.case }}
+          TB_BOSS_BROWSER: ${{ matrix.browser }}
+        run: |
+          if [ "${{ matrix.suite }}" = "boss-original" ]; then
+            node tests/boss-motion-browser.cjs
+          else
+            node --check tests/repeat1-motion-${{ matrix.suite }}.cjs
+            node tests/repeat1-motion-${{ matrix.suite }}.cjs
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: repeat1-motion-${{ matrix.suite }}-${{ matrix.browser }}-${{ matrix.case }}
+          path: |
+            artifacts/**/summary*.json
+            artifacts/**/*.png
+            artifacts/**/*.mp4
+            artifacts/**/*.json
+            qa-artifacts/**/*.json
+          if-no-files-found: ignore
