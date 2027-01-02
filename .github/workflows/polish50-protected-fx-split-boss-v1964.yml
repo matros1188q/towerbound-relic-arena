@@ -1,0 +1,25 @@
+name: TowerBound exact v1964 original WebKit boss cases isolated
+on:
+  push:
+    branches: ['qa/polish50-protected-fx-split-boss-v1964-20270102']
+permissions:
+  contents: read
+jobs:
+  boss:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        height: [770, 956]
+        stage: [20, 80]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install --with-deps webkit
+      - run: TB_BOSS_BROWSER=webkit TB_NATIVE_HEIGHT="${{ matrix.height }}" TB_BOSS_STAGE="${{ matrix.stage }}" node tests/boss-motion-browser.cjs
