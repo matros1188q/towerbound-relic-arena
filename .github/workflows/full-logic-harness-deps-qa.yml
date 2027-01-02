@@ -1,0 +1,53 @@
+name: Real dependencies and current closure harness tests
+on:
+  push:
+    branches: ['qa/full-logic-harness-deps-v1969']
+permissions:
+  contents: read
+jobs:
+  vm:
+    strategy:
+      fail-fast: false
+      matrix:
+        file: [familiar-bond.test.cjs,card-outcome-preview.test.cjs]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/${{ matrix.file }}
+  guild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm install --prefix /tmp/tb-guild-rank-deps --ignore-scripts @electric-sql/pglite@0.6.4 linkedom@0.18.12
+          node tests/guild-ranking-runtime.test.cjs
+  tome:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium,webkit]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2
+          npx playwright install --with-deps ${{ matrix.engine }}
+      - run: node tests/tome-shop-runtime.test.cjs
+        env:
+          TB_TOME_BROWSER: ${{ matrix.engine }}
