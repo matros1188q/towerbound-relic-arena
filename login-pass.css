@@ -1,163 +1,148 @@
-/* Login gate: reference styling (dark castle backdrop, gold-framed panel, crimson CTA).
-   Visual only: markup, ids and data-actions are unchanged. Scoped to the login gate. */
-
-html body #tbRpg .tb-v2:has(.tb-login-gate){
-  background:
-    linear-gradient(180deg,rgba(6,5,8,.2) 0%,rgba(6,5,8,.55) 45%,rgba(6,5,8,.93) 100%),
-    url("./assets/ui/main-menu/tb-menu-background.jpg") center top / cover no-repeat #07060a;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  padding:16px;
-  box-sizing:border-box;
+/* TowerBound | signed-out entrance only. Existing authentication actions, IDs and signed-in UI remain intact. */
+html body #tbRpg#tbRpg#tbRpg .tb-v2[data-screen="characters"]:has(.tb-auth-landing){
+ inset:0!important;width:100%!important;max-width:none!important;height:100%!important;min-height:0!important;
+ margin:0!important;padding:0!important;display:block!important;overflow-x:hidden!important;overflow-y:auto!important;
+ background:#08090b!important;overscroll-behavior-y:contain;scroll-padding-bottom:16px;
 }
-
-html body #tbRpg .tb-v2 .tb-login-gate{
-  position:relative;
-  width:min(100%,420px);
-  margin:0 auto;
-  padding:26px 22px 22px;
-  box-sizing:border-box;
-  border:1px solid #c9a24b;
-  border-radius:6px;
-  background:linear-gradient(180deg,rgba(18,14,16,.92),rgba(8,7,9,.96));
-  box-shadow:0 0 0 3px rgba(8,7,9,.9),0 0 0 4px rgba(201,162,75,.35),0 24px 60px rgba(0,0,0,.7),inset 0 0 40px rgba(120,20,20,.18);
-  text-align:center;
+html body #tbRpg#tbRpg#tbRpg .tb-v2 .tb-character-select-shell.tb-auth-landing{
+ position:relative!important;isolation:isolate;display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ grid-template-areas:"hero" "panel" "locale"!important;grid-template-rows:auto auto auto!important;
+ align-items:start!important;align-content:center!important;justify-content:center!important;justify-items:center!important;
+ width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:100%!important;max-height:none!important;
+ gap:12px!important;margin:0!important;padding:max(12px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom))!important;
+ overflow:visible!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ background:linear-gradient(180deg,#05070844 0%,#090a0d21 20%,#08090c8c 46%,#0a090bef 72%,#09090cff 100%),url("./assets/ui/visual210/p5/intro-storm.webp") center 18% / cover no-repeat #08090b!important;
+ font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
-/* corner ornaments */
-html body #tbRpg .tb-v2 .tb-login-gate::before,
-html body #tbRpg .tb-v2 .tb-login-gate::after{
-  content:"";
-  position:absolute;
-  width:18px;height:18px;
-  border:2px solid #e2bd6a;
-  pointer-events:none;
+html body #tbRpg#tbRpg .tb-auth-landing *{box-sizing:border-box;min-width:0}
+html body #tbRpg#tbRpg .tb-auth-landing>.tb-auth-hero{
+ grid-area:hero!important;width:100%;height:clamp(128px,24dvh,250px);
+ display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:10px 0 0;
+ position:relative;z-index:1;pointer-events:none;
 }
-html body #tbRpg .tb-v2 .tb-login-gate::before{top:-6px;left:-6px;border-right:0;border-bottom:0}
-html body #tbRpg .tb-v2 .tb-login-gate::after{bottom:-6px;right:-6px;border-left:0;border-top:0}
-
-html body #tbRpg .tb-v2 .tb-login-wordmark{display:flex;flex-direction:column;align-items:center;margin:-4px 0 14px}
-html body #tbRpg .tb-v2 .tb-login-wordmark span{
-  font-family:Georgia,"Times New Roman",serif;
-  font-weight:700;
-  font-size:clamp(26px,8vw,34px);
-  line-height:1;
-  color:#e9dcc2;
-  letter-spacing:.5px;
-  text-shadow:0 2px 0 #3a0c0c,0 0 18px rgba(200,40,30,.45);
+html body #tbRpg#tbRpg .tb-auth-landing .tb-auth-brand{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:100%}
+html body #tbRpg#tbRpg .tb-auth-landing .tb-auth-wordmark{
+ font:700 clamp(32px,8.35vw,64px)/1.07 "Cinzel",Georgia,"Times New Roman",serif;letter-spacing:-.025em;
+ background:linear-gradient(180deg,#fff1ce 4%,#eac890 37%,#b27a3c 75%,#fae0aa 100%);
+ -webkit-background-clip:text;background-clip:text;color:#f0d7a2;-webkit-text-fill-color:transparent;
+ filter:drop-shadow(0 2px 3px #000) drop-shadow(0 0 14px #120a04b0);
+ white-space:nowrap;
 }
-html body #tbRpg .tb-v2 .tb-login-wordmark small{
-  margin-top:4px;
-  font-size:13px;
-  letter-spacing:4px;
-  text-transform:uppercase;
-  color:#d8413a;
-  font-weight:700;
+html body #tbRpg#tbRpg .tb-auth-landing .tb-auth-brand-sub{display:flex;align-items:center;gap:10px;color:#edcf93;font:600 clamp(11px,3.8vw,20px)/1.1 Georgia,serif;letter-spacing:.23em;text-shadow:0 2px 6px #000;white-space:nowrap}
+html body #tbRpg#tbRpg .tb-auth-landing .tb-auth-brand-sub i{display:block;width:clamp(22px,8vw,65px);height:1px;background:linear-gradient(90deg,transparent,#d9af66);position:relative}
+html body #tbRpg#tbRpg .tb-auth-landing .tb-auth-brand-sub i:last-child{transform:rotate(180deg)}
+html body #tbRpg#tbRpg .tb-auth-landing .tb-auth-brand-sub i::after{content:"";position:absolute;right:0;top:-2px;width:5px;height:5px;transform:rotate(45deg);background:#d9af66}
+html body #tbRpg#tbRpg .tb-auth-landing .tb-auth-hero-caption{display:flex;flex-direction:column;gap:5px;padding:8px 8px 3px;text-shadow:0 2px 8px #000}
+html body #tbRpg#tbRpg .tb-auth-landing .tb-auth-hero-caption span{color:#f2d6a5;font:600 10px/1.2 system-ui,sans-serif;letter-spacing:.14em}
+html body #tbRpg#tbRpg .tb-auth-landing .tb-auth-hero-caption b{color:#f3e8d2;font:600 15px/1.3 Georgia,serif;letter-spacing:.01em}
+html body #tbRpg#tbRpg#tbRpg .tb-v2 .tb-auth-landing>.tb-login-gate{
+ grid-area:panel!important;position:relative!important;width:min(100%,420px)!important;
+ min-width:0!important;max-width:420px!important;height:auto!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:22px 22px 16px!important;text-align:center!important;align-self:start!important;
+ display:block!important;overflow:visible!important;border:1px solid #aa855052!important;border-radius:15px!important;
+ background:linear-gradient(145deg,#191916f5,#111316f7 56%,#101013f7)!important;
+ box-shadow:0 18px 50px #0009,inset 0 1px 0 #f1d3a319!important;
 }
-
-html body #tbRpg .tb-v2 .tb-login-gate .tb-empty-crest{display:none}
-html body #tbRpg .tb-v2 .tb-login-gate>h2{font-size:clamp(20px,5.6vw,24px);color:#e7c77a;margin:0;letter-spacing:.3px}
-html body #tbRpg .tb-v2 .tb-login-gate>p{margin:6px auto 16px;max-width:340px;font-size:13px;line-height:1.35;color:#c9bfae}
-html body #tbRpg .tb-v2 .tb-login-gate>h2::after{
-  content:"";display:block;width:120px;height:1px;margin:10px auto 0;
-  background:linear-gradient(90deg,transparent,#c9a24b,transparent);
+html body #tbRpg#tbRpg .tb-auth-landing .tb-login-gate::before{content:"";position:absolute;left:22%;right:22%;top:0;height:1px;background:linear-gradient(90deg,transparent,#efd5a2,transparent);pointer-events:none}
+html body #tbRpg#tbRpg .tb-auth-landing .tb-auth-kicker{display:flex;align-items:center;justify-content:center;gap:9px;color:#d0aa72;font:650 10px/1.2 system-ui,sans-serif;letter-spacing:.17em}
+html body #tbRpg#tbRpg .tb-auth-landing .tb-auth-kicker span{width:5px;height:5px;background:#b88c57;transform:rotate(45deg)}
+html body #tbRpg#tbRpg .tb-auth-landing #tb-auth-title{font:650 clamp(25px,6.6vw,34px)/1.12 Georgia,serif!important;letter-spacing:-.015em!important;color:#f2ddba!important;margin:9px 0 5px!important;text-transform:none!important}
+html body #tbRpg#tbRpg .tb-auth-landing .tb-auth-description{color:#c1b6a6!important;font:400 13px/1.4 system-ui,sans-serif!important;margin:0 0 16px!important}
+html body #tbRpg#tbRpg#tbRpg .tb-auth-landing .tb-character-login{
+ display:flex!important;flex-direction:column!important;gap:0!important;align-items:stretch!important;
+ text-align:left!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;
+ background:none!important;border:0!important;box-shadow:none!important;
 }
-
-/* form */
-html body #tbRpg .tb-v2 .tb-character-login{display:flex;flex-direction:column;gap:9px;text-align:left}
-html body #tbRpg .tb-v2 .tb-character-login>label:not(.tb-login-remember){
-  position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;
+html body #tbRpg#tbRpg#tbRpg .tb-auth-landing .tb-character-login>label:not(.tb-login-remember){
+ position:static!important;display:block!important;width:auto!important;height:auto!important;clip:auto!important;overflow:visible!important;
+ white-space:normal!important;color:#e1cdb1!important;font:650 13px/1.2 system-ui,sans-serif!important;margin:0 0 6px!important;padding:0!important;text-align:left!important;
 }
-html body #tbRpg .tb-v2 .tb-character-login input[type="text"],
-html body #tbRpg .tb-v2 .tb-character-login input[type="password"]{
-  width:100%;
-  box-sizing:border-box;
-  min-height:46px;
-  padding:0 14px 0 42px;
-  border:1px solid rgba(201,162,75,.45);
-  border-radius:4px;
-  background-color:rgba(10,9,12,.85);
-  background-repeat:no-repeat;
-  background-position:14px center;
-  background-size:16px 16px;
-  color:#efe6d4;
-  font-size:15px;
-  outline:none;
+html body #tbRpg#tbRpg#tbRpg .tb-auth-landing .tb-character-login :is(input[type="text"],input[type="password"]){
+ width:100%!important;max-width:none!important;min-height:46px!important;height:46px!important;padding:0 13px 0 39px!important;
+ border:1px solid #75654e!important;border-radius:8px!important;outline:none!important;
+ background-color:#0a0c0e!important;background-repeat:no-repeat!important;background-position:13px center!important;background-size:16px 16px!important;
+ color:#f6ead4!important;font:400 16px/1.2 system-ui,-apple-system,sans-serif!important;box-shadow:inset 0 1px 4px #0006!important;
+ appearance:none!important;margin:0!important;font-variant:normal!important;
 }
-html body #tbRpg .tb-v2 .tb-character-login input#login{
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9a24b' stroke-width='2'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c1-4 4-6 8-6s7 2 8 6'/%3E%3C/svg%3E");
+html body #tbRpg#tbRpg#tbRpg .tb-auth-landing #login{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9a477' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c1-4 4-6 8-6s7 2 8 6'/%3E%3C/svg%3E")!important}
+html body #tbRpg#tbRpg#tbRpg .tb-auth-landing #pass{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9a477' stroke-width='1.8' stroke-linecap='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E")!important}
+html body #tbRpg#tbRpg .tb-auth-landing .tb-character-login input::placeholder{color:#a39786!important;opacity:1!important}
+html body #tbRpg#tbRpg#tbRpg .tb-auth-landing .tb-character-login :is(input[type="text"],input[type="password"]):focus{border-color:#e6bc7e!important;box-shadow:0 0 0 2px #caa36855!important}
+html body #tbRpg#tbRpg .tb-auth-landing #loginHelp{display:block!important;color:#aaa095!important;font:400 10.5px/1.3 system-ui,sans-serif!important;margin:5px 0 12px!important;overflow-wrap:anywhere!important}
+html body #tbRpg#tbRpg#tbRpg .tb-auth-landing .tb-login-remember{
+ display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;
+ min-height:44px!important;margin:2px 0 4px!important;padding:0!important;
+ font:500 13px/1.2 system-ui,sans-serif!important;color:#d5c9b9!important;cursor:pointer!important;
 }
-html body #tbRpg .tb-v2 .tb-character-login input#pass{
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9a24b' stroke-width='2'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E");
+html body #tbRpg#tbRpg .tb-auth-landing .tb-login-remember input{appearance:auto!important;accent-color:#c49b62;width:19px!important;height:19px!important;min-width:19px!important;min-height:19px!important;margin:0!important;flex:0 0 auto!important;cursor:pointer!important}
+html body #tbRpg#tbRpg#tbRpg .tb-auth-landing .tb-character-login .tb-login-submit.tb-primary{
+ display:flex!important;align-items:center!important;justify-content:center!important;position:relative!important;gap:8px!important;
+ width:100%!important;min-height:50px!important;height:50px!important;margin:0!important;padding:0 28px!important;border-radius:8px!important;
+ border:1px solid #e8ba7c!important;background:linear-gradient(180deg,#a74335 0%,#792324 100%)!important;
+ color:#fff1d2!important;font:800 15px/1.1 system-ui,sans-serif!important;letter-spacing:.15em!important;
+ box-shadow:inset 0 1px 0 #ffe6cb44,0 6px 19px #711c1f46!important;text-shadow:0 1px 2px #0008!important;transform:none!important;
 }
-html body #tbRpg .tb-v2 .tb-character-login input::placeholder{color:#7d7566}
-html body #tbRpg .tb-v2 .tb-character-login input:focus{border-color:#e2bd6a;box-shadow:0 0 0 2px rgba(226,189,106,.2)}
-
-html body #tbRpg .tb-v2 .tb-character-login .tb-login-remember{
-  justify-content:flex-start;
-  margin:2px 0 4px;
-  font-size:13px;
-  color:#d7cdb9;
+html body #tbRpg#tbRpg .tb-auth-landing .tb-login-submit>span{position:absolute;right:15px;top:50%;transform:translateY(-51%);font:500 24px/1 Georgia,serif}
+html body #tbRpg#tbRpg .tb-auth-landing .tb-login-submit:active{filter:brightness(.92)}
+html body #tbRpg#tbRpg#tbRpg .tb-auth-landing .tb-character-login .tb-login-register{
+ display:flex!important;justify-content:center!important;align-items:center!important;flex-wrap:wrap!important;gap:3px 6px!important;
+ width:100%!important;min-height:44px!important;height:auto!important;margin:5px 0 0!important;padding:5px 3px!important;
+ font:500 12px/1.25 system-ui,sans-serif!important;letter-spacing:0!important;color:#baa996!important;
+ background:none!important;border:0!important;box-shadow:none!important;text-decoration:none!important;transform:none!important;
 }
-html body #tbRpg .tb-v2 .tb-character-login .tb-login-remember input{width:17px;height:17px}
-
-html body #tbRpg .tb-v2 .tb-login-gate .tb-character-login .tb-login-submit.tb-primary{
-  width:100%;
-  min-height:52px;
-  margin-top:2px;
-  border:1px solid #e2bd6a;
-  border-radius:4px;
-  background:linear-gradient(180deg,#b3262a 0%,#7a1116 100%)!important;
-  color:#fbe9c0!important;
-  font-size:16px;
-  font-weight:700;
-  letter-spacing:2px;
-  text-transform:uppercase;
-  box-shadow:inset 0 1px 0 rgba(255,220,200,.25),0 0 18px rgba(170,30,30,.35);
-  cursor:pointer;
+html body #tbRpg#tbRpg .tb-auth-landing .tb-login-register strong{color:#f0cf95!important;font-weight:700!important;text-decoration:underline;text-underline-offset:3px}
+html body #tbRpg#tbRpg .tb-auth-landing .tb-character-login .tb-login-message{font:500 12px/1.35 system-ui,sans-serif!important;color:#efca8a!important;text-align:center!important;margin:0!important;min-height:0!important;overflow-wrap:anywhere!important}
+html body #tbRpg#tbRpg .tb-auth-landing .tb-login-message:not(:empty){padding:6px 0!important}
+html body #tbRpg#tbRpg .tb-auth-landing .tb-login-message.is-error{color:#ffb1a3!important}
+html body #tbRpg#tbRpg .tb-auth-landing .tb-auth-save-note{
+ display:flex;align-items:center;justify-content:center;gap:7px;
+ border-top:1px solid #8e785134;margin:7px 0 0;padding:13px 0 0;color:#b9ac9a;font:400 11px/1.35 system-ui,sans-serif;
 }
-html body #tbRpg .tb-v2 .tb-login-gate .tb-character-login .tb-login-submit.tb-primary:active{filter:brightness(.9)}
-
-html body #tbRpg .tb-v2 .tb-login-or{
-  display:flex;align-items:center;gap:10px;
-  margin:6px 0 2px;
-  font-size:12px;color:#a89d88;
+html body #tbRpg#tbRpg .tb-auth-landing .tb-auth-save-note svg{width:17px;height:17px;flex:0 0 17px;color:#c39b65}
+html body #tbRpg#tbRpg#tbRpg .tb-auth-landing>.tb-locale-picker{
+ grid-area:locale!important;position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:0!important;
+ width:auto!important;max-width:100%!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+ background:none!important;box-shadow:none!important;z-index:2!important;
 }
-html body #tbRpg .tb-v2 .tb-login-or::before,
-html body #tbRpg .tb-v2 .tb-login-or::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#8b7440,transparent)}
-
-html body #tbRpg .tb-v2 .tb-character-login .tb-login-register{
-  width:100%;
-  min-height:46px;
-  border:1px solid rgba(201,162,75,.6);
-  border-radius:4px;
-  background:rgba(12,10,12,.7);
-  color:#e7c77a;
-  font-size:14px;
-  font-weight:700;
-  letter-spacing:.5px;
-  text-decoration:none;
-  cursor:pointer;
+html body #tbRpg#tbRpg#tbRpg .tb-auth-landing>.tb-locale-picker>header,
+html body #tbRpg#tbRpg#tbRpg .tb-auth-landing>.tb-locale-picker>p{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;padding:0!important;margin:0!important}
+html body #tbRpg#tbRpg#tbRpg .tb-auth-landing>.tb-locale-picker>div{display:flex!important;align-items:center!important;gap:3px!important;width:auto!important;max-width:100%!important}
+html body #tbRpg#tbRpg#tbRpg .tb-auth-landing>.tb-locale-picker button{
+ min-height:44px!important;padding:8px 14px!important;border:1px solid transparent!important;border-radius:7px!important;background:none!important;
+ color:#b6aa99!important;font:600 12px/1.2 system-ui,sans-serif!important;box-shadow:none!important;transform:none!important;
 }
-
-html body #tbRpg .tb-v2 .tb-character-login .tb-login-message{min-height:16px;margin:0;font-size:12px;color:#f0c879}
-
-html body #tbRpg .tb-v2 .tb-login-perks{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:6px;
-  margin:18px 0 0;
-  padding:12px 0 0;
-  list-style:none;
-  border-top:1px solid rgba(201,162,75,.25);
+html body #tbRpg#tbRpg#tbRpg .tb-auth-landing>.tb-locale-picker button[aria-pressed=true]{color:#eed09c!important;border-color:#96754a5c!important;background:#201b16b8!important}
+html body #tbRpg#tbRpg .tb-auth-landing button:focus-visible,html body #tbRpg#tbRpg .tb-auth-landing input:focus-visible{outline:2px solid #e5bc7b!important;outline-offset:3px!important}
+@media (max-height:740px) and (max-width:899px){
+ html body #tbRpg#tbRpg#tbRpg .tb-v2 .tb-auth-landing{gap:7px!important;padding-top:max(7px,env(safe-area-inset-top))!important;padding-bottom:max(7px,env(safe-area-inset-bottom))!important}
+ html body #tbRpg#tbRpg .tb-auth-landing>.tb-auth-hero{height:clamp(110px,21dvh,155px);padding-top:6px}
+ html body #tbRpg#tbRpg .tb-auth-landing .tb-auth-hero-caption b{display:none}
+ html body #tbRpg#tbRpg#tbRpg .tb-auth-landing>.tb-login-gate{padding:16px 18px 12px!important}
+ html body #tbRpg#tbRpg .tb-auth-landing .tb-auth-description{margin-bottom:12px!important}
+ html body #tbRpg#tbRpg .tb-auth-landing .tb-auth-save-note{padding-top:9px;margin-top:3px}
 }
-html body #tbRpg .tb-v2 .tb-login-perks li{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;line-height:1.25;color:#cfc4ae}
-html body #tbRpg .tb-v2 .tb-login-perks i{
-  font-style:normal;font-size:20px;line-height:1;color:#e2bd6a;
-  text-shadow:0 0 10px rgba(226,189,106,.45);
+@media (max-width:360px){html body #tbRpg#tbRpg#tbRpg .tb-v2 .tb-auth-landing{padding-inline:10px!important}html body #tbRpg#tbRpg#tbRpg .tb-auth-landing>.tb-login-gate{padding-inline:15px!important}html body #tbRpg#tbRpg .tb-auth-landing .tb-auth-wordmark{font-size:clamp(26px,8.3vw,32px)}}
+@media (min-width:900px){
+ html body #tbRpg#tbRpg#tbRpg .tb-v2 .tb-character-select-shell.tb-auth-landing{
+  grid-template-columns:minmax(0,1.12fr) minmax(350px,.88fr)!important;grid-template-areas:"hero panel" "hero locale"!important;
+  grid-template-rows:minmax(0,1fr) auto!important;align-content:center!important;align-items:center!important;justify-items:center!important;
+  min-height:100%!important;max-width:1440px!important;margin:0 auto!important;gap:14px 0!important;padding:clamp(24px,4vw,70px) clamp(24px,4vw,70px)!important;
+  background:radial-gradient(ellipse at 75% 48%,#23201a66,#090b0e 70%)!important;
+ }
+ html body #tbRpg#tbRpg .tb-auth-landing>.tb-auth-hero{
+  height:100%;min-height:560px;align-self:stretch;border-radius:16px 0 0 16px;justify-content:space-between;
+  background:linear-gradient(180deg,#08090c50,#08090c00 35%,#08090cce 100%),url("./assets/ui/visual210/p5/intro-storm.webp") center 45% / cover no-repeat;
+  padding:35px 20px 34px;border:1px solid #a48b6140;box-shadow:0 22px 60px #0006;
+ }
+ html body #tbRpg#tbRpg .tb-auth-landing .tb-auth-wordmark{font-size:clamp(39px,4.7vw,72px)}
+ html body #tbRpg#tbRpg .tb-auth-landing .tb-auth-brand-sub{font-size:clamp(14px,1.6vw,23px)}
+ html body #tbRpg#tbRpg .tb-auth-landing .tb-auth-hero-caption b{font-size:clamp(17px,2vw,24px)}
+ html body #tbRpg#tbRpg#tbRpg .tb-auth-landing>.tb-login-gate{align-self:center!important;width:min(100%,440px)!important;max-width:440px!important;padding:30px 32px 22px!important;margin:0 0 0 8px!important}
+ html body #tbRpg#tbRpg .tb-auth-landing #tb-auth-title{font-size:34px!important}
+ html body #tbRpg#tbRpg .tb-auth-landing .tb-auth-description{margin-bottom:23px!important}
+ html body #tbRpg#tbRpg#tbRpg .tb-auth-landing>.tb-locale-picker{align-self:start!important;justify-self:center!important}
 }
-
-@media (max-width:370px){
-  html body #tbRpg .tb-v2 .tb-login-gate{padding:20px 14px 16px}
-  html body #tbRpg .tb-v2 .tb-login-perks li{font-size:10px}
+@media (orientation:landscape) and (max-height:520px) and (max-width:899px){
+ html body #tbRpg#tbRpg#tbRpg .tb-v2 .tb-character-select-shell.tb-auth-landing{grid-template-columns:minmax(0,1fr) minmax(265px,1fr)!important;grid-template-areas:"hero panel" "hero locale"!important;gap:6px 12px!important;align-content:start!important;background-position:25% 35%!important}
+ html body #tbRpg#tbRpg .tb-auth-landing>.tb-auth-hero{height:auto;align-self:stretch;min-height:250px;justify-content:space-around}
 }
