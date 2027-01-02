@@ -1,0 +1,98 @@
+name: TowerBound v1959+card locale official regressions (isolated branch)
+on:
+  push:
+    branches: ['qa/polish50-card-locale-v1959r2-20270102']
+permissions:
+  contents: read
+concurrency:
+  group: towerbound-card-locale-v1959r2-gates
+  cancel-in-progress: true
+jobs:
+  equipment-v3:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate JavaScript syntax
+        run: |
+          node --check rpg-rework-v2.js
+          node --check rpg-rework-ui.js
+      - name: Validate equipment balance JSON
+        run: |
+          node -e "for (const file of ['configs/balance/equipment.json','configs/balance/item_level.json']) JSON.parse(require('node:fs').readFileSync(file,'utf8'))"
+      - name: Run equipment progression, migration and set-bonus tests
+        run: node tests/equipment-relic-card-synergy.test.cjs
+      - name: Run focused commercial runtime regressions
+        run: |
+          set -e
+          for test in tests/aaa-*.test.cjs tests/aaa-class-builds.cjs tests/native-gate-engine.cjs tests/ranked-standard.test.cjs tests/arena-tournament-server.test.mjs; do node "$test"; done
+  council:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check combat and browser configuration
+        run: |
+          node tests/balance-package.test.cjs
+          node tests/tactical-council.test.cjs
+          node tests/combat-deep-regression.test.cjs
+          node tests/combat-runtime.test.cjs
+          node tests/turn-based-combat.cjs
+          node tests/rpg-rework-v2.test.cjs
+          node tests/combat-reliability.test.cjs
+          node tests/save-economy-audit.cjs
+          node tests/card-system-audit.cjs
+          node tests/class-2d-rigs.test.cjs
+          node tests/combat-animation-integration.test.cjs
+          node tests/combat-run1-coverage.test.cjs
+          node tests/motion-runtime.test.cjs
+          node tests/pve-cinema.test.cjs
+      - name: Prepare browser engines
+        run: |
+          npm install --no-save playwright@1.54.2
+          npx playwright install --with-deps chromium webkit
+      - name: Test mobile combat council
+        run: TB_ARENA_MOTION=1 TB_COUNCIL_ONLY=1 node tests/browser-smoke.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: council-mobile
+          path: artifacts/council-*.png
+          if-no-files-found: ignore
+  native-exact:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate exact v1959 plus patched UI
+        run: |
+          test "$(git rev-parse HEAD^)" = 563027b738e7c40b78a212866a1cb93dabad48ec
+          test "$(git hash-object rpg-rework-ui.js)" = 1e122b09c76dd9b634e9af95d98a9e7da6cc8744
+          test "$(git hash-object familiar-life.js)" = "$(git rev-parse HEAD^:familiar-life.js)"
+          node --check rpg-rework-ui.js
+      - name: Install pinned Chromium test runner
+        run: |
+          npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+          npx playwright install --with-deps chromium
+      - name: Restore canonical arena UI assets
+        run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - name: Native exact v1959 collection and battle locale switch
+        env:
+          QA_CARD_CASE: 375x812-en-bishop
+          QA_CARD_VARIANT: after
+        run: node tests/polish50-card-locale-native.cjs
