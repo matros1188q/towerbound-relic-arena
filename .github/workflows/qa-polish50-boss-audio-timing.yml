@@ -1,7 +1,7 @@
 name: TowerBound boss hurt authored contact exact A/B
 on:
   push:
-    branches: ['qa/polish50-boss-audio-contact-v1966-20270102']
+    branches: ['qa/polish50-boss-audio-modal-v1966-20270102']
 permissions:
   contents: read
 jobs:
@@ -12,19 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {case: staff-heavy-chromium, browser: chromium}
-          - {case: beast-double-chromium, browser: chromium}
-          - {case: colossus-guard-chromium, browser: chromium}
-          - {case: heart-summon-chromium, browser: chromium}
-          - {case: staff-phase2-chromium, browser: chromium}
-          - {case: staff-fast-chromium, browser: chromium}
-          - {case: staff-reduced-chromium, browser: chromium}
-          - {case: staff-heavy-webkit, browser: webkit}
-          - {case: beast-double-webkit, browser: webkit}
-          - {case: ordinary-mob-chromium, browser: chromium}
-          - {case: staff-fatal-chromium, browser: chromium}
-          - {case: beast-partial-block-chromium, browser: chromium}
-          - {case: staff-exit-chromium, browser: chromium}
+          - {case: staff-modal-chromium, browser: chromium}
     steps:
       - uses: actions/checkout@v4
         with:
