@@ -70,8 +70,84 @@ function place(overlay,x,y,width,height){
  overlay.style.setProperty('--tb-inspect-w',Math.min(width,w.innerWidth-x-3)+'px');
  overlay.style.setProperty('--tb-inspect-h',Math.min(height,w.innerHeight-y-3)+'px');
 }
+const desktopAlphaBounds=new Map();
+function fittedActorRect(e){
+ const r=e.getBoundingClientRect();
+ if(e.tagName!=='IMG'||!e.complete||!e.naturalWidth||!e.naturalHeight||!r.width||!r.height)return r;
+ const css=w.getComputedStyle(e),fit=css.objectFit;
+ if(!['contain','scale-down','fill','none'].includes(fit))return r;
+ // Only axis-aligned DOM boxes admit this conservative content projection.
+ if(css.rotate&&css.rotate!=='none'&&css.rotate!=='0deg')return r;
+ if(css.transform!=='none'){try{const m=new DOMMatrixReadOnly(css.transform);if(!m.is2D||Math.abs(m.b)>.001||Math.abs(m.c)>.001)return r;}catch(_){return r;}}
+ const position=css.objectPosition.split(/\s+/);
+ if(position.length!==2||!position.every(v=>/^-?(?:\d+|\d*\.\d+)%$/.test(v)))return r;
+ let fw=r.width,fh=r.height;
+ if(fit!=='fill'){let ratio=fit==='none'?1:Math.min(r.width/e.naturalWidth,r.height/e.naturalHeight);if(fit==='scale-down')ratio=Math.min(1,ratio);fw=e.naturalWidth*ratio;fh=e.naturalHeight*ratio;}
+ const x=r.left+(r.width-fw)*parseFloat(position[0])/100,y=r.top+(r.height-fh)*parseFloat(position[1])/100;
+ let alpha=desktopAlphaBounds.get(e.currentSrc);
+ if(!alpha){try{
+  const c=doc.createElement('canvas');c.width=c.height=128;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(e,0,0,128,128);
+  const a=ctx.getImageData(0,0,128,128).data;let l=128,t=128,rr=0,b=0;
+  for(let j=0;j<128;j++)for(let i=0;i<128;i++)if(a[(j*128+i)*4+3]>8){l=Math.min(l,i);t=Math.min(t,j);rr=Math.max(rr,i+1);b=Math.max(b,j+1);}
+  alpha=l<rr&&t<b?[Math.max(0,l-2)/128,Math.max(0,t-2)/128,Math.min(128,rr+2)/128,Math.min(128,b+2)/128]:[0,0,1,1];
+ }catch(_){alpha=[0,0,1,1];}
+  if(desktopAlphaBounds.size>=48)desktopAlphaBounds.clear();desktopAlphaBounds.set(e.currentSrc,alpha);
+ }
+ return {left:Math.max(r.left,x+fw*alpha[0]),right:Math.min(r.right,x+fw*alpha[2]),top:Math.max(r.top,y+fh*alpha[1]),bottom:Math.min(r.bottom,y+fh*alpha[3]),width:fw*(alpha[2]-alpha[0]),height:fh*(alpha[3]-alpha[1])};
+}
+function desktopInspector(overlay){
+ const arena=doc.querySelector('.tb-perspective-pve'),hand=arena?.querySelector('#cardHand'),field=arena?.querySelector('.new-battle-middle'),modal=overlay.querySelector('.tb-card-inspect-modal');
+ if(!arena||!hand||!field||!modal||!w.matchMedia('(min-width:900px) and (hover:hover) and (pointer:fine)').matches)return false;
+ const f=field.getBoundingClientRect(),h=hand.getBoundingClientRect();
+ const occupied=[...field.querySelectorAll('.new-enemy-img,.new-enemy-hp-bar,.new-enemy-hp-text,.new-enemy-intent,.new-enemy-statuses,.tb-perspective-enemy-plate,.tb-boss-break-meter,.tb-reference-target-detail,[data-arena-object],.new-hero-stage-img,.tb-reference-familiar')].map(e=>fittedActorRect(e)).filter(b=>b.width>1&&b.height>1&&b.right>f.left&&b.left<f.right&&b.bottom>f.top&&b.top<f.bottom);
+ const intersects=(a,b)=>a.x<b.right+6&&a.x+a.width>b.left-6&&a.y<b.bottom+6&&a.y+a.height>b.top-6;
+ let slot=null;
+ if(f.width>=620&&f.height>=200){
+  for(const height of [...new Set([Math.min(460,Math.floor(f.height-12)),Math.min(360,Math.floor(f.height-12)),Math.min(280,Math.floor(f.height-12))])]){
+   if(slot)break;
+   for(const width of [380,340,300]){
+    if(slot)break;
+    // Search near the middle of the stage, keeping actor silhouettes,
+    // health plates, intentions and interactive arena objects unobscured.
+    const options=[];
+    for(let y=Math.ceil(f.top+6);y+height<=f.bottom-5;y+=12)for(let x=Math.ceil(f.left+6);x+width<=f.right-5;x+=12){
+     const a={x,y,width,height};
+     if(!occupied.some(b=>intersects(a,b)))options.push(a);
+    }
+    options.sort((a,b)=>Math.abs(a.x+a.width/2-(f.left+f.width*.46))-Math.abs(b.x+b.width/2-(f.left+f.width*.46))||a.y-b.y);
+    if(options.length)slot=options[0];
+   }
+  }
+ }
+ if(slot){place(overlay,slot.x,slot.y,slot.width,slot.height);overlay.dataset.tbHandPlacement='desktop-field';}
+ else if(h.width>=260&&h.height>=64){const width=Math.min(740,h.width);place(overlay,h.left+(h.width-width)/2,h.top,width,h.height);overlay.dataset.tbHandPlacement='desktop-hand';}
+ else return false;
+ // The persistent inspector is still an input-blocking modal. Its close
+ // button is keyboard reachable, and focus returns only to the same live card.
+ const close=modal.querySelector('[data-card-inspect-close]');
+ if(close)modal.prepend(close);
+ if(close&&!overlay.hasAttribute('data-card-peek')&&!overlay._tbDesktopFocus){
+  const origin=doc.activeElement?.closest?.('#cardHand [data-card-play]');
+  overlay._tbDesktopFocus=true;close.focus({preventScroll:true});
+  overlay.addEventListener('keydown',event=>{
+   if(!overlay.dataset.tbHandPlacement?.startsWith('desktop-'))return;
+   if(event.key==='Escape'){event.preventDefault();event.stopPropagation();close.click();return;}
+   if(event.key!=='Tab')return;
+   const buttons=[...modal.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),[tabindex="0"]')].filter(e=>e.getClientRects().length);
+   if(!buttons.length)return;
+   const first=buttons[0],last=buttons[buttons.length-1];
+   if(event.shiftKey&&doc.activeElement===first||!event.shiftKey&&doc.activeElement===last){event.preventDefault();(event.shiftKey?last:first).focus({preventScroll:false});}
+  },true);
+  const closed=new MutationObserver(()=>{
+   if(overlay.isConnected)return;closed.disconnect();
+   if(origin?.isConnected&&(!doc.activeElement||doc.activeElement===doc.body||overlay.contains(doc.activeElement)))origin.focus({preventScroll:true});
+  });closed.observe(doc.body,{childList:true});
+ }
+ return true;
+}
 function dockInspector(overlay){
  if(!overlay)return;
+ if(desktopInspector(overlay))return;
  const hand=doc.querySelector(SELECTOR+' #cardHand'),arena=hand?.closest(SELECTOR);
  if(!hand){clearDock(overlay);return;}
  const r=hand.getBoundingClientRect(),modal=overlay.querySelector('.tb-card-inspect-modal');
@@ -110,6 +186,6 @@ function dockInspector(overlay){
  // fully readable transient inspector rather than hiding or shrinking text.
  clearDock(overlay);
 }
-w.addEventListener('resize',()=>{const overlay=doc.querySelector('.tb-card-inspect-overlay[data-tb-hand-docked]');if(!overlay)return;if(!doc.querySelector(SELECTOR+' #cardHand'))clearDock(overlay);else dockInspector(overlay);});
+w.addEventListener('resize',()=>{const overlay=doc.querySelector('.tb-card-inspect-overlay[data-tb-hand-docked]');if(overlay)dockInspector(overlay);});
 w.TowerboundHandModes=Object.freeze({isList:()=>list,toggleMarkup,mount,dockInspector});
 })(window);
