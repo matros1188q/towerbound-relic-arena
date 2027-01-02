@@ -24,7 +24,7 @@ function formation(enemies){const es=[...(enemies||[])].filter(x=>x&&Number.isIn
 function el(d,cls,tag='div'){const n=d.createElement(tag);n.className=cls;return n;}
 // These geometry constraints are deliberately local to the new scene. Old
 // formation and footer styles exist in several earlier theme releases.
-function setLayout(node,props){if(!node)return;for(const [key,value] of Object.entries(props))node.style.setProperty(key,String(value),'important');}
+function setLayout(node,props){if(!node)return;for(const [key,value] of Object.entries(props)){const text=String(value);if(node.style.getPropertyValue(key)!==text||node.style.getPropertyPriority(key)!=='important')node.style.setProperty(key,text,'important');}}
 function slotBox(slot,count){
  const ordinal=count===2&&slot==='right'?1:({main:0,left:1,right:2,'left-high':3,'right-high':4}[slot]??(Number(String(slot).split('-').at(-1))+1));
  const layouts={
@@ -233,8 +233,9 @@ function alignEnemyPlates(actors){
   const clearance=portrait?Math.min(Math.max(20,plate.offsetHeight+3),Math.max(20,height*.43)):side?Math.min(12,Math.max(4,height*.1)):desktop?Math.min(Math.max(30,plate.offsetHeight+3),Math.max(30,height*.43)):Math.min(30,Math.max(20,height*.2));
   const lower=portrait?Math.min(Math.max(18,vitals.offsetHeight+6),Math.max(18,height*.4)):5;
   const status=compact&&vitals.querySelector('.new-enemy-statuses')?.children.length;
-  actor.classList.toggle('tb-desktop-side-plate',!!side);entries.push({actor,plate,art,height,clearance,lower,vitals,wide,compact,status,wideIntent,landscape,landscapeWide,desktop,side});
+  entries.push({actor,plate,art,height,clearance,lower,vitals,wide,compact,status,wideIntent,landscape,landscapeWide,desktop,side});
  }
+ for(const {actor,side} of entries)actor.classList.toggle('tb-desktop-side-plate',!!side);
  for(const {art,height,clearance,lower,wide,compact,status,wideIntent,landscape,landscapeWide} of entries)setLayout(art,{left:'0',width:landscape?'32%':compact?'35%':'100%',top:landscape?(landscapeWide?'22px':'0'):compact?(wideIntent?'23px':'0'):clearance+'px',bottom:'auto',height:Math.max(15,landscape?height-(landscapeWide?22:0)-1:compact?height-(status?20:1)-(wideIntent?23:0):height-clearance-lower)+'px','object-position':wide?'center center':'center bottom'});
  const anchors=entries.map(({actor,plate,art,vitals,wide,compact,wideIntent,landscape,landscapeWide,desktop,side})=>{
   const width=art.offsetWidth,artHeight=art.offsetHeight,bounds=silhouetteBounds(art)||{minX:0,maxX:1,minY:0,maxY:1,footX:.5};
@@ -242,14 +243,21 @@ function alignEnemyPlates(actors){
   const w=art.naturalWidth?art.naturalWidth*ratio:width,h=art.naturalHeight?art.naturalHeight*ratio:artHeight;
   const x=art.offsetLeft+(width-w)/2,y=art.offsetTop+(artHeight-h)*(wide ? 0.5 : 1);
   const footX=x+w*bounds.footX,footY=y+h*bounds.maxY,headY=y+h*bounds.minY;
-  const aboveHead=desktop||actor.classList.contains('tb-boss-enemy')?Math.max(29,plate.offsetHeight+4):29;
-  return {actor,plate,vitals,footX,footY,compact,wideIntent,landscape,landscapeWide,ring:Math.max(23,Math.min(110,w*(bounds.maxX-bounds.minX)*.8)),top:side?Math.max(0,(actor.offsetHeight-plate.offsetHeight)/2):Math.max(0,headY-aboveHead),left:side?Math.min(footX+w*(bounds.maxX-bounds.minX)/2+8,actor.offsetWidth-plate.offsetWidth-3):plateCenter(footX,actor.offsetWidth,plate.offsetWidth)};
+  const actorWidth=actor.offsetWidth,actorHeight=actor.offsetHeight,plateWidth=plate.offsetWidth,plateHeight=plate.offsetHeight,vitalsWidth=vitals?.offsetWidth||0,vitalsHeight=vitals?.offsetHeight||0;
+  const aboveHead=desktop||actor.classList.contains('tb-boss-enemy')?Math.max(29,plateHeight+4):29;
+  const top=side?Math.max(0,(actorHeight-plateHeight)/2):Math.max(0,headY-aboveHead);
+  const left=side?Math.min(footX+w*(bounds.maxX-bounds.minX)/2+8,actorWidth-plateWidth-3):plateCenter(footX,actorWidth,plateWidth);
+  const railCenter=actorWidth*.675;
+  return {actor,plate,vitals,footX,footY,ring:Math.max(23,Math.min(110,w*(bounds.maxX-bounds.minX)*.8)),
+   plateTop:compact||landscape?'0px':top+'px',plateLeft:(landscape?(landscapeWide?actorWidth/2:actorWidth*.66):compact?(wideIntent?actorWidth/2:railCenter):left)+'px',
+   vitalsTop:(compact?Math.max(22,actorHeight-vitalsHeight):Math.max(0,Math.min(actorHeight-vitalsHeight,footY+5)))+'px',vitalsLeft:(compact?railCenter:plateCenter(footX,actorWidth,vitalsWidth))+'px'};
  });
- for(const {actor,plate,vitals,footX,footY,ring,top,left,compact,wideIntent,landscape,landscapeWide} of anchors){
-  actor.style.setProperty('--tb-foot-x',footX+'px');actor.style.setProperty('--tb-foot-y',footY+'px');actor.style.setProperty('--tb-ring-w',ring+'px');
-  const railCenter=actor.offsetWidth*.675;
-  setLayout(plate,{top:compact||landscape?'0px':top+'px',left:(landscape?(landscapeWide?actor.offsetWidth/2:actor.offsetWidth*.66):compact?(wideIntent?actor.offsetWidth/2:railCenter):left)+'px'});
-  if(vitals)setLayout(vitals,{top:(compact?Math.max(22,actor.offsetHeight-vitals.offsetHeight):Math.max(0,Math.min(actor.offsetHeight-vitals.offsetHeight,footY+5)))+'px',left:(compact?railCenter:plateCenter(footX,actor.offsetWidth,vitals.offsetWidth))+'px'});
+ // All layout reads above: writing CSS variables/plate positions per actor
+ // must not force another synchronous layout read for the next actor.
+ for(const {actor,plate,vitals,footX,footY,ring,plateTop,plateLeft,vitalsTop,vitalsLeft} of anchors){
+  for(const [key,value] of [['--tb-foot-x',footX+'px'],['--tb-foot-y',footY+'px'],['--tb-ring-w',ring+'px']])if(actor.style.getPropertyValue(key)!==value)actor.style.setProperty(key,value);
+  setLayout(plate,{top:plateTop,left:plateLeft});
+  if(vitals)setLayout(vitals,{top:vitalsTop,left:vitalsLeft});
  }
 }
 // The formation uses percentage cells, while the silhouette anchors use
