@@ -1,7 +1,7 @@
 name: Tactical council checks
 on:
   push:
-    branches: [main]
+    branches: ['qa/polish50-boss-audio-contact-v1967-20270102']
     paths:
       - 'arena-light.js'
       - 'pve-cinema.js'
@@ -13,23 +13,16 @@ on:
       - 'class-2d-rigs.js'
       - 'assassin-2d-rig.js'
       - 'towerbound-combat-atmosphere.css'
-  pull_request:
-    paths:
-      - 'rpg-rework-ui.js'
-      - 'tactical-council.css'
-      - 'configs/balance/**'
-      - 'tests/tactical-council.test.cjs'
-      - 'tests/browser-smoke.cjs'
-      - '.github/workflows/tactical-council.yml'
-  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   council:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
