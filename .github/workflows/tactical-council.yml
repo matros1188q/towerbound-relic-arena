@@ -1,7 +1,7 @@
 name: Tactical council checks
 on:
   push:
-    branches: [qa/polish50-talent-gear-joint-v1964-20270102]
+    branches: [qa/polish50-talent-gear-joint-tactical-retry-20270102]
     paths:
       - 'arena-light.js'
       - 'pve-cinema.js'
