@@ -30,7 +30,17 @@ assert.match(ui,/target\.stunned=true;showFloatingText\(target,(?:card\.reaction
 assert.match(ui,/legacyStunTarget=battle\.enemies\.find[\s\S]*?legacyStunTarget\.stunned=true/,'old global stun saves migrate to the saved target');
 assert.match(ui,/decayEnemyDebuffs\(enemy\);notify\("Враг оглушён/,'stun advances debuff durations');
 assert.match(ui,/if\(enemy\.role==="saboteur"[\s\S]*?decayEnemyDebuffs\(enemy\);return;/,'sabotage advances debuff durations; queue cursor is persisted centrally');
-assert.match(ui,/burn:"Горение: в конце хода игрока наносит урон, затем снимается\."/,'burn timing is explained');
+// Test the real presentation formatter in both supported languages rather
+// than requiring one Russian-only object literal in source.
+const statusInfoStart=ui.indexOf('const STATUS_ART={'),statusInfoEnd=ui.indexOf('function combatStatusMarkup(',statusInfoStart);
+assert.ok(statusInfoStart>=0&&statusInfoEnd>statusInfoStart,'production status formatter exists');
+const burnInfo=require('node:vm').runInNewContext(ui.slice(statusInfoStart,statusInfoEnd)+'\\nstatusDescription',{window:{TowerboundLocale:{getLanguage:()=> 'en',text:value=>value}},CARD_DATABASE:{}});
+const burnRu=burnInfo('enemy','burn',{burn:5},null,{},false),burnEn=burnInfo('enemy','burn',{burn:5},null,{},true);
+assert.equal(burnRu.duration,'До конца ближайшего хода игрока (если цель выживет).','Russian burn duration is explained');
+assert.equal(burnEn.duration,'Until the end of the next player turn (if the target survives).','English burn duration is explained');
+assert.equal(burnRu.mechanic,'Горение: в конце хода игрока наносит урон, затем снимается. Наносит огненный урон с базой 5; сопротивления, уязвимость, барьер и ограничения босса могут изменить фактический урон. Затем весь эффект снимается.','Russian burn timing, damage and expiry are explained exactly');
+assert.equal(burnEn.mechanic,'Burn: deals damage at the end of the player’s turn, then expires. Deals fire damage with a base of 5; resistances, vulnerability, barriers and boss limits can affect actual damage. Then all stacks expire.','English burn timing, damage and expiry are explained exactly');
+assert.deepEqual([burnRu.value,burnRu.count,burnEn.value,burnEn.count],[5,'5',5,'5'],'locale does not alter actual stack values');
 assert.match(ui,/burn:\["status-fire\.png","Горение"\]/,"burn uses the prepared status art in live combat");
 assert.match(ui,/if\(trainingSession(?:\|\|towerFloorSession\?\.challengeOriginalEngine)?\)\{savepoint=JSON\.stringify\(engine\.state\);\}else\{save\(\);savepoint=objectId\?JSON\.stringify\(engine\.state\):localStorage\.getItem\("tb-rpg-v2"\);\}/,'ordinary actions persist savepoint; detached/object actions use exact clone');
 const playCardStart=ui.indexOf("function playCard(cardIndex){"),playCardEnd=ui.indexOf("function resolveCardPlay(",playCardStart),playCardSource=ui.slice(playCardStart,playCardEnd);
