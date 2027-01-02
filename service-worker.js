@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1980';
+const CACHE = 'towerbound-v1981';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -969,7 +969,7 @@ const SHELL = [
   './endgame-systems.js?v=1916',
   './juice-pwa.js?v=1821',
   './supabase-config.js?v=1',
-  './towerbound-cloud.js?v=1977', './towerbound-player-market.js?v=1938', './towerbound-player-market.css?v=1938', './towerbound-inventory-undo.js?v=1875', './towerbound-inventory-undo.css?v=1875',
+  './towerbound-cloud.js?v=1981', './towerbound-player-market.js?v=1938', './towerbound-player-market.css?v=1938', './towerbound-inventory-undo.js?v=1875', './towerbound-inventory-undo.css?v=1875',
   './towerbound-online.js?v=1854',
   './towerbound-guild.css?v=8',
   './fortress.css?v=1',
