@@ -1,0 +1,46 @@
+name: Repeat 1 UI modes and responsive
+on:
+  push:
+    branches: [qa/repeat1-ui-modes-v1976]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {suite: parity, variables: 'QA_PARITY_CASE=375x812', browser: chromium}
+          - {suite: parity, variables: 'QA_PARITY_CASE=440x770', browser: chromium}
+          - {suite: parity, variables: 'QA_PARITY_CASE=440x956', browser: chromium}
+          - {suite: parity, variables: 'QA_PARITY_CASE=1440x900', browser: chromium}
+          - {suite: social, variables: 'QA_SOCIAL_CASE=375x812-ru', browser: chromium}
+          - {suite: social, variables: 'QA_SOCIAL_CASE=1440x900-en', browser: chromium}
+          - {suite: gear, variables: 'QA_CASES=375-short-ru', browser: chromium}
+          - {suite: gear, variables: 'QA_CASES=375-full-en-numeric', browser: chromium}
+          - {suite: gear, variables: 'QA_CASES=desktop-en', browser: chromium}
+          - {suite: synergy, variables: 'QA_CARD_CASE=1440x900-ru-assassin', browser: chromium}
+          - {suite: responsive, variables: 'WIDTH=375 HEIGHT=667 QA_CLASS=elemental', browser: chromium}
+          - {suite: responsive, variables: 'WIDTH=440 HEIGHT=770 QA_CLASS=duelist', browser: chromium}
+          - {suite: responsive, variables: 'WIDTH=440 HEIGHT=956 QA_CLASS=shaman', browser: chromium}
+          - {suite: disclosure, variables: 'WIDTH=1440 HEIGHT=900', browser: chromium}
+          - {suite: daily-webkit, variables: 'QA_PARITY_CASE=440x956', browser: webkit}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: env ${{ matrix.variables }} node tests/repeat1-ui-${{ matrix.suite }}.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: repeat1-ui-${{ matrix.suite }}-${{ strategy.job-index }}
+          path: |
+            qa-artifacts/
+            artifacts/polish50-locale-gear/
