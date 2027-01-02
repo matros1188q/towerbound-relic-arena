@@ -1,0 +1,34 @@
+name: QA signed-out entrance mobile and desktop
+on:
+  push:
+    branches:
+      - qa/login-entrance-v1975b
+permissions:
+  contents: read
+jobs:
+  entrance:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.54.2 @supabase/supabase-js@2.120.0
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: node --check rpg-rework-ui.js
+      - run: node tests/qa-login-entrance-v1975.cjs
+        env:
+          QA_BROWSER: ${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: entrance-${{ matrix.browser }}
+          path: qa-artifact/
+          if-no-files-found: warn
