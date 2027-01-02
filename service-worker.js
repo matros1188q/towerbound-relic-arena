@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1978';
+const CACHE = 'towerbound-v1979';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -450,7 +450,7 @@ const SHELL = [
   './aaa-menu-standard.js?v=1707',
   './aaa-menu-standard.css?v=1707',
 
-  './refuge-ngplus.js?v=1887', './hearth.css?v=14', './hearth-ux-polish.css?v=1949', './hearth-motion.css?v=1923', './hearth-room-art.css?v=1924', './hearth-layout-presets.css?v=1924', './hearth-dialogue.js?v=1930', './hearth-motion.js?v=1923', './hearth-sound.js?v=1925', './hearth-room-art.js?v=1926', './hearth-layout-presets.js?v=1924', './hearth-resident-activity.js?v=1926', './hearth.js?v=1949', './rpg-rework-v2.js?v=1969', './rooms.webp', './decor.webp', './decor-1.webp', './decor-2.webp', './decor-3.webp', './decor-4.webp', './decor-5.webp', './decor-6.webp', './decor-7.webp',
+  './refuge-ngplus.js?v=1887', './hearth.css?v=14', './hearth-ux-polish.css?v=1949', './hearth-motion.css?v=1923', './hearth-room-art.css?v=1924', './hearth-layout-presets.css?v=1924', './hearth-dialogue.js?v=1930', './hearth-motion.js?v=1923', './hearth-sound.js?v=1925', './hearth-room-art.js?v=1926', './hearth-layout-presets.js?v=1924', './hearth-resident-activity.js?v=1926', './hearth.js?v=1949', './rpg-rework-v2.js?v=1979', './rooms.webp', './decor.webp', './decor-1.webp', './decor-2.webp', './decor-3.webp', './decor-4.webp', './decor-5.webp', './decor-6.webp', './decor-7.webp',
   './towerbound-diagnostics.js?v=1',
   './utils.js?v=1704',
   './styles.css?v=1962',
