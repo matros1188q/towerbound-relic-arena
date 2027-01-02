@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1966';
+const CACHE = 'towerbound-v1967';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -320,14 +320,14 @@ const SHELL = [
   './combat-tactics.js?v=1900',
   './combat-combos.js?v=1799',
   './cards-expansion.js?v=1766',
-  './cards-battle-mods.js?v=1',
+  './cards-battle-mods.js?v=1967',
   './combat-objectives.js?v=1666',
   './combat-depth.js?v=1806',
   './living-tower-chapters.js?v=1799',
   './tower-expedition-map.js?v=1704',
   './living-tower-evolution.js?v=1704',
   './living-tower-combat-rules.js?v=1799',
-  './living-tower-adventures.js?v=1895',
+  './living-tower-adventures.js?v=1967',
   './living-tower-view.js?v=1885',
   './aaa-onboarding.css?v=1707',
   './living-tower.css?v=1704',
@@ -391,7 +391,7 @@ const SHELL = [
   './sheet-assets-v4.css?v=6',
   './animations-v1.css?v=13',
   './animations-v1.js?v=1911',
-  './lira-name.js?v=1857',
+  './lira-name.js?v=1967',
   './wayfinder.css?v=1797',
   './alert-badges.js?v=1839',
   './lira-live-portrait.js?v=1907',
@@ -442,11 +442,11 @@ const SHELL = [
   './aaa-onboarding.js?v=1932',
   './locale-core.js?v=1707',
   './locale-cycle2-shop-account.js?v=1910',
-  './locale-flow.js?v=1911',
-  './locale-canon.js?v=1768',
+  './locale-flow.js?v=1967',
+  './locale-canon.js?v=1967',
   './locale-flow.css?v=1707',
-  './aaa-card-locale-en.js?v=1766',
-  './locale-social.js?v=1916',
+  './aaa-card-locale-en.js?v=1967',
+  './locale-social.js?v=1967',
   './aaa-menu-standard.js?v=1707',
   './aaa-menu-standard.css?v=1707',
 
@@ -720,8 +720,8 @@ const SHELL = [
   './specialization-panel.css?v=1704',
   './talent-tree-mobile.css?v=7',
   './rpg-rework-ui.css.js?v=1015',
-  './deck-synergy.js?v=1823',
-  './deck-pair-synergy.js?v=1897',
+  './deck-synergy.js?v=1967',
+  './deck-pair-synergy.js?v=1967',
   './towerbound-haptics.js?v=1',
   './elite-tactics.js?v=1905',
   './enemy-cards.js?v=1704',
@@ -931,7 +931,7 @@ const SHELL = [
   './aaa-tower-ambience.js?v=1754',
   './aaa-boss-audio-loader.js?v=1934',
   './aaa-gameplay-sfx.js?v=1934',
-  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1942', './day-chain.css?v=1891', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1959', './rpg-rework-ui.js?v=1965',
+  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1942', './day-chain.css?v=1891', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1959', './rpg-rework-ui.js?v=1967',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1964',
@@ -948,7 +948,7 @@ const SHELL = [
   './assassin-2d-rig.js?v=1684',
   './class-2d-rigs.js?v=1684',
   './assets/vfx/physical-slash.svg',
-  './progression-24.js?v=1894',
+  './progression-24.js?v=1967',
   './social-endgame.js?v=1966',
   './citadel.css?v=1760',
   './citadel-night-shell.css?v=1766',
