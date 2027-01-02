@@ -1,0 +1,28 @@
+name: TowerBound live HUD protection unpaused native recordings
+on:
+  push:
+    branches: ['qa/polish50-protected-fx-video-v1961-20270102']
+permissions:
+  contents: read
+jobs:
+  recordings:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [fatal-nonfinal, rapid-two]
+        baseline: ['0','1']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg
+      - run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - run: QA_FX_CASES="${{ matrix.case }}" QA_FX_BASELINE="${{ matrix.baseline }}" QA_LOG_FRAMES=0 QA_LOG_VIDEO=1 node tests/polish50-protected-fx-unpaused.cjs
