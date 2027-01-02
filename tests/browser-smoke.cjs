@@ -1456,14 +1456,21 @@ async function councilJourney(type,name,url){
   }
   await closeNativeCardHistory(page);
   console.log(name+' card receipt rail: real tap, image, damage and close at three mobile sizes PASS');
-  await advancedCombatJourney(browser,name,url);
+  // Like the class rigs below, each independent GPU-heavy journey gets a
+  // fresh browser process. The receipt page has completed all its assertions.
+  const errors=[];
   if(process.env.TB_ARENA_MOTION==='1'){
-   const errors=[];
    page.on('pageerror',e=>errors.push(e.message));
    page.on('console',m=>{if(/Skipped (cast animation|damage light)/.test(m.text()))errors.push(m.text())});
-   await page.close();
+  }
+  await page.close();await browser.close();browser=await type.launch({headless:true});
+  await advancedCombatJourney(browser,name,url);
+  if(process.env.TB_ARENA_MOTION==='1'){
+   await browser.close();browser=await type.launch({headless:true});
    await nativeMobMotionJourney(browser,name,url);
+   await browser.close();browser=await type.launch({headless:true});
    await nativeArenaStatsJourney(browser,name,url);
+   await browser.close();browser=await type.launch({headless:true});
    await nativeCinematicReceiptJourney(browser,name,url);
    for(const id of ['assassin','bishop','dragonkin','destroyer','duelist','elemental','shaman']){
     // Give each GPU-heavy animation an isolated browser process on CI.
