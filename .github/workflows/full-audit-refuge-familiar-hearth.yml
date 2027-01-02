@@ -1,0 +1,59 @@
+name: TowerBound v1969 refuge familiar and hearth isolated audit
+on:
+  push:
+    branches: ['qa/full-audit-refuge-familiar-hearth-v1969']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {case: refuge, browser: chromium}
+          - {case: refuge, browser: webkit}
+          - {case: chest, browser: chromium}
+          - {case: familiar-identity, browser: chromium}
+          - {case: familiar-native, browser: chromium}
+          - {case: home, browser: chromium}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+          npx playwright install --with-deps ${{ matrix.browser }}
+          unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - name: Run existing native gate
+        env:
+          TB_REFUGE_BROWSER: ${{ matrix.browser }}
+          TB_SCREEN_DIR: artifacts/chest
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          case '${{ matrix.case }}' in
+            refuge) node tests/refuge-ngplus-browser.cjs;;
+            chest) node tests/familiar-chest-browser.cjs;;
+            familiar-identity) node tests/polish50-familiar-identity-native.cjs;;
+            familiar-native) node tests/polish50-familiar-native.cjs;;
+            home) node tests/polish50-home-native.cjs;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: isolated-audit-${{ matrix.case }}-${{ matrix.browser }}
+          path: artifacts
+          if-no-files-found: ignore
+  discover:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          find tests -iname '*hearth*' -o -iname '*refuge*' -o -iname '*familiar*' -o -iname '*newgame*' -o -iname '*ngplus*' -o -iname '*home*' | sort
