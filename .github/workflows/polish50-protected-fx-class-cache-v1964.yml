@@ -1,0 +1,45 @@
+name: TowerBound exact v1964 WebKit classes original baseline and normal-cache A-B
+on:
+  push:
+    branches: ['qa/polish50-protected-fx-class-cache-v1964-20270102']
+permissions:
+  contents: read
+jobs:
+  class:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        mode: [original-baseline, cache-baseline, cache-candidate]
+        scenario: [bishop,duelist,shaman]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          if [ "${{ matrix.mode }}" != cache-candidate ]; then
+            git show 1bc43bc3db0b21b11c24ee5218944c4ad6e49f6b:pve-cinema.js > pve-cinema.js
+            git show 1bc43bc3db0b21b11c24ee5218944c4ad6e49f6b:rpg-rework-ui.js > rpg-rework-ui.js
+          fi
+          node --check tests/polish50-class-normal-cache.cjs
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install --with-deps webkit ffmpeg
+      - run: |
+          export TB_COUNCIL_CASE="${{ matrix.scenario }}"
+          if [ "${{ matrix.mode }}" = original-baseline ]; then
+            TB_SMOKE_BROWSERS=webkit TB_COUNCIL_GROUP=class TB_ARENA_MOTION=1 TB_COUNCIL_ONLY=1 node tests/browser-smoke.cjs
+          else
+            node tests/polish50-class-normal-cache.cjs
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: class-cache-${{ matrix.mode }}-${{ matrix.scenario }}
+          path: artifacts
+          if-no-files-found: warn
