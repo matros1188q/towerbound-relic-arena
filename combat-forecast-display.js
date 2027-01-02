@@ -65,7 +65,7 @@
  const activeWindows=new WeakMap();
  function watchActiveResize(w,arena){
   let active=activeWindows.get(w);
-  if(!active){active={arena:null,frame:0};activeWindows.set(w,active);w.addEventListener("resize",()=>{if(active.frame)return;active.frame=w.requestAnimationFrame(()=>{active.frame=0;const a=active.arena;if(a?.isConnected&&a.querySelector(".v2-damage-preview"))layoutLabels(a);else active.arena=null;});},{passive:true});}
+  if(!active){active={arena:null,frame:0,timer:0};activeWindows.set(w,active);const fit=()=>{active.frame=0;const a=active.arena;if(a?.isConnected&&a.querySelector(".v2-damage-preview"))layoutLabels(a);else active.arena=null;};w.addEventListener("resize",()=>{if(!active.frame)active.frame=w.requestAnimationFrame(fit);w.clearTimeout(active.timer);active.timer=w.setTimeout(()=>{if(!active.frame)active.frame=w.requestAnimationFrame(fit);},96);},{passive:true});}
   active.arena=arena;
  }
  function clearLabelFit(label){delete label.dataset.tbForecastFit;for(const p of fittingProps)label.style.removeProperty(p);}
@@ -78,7 +78,7 @@
   const f=rect(field),pad=4,bounds={left:Math.max(pad,f.left+pad),right:Math.min(w.innerWidth-pad,f.right-pad),top:Math.max(pad,f.top+pad),bottom:Math.min(w.innerHeight-pad,f.bottom-pad)};
   if(bounds.right-bounds.left<80||bounds.bottom-bounds.top<48)return;
   const visible=e=>{const r=rect(e),s=w.getComputedStyle(e);return r.width>1&&r.height>1&&s.display!=="none"&&s.visibility==="visible"&&Number(s.opacity)>0&&inter(r,bounds)>0;};
-  const obstacles=[...field.querySelectorAll(".new-enemy-intent,.new-enemy-hp-text,.new-enemy-hp-bar,.new-enemy-statuses,.tb-perspective-enemy-plate,.tb-boss-break-meter,.tb-reference-target-detail,.new-hero-side,[data-arena-object]")].filter(visible).map(rect);
+  const obstacles=[...field.querySelectorAll(".new-enemy-intent,.new-enemy-hp-text,.new-enemy-hp-bar,.new-enemy-statuses,.tb-perspective-enemy-plate,.tb-boss-break-meter,.tb-reference-target-detail,.new-hero-side,[data-arena-object]")].filter(visible).map(e=>{const r=rect(e),gap=3;return {left:r.left-gap,top:r.top-gap,right:r.right+gap,bottom:r.bottom+gap};});
   const maxWidth=Math.floor(Math.min(labels.length>=5?114:164,bounds.right-bounds.left));
   for(const label of labels){clearLabelFit(label);label.dataset.tbForecastFit="";label.style.setProperty("--tb-forecast-fit-w",maxWidth+"px");label.style.setProperty("--tb-forecast-fit-size",labels.length>=5?"12px":"13px");}
   // Measure after wrapping; put high labels first so neighbors cannot cover
