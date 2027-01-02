@@ -1,0 +1,32 @@
+name: Repeat 2 original WebKit boss native with normal loopback cache
+on:
+  push:
+    branches: ['qa/repeat2-boss-webkit-warm-v1976-20270102']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        stage: [20,80]
+        height: [770,956]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund --package-lock=false playwright@1.54.2
+          npx playwright install --with-deps webkit
+      - run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - name: Original unchanged assertions and actual touch
+        env:
+          TB_BOSS_BROWSER: webkit
+          TB_BOSS_STAGE: ${{ matrix.stage }}
+          TB_NATIVE_HEIGHT: ${{ matrix.height }}
+        run: node tests/repeat2-boss-warm-webkit.cjs
