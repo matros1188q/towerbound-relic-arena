@@ -1,0 +1,25 @@
+name: TowerBound deep potion belt and boss rule
+on:
+  push:
+    branches: [qa/deep-potion-belt-v1980]
+permissions:
+  contents: read
+jobs:
+  engine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node tests/deep-potion-belt-exhausted.cjs
+          node tests/deep-boss-potion-encounter.cjs
+          node tests/rpg-rework-v2.test.cjs
+          node tests/roadmap51-modifiers-runtime.test.cjs
+          node tests/roadmap51-temporary-ui.test.cjs
+          node tests/repeat2-checkpoint-triple-v1976.cjs
+          node tests/save-economy-audit.cjs

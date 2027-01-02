@@ -2563,13 +2563,13 @@
   }
   function potionBeltSnapshot(characterId){
    const character=getChar(characterId),slots=balance.healing.potion_belt_slots;
-   return Array.from({length:slots},(_,index)=>{const itemId=character.potionBelt?.[index]||null,stack=character.bag.find(item=>item.id===itemId&&item.type==="healing_potion");return{slot:index,itemId,available:stack?.quantity||0};});
+   return Array.from({length:slots},(_,index)=>{const itemId=character.potionBelt?.[index]||null,stack=character.bag.find(item=>item.id===itemId&&item.type==="healing_potion"),available=stack?itemQuantity(stack):0;return{slot:index,itemId:available?itemId:null,available};});
   }
   function assignPotionBelt(characterId,slot,itemId){
    const character=getChar(characterId);
    if(!difficultyOf(character).potion_belt)throw new Error("В режиме «Хардкор» пояс с зельями отключён");
    if(!Number.isInteger(slot)||slot<0||slot>=balance.healing.potion_belt_slots)throw new Error("Неверная ячейка пояса с зельями");
-   if(!character.bag.some(item=>item.id===itemId&&item.type==="healing_potion"))throw new Error("Стопка лечебных зелий не найдена");
+   if(!character.bag.some(item=>item.id===itemId&&item.type==="healing_potion"&&itemQuantity(item)>0))throw new Error("Стопка лечебных зелий не найдена");
    character.potionBelt=character.potionBelt||Array(balance.healing.potion_belt_slots).fill(null);
    character.potionBelt[slot]=itemId;return clone(potionBeltSnapshot(characterId));
   }
