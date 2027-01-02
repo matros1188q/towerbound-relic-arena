@@ -1,0 +1,24 @@
+name: QA-only exact ordinary mob motion baseline candidate pair
+on:
+  push:
+    branches: ['qa/polish50-boss-audio-mob-pair-v1967-20270102']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm install --no-save playwright@1.54.2
+          npx playwright install --with-deps webkit
+      - run: |
+          node --check tests/polish50-boss-audio-ordinary-mob-pair.cjs
+          node tests/polish50-boss-audio-ordinary-mob-pair.cjs
