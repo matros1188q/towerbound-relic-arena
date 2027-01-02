@@ -118,7 +118,7 @@
 @keyframes tbHaloPulse{from{opacity:.48;transform:scale(.94)}to{opacity:.95;transform:scale(1.02)}}
 #tbRpg .tb-vault-light svg{position:absolute;width:min(51%,240px);height:auto;left:50%;top:38%;translate:-50% -50%;opacity:.37;animation:tbSunTurn 125s linear infinite}
 #tbRpg .new-hero-stage .new-hero-stage-aura:after{
-  content:"";display:block;position:absolute;left:6%;right:14%;height:31%;bottom:1%;
+  content:"";display:block;position:absolute;left:var(--tb-neutral-aura-left,6%);right:var(--tb-neutral-aura-right,14%);height:31%;top:var(--tb-neutral-aura-top,auto);bottom:var(--tb-neutral-aura-bottom,1%);
   border-radius:50%;border:1px solid var(--aura);outline:1px solid #edc58b77;outline-offset:3px;
   background:radial-gradient(ellipse,transparent 36%,var(--aura) 63%,transparent 72%);
   box-shadow:0 0 20px var(--aura);animation:tbHaloPulse 2.8s ease-in-out infinite alternate;

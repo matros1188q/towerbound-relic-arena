@@ -1,0 +1,34 @@
+name: Repeat2 hero ground source candidate
+on:
+  push:
+    branches: ['qa/repeat2-hero-ground-source']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium,webkit]
+        case: [assassin-female-dark-390,bishop-female-portal-440,dragonkin-female-tower-1280]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: node tests/repeat2-hero-ground-source.cjs
+        env:
+          QA_BASE_REF: c1e223356c5a4ff6bdbacc2706e289a4103496c1
+          QA_BROWSER: ${{ matrix.browser }}
+          TB_CASE: ${{ matrix.case }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ground-source-${{ matrix.browser }}-${{ matrix.case }}
+          path: artifacts/

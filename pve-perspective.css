@@ -236,7 +236,7 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new
  content:""!important;position:absolute!important;left:50%!important;bottom:-5px!important;width:66%!important;height:22%!important;transform:translateX(-50%)!important;background:radial-gradient(ellipse,#000c 0%,#0007 35%,transparent 73%)!important;z-index:0!important;pointer-events:none!important
 }
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap.tb-perspective-pve .new-hero-stage::after{
- content:""!important;position:absolute!important;left:50%!important;bottom:-9px!important;width:70%!important;aspect-ratio:1!important;transform-origin:center bottom!important;transform:translateX(-50%) scaleY(.24)!important;background:url('./assets/ui/arena-tournament/timer.webp') center/contain no-repeat!important;opacity:.72!important;z-index:0!important;pointer-events:none!important;filter:drop-shadow(0 0 4px #d3984866)!important
+ content:""!important;position:absolute!important;left:var(--tb-ground-floor-left,50%)!important;top:var(--tb-ground-floor-top,auto)!important;bottom:var(--tb-ground-floor-bottom,-9px)!important;width:70%!important;aspect-ratio:1!important;transform-origin:var(--tb-ground-floor-origin,center bottom)!important;transform:var(--tb-ground-floor-transform,translateX(-50%) scaleY(.24))!important;background:url('./assets/ui/arena-tournament/timer.webp') center/contain no-repeat!important;opacity:.72!important;z-index:0!important;pointer-events:none!important;filter:drop-shadow(0 0 4px #d3984866)!important
 }
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap.tb-perspective-pve .new-hero-stage-img{position:relative!important;z-index:2!important}
 html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap.tb-perspective-pve .new-battle-top{border-color:#b78f5840!important;background:linear-gradient(180deg,#1d131edb,#110d16b8)!important}
@@ -308,4 +308,14 @@ html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new
  html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap.tb-perspective-pve .tb-hero-combat-statuses button.tb-combat-status[data-status-side="hero"]{
   animation:none!important;
  }
+}
+
+/* Scoped source-level ground variables: the older ring declaration resolves
+   them itself, so WebKit need not arbitrate a conflicting left/transform. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg .tb-v2[data-screen="battle"] .new-battle-wrap.tb-perspective-pve .new-hero-stage[data-tb-hero-ground="true"]{
+ --tb-ground-floor-left:var(--tb-hero-foot-x);
+ --tb-ground-floor-top:var(--tb-hero-foot-y);
+ --tb-ground-floor-bottom:auto;
+ --tb-ground-floor-origin:center center;
+ --tb-ground-floor-transform:translate(-50%,-50%) scaleY(.24);
 }
