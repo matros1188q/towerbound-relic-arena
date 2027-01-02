@@ -1,0 +1,46 @@
+name: TowerBound exact v1964 normal-cache Mob and boss native A-B
+on:
+  push:
+    branches: ['qa/polish50-protected-fx-normal-cache-ab-v1964-20270102']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [baseline,candidate]
+        scenario: [mob,boss77020,boss77080,boss95680]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          if [ "${{ matrix.variant }}" = baseline ]; then
+            git show 1bc43bc3db0b21b11c24ee5218944c4ad6e49f6b:pve-cinema.js > pve-cinema.js
+            git show 1bc43bc3db0b21b11c24ee5218944c4ad6e49f6b:rpg-rework-ui.js > rpg-rework-ui.js
+          fi
+          node --check tests/polish50-mob-normal-cache.cjs
+          node --check tests/polish50-boss-normal-cache.cjs
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install --with-deps webkit ffmpeg
+      - run: |
+          case "${{ matrix.scenario }}" in
+            mob) node tests/polish50-mob-normal-cache.cjs ;;
+            boss77020) mkdir -p artifacts/boss-video; TB_BOSS_BROWSER=webkit TB_NATIVE_HEIGHT=770 TB_BOSS_STAGE=20 TB_ENEMY_VIDEO=artifacts/boss-video node tests/polish50-boss-normal-cache.cjs ;;
+            boss77080) mkdir -p artifacts/boss-video; TB_BOSS_BROWSER=webkit TB_NATIVE_HEIGHT=770 TB_BOSS_STAGE=80 TB_ENEMY_VIDEO=artifacts/boss-video node tests/polish50-boss-normal-cache.cjs ;;
+            boss95680) mkdir -p artifacts/boss-video; TB_BOSS_BROWSER=webkit TB_NATIVE_HEIGHT=956 TB_BOSS_STAGE=80 TB_ENEMY_VIDEO=artifacts/boss-video node tests/polish50-boss-normal-cache.cjs ;;
+            *) exit 2 ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: normal-cache-${{ matrix.variant }}-${{ matrix.scenario }}
+          path: artifacts
+          if-no-files-found: warn
