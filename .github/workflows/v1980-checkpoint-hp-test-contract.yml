@@ -1,0 +1,21 @@
+name: QA v1980 checkpoint HP assertion contract
+on:
+  push:
+    branches: [qa/v1980-checkpoint-hp-test-contract]
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          git hash-object rpg-rework-v2.js
+          git hash-object tests/card-meta-progression.test.cjs
+          node tests/card-meta-progression.test.cjs
+          node tests/repeat2-checkpoint-triple-v1976.cjs
+          node tests/repeat2-boss-clear-receipt-v1976.cjs
+          node tests/save-economy-audit.cjs
+          node tests/polish50-reward-production.test.cjs
