@@ -1,0 +1,40 @@
+name: TowerBound boss audio and authored contact native audit
+on:
+  push:
+    branches: ['qa/polish50-boss-audio-timing-20270102']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {case: staff-heavy-chromium, browser: chromium}
+          - {case: beast-double-chromium, browser: chromium}
+          - {case: colossus-guard-chromium, browser: chromium}
+          - {case: heart-summon-chromium, browser: chromium}
+          - {case: staff-phase2-chromium, browser: chromium}
+          - {case: staff-fast-chromium, browser: chromium}
+          - {case: staff-reduced-chromium, browser: chromium}
+          - {case: staff-heavy-webkit, browser: webkit}
+          - {case: beast-double-webkit, browser: webkit}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+          npx playwright install --with-deps ${{ matrix.browser }}
+      - run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - name: Native receipt, PCM and pose observation
+        env:
+          QA_BOSS_AUDIO_CASE: ${{ matrix.case }}
+        run: |
+          node --check tests/polish50-boss-audio-native.cjs
+          node tests/polish50-boss-audio-native.cjs
