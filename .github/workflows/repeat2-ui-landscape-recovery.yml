@@ -1,0 +1,29 @@
+name: Repeat 2 landscape click reachability
+on:
+  push:
+    branches: [qa/repeat2-ui-landscape-recovery-v1976]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [main, social]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install --with-deps chromium
+      - run: WIDTH=770 HEIGHT=440 TB_GEOMETRY_GROUP=${{ matrix.group }} node tests/repeat2-ui-responsive-recovery.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: repeat2-landscape-${{ matrix.group }}
+          path: qa-artifacts/
