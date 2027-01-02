@@ -920,7 +920,7 @@ function enforceReadableText(){
     logCombatEvent("Лира · "+line,"#f1bcda");
     notify("Лира · "+line);
    }
-   if(mob.mechanic==="shield")trackStatusValue(enemy,"shield",Math.round(hp*balance.elite_mechanics.shield.absorb_fraction),statusSourceName(enemy)+" · начальный барьер");if(stage.autoReplay&&stage.killedIndices?.includes(i)){enemy.hp=0;enemy.alive=false;enemy.dead=true;}return enemy;});restoreEnemyTransforms(c,battle,true);index=stage.targetIndex??0;}
+   if(mob.mechanic==="shield")trackStatusValue(enemy,"shield",Math.round(hp*balance.elite_mechanics.shield.absorb_fraction),statusSourceName(enemy)+" · начальный барьер");if(stage.killedIndices?.includes(i)){enemy.hp=0;enemy.alive=false;enemy.dead=true;}return enemy;});restoreEnemyTransforms(c,battle,true);index=stage.targetIndex??0;}
   window.TowerboundTactics?.projectLinkedDeaths?.(stage,battle.enemies);
   if(index===undefined||index===null||!battle.enemies[index]?.alive)index=battle.enemies.findIndex(enemy=>enemy.alive&&enemy.hp>0);
   if(index<0)return;
@@ -3656,9 +3656,8 @@ function beginStage(){
   const stage=c.run.stage;
   if(trainingSession?.short)return "Экспедиция: без зелий";
   if(battle.endlessChallenge||stage?.temporaryEncounterType==="tower"&&stage.endlessChallengeMode)return "Без зелий";
-  const target=stage?.mobs?.[stage.targetIndex??stage.enemyIndex];
   const noBossPotion=stage?.temporaryEncounterType==="tower"?stage.temporaryBossNoPotion===true:engine.getRunModifierPlan(c.id).multipliers.bossNoPotion;
-  if(target?.type==="boss"&&noBossPotion)return "Босс: нельзя";
+  if(stage?.mobs?.some(mob=>mob?.type==="boss")&&noBossPotion)return "Босс: нельзя";
   if(!balance.difficulty.modes[c.difficulty||balance.difficulty.default]?.potion_belt)return "Хардкор: нельзя";
   if(stage?.potionUsedTargets?.includes(stage.targetIndex??stage.enemyIndex))return "Уже использовано";
   return "";
@@ -5509,7 +5508,7 @@ function openPocketEditor(c){
  function cardDynamicDamage(c,effects,target,state){
   if(!target)return 0;
   const stats=engine.getCombatStats(c),missingScale=mainCampaignCards(c,state)?Math.max(1,(1+(Math.max(0,Number(stats.attack)||0)+Math.max(0,Number(state.cardSpellPower)||0)+(/fire|ice|dark|lightning|water|earth|arcane/.test(String(effects.damageType||''))?Math.max(0,Number(stats.magicDamage)||0):0))/100)*Math.max(.1,Number(stats.damageMultiplier)||1)):1;
-  return Math.max(0,Number(effects.damagePerPoison)||0)*(Number(target.poison)||0)+Math.max(0,Number(effects.damagePerBleed)||0)*(Number(target.bleed)||0)+Math.max(0,Number(effects.damageMissingHp)||0)*Math.max(0,engine.maxHp(c)-Number(c.run.playerHp||0))/missingScale+Math.max(0,Number(effects.damagePerCardPlayed)||0)*Math.max(0,(Number(state.cardsPlayedThisTurn)||0)-1);
+  return Math.max(0,Number(effects.damagePerPoison)||0)*(Number(target.poison)||0)+Math.max(0,Number(effects.damagePerBleed)||0)*(Number(target.bleed)||0)+Math.max(0,Number(effects.damageMissingHp)||0)*Math.max(0,engine.maxHp(c)-Number(c.run.playerHp||0))/missingScale+Math.max(0,Number(effects.damagePerCardPlayed)||0)*Math.max(0,Number(state.cardsPlayedThisTurn)||0);
  }
  function cardCritChance(stats,treeCache){return Math.min(.8,Math.max(0,Number(stats.critChance)||0)+(Number(treeCache.critChance)||0));}
  function rawCardHit(base,context,state,critical){
@@ -5545,7 +5544,7 @@ function openPocketEditor(c){
     if(!enemy||playerHp<=0)return;
     const guaranteed=ctx.attackCard&&!!state.nextHitGuaranteedCrit,crit=ctx.attackCard&&(guaranteed||(assumeCritical&&chance>0));
     if(guaranteed)state.nextHitGuaranteedCrit=false;
-    if(crit){critical=true;if(Number(treeCache.critCausesBleed)>0&&target)target.bleed=Math.max(0,Number(target.bleed)||0)+Number(treeCache.critCausesBleed);}
+    if(crit){critical=true;if(Number(treeCache.critCausesBleed)>0&&enemy)enemy.bleed=Math.max(0,Number(enemy.bleed)||0)+Number(treeCache.critCausesBleed);}
     let raw=rawCardHit(base,ctx,state,crit)*scale;
     if(applyRule)raw*=cardRuleScale(c,enemy,state,treeCache,playerHp);
     if(ctx.attackCard&&Number(state.nextHitDamageMultiplier)>1)state.nextHitDamageMultiplier=1;
@@ -7840,12 +7839,12 @@ function enemyTurnActual(enemy){
   const next=(battle.enemies||[]).find(e=>e!==enemy&&e.alive&&e.hp>0);
   if(next)trackStatusValue(next,"poison",(Number(next.poison)||0)+Math.max(1,Math.round(stacks*share)),"Талант: перенос яда от "+statusSourceName(enemy));
  }
- function afterCardRules(c,target){
+ function afterCardRules(c,defeated){
   const cardHeal=treeEffect(c,"ruleCardHealPercent");
   if(cardHeal>0&&c.run&&c.run.playerHp>0)c.run.playerHp=Math.min(engine.maxHp(c),c.run.playerHp+Math.max(1,Math.round(engine.maxHp(c)*cardHeal)));
   const cardBlock=treeEffect(c,"ruleCardBlockFlat");
   if(cardBlock>0&&battle)battle.cardBlock=(Number(battle.cardBlock)||0)+cardBlock;
-  if(target)afterCardKillRewards(c,target);
+  for(const enemy of defeated||[])afterCardKillRewards(c,enemy);
  }
  function afterCardKillRewards(c,target){
   if(!target||Number(target.hp)>0||target.rewardedKill)return;
@@ -8220,12 +8219,12 @@ function enemyTurnActual(enemy){
   if(c.classId==="duelist"&&attackCard&&finisher&&Number(c.charges)>=3)c.charges=Math.max(0,Number(c.charges)-3);
   if(magicChargeSpent)c.magicCharge=0;
   const armorRefine=(c.gear||[]).filter(item=>item&&["chest","head","legs","hands",1,2,3,4].includes(item.slot)).reduce((sum,item)=>sum+Math.max(0,Number(item.refine)||0),0);
-  const treeCritBleed=Number(treeCache.critCausesBleed)||0;let cardCritical=false;const rawFor=base=>{const guaranteedCrit=attackCard&&!!battle.nextHitGuaranteedCrit,critical=attackCard&&(guaranteedCrit||gameRandom()<cardCritChance(stats,treeCache));if(guaranteedCrit)battle.nextHitGuaranteedCrit=false;if(critical){cardCritical=true;battle.animCrit=true;if(treeCritBleed>0&&target)trackStatusValue(target,"bleed",Math.max(0,Number(target.bleed)||0)+treeCritBleed,"Талант: критический удар · "+cardStatusSource(card));}const result=rawCardHit(base,hitContext,battle,critical)*(prepaid?1.3:1);if(attackCard&&Number(battle.nextHitDamageMultiplier)>1)battle.nextHitDamageMultiplier=1;if(magicCard&&Number(battle.nextSkillDamageMultiplier)>1)battle.nextSkillDamageMultiplier=1;return result;},damageType=effects.damageType||card.damageType||"physical";
+  const treeCritBleed=Number(treeCache.critCausesBleed)||0;let cardCritical=false;const rawFor=(base,hitTarget)=>{const guaranteedCrit=attackCard&&!!battle.nextHitGuaranteedCrit,critical=attackCard&&(guaranteedCrit||gameRandom()<cardCritChance(stats,treeCache));if(guaranteedCrit)battle.nextHitGuaranteedCrit=false;if(critical){cardCritical=true;battle.animCrit=true;if(treeCritBleed>0&&hitTarget)trackStatusValue(hitTarget,"bleed",Math.max(0,Number(hitTarget.bleed)||0)+treeCritBleed,"Талант: критический удар · "+cardStatusSource(card));}const result=rawCardHit(base,hitContext,battle,critical)*(prepaid?1.3:1);if(attackCard&&Number(battle.nextHitDamageMultiplier)>1)battle.nextHitDamageMultiplier=1;if(magicCard&&Number(battle.nextSkillDamageMultiplier)>1)battle.nextSkillDamageMultiplier=1;return result;},damageType=effects.damageType||card.damageType||"physical";
   const executionReady=attackCard&&Number(prepaid?prepaid.cost:cost)>0&&target&&combo?.list?.some(item=>["finish","execution","response:execute"].includes(item.id));
-  const pressureHits=new Set();let killed=false,cardDamageDealt=0,cardHitConnected=false;const singleDamage=(baseDamage>0||Number(effects.damagePerEnergy)>0||dynamicCardDamage>0)?getCardDamageWithTalents(card,c,xEnergy,effects,undefined,"single")+dynamicCardDamage:0,areaDamage=modeId!=="part"&&allDamage>0?getCardDamageWithTalents(card,c,xEnergy,effects,undefined,"area"):0;
-  if(singleDamage>0&&target){const hit=applyTargetDamage(target,rawFor(singleDamage)*comboScale*cardRuleScale(c,target),damageType,{ignoreArmor:!!effects.ignoreArmor,fx:cardFxStyle(damageType,effects),visualType:typeof cardVisualElement==="function"?cardVisualElement(card,effects):damageType,execution:!!executionReady,anatomyPart:modeId==="part"});if(!battle)return;cardDamageDealt+=Math.max(0,Number(hit.dealt)||0);if(hit.dealt>0||hit.absorbed>0)pressureHits.add(target);cardHitConnected=cardHitConnected||hit.dealt>0||hit.absorbed>0||Number(hit.anatomyPartDamage)>0;logCombatEvent("Вы сыграли «"+card.name+"» · "+(modeId==="part"?"прочность −"+(Number(hit.anatomyPartDamage)||0):hit.dealt+" урона"),"#e9d5a5");killed=killed||!!hit.killed;battle.actionIsPrimaryHit=false;battle.attacksThisFight=(battle.attacksThisFight||0)+1;engine.logCombatEvent(c.id,"Карта: "+card.name);}
-  if(areaDamage>0){const targets=(battle.enemies||[]).filter(enemy=>enemy.alive&&enemy.hp>0);for(const enemy of targets){if(c.run.playerHp<=0)break;const hit=applyTargetDamage(enemy,rawFor(areaDamage)*(enemy===target?comboScale:1),damageType,{ignoreArmor:!!effects.ignoreArmor,fx:cardFxStyle(damageType,effects),visualType:typeof cardVisualElement==="function"?cardVisualElement(card,effects):damageType,execution:!!executionReady&&enemy===target});if(!battle)return;cardDamageDealt+=Math.max(0,Number(hit.dealt)||0);if(hit.dealt>0||hit.absorbed>0)pressureHits.add(enemy);cardHitConnected=cardHitConnected||hit.dealt>0||hit.absorbed>0||Number(hit.anatomyPartDamage)>0;killed=killed||!!hit.killed;}const defeatedByArea=unrecordedDefeatedEnemies(c);if(defeatedByArea.length)killed=true;/* finishCurrentEnemy processes every dead enemy in its own queue loop below. */battle.actionIsPrimaryHit=false;battle.attacksThisFight=(battle.attacksThisFight||0)+targets.length;}if(cardCritical){triggerAncientRelicProc("critical");if(c.classId==="assassin"){battle.nextHitDamageMultiplier=Number(balance.procs.assassin.value)||1.5;notify(balance.procs.assassin.name+" · следующий удар усилен");}}if(magicCard&&(singleDamage>0||areaDamage>0))triggerAncientRelicProc("magic");
-  if(Number(effects.hits)>1&&singleDamage>0&&target)for(let n=1;n<Number(effects.hits)&&c.run.playerHp>0;n++){const hit=applyTargetDamage(target,rawFor(singleDamage)*comboScale*cardRuleScale(c,target),damageType,{ignoreArmor:!!effects.ignoreArmor,fx:cardFxStyle(damageType,effects),visualType:typeof cardVisualElement==="function"?cardVisualElement(card,effects):damageType,execution:!!executionReady,anatomyPart:modeId==="part"});if(!battle)return;cardDamageDealt+=Math.max(0,Number(hit.dealt)||0);if(hit.dealt>0||hit.absorbed>0)pressureHits.add(target);cardHitConnected=cardHitConnected||hit.dealt>0||hit.absorbed>0||Number(hit.anatomyPartDamage)>0;killed=killed||!!hit.killed;}
+  const pressureHits=new Set(),defeatedByCard=new Set();let killed=false,cardDamageDealt=0,cardHitConnected=false;const singleDamage=(baseDamage>0||Number(effects.damagePerEnergy)>0||dynamicCardDamage>0)?getCardDamageWithTalents(card,c,xEnergy,effects,undefined,"single")+dynamicCardDamage:0,areaDamage=modeId!=="part"&&allDamage>0?getCardDamageWithTalents(card,c,xEnergy,effects,undefined,"area"):0;
+  if(singleDamage>0&&target){const hit=applyTargetDamage(target,rawFor(singleDamage,target)*comboScale*cardRuleScale(c,target),damageType,{ignoreArmor:!!effects.ignoreArmor,fx:cardFxStyle(damageType,effects),visualType:typeof cardVisualElement==="function"?cardVisualElement(card,effects):damageType,execution:!!executionReady,anatomyPart:modeId==="part"});if(!battle)return;cardDamageDealt+=Math.max(0,Number(hit.dealt)||0);if(hit.dealt>0||hit.absorbed>0)pressureHits.add(target);cardHitConnected=cardHitConnected||hit.dealt>0||hit.absorbed>0||Number(hit.anatomyPartDamage)>0;logCombatEvent("Вы сыграли «"+card.name+"» · "+(modeId==="part"?"прочность −"+(Number(hit.anatomyPartDamage)||0):hit.dealt+" урона"),"#e9d5a5");killed=killed||!!hit.killed;if(hit.killed)defeatedByCard.add(target);battle.actionIsPrimaryHit=false;battle.attacksThisFight=(battle.attacksThisFight||0)+1;engine.logCombatEvent(c.id,"Карта: "+card.name);}
+  if(areaDamage>0){const targets=(battle.enemies||[]).filter(enemy=>enemy.alive&&enemy.hp>0);for(const enemy of targets){if(c.run.playerHp<=0)break;const hit=applyTargetDamage(enemy,rawFor(areaDamage,enemy)*(enemy===target?comboScale:1),damageType,{ignoreArmor:!!effects.ignoreArmor,fx:cardFxStyle(damageType,effects),visualType:typeof cardVisualElement==="function"?cardVisualElement(card,effects):damageType,execution:!!executionReady&&enemy===target});if(!battle)return;cardDamageDealt+=Math.max(0,Number(hit.dealt)||0);if(hit.dealt>0||hit.absorbed>0)pressureHits.add(enemy);cardHitConnected=cardHitConnected||hit.dealt>0||hit.absorbed>0||Number(hit.anatomyPartDamage)>0;killed=killed||!!hit.killed;if(hit.killed)defeatedByCard.add(enemy);}const defeatedByArea=unrecordedDefeatedEnemies(c);if(defeatedByArea.length)killed=true;/* finishCurrentEnemy processes every dead enemy in its own queue loop below. */battle.actionIsPrimaryHit=false;battle.attacksThisFight=(battle.attacksThisFight||0)+targets.length;}if(cardCritical){triggerAncientRelicProc("critical");if(c.classId==="assassin"){battle.nextHitDamageMultiplier=Number(balance.procs.assassin.value)||1.5;notify(balance.procs.assassin.name+" · следующий удар усилен");}}if(magicCard&&(singleDamage>0||areaDamage>0))triggerAncientRelicProc("magic");
+  if(Number(effects.hits)>1&&singleDamage>0&&target)for(let n=1;n<Number(effects.hits)&&c.run.playerHp>0;n++){const hit=applyTargetDamage(target,rawFor(singleDamage,target)*comboScale*cardRuleScale(c,target),damageType,{ignoreArmor:!!effects.ignoreArmor,fx:cardFxStyle(damageType,effects),visualType:typeof cardVisualElement==="function"?cardVisualElement(card,effects):damageType,execution:!!executionReady,anatomyPart:modeId==="part"});if(!battle)return;cardDamageDealt+=Math.max(0,Number(hit.dealt)||0);if(hit.dealt>0||hit.absorbed>0)pressureHits.add(target);cardHitConnected=cardHitConnected||hit.dealt>0||hit.absorbed>0||Number(hit.anatomyPartDamage)>0;killed=killed||!!hit.killed;if(hit.killed)defeatedByCard.add(target);}
   if(c.run.playerHp<=0){endFromDamage();return;}
   try{window.TowerboundVisual210CombatCinema?.capture(card,cardDamageDealt,battle.fastBattle||settings().disable_particles);}catch(_){}
   if(singleDamage>0||areaDamage>0){if(battle.firstAttackDouble&&cardHitConnected){battle.firstAttackDouble=false;if(c.run.stage)c.run.stage.relicFirstAttackConsumed=true;}battle.nextAttackDamageBonus=0;}const leechRate=Math.min(.03,Math.max(0,Number(treeCache.lifestealPercent)||0));if(cardDamageDealt>0&&leechRate>0){const beforeLeech=c.run.playerHp,leech=Math.max(0,Math.round(cardDamageDealt*leechRate));c.run.playerHp=Math.min(engine.maxHp(c),c.run.playerHp+leech);const gained=c.run.playerHp-beforeLeech;if(gained>0){showFloatingText("player","+"+gained+" ПОГЛОЩЕНИЕ","#70dca0");pulseCombatActor("player","heal");visualStatusPulse("heal",gained);logCombatEvent("ВАМПИРИЗМ · восстановлено "+gained+" здоровья","#70dca0");}}
@@ -8249,7 +8248,7 @@ function enemyTurnActual(enemy){
   const statusTargets=allDamage>0?(battle.enemies||[]).filter(enemy=>enemy.alive&&enemy.hp>0):target?[target]:[];let applied=false;
   for(const enemy of statusTargets)for(const key of ["poison","bleed","burn","weak","vulnerable"]){const rawStacks=Math.max(0,Number(statusPayload[key])||0),wholeStacks=Math.floor(rawStacks),fractionalStackChance=rawStacks-wholeStacks,stacks=wholeStacks+(fractionalStackChance>0&&gameRandom()<fractionalStackChance?1:0);if(stacks){const previousStatus=enemy[key];enemy[key]=Math.max(0,Number(enemy[key])||0)+stacks;recordStatusChange(enemy,key,previousStatus,cardStatusSource(card));applied=true;}}
    if(c.run.dailyChallengeActive&&c.run.dailyChallengeModifier==="fire")for(const enemy of statusTargets)trackStatusValue(enemy,"burn",Math.max(0,Number(enemy.burn)||0)+1,"Модификатор дня: огонь");
-  if(combo?.list.length)applyComboAftermath(c,combo,target);afterCardRules(c,target);
+  if(combo?.list.length)applyComboAftermath(c,combo,target);afterCardRules(c,defeatedByCard);
   if(battle&&!battle.guildRaid)planEnemyIntents();
   if(Number(effects.playerWeak)>0)trackStatusValue(battle,"playerWeakTurns",Math.max(Number(battle.playerWeakTurns)||0,2),cardStatusSource(card));
   if(Number(effects.fury)>0){battle.playerDamageBuffTurns=Math.max(Number(battle.playerDamageBuffTurns)||0,2);battle.playerDamageBuff=Math.max(Number(battle.playerDamageBuff)||0,Number(effects.fury)*.1);}
@@ -10444,7 +10443,24 @@ root.addEventListener("change",event=>{
  }battle.autoPausedForBlur=false;battle.paused=false;battle.isCardAnimating=false;if(battle.enemyQueueState&&battle.actor?.type==="enemy"){resumeEnemyTurnQueue(140);save();render();return;}battle.busy=false;battle.isPlayerTurn=true;battle.actor={type:"player",id:"player",name:live()?.name||"Игрок"};battle.telegraph=null;save();render();}
  document.addEventListener("visibilitychange",()=>{if(document.hidden){pendingAnims.length=0;animationRenderSerial++;pauseForFocusLoss();}else resumeAfterFocusLoss();});window.addEventListener("blur",pauseForFocusLoss);window.addEventListener("focus",resumeAfterFocusLoss);window.addEventListener("pageshow",()=>{if(trainingNeedsRender){trainingNeedsRender=false;const portal=trainingResumePortal;trainingResumePortal=null;renderTrainingReturn(portal);return;}resumeAfterFocusLoss();});
  window.addEventListener("pagehide",()=>{stopAutoReplay();clearEnemyQueueWatchdog();if(trainingSession){trainingResumePortal=trainingSession.portal||null;finishTraining("abort",{silent:true});trainingNeedsRender=true;return;}if(towerFloorSession?.challengeOriginalEngine){trainingResumePortal=null;finishChallengeTowerFloor(false,{abort:true,silent:true});trainingNeedsRender=true;return;}try{if(engine&&live()){if(!battle?.guildRaid)flushPendingCardAction();engine.publishGhostSnapshot(live().id,"exit");save();window.TowerboundCloud?.flushSave?.();}}catch(error){console.warn("Ghost snapshot on exit failed",error);}});
+ function discardTemporarySavedBattle(character){
+  const stage=character?.run?.stage,snapshot=stage?.uiBattleSnapshot;
+  if(!stage)return false;
+  const combat=snapshot?.combatState||{},map=character.run?.expeditionMap,currentNode=map?.nodes?.find(node=>node.id===map.currentNodeId);
+  const legacyGuildRaid=(Array.isArray(snapshot?.enemies)&&snapshot.enemies.some(enemy=>/Древний Пожиратель/i.test(String(enemy?.name||""))))||
+   (stage.mobs?.length===1&&stage.mobs[0]?.type==="boss"&&currentNode&&currentNode.type!=="boss");
+  if(!(combat.guildRaid||combat.dailyBoss||stage.temporaryEncounterType==="guildRaid"||stage.temporaryEncounterType==="dailyBoss"||stage.temporaryEncounterType==="tower"||legacyGuildRaid))return false;
+  // Older builds could persist a temporary guild/daily/tower boss as the active Tower battle.
+  // Never send such snapshots through campaign kill/route settlement, even if every enemy is dead.
+  releaseCardTheft(character,snapshot?.combatState);
+  character.run.stage=null;
+  character.run.active=true;
+  save();
+  notify("Временная битва очищена · возвращаемся к карте Башни");
+  return true;
+ }
  function restoreSavedBattle(character){
+  if(discardTemporarySavedBattle(character))return false;
   const stage=character?.run?.stage,snapshot=stage?.uiBattleSnapshot;
   if(autoReplayDead(character))return false;
   if(stage?.encounterResolution?.kind==="blockade")return false;
@@ -10460,19 +10476,21 @@ root.addEventListener("change",event=>{
   // A non-empty saved enemy list can still represent an already-finished expedition
   // encounter. Restoring it would create an arena with no target and a stuck end-turn UI.
   if(stage.expedition&&snapshot.enemies.length&&!snapshot.enemies.some(enemy=>enemy&&enemy.alive!==false&&enemy.dead!==true&&Number(enemy.hp)>0)){
-   let recoveryVerified=false;
-   try{
-    const repaired=engine.sanitizeActiveStage(character.id);recoveryVerified=!!repaired.encounterComplete;
-    if(!repaired.encounterComplete&&character.run.stage&&Array.isArray(character.run.stage.mobs)){
-     const currentStage=character.run.stage;
-     const remaining=currentStage.mobs.map((_,index)=>index).filter(index=>!(currentStage.killedIndices||[]).includes(index));
-     if(remaining.length===1){const recovered=engine.finishEnemy(character.id,{targetIndex:remaining[0],speed2:!!character.run.speed2});recoveryVerified=!!(recovered?.encounterComplete||character.run.stage?.mobs?.every((_,i)=>(character.run.stage?.killedIndices||[]).includes(i)));}
-    }
-   }catch(recoveryError){console.warn("[Towerbound] completed expedition snapshot reconciliation failed",recoveryError);}
-   const API=window.TowerboundExpeditionMap,map=character.run.expeditionMap;
-   if(API&&map){if(recoveryVerified)completePortalVictoryNode(character,map);else API.completeCurrentNode(map);}
+   let recovered=null;
+   try{recovered=engine.sanitizeActiveStage(character.id);}
+   catch(recoveryError){console.warn("[Towerbound] completed expedition snapshot reconciliation failed",recoveryError);}
    // Committed cards lived only in the combat snapshot; recover them before clearing it.
    releaseCombatManeuvers(character,{reservedReaction:snapshot.combatState?.reservedReaction,chargedSpell:snapshot.combatState?.chargedSpell,cardTheftPlan:snapshot.combatState?.cardTheftPlan});
+   const API=window.TowerboundExpeditionMap,map=character.run.expeditionMap;
+   if(!recovered?.encounterComplete&&!recovered?.completed){
+    // An absent UI enemy is not a defeat receipt. Preserve canonical enemies and
+    // paid killedIndices, then let Continue rebuild only the unresolved fight.
+    if(character.run.stage)delete character.run.stage.uiBattleSnapshot;
+    character.run.active=true;battle=null;postBattleSummary=null;save();
+    notify("Сохранение схватки неполное · продолжи незавершённый бой");
+    return false;
+   }
+   if(API&&map){if(recovered.encounterComplete)completePortalVictoryNode(character,map);else API.completeCurrentNode(map);}
    character.run.stage=null;
    character.run.active=true;
    battle=null;postBattleSummary=null;
@@ -10482,18 +10500,6 @@ root.addEventListener("change",event=>{
   }
   const card=snapshot.cardState||{},combat=snapshot.combatState||{};
   const map=character.run?.expeditionMap,currentNode=map?.nodes?.find(node=>node.id===map.currentNodeId);
-  const legacyGuildRaid=snapshot.enemies.some(enemy=>/Древний Пожиратель/i.test(String(enemy?.name||"")))||
-   (stage.mobs?.length===1&&stage.mobs[0]?.type==="boss"&&currentNode&&currentNode.type!=="boss");
-  if(combat.guildRaid||combat.dailyBoss||stage.temporaryEncounterType==="guildRaid"||stage.temporaryEncounterType==="dailyBoss"||stage.temporaryEncounterType==="tower"||legacyGuildRaid){
-   // Older builds could persist a temporary guild boss as the active Tower battle.
-   // Discard only that temporary stage; keep the character, progress, and expedition map intact.
-   releaseCardTheft(character,snapshot.combatState);
-   character.run.stage=null;
-   character.run.active=true;
-   save();
-   notify("Временная битва гильдии очищена · возвращаемся к карте Башни");
-   return false;
-  }
   const state={actorType:card.actorType==="enemy"?"enemy":"player"},actorType=state.actorType;
   if(Array.isArray(card.deck))character.deck=JSON.parse(JSON.stringify(card.deck));
   if(Array.isArray(card.hand))character.hand=JSON.parse(JSON.stringify(card.hand));
@@ -10572,6 +10578,8 @@ root.addEventListener("change",event=>{
     selectedId=engine.state.activeCharacterId||engine.state.characters[0].id;
     active=engine.state.characters.find(character=>character.id===selectedId);
     if(active?.run?.stage){
+     if(discardTemporarySavedBattle(active)){battle=null;postBattleSummary=null;}
+     else{
      const pendingCombat=active.run.stage.uiBattleSnapshot?.combatState;
     const repaired=engine.sanitizeActiveStage(active.id);
      if(repaired.completed||repaired.encounterComplete)releaseCombatManeuvers(active,{reservedReaction:pendingCombat?.reservedReaction,chargedSpell:pendingCombat?.chargedSpell,cardTheftPlan:pendingCombat?.cardTheftPlan});
@@ -10596,10 +10604,12 @@ root.addEventListener("change",event=>{
      // that empty arena; also discard its stale stage so Continue cannot reopen it.
      const savedSnapshot=active.run.stage?.uiBattleSnapshot;
      if(!repaired.encounterComplete&&!repaired.completed&&!resumedBattle&&active.run.stage?.expedition&&savedSnapshot&&Array.isArray(savedSnapshot.enemies)&&savedSnapshot.enemies.length===0){
-      active.run.stage=null;
+      releaseCombatManeuvers(active,{reservedReaction:savedSnapshot.combatState?.reservedReaction,chargedSpell:savedSnapshot.combatState?.chargedSpell,cardTheftPlan:savedSnapshot.combatState?.cardTheftPlan});
+      delete active.run.stage.uiBattleSnapshot;
       active.run.active=true;
       battle=null;postBattleSummary=null;
-      save();notify("Повреждённое сохранение схватки очищено · можно повторить событие");
+      save();notify("Повреждённое сохранение схватки очищено · продолжи незавершённый бой");
+     }
      }
     }
     // Always land on character selection after opening the link. Keep a restored battle in memory,
@@ -10622,7 +10632,10 @@ root.addEventListener("change",event=>{
   const advance=v.n===oldN+1&&v.n<=6;
   if(!advance&&!(oldN===6&&v.n===6))return false;
   const gain=advance?50:0;
-  hero.liraName={n:v.n,gold:v.n===6&&!!v.gold,paid:v.n*50};
+  const validClaimKey=key=>typeof key==='string'&&/^[a-z0-9_:-]{1,160}$/i.test(key)&&!['__proto__','prototype','constructor'].includes(key),claimedIndices=new Set();
+  const claims=Object.fromEntries(Object.entries(prior?.claims&&typeof prior.claims==='object'?prior.claims:{}).filter(([key,index])=>validClaimKey(key)&&Number.isInteger(index)&&index>=1&&index<=oldN&&!claimedIndices.has(index)&&(claimedIndices.add(index),true)).slice(0,6));
+  if(advance){const incoming=Object.entries(v.claims&&typeof v.claims==='object'?v.claims:{}).filter(([key,index])=>validClaimKey(key)&&index===v.n&&!Object.hasOwn(claims,key));if(incoming.length>1)return false;if(incoming.length===1)claims[incoming[0][0]]=v.n;}
+  hero.liraName={n:v.n,gold:v.n===6&&!!v.gold,paid:v.n*50,...(Object.keys(claims).length?{claims}:{})};
   account.diamonds=(Number(balance)||0)+gain;
   try{
    if(!window.__TB_BALANCE_TEST_MODE&&window.TowerboundSaveManager?.save(engine.state)!==true)throw Error("LOCAL_WRITE_FAILED");
