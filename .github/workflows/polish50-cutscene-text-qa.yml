@@ -1,0 +1,43 @@
+name: TowerBound native authored scene transcript audit
+on:
+  push:
+    branches: [qa/polish50-cutscene-text-v1966-20270102]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {browser: chromium, view: 375x812, lang: ru}
+          - {browser: chromium, view: 440x770, lang: ru}
+          - {browser: chromium, view: 440x956, lang: ru}
+          - {browser: chromium, view: 1440x900, lang: ru}
+          - {browser: chromium, view: 440x770, lang: en}
+          - {browser: webkit, view: 440x956, lang: ru}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - run: node tests/polish50-cutscene-text-native.cjs
+        env:
+          TB_BROWSER: ${{ matrix.browser }}
+          TB_VIEW: ${{ matrix.view }}
+          TB_LANG: ${{ matrix.lang }}
+      - name: Selected native screenshot evidence
+        if: always()
+        run: |
+          node - <<'JS'
+          const fs=require('fs'),crypto=require('crypto'),dir='qa-artifacts/cutscene-subtitles';
+          if(!fs.existsSync(dir))process.exit(0);
+          for(const filename of fs.readdirSync(dir).filter(x=>x.includes('lira_ending_rewrite')&&x.endsWith('.jpg'))){const d=fs.readFileSync(dir+'/'+filename),tag=filename.slice(0,-4),s=d.toString('base64');console.log('TB_QA_IMAGE '+tag+' '+d.length+' '+crypto.createHash('sha256').update(d).digest('hex'));for(let i=0;i<s.length;i+=4096)console.log('TB_QA_B64 '+tag+' '+i/4096+' '+s.slice(i,i+4096));}
+          JS
