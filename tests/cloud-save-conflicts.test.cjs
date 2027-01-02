@@ -230,6 +230,33 @@ function env({local,remote,rev=4,owner='alice',knownRev=rev,baseline,quota=false
  assert.equal(await e.api.saveLoop(),false);assert.equal(e.server.requests.length,1);assert.equal(e.server.row.revision,5);assert.equal(e.api.state().reconcilePending,true);
  e.server.rpcUncertain=false;e.api.expireBackoff();e.server.readFail=true;assert.equal(await e.api.saveLoop(),false);assert.equal(e.server.requests.length,1);
  e.api.expireBackoff();e.server.readFail=false;assert.equal(await e.api.saveLoop(),true);assert.equal(e.server.requests.length,1,'confirmed original commit, no duplicate write');assert.equal(e.api.state().revision,5);assert.equal(e.api.state().reconcilePending,false);
+ // A response lost before the mutation reached the server is also
+ // ambiguous. With an exact acknowledged base and local provenance the next
+ // attempt must actually perform one fresh CAS (not return false success).
+ e=env({local:base,remote:base,knownRev:4,rev:4});e.api.bind(e.client,'alice',4,true);
+ await e.api.rememberSynced(base,4);e.storage.setItem('tb-rpg-v2',upgraded.keys['tb-rpg-v2']);e.api.setDirty();
+ e.server.rpcError={code:'503',message:'HTTP 503'};
+ assert.equal(await e.api.saveLoop(),false);assert.equal(e.server.requests.length,1);assert.equal(e.server.row.revision,4);assert.equal(e.api.state().reconcilePending,true);
+ e.server.rpcError=null;e.api.expireBackoff();assert.equal(await e.api.saveLoop(),true);assert.equal(e.server.requests.length,2);
+ assert.equal(e.server.requests[1].p_expected_revision,4);assert.equal(e.server.row.revision,5);assert.deepEqual(e.server.row.save_data.keys,upgraded.keys);
+ assert.equal(e.api.state().dirty,false);assert.equal(e.api.state().conflict,false);assert.equal(e.api.state().reconcilePending,false);
+ // Neither a suspended tab's stale provenance nor different content at the
+ // same version can pass the exact acknowledged-base safe retry.
+ for(const mismatch of ['origin','content']){
+  e=env({local:base,remote:base,knownRev:4,rev:4});e.api.bind(e.client,'alice',4,true);
+  await e.api.rememberSynced(base,4);e.storage.setItem('tb-rpg-v2',upgraded.keys['tb-rpg-v2']);e.api.setDirty();
+  e.server.rpcError={code:'503',message:'HTTP 503'};assert.equal(await e.api.saveLoop(),false);
+  if(mismatch==='origin')e.storage.setItem('tb-cloud-local-origin-v1',JSON.stringify({userId:'alice',revision:3}));
+  else e.server.row.save_data=copy(other);
+  e.server.rpcError=null;e.api.expireBackoff();assert.equal(await e.api.saveLoop(),false);assert.equal(e.server.requests.length,1);
+  assert.equal(e.api.state().conflict,true);assert.equal(e.current.characters[0].gear[0].refine,7);
+ }
+ // No mixed historical alias may make an empty canonical write eligible.
+ const mixed=copy(base);mixed.keys['tb-rpg-v2']=JSON.stringify({characters:[],account:{diamonds:0}});mixed.keys['tb-rpg-v1']=JSON.stringify({chars:[{id:'legacy',silver:12}],active:'legacy'});
+ e=env({local:mixed,remote:base,knownRev:4,rev:4});e.api.bind(e.client,'alice',4,true);
+ await e.api.rememberSynced(base,4);e.api.setDirty();assert.equal(await e.api.saveLoop(),false);assert.equal(e.server.requests.length,0);assert.deepEqual(e.server.row.save_data.keys,base.keys);
+ await assert.rejects(e.api.writeRemote(mixed,0),/SAVE_GUARD_BLOCKED/);assert.equal(e.server.requests.length,0);
+ assert.equal(e.storage.getItem('tb-rpg-v1'),mixed.keys['tb-rpg-v1']);
  // The real helper must abort the pending HTTP builder, not just abandon its promise.
  const helper=source.match(/function withCloudRequest\(builder,label,ms=CLOUD_TIMEOUT_MS\)\{[\s\S]*?\n\}/)?.[0];assert(helper);
  const timed=vm.runInNewContext(helper+';withCloudRequest',{AbortController,setTimeout,clearTimeout,CLOUD_TIMEOUT_MS:20});let captured=null,aborts=0;

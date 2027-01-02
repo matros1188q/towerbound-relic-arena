@@ -205,6 +205,12 @@ function localSnapshot(){
 }
 function hasLocal(snapshot){return !!(snapshot&&snapshot.keys&&Object.keys(snapshot.keys).length);}
 function snapshotHasCharacters(snapshot){for(const [key,value] of Object.entries(snapshot?.keys||{})){if(!isSaveKey(key)||typeof value!=='string')continue;try{const parsed=JSON.parse(value);if((Array.isArray(parsed?.characters)&&parsed.characters.length>0)||(Array.isArray(parsed?.chars)&&parsed.chars.length>0))return true;}catch(e){}}return false;}
+// A nonempty legacy alias still makes a historical snapshot recoverable,
+// but must never authorize a newly empty canonical roster to overwrite it.
+function snapshotHasWritableCharacters(snapshot){
+ if(!Object.prototype.hasOwnProperty.call(snapshot?.keys||{},'tb-rpg-v2'))return snapshotHasCharacters(snapshot);
+ try{const game=JSON.parse(snapshot.keys['tb-rpg-v2']);return Array.isArray(game?.characters)&&game.characters.length>0;}catch(_){return false;}
+}
 function validateSnapshot(snapshot){
  if(!snapshot||typeof snapshot!=='object'||!snapshot.keys||typeof snapshot.keys!=='object'||Array.isArray(snapshot.keys))throw new Error('Сохранение имеет неверный формат');
  for(const [key,value] of Object.entries(snapshot.keys)){
@@ -651,7 +657,7 @@ async function writeRemote(snapshot,expected){
  const userId=session?.user?.id;
  if(!userId)throw new Error('Сначала войди в облачный аккаунт');
  validateSnapshot(snapshot);
- if(Number(expected)>0&&!snapshotHasCharacters(snapshot))throw new Error('SAVE_GUARD_BLOCKED · Пустое сохранение не может заменить существующего персонажа');
+ if((Number(expected)>0||snapshotHasCharacters(snapshot))&&!snapshotHasWritableCharacters(snapshot))throw new Error('SAVE_GUARD_BLOCKED · Пустое сохранение не может заменить существующего персонажа');
  return await withAccountDbLock(async()=>{
   if(session?.user?.id!==userId)throw new Error('Сессия аккаунта изменилась; запись отменена');
   const owner=localStorage.getItem('tb-cloud-user-id');if(owner&&owner!==userId)throw new Error('Локальные данные принадлежат другому аккаунту; запись отменена');
@@ -789,6 +795,15 @@ async function reconcileStaleRevision(){
   setStatus('ОБЛАКО · СИНХРОНИЗИРОВАНО','online');say('Облако уже содержит актуальную копию прогресса · версия '+revision+'.');return true;
  }
  const base=knownSyncedBase();
+ // A disconnected transport may have failed before the RPC reached the
+ // server. Only a fresh, exact acknowledged base with the same revision,
+ // owner and local mutation provenance proves it is safe to retry the CAS.
+ // The next loop still writes the newest local snapshot; do not report the
+ // save as completed merely because this authoritative check succeeded.
+ if(base&&base.userId===userId&&localStorage.getItem('tb-cloud-user-id')===userId&&Number(remote.revision)===Number(base.revision)&&sameSave(remote.save_data,base.snapshot)&&localOriginMatches(base)&&snapshotHasWritableCharacters(latestLocal)){
+  revision=Number(base.revision);reconcilePending=false;dirty=true;cloudRetryCount=0;retryAfter=0;
+  setStatus('ЛОКАЛЬНО · ОБЛАКО ОЖИДАЕТ','pending');return null;
+ }
  if(base&&Number(remote.revision)>=Number(base.revision)&&sameSave(latestLocal,base.snapshot)){
   revision=Number(remote.revision)||0;await restoreLocal(remote.save_data);await rememberSynced(remote.save_data,revision);
   if(session?.user?.id!==userId)throw new Error('Сессия аккаунта изменилась');
@@ -810,10 +825,10 @@ async function saveLoop(){
  try{
   while(dirty&&session&&!conflict&&attempts<4){
    attempts++;dirty=false;
-   if(reconcilePending){saved=await reconcileStaleRevision();break;}
+   if(reconcilePending){const reconciled=await reconcileStaleRevision();if(reconciled===null)continue;saved=reconciled;break;}
    const snapshot=validateSnapshot(localSnapshot());
-   if(!snapshotHasCharacters(snapshot)&&revision===0){dirty=false;saved=true;break;}
-   if(!snapshotHasCharacters(snapshot)&&revision>0)throw new Error('SAVE_GUARD_BLOCKED · Локальное сохранение пустое; облачный персонаж защищён');
+   if(!snapshotHasWritableCharacters(snapshot)&&!snapshotHasCharacters(snapshot)&&revision===0){dirty=false;saved=true;break;}
+   if(!snapshotHasWritableCharacters(snapshot))throw new Error('SAVE_GUARD_BLOCKED · Локальное сохранение пустое; облачный персонаж защищён');
    try{
     await saveGame(snapshot,revision);
     retryAfter=0;
@@ -832,7 +847,7 @@ async function saveLoop(){
     const isConflict=errorMessage.includes('SAVE_CONFLICT')||errorCode==='40001';
     if(!isConflict)throw error;
     reconcilePending=true;window.TowerboundErrorJournal?.record('CLOUD_CONFLICT',{error});
-    saved=await reconcileStaleRevision();break;
+    const reconciled=await reconcileStaleRevision();if(reconciled===null)continue;saved=reconciled;break;
    }
   }
   if(dirty&&attempts>=4){

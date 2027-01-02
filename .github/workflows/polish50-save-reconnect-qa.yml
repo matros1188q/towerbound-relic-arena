@@ -1,0 +1,72 @@
+name: TowerBound exact v1967 isolated cloud and legacy native audit
+on:
+  push:
+    branches: ['qa/polish50-save-migration-reconnect-v1967']
+permissions:
+  contents: read
+jobs:
+  static:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          node --check towerbound-cloud.js
+          node tests/cloud-save-conflicts.test.cjs
+          node tests/cloud-save-safety.test.cjs
+          node tests/cloud-choice-race.cjs
+          node tests/save-economy-audit.cjs
+          node tests/deck-class-reconciliation.test.cjs
+          node tests/run-deck-systems.test.cjs
+          node tests/loot-combat-update.test.cjs
+  native:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {case: cloud, browser: chromium}
+          - {case: cloud, browser: webkit}
+          - {case: local-v2, browser: chromium}
+          - {case: remote-v2, browser: chromium}
+          - {case: remote-v1, browser: chromium}
+          - {case: local-v1, browser: chromium}
+          - {case: remote-v1, browser: webkit}
+          - {case: remote-v2, browser: webkit}
+          - {case: remote-alias, browser: chromium}
+          - {case: remote-mixed, browser: chromium}
+          - {case: remote-current, browser: chromium}
+          - {case: empty-new, browser: chromium}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pinned browser and SDK
+        run: |
+          npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+          pkg=$(npm pack --silent --ignore-scripts @supabase/supabase-js@2.120.0)
+          tar -xOf "$pkg" package/dist/umd/supabase.js > supabase-2.120.0.js
+          npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Restore canonical arena UI assets
+        run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - name: Real isolated native save/legacy audit
+        env:
+          QA_SAVE_CASE: ${{ matrix.case }}
+          QA_BROWSER: ${{ matrix.browser }}
+          QA_SAVE_CAPTURE: artifacts/save-migration
+        run: node tests/polish50-save-reconnect-native.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: save-migration-${{ matrix.case }}-${{ matrix.browser }}
+          path: artifacts/save-migration/*.png
+          if-no-files-found: ignore
