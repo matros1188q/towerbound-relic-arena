@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1967';
+const CACHE = 'towerbound-v1968';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -390,12 +390,12 @@ const SHELL = [
   './lira-companion.css?v=26',
   './sheet-assets-v4.css?v=6',
   './animations-v1.css?v=13',
-  './animations-v1.js?v=1911',
+  './animations-v1.js?v=1968',
   './lira-name.js?v=1967',
   './wayfinder.css?v=1797',
   './alert-badges.js?v=1839',
   './lira-live-portrait.js?v=1907',
-  './lira-companion.js?v=1935',
+  './lira-companion.js?v=1968',
   './assets/companions/lira/lira-main.svg',
   './assets/companions/lira/lira-smirk.svg',
   './assets/companions/lira/lira-laugh.svg',
