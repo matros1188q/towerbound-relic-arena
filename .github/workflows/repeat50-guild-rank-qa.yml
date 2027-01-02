@@ -1,0 +1,20 @@
+name: Repeat cycle 1 guild rank real local database
+on:
+  push:
+    branches:
+      - qa/repeat50-cycle1-guild-deps
+permissions:
+  contents: read
+jobs:
+  guildrank:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --prefix /tmp/tb-guild-rank-deps --ignore-scripts --no-audit --no-fund @electric-sql/pglite@0.6.4 linkedom@0.18.12
+      - run: node tests/guild-ranking-runtime.test.cjs
