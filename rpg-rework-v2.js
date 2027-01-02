@@ -1755,6 +1755,8 @@
   function sanitizeActiveStage(characterId){
    const character=getChar(characterId),stage=character.run.stage;
    if(!stage)return{active:false,completed:false,targetIndex:null};
+   const savedCombat=stage.uiBattleSnapshot?.combatState;
+   if(["guildRaid","dailyBoss","tower"].includes(stage.temporaryEncounterType)||savedCombat?.guildRaid||savedCombat?.dailyBoss)return{active:false,completed:false,temporary:true,targetIndex:null,processed:[]};
    if(stage.autoReplay&&(character.run.autoReplayDeathPending||!(Number(character.run.playerHp)>0))){character.run.autoReplayDeathPending=true;delete stage.uiBattleSnapshot;return{active:false,completed:false,dead:true,targetIndex:null,processed:[]};}
    if(resolvedExpeditionEncounter(character)){delete stage.uiBattleSnapshot;return{active:false,completed:false,escaped:true,targetIndex:null,processed:[]};}
    stage.killedIndices=Array.isArray(stage.killedIndices)?stage.killedIndices:[];

@@ -1,0 +1,33 @@
+name: Deep logic temporary saved battle recovery AB
+on:
+  push:
+    branches: [qa/deep-temporary-recovery-v1980]
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [baseline,candidate]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          if [ "${{ matrix.version }}" = baseline ]; then git show 8660f4138fe003cb292d861481380da72b963c76:rpg-rework-v2.js > rpg-rework-v2.js; git show 8660f4138fe003cb292d861481380da72b963c76:rpg-rework-ui.js > rpg-rework-ui.js; fi
+          node tests/deep-temporary-recovery-v1980.cjs
+      - if: matrix.version == 'candidate'
+        run: |
+          node tests/guild-raid-isolation.test.cjs
+          node tests/combat-reliability.test.cjs
+          node tests/combat-deep-regression.test.cjs
+          node tests/expedition-reward-conservation.test.cjs
+          node tests/repeat2-checkpoint-triple-v1976.cjs
+          node tests/repeat2-boss-clear-receipt-v1976.cjs
+          node tests/card-meta-progression.test.cjs
+          node tests/save-economy-audit.cjs
