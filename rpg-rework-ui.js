@@ -3656,9 +3656,8 @@ function beginStage(){
   const stage=c.run.stage;
   if(trainingSession?.short)return "Экспедиция: без зелий";
   if(battle.endlessChallenge||stage?.temporaryEncounterType==="tower"&&stage.endlessChallengeMode)return "Без зелий";
-  const target=stage?.mobs?.[stage.targetIndex??stage.enemyIndex];
   const noBossPotion=stage?.temporaryEncounterType==="tower"?stage.temporaryBossNoPotion===true:engine.getRunModifierPlan(c.id).multipliers.bossNoPotion;
-  if(target?.type==="boss"&&noBossPotion)return "Босс: нельзя";
+  if(stage?.mobs?.some(mob=>mob?.type==="boss")&&noBossPotion)return "Босс: нельзя";
   if(!balance.difficulty.modes[c.difficulty||balance.difficulty.default]?.potion_belt)return "Хардкор: нельзя";
   if(stage?.potionUsedTargets?.includes(stage.targetIndex??stage.enemyIndex))return "Уже использовано";
   return "";

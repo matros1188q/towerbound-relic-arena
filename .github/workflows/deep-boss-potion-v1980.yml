@@ -1,0 +1,57 @@
+name: TowerBound deep boss potion rule
+on:
+  push:
+    branches: [qa/deep-boss-potion-v1980]
+permissions:
+  contents: read
+jobs:
+  engine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node tests/deep-boss-potion-encounter.cjs
+          node tests/rpg-rework-v2.test.cjs
+          node tests/roadmap51-modifiers-runtime.test.cjs
+          node tests/roadmap51-temporary-ui.test.cjs
+          node tests/repeat2-checkpoint-triple-v1976.cjs
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+        baseline: ['0','1']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - if: matrix.baseline == '1'
+        run: |
+          git show HEAD^:rpg-rework-v2.js > rpg-rework-v2.js
+          git show HEAD^:rpg-rework-ui.js > rpg-rework-ui.js
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.54.2
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - env:
+          TB_BROWSER: ${{ matrix.browser }}
+          QA_EXPECT_BASELINE: ${{ matrix.baseline }}
+          TB_CAPTURE: qa-artifacts/potion
+          TB_EVIDENCE: '1'
+        run: node tests/deep-boss-potion-native.cjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: potion-${{ matrix.browser }}-${{ matrix.baseline }}
+          path: qa-artifacts/potion
+          if-no-files-found: warn

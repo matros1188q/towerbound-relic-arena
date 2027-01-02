@@ -307,7 +307,11 @@ if(balance.combat.turn_based?.enabled){
  live.run.playerHp=0;
  const death=e.confirmDeath(c.id);
  assert.equal(death.checkpointRestored,true,'death returns to the boss checkpoint');
- assert.equal(live.run.playerHp,restoredHp,'checkpoint respawn retains camp healing');
+ const restoredMaximum=e.maxHp(live);
+ assert.ok(restoredHp>restoredMaximum,'fixture covers post-death level-loss HP cap');
+ assert.equal(live.run.playerHp,Math.min(restoredHp,restoredMaximum),'checkpoint respawn retains camp healing up to the current maximum');
+ assert.equal(live.run.snapshot.hp,restoredHp,'camp healing remains recorded in the checkpoint');
+ assert.ok(live.run.playerHp>=1&&live.run.playerHp<=restoredMaximum);
 }
 {
  const e=makeEngine(()=>0.2),c=makeCharacter(e),live=e.state.characters[0];
@@ -325,7 +329,11 @@ if(balance.combat.turn_based?.enabled){
  live.run.playerHp=0;
  const death=e.confirmDeath(c.id);
  assert.equal(death.checkpointRestored,true,'death returns to the stage 50 checkpoint');
- assert.equal(live.run.playerHp,healed.hp,'checkpoint respawn retains checkpoint healing');
+ const restoredMaximum=e.maxHp(live);
+ assert.ok(healed.hp>restoredMaximum,'fixture covers post-death level-loss HP cap');
+ assert.equal(live.run.playerHp,Math.min(healed.hp,restoredMaximum),'checkpoint respawn retains checkpoint healing up to the current maximum');
+ assert.equal(live.run.snapshot.hp,healed.hp,'major checkpoint healing remains recorded');
+ assert.ok(live.run.playerHp>=1&&live.run.playerHp<=restoredMaximum);
 }
 // Claimed route rewards after a boss checkpoint must survive a later death.
 // The map node stays completed, so the checkpoint snapshot must advance with it.

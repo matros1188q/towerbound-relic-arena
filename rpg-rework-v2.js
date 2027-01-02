@@ -2543,9 +2543,11 @@
     character.run.lastPotionStage=null;lastPotionStage=null;
    }
    if(lastPotionStage!==null&&lastPotionStage!==undefined&&Number.isFinite(Number(lastPotionStage))&&currentStage-Number(lastPotionStage)<5)throw new Error("Зелье можно использовать раз в 5 этажей. Подождите.");
-   const targetIndex=stage.targetIndex??stage.enemyIndex,enemy=stage.mobs[targetIndex];
+   const targetIndex=stage.targetIndex??stage.enemyIndex;
    const noBossPotion=stage.temporaryEncounterType==="tower"?stage.temporaryBossNoPotion===true:runModifiers(character).some(modifier=>modifier.boss_no_potion);
-   if(enemy?.type==="boss"&&noBossPotion)throw new Error("Ежедневный или сезонный модификатор запрещает зелья в битвах с боссами");
+   // The modifier covers the whole boss encounter, even when an add is selected
+   // or the boss is already defeated but its summoned enemies are still alive.
+   if(stage.mobs.some(mob=>mob?.type==="boss")&&noBossPotion)throw new Error("Ежедневный или сезонный модификатор запрещает зелья в битвах с боссами");
    if(!difficultyOf(character).potion_belt)throw new Error("В режиме «Хардкор» пояс с зельями отключён");
    stage.potionUsedTargets=stage.potionUsedTargets||[];
    if(stage.potionUsedTargets.includes(targetIndex))throw new Error("Лечебное зелье против этого врага уже использовано");
