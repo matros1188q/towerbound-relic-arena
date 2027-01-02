@@ -1,0 +1,52 @@
+name: TowerBound exact v1963 protected FX original gates
+on:
+  push:
+    branches: ['qa/polish50-protected-fx-gates-v1963-20270102']
+permissions:
+  contents: read
+jobs:
+  equipment:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check rpg-rework-v2.js
+          node --check rpg-rework-ui.js
+          node -e "for (const file of ['configs/balance/equipment.json','configs/balance/item_level.json']) JSON.parse(require('node:fs').readFileSync(file,'utf8'))"
+          node tests/equipment-relic-card-synergy.test.cjs
+          set -e
+          for test in tests/aaa-*.test.cjs tests/aaa-class-builds.cjs tests/native-gate-engine.cjs tests/ranked-standard.test.cjs tests/arena-tournament-server.test.mjs; do node "$test"; done
+  tactical:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node tests/balance-package.test.cjs
+          node tests/tactical-council.test.cjs
+          node tests/combat-deep-regression.test.cjs
+          node tests/combat-runtime.test.cjs
+          node tests/turn-based-combat.cjs
+          node tests/rpg-rework-v2.test.cjs
+          node tests/combat-reliability.test.cjs
+          node tests/save-economy-audit.cjs
+          node tests/card-system-audit.cjs
+          node tests/class-2d-rigs.test.cjs
+          node tests/combat-animation-integration.test.cjs
+          node tests/combat-run1-coverage.test.cjs
+          node tests/motion-runtime.test.cjs
+          node tests/pve-cinema.test.cjs
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install --with-deps chromium webkit
+      - run: TB_ARENA_MOTION=1 TB_COUNCIL_ONLY=1 node tests/browser-smoke.cjs
