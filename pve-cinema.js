@@ -176,6 +176,53 @@ function clearCamera(){if(cameraTimer){w.clearTimeout(cameraTimer);cameraTimer=0
 function clear(){resetAir();clearCamera();clearTransformation();w.TowerboundMobMotion?.clear();armorContacts.clear();evadeSerial++;for(const node of allFx())remove(node);d?.querySelector('.tb-cine-target-dialog')?.remove();}
 function box(el){const img=el?.matches?.('img')?el:el?.querySelector?.('.new-enemy-img,.new-hero-stage-img');if(!img)return null;const r=img.getBoundingClientRect();if(!r.width||!r.height)return null;const f=img.naturalWidth&&img.naturalHeight?Math.min(r.width/img.naturalWidth,r.height/img.naturalHeight):1,ww=img.naturalWidth?img.naturalWidth*f:r.width,hh=img.naturalHeight?img.naturalHeight*f:r.height;const pos=getComputedStyle(img).objectPosition,centered=/center(?: center)?$|50% 50%$/.test(pos),topAligned=/top$|0%$/.test(pos),top=topAligned?r.top:centered?r.top+(r.height-hh)/2:r.bottom-hh;return {left:r.left+(r.width-ww)/2,top,width:ww,height:hh,x:r.left+r.width/2,y:top+hh*.52,src:img.currentSrc||img.src};}
 function center(el){const b=el?.getBoundingClientRect();return b?.width&&b.height?{x:b.left+b.width/2,y:b.top+b.height/2}:null;}
+
+/* Stage-owned transient cosmetics: the real scene remains above its
+ * environment and below every living actor's information layer. Preserve
+ * accepted node identity and the native animation clock through render. */
+const sceneFx=new WeakMap();
+function mountSceneFx(node,host,record){
+ if(!host||!record)return false;
+ const field=host.querySelector('.new-battle-middle');if(!field)return false;
+ const actor=record.kind==='class-mark'?(record.support?host.querySelector('.new-hero-stage'):record.targetIndex!==null?host.querySelector('.new-enemy-item[data-target="'+n(record.targetIndex)+'"]'):null):null;
+ const parent=actor||field,r=parent.getBoundingClientRect();
+ if(!r.width||!r.height)return false;
+ // Absolute coordinates use the actual stage/actor containing block, not
+ // a fixed viewport overlay. Keep the same screen-space origin and size.
+ const sx=parent.offsetWidth?r.width/parent.offsetWidth:1,sy=parent.offsetHeight?r.height/parent.offsetHeight:1;
+ node.style.left=((record.x-r.left)/sx-parent.clientLeft)+'px';node.style.top=((record.y-r.top)/sy-parent.clientTop)+'px';
+ if(record.width)node.style.width=(record.width/sx)+'px';if(record.height)node.style.height=(record.height/sy)+'px';
+ node.classList.add('tb-cine-scene-body');
+ if(node.parentElement!==parent)parent.append(node);
+ restoreSceneFxClock(node,record);
+ return true;
+}
+function restoreSceneFxClock(node,record){
+ if(record?.clock){
+  const elapsed=Math.max(0,w.performance.now()-record.clock.at),current=node.getAnimations?.({subtree:true})||[],used=new Set();
+  for(const old of record.clock.items){const a=current.find(x=>x===old.animation&&!used.has(x))||current.find(x=>!used.has(x)&&x.animationName===old.animationName&&x.effect?.target===old.target);if(!a)continue;used.add(a);
+   // A connected transfer can preserve the original native clock. Do not seek a clock that never reset.
+   try{if(a===old.animation&&Number(a.currentTime)>=old.time&&a.playState===(old.paused?'paused':'running'))continue;a.playbackRate=old.rate;a.currentTime=old.time+(old.running?elapsed*old.rate:0);if(old.paused)a.pause();}catch(_){}
+  }
+  record.clock=null;
+ }
+}
+function prepareSceneFxRender(){
+ for(const node of live.keys()){
+  const record=sceneFx.get(node);if(!record||!node.isConnected)continue;
+  const items=(node.getAnimations?.({subtree:true})||[]).filter(a=>Number.isFinite(Number(a.currentTime))&&a.currentTime!==null).map(a=>({animation:a,animationName:a.animationName,target:a.effect?.target,time:Number(a.currentTime),rate:a.playbackRate,running:a.playState==='running',paused:a.playState==='paused'}));
+  record.clock={at:w.performance.now(),items};
+  // Stay connected through the synchronous root rebuild. No paint occurs in this transit;
+  // fixed viewport coordinates are valid even if the player leaves the arena instead.
+  node.style.left=record.x+'px';node.style.top=record.y+'px';if(record.width)node.style.width=record.width+'px';if(record.height)node.style.height=record.height+'px';d.body.append(node);
+ }
+}
+function restoreSceneFx(host){
+ for(const node of live.keys()){const record=sceneFx.get(node);if(record)mountSceneFx(node,host,record);}
+}
+function releaseSceneFx(node){
+ const record=sceneFx.get(node);if(!record)return null;node.classList.remove('tb-cine-scene-body');node.style.left=record.x+'px';node.style.top=record.y+'px';if(record.width)node.style.width=record.width+'px';if(record.height)node.style.height=record.height+'px';sceneFx.delete(node);return record;
+}
 function add(kind,p,options={}){if(!d||d.hidden||(!options.static&&blocked())||!p)return null;
  const isNumber=kind==='number';
  // A lightweight text-only layer is independent of the expensive spark/ghost
@@ -228,7 +275,7 @@ function add(kind,p,options={}){if(!d||d.hidden||(!options.static&&blocked())||!
    node.dataset.cineNumberPainted='true';
    w.clearTimeout(numberLive.get(node));numberLive.set(node,w.setTimeout(()=>remove(node),lifetime));
   }));
- }else{d.body.append(node);live.set(node,w.setTimeout(()=>remove(node),paintTicket?2000:lifetime));stats.peak=Math.max(stats.peak,live.size);}
+ }else{if(kind==='ghost'||kind==='class-mark'){const record={kind,x:p.x,y:p.y,width:options.width||0,height:options.height||0,support:options.sceneSupport===true,targetIndex:Number.isInteger(options.sceneTarget)?options.sceneTarget:null,clock:null};sceneFx.set(node,record);if(!mountSceneFx(node,arena(),record)){sceneFx.delete(node);d.body.append(node);}}else d.body.append(node);live.set(node,w.setTimeout(()=>remove(node),paintTicket?2000:lifetime));stats.peak=Math.max(stats.peak,live.size);}
  if(paintTicket)w.requestAnimationFrame(()=>{
   if(!live.has(node))return;
   if(!node.isConnected||blocked()||Date.now()-issued>=2000){remove(node);return;}
@@ -387,12 +434,12 @@ function hit(actor,amount,type,fatal,fast,crit,max,receipt,deferPaint=null){
 }
 function banner(text,kind='combo',color='#eac78b'){if(!isActive()||!text)return false;const r=arena().querySelector('.new-battle-middle')?.getBoundingClientRect();if(!r)return false;const ms=kind==='intro'?1300:kind==='phase'?1100:900;return !!add(kind,{x:r.left+r.width/2,y:kind==="combo"?r.bottom-32:r.top+r.height*.22},{text,color,ms,static:blocked()});}
 function log(text,color){if(!/^КОМБО · |^РЕЗОНАНС · |^РЕЗОНАНС СТИХИЙ|^ТАЙНАЯ СВЯЗКА · /i.test(String(text)))return false;stats.combo++;return banner(text,'combo',color);}
-function capture(node,owner,targetIndex,support){if(!isActive()||blocked()||!node)return null;const origin=center(node),target=center(support?arena().querySelector('.new-hero-stage-img'):arena().querySelector('.new-enemy-item[data-target="'+n(targetIndex)+'"] .new-enemy-img')),img=node.querySelector('.card-image');if(!origin)return null;return {origin,target,owner,src:img?.currentSrc||img?.src||'',name:node.querySelector('.card-name')?.textContent||'',rarity:[...node.classList].find(s=>s.startsWith('rarity-'))?.slice(7)||'',serial:++serial};}
+function capture(node,owner,targetIndex,support){if(!isActive()||blocked()||!node)return null;const origin=center(node),target=center(support?arena().querySelector('.new-hero-stage-img'):arena().querySelector('.new-enemy-item[data-target="'+n(targetIndex)+'"] .new-enemy-img')),img=node.querySelector('.card-image');if(!origin)return null;return {origin,target,owner,targetIndex:targetIndex!==null&&targetIndex!==undefined&&Number.isInteger(Number(targetIndex))?Number(targetIndex):null,support:!!support,src:img?.currentSrc||img?.src||'',name:node.querySelector('.card-name')?.textContent||'',rarity:[...node.classList].find(s=>s.startsWith('rarity-'))?.slice(7)||'',serial:++serial};}
 // A distinct glyph/path per class, with branch colour and approved symbol art.
 // This runs only for committed card receipts; it cannot change combat timing.
 function classEffect(ticket,target,stage,color){
  const style=rig()?.effectProfile(ticket.owner,stage?.dataset.heroBranch||'');if(!style||!target)return false;
- const node=add('class-mark',target,{width:74,height:74,color:style.color,ms:520});
+ const node=add('class-mark',target,{width:74,height:74,color:style.color,ms:520,sceneTarget:ticket.targetIndex,sceneSupport:ticket.support});
  if(!node)return false;node.dataset.cineClass=ticket.owner;node.dataset.cineShape=style.kind;
  const img=d.createElement('img');img.src='./assets/ui/visual210/symbols/'+style.symbol+'.webp';img.alt='';img.decoding='async';node.append(img);stats.classFx++;return true;
 }
@@ -444,6 +491,7 @@ function sync(host,b,c,maxHp,src,chapter){
  const fresh=scene!==b,oldRoster=roster,oldHand=hand,phaseBefore=bossPhase;
  if(fresh){clear();scene=b;bossPhase=0;zoom=0;lastBoss=null;oldRoster.clear();oldHand.clear();armor.clear();}
  if(blocked()||b.paused){clearTransformation();}
+ restoreSceneFx(host);
  if(transformNode&&(!transformArt?.img.isConnected||transformArt.host!==host||transformArt.src!==(transformArt.img.currentSrc||transformArt.img.src)||!b.enemies.some(e=>e.index===Number(transformNode.dataset.transformForm)&&e.alive&&e.hp>0)))remove(transformNode);
  const transition=transformation;const form=transition?.form,transitionValid=transition&&transition.state===b&&b.enemies.includes(form)&&form.alive&&form.hp>0&&Date.now()-transition.created<=1000;
  lastBackground=String(src||'');lastArenaAt=Date.now();host.dataset.cineWeather=arenaWeather(host,src,chapter);host.dataset.cineLowHp=wound(c?.run?.playerHp,maxHp)==='critical'?'true':'false';
@@ -490,13 +538,13 @@ function heroDefeat(character,fast=false){
  if(!node||!motion.decorateHeroDefeat(node,bounds.src,character.classId,character.branch,fast)){if(node)remove(node);return false;}
  return true;
 }
-function victory(overlay){if(!overlay||!lastBackground||Date.now()-lastArenaAt>15000)return false;overlay.classList.add('tb-cine-victory','tb-aaa-victory');if(lastBoss)overlay.dataset.aaaBossVictory='true';stats.victoryReveal++;const modal=overlay.querySelector('.tb-victory-modal');if(modal){const crest=d.createElement('img');crest.className='tb-aaa-victory-crest';crest.src='./assets/ui/main-menu/v2/swords-crossed.png';crest.alt='';crest.setAttribute('aria-hidden','true');modal.prepend(crest);for(const li of modal.querySelectorAll('.tb-victory-loot li:not(.is-empty)')){li.dataset.aaaAward='true';}}overlay.style.setProperty('--cine-victory-bg','url("'+lastBackground.replace(/["\\]/g,'')+'")');const ghost=[...live.keys()].filter(n=>n.classList.contains('tb-cine-ghost')).at(-1),finisher=ghost?.dataset.cineFinisherReceipt?[...live.keys()].find(n=>n.classList.contains('tb-cine-finisher')&&n.dataset.cineFinisherReceipt===ghost.dataset.cineFinisherReceipt):null;const finalContact=ghost?.dataset.cineImpact?allFx().filter(n=>n.dataset.cineImpact===ghost.dataset.cineImpact&&['contact','number'].includes(n.dataset.cineImpactKind)):[];for(const node of allFx())if(node!==ghost&&node!==finisher&&!finalContact.includes(node))remove(node);if(ghost?.dataset.cineFinale&&finisher&&!blocked()){overlay.dataset.cineClimax=lastBoss?.defeated?'boss':ghost.dataset.cineFinale;overlay.style.setProperty('--cine-climax-color',finisher.style.getPropertyValue('--cine-color'));}if(ghost)overlay.append(ghost);if(finisher)overlay.append(finisher);finalContact.forEach(node=>overlay.append(node));pruneNumberLayer();lastArenaAt=0;return true;}
+function victory(overlay){if(!overlay||!lastBackground||Date.now()-lastArenaAt>15000)return false;overlay.classList.add('tb-cine-victory','tb-aaa-victory');if(lastBoss)overlay.dataset.aaaBossVictory='true';stats.victoryReveal++;const modal=overlay.querySelector('.tb-victory-modal');if(modal){const crest=d.createElement('img');crest.className='tb-aaa-victory-crest';crest.src='./assets/ui/main-menu/v2/swords-crossed.png';crest.alt='';crest.setAttribute('aria-hidden','true');modal.prepend(crest);for(const li of modal.querySelectorAll('.tb-victory-loot li:not(.is-empty)')){li.dataset.aaaAward='true';}}overlay.style.setProperty('--cine-victory-bg','url("'+lastBackground.replace(/["\\]/g,'')+'")');const ghost=[...live.keys()].filter(n=>n.classList.contains('tb-cine-ghost')).at(-1),finisher=ghost?.dataset.cineFinisherReceipt?[...live.keys()].find(n=>n.classList.contains('tb-cine-finisher')&&n.dataset.cineFinisherReceipt===ghost.dataset.cineFinisherReceipt):null;const finalContact=ghost?.dataset.cineImpact?allFx().filter(n=>n.dataset.cineImpact===ghost.dataset.cineImpact&&['contact','number'].includes(n.dataset.cineImpactKind)):[];for(const node of allFx())if(node!==ghost&&node!==finisher&&!finalContact.includes(node))remove(node);if(ghost?.dataset.cineFinale&&finisher&&!blocked()){overlay.dataset.cineClimax=lastBoss?.defeated?'boss':ghost.dataset.cineFinale;overlay.style.setProperty('--cine-climax-color',finisher.style.getPropertyValue('--cine-color'));}if(ghost){const record=releaseSceneFx(ghost);overlay.append(ghost);restoreSceneFxClock(ghost,record);}if(finisher)overlay.append(finisher);finalContact.forEach(node=>overlay.append(node));pruneNumberLayer();lastArenaAt=0;return true;}
 function noteCast(){stats.cast++;}
 function resumeAir(){
  const host=arena();if(!scene||!host||blocked()||scene.paused)return;
  syncAir(host,host.querySelector('.new-battle-middle'),scene,scene.enemies?.find(e=>e.type==='boss'&&e.alive&&e.hp>0));
 }
 function status(){return {...stats,active:live.size,canvas:0,maxNodes:cap,numberActive:numberLive.size,numberPeak,maxNumberNodes:numberCap};}
-if(d){d.addEventListener('tb:combat-animation',e=>{if(transformArt?.img===e.target)clearTransformation();},true);d.addEventListener('visibilitychange',()=>{if(d.hidden)clear();else resumeAir()});w.addEventListener?.('pagehide',clear);w.addEventListener?.('resize',clearTransformation,{passive:true});w.matchMedia?.('(prefers-reduced-motion: reduce)')?.addEventListener?.('change',()=>{if(blocked())clear();else resumeAir()});}
-return Object.freeze({isActive,blocked,wound,criticalProfile,armorState,armorTransition,finishProfile,climaxProfile,specializationFinisher,lossSegment,atmosphere,hit,blockImpact,impactStyle,reaction,banner,log,capture,accepted,endTurn,forecast,clearForecast,sync,heroDefeat,victory,clear,status,detail,noteCast,captureTransformation,commitTransformation});
+if(d){d.addEventListener('tb:combat-animation',e=>{if(transformArt?.img===e.target)clearTransformation();},true);d.addEventListener('visibilitychange',()=>{if(d.hidden)clear();else resumeAir()});w.addEventListener?.('pagehide',clear);w.addEventListener?.('resize',()=>{clearTransformation();const host=arena();if(host)restoreSceneFx(host);},{passive:true});w.matchMedia?.('(prefers-reduced-motion: reduce)')?.addEventListener?.('change',()=>{if(blocked())clear();else resumeAir()});}
+return Object.freeze({isActive,blocked,wound,criticalProfile,armorState,armorTransition,finishProfile,climaxProfile,specializationFinisher,lossSegment,atmosphere,hit,blockImpact,impactStyle,reaction,banner,log,capture,accepted,endTurn,forecast,clearForecast,sync,heroDefeat,victory,clear,status,detail,noteCast,captureTransformation,commitTransformation,prepareSceneFxRender});
 });
