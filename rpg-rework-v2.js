@@ -2419,6 +2419,10 @@
    }
    if(!rewardless)recordArtisanDrop(character,stageData,stage,enemy,firstClear,materials);
    const encounterComplete=stageData.killedIndices.length>=stageData.mobs.length,done=encounterComplete&&(!stageData.expedition||!!stageData.expeditionFinal);
+   // A real boss reward belongs to the completed encounter, not to whichever
+   // enemy happened to die last. Summoned adds may outlive their boss.
+   const killedSet=new Set(stageData.killedIndices);
+   const completedBoss=done&&!quickExpedition&&!stageData.temporaryEncounterType&&!stageData.encounterResolution&&stageData.mobs.length>0&&stageData.mobs.every((_,index)=>killedSet.has(index))&&stageData.mobs.some((mob,index)=>mob.type==="boss"&&killedSet.has(index));
    const victoryCores=bossFirstClearReward(stageData,firstClear,done,character.run.dailyChallengeActive||character.run.id==="training");
    let bossFirstClear=null;
    if(victoryCores>0){
@@ -2462,9 +2466,9 @@
     else{recordClassMastery(character,stageData,flags.bossArchiveEvidence);refugeNG?.recordTowerClear(character,stageData);}
     if(use2x)character.stats.speed_runs=(character.stats.speed_runs||0)+1;
     const clear=balance.xp_curve.stage_clear_xp;
-    const bonus=(clear.base+stage*clear.per_stage+(enemy.type==="boss"?clear.boss_bonus:0))*multiplier;
+    const bonus=(clear.base+stage*clear.per_stage+(enemy.type==="boss"||completedBoss?clear.boss_bonus:0))*multiplier;
     var clearAward=quickExpedition?{amount:0}:awardXp(character,bonus);
-    if(stage===balance.map.total_stages&&enemy.type==="boss")recordFriendRunGhost(character,stage,"victory");
+    if(stage===balance.map.total_stages&&(enemy.type==="boss"||completedBoss))recordFriendRunGhost(character,stage,"victory");
 
     character.progress.highestEver=Math.max(character.progress.highestEver,stage);
     character.stats.highest_stage=Math.max(character.stats.highest_stage||0,stage);
@@ -2498,10 +2502,6 @@
     }
    }
    let relicChoices=[],relicEcho=null;
-   // A real boss reward belongs to the completed encounter, not to whichever
-   // enemy happened to die last. Summoned adds may outlive their boss.
-   const killedSet=new Set(stageData.killedIndices);
-   const completedBoss=done&&!quickExpedition&&!stageData.temporaryEncounterType&&!stageData.encounterResolution&&stageData.mobs.length>0&&stageData.mobs.every((_,index)=>killedSet.has(index))&&stageData.mobs.some((mob,index)=>mob.type==="boss"&&killedSet.has(index));
    if(completedBoss&&!stageData.mobs.some(m=>gateFor(m,stage))&&!character.run.pendingRelicChoices?.length){
     const ownedRelics=new Set(character.relics||[]);
     const availableRelics=Object.values(RELICS_DATABASE).filter(relic=>!ownedRelics.has(relic.id)&&relicEligible(relic,character));
