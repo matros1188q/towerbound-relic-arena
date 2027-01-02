@@ -1,0 +1,38 @@
+name: Deep logic late native injured cooldown pressure
+on:
+  push:
+    branches: [qa/deep-logic-late-injured-v1980]
+jobs:
+  late:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Modern earned-model progression through floor180 (not manual play)
+        env:
+          FILTER: assassin.execution
+          SEEDS: '1,89'
+          FIXTURES: '1'
+          OUTPUT: deep-earned-model-results.json
+        run: node tests/deep-earned-model-v1980.cjs
+      - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install chromium --with-deps
+      - name: Native legitimate card play with isolated synthetic 3% HP and potion cooldown
+        env:
+          SHOTS: '1'
+          RESULT_NAME: deep-native-injured
+        run: node tests/deep-native-injured-v1980.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deep-late-injured-proof
+          path: |
+            deep-earned-model-results.json
+            deep-native-injured-*.json
+            native-*-start.png
+            native-*-end.png
