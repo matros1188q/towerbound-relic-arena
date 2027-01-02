@@ -1,0 +1,30 @@
+name: TowerBound v1980 Lira original logic regressions
+on:
+  push:
+    branches: ['qa/logic-lira-existing-v1980']
+permissions:
+  contents: read
+jobs:
+  original:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [lira-companion.test.cjs, progression-interface.test.cjs, social-endgame.test.cjs, save-economy-audit.cjs, card-meta-progression.test.cjs, expedition-map.test.cjs, cleanup-boundaries.test.cjs]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --ignore-scripts
+          set +e
+          node "tests/${{ matrix.test }}"; candidate=$?
+          git show 8660f4138fe003cb292d861481380da72b963c76:lira-companion.js > lira-companion.js
+          node "tests/${{ matrix.test }}"; baseline=$?
+          echo "ORIGINAL_MATRIX test=${{ matrix.test }} candidate=$candidate baseline=$baseline"
+          test "$candidate" = "$baseline"
