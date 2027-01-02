@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1974';
+const CACHE = 'towerbound-v1975';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -588,7 +588,7 @@ const SHELL = [
   './talent-tiers.css?v=2',
   './hero-select-pass.css?v=1',
   './hero-delete.css?v=2',
-  './login-pass.css?v=1',
+  './login-pass.css?v=1975',
   './sheet-pass.css?v=7',
   './polish-pass.css?v=7',
   './modules-pass.css?v=1',
@@ -931,7 +931,7 @@ const SHELL = [
   './aaa-tower-ambience.js?v=1754',
   './aaa-boss-audio-loader.js?v=1934',
   './aaa-gameplay-sfx.js?v=1934',
-  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1942', './day-chain.css?v=1891', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1959', './rpg-rework-ui.js?v=1973',
+  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1942', './day-chain.css?v=1891', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1959', './rpg-rework-ui.js?v=1975',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1964',
