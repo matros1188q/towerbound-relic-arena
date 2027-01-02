@@ -1,0 +1,38 @@
+name: Deep logic late earned-model native card resolver
+on:
+  push:
+    branches: [qa/deep-logic-late-native-v1980]
+jobs:
+  late:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Modern earned-model progression through floor180 (not manual play)
+        env:
+          FILTER: assassin.execution
+          SEEDS: '1,17,43,89'
+          FIXTURES: '1'
+          OUTPUT: deep-earned-model-results.json
+        run: node tests/deep-earned-model-v1980.cjs
+      - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install chromium --with-deps
+      - name: Actual native production card resolver on same earned-model state
+        env:
+          SHOTS: '1'
+          RESULT_NAME: deep-native-late
+        run: node tests/deep-native-late-v1980.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deep-late-native-proof
+          path: |
+            deep-earned-model-results.json
+            deep-native-late-*.json
+            native-*-start.png
+            native-*-end.png
