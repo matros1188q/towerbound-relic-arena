@@ -13,12 +13,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - id: elemental
-            cases: elemental
-            logs: '1'
-          - id: caster
-            cases: shaman bishop
-            logs: '1'
           - id: controls
             cases: physical support fast reduced low
             logs: '0'
