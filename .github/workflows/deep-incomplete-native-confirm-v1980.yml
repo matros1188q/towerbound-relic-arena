@@ -1,0 +1,36 @@
+name: Deep logic native incomplete saved encounter recovery confirm
+on:
+  push:
+    branches: [qa/deep-incomplete-native-confirm-v1980]
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [baseline,candidate]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          if [ "${{ matrix.version }}" = baseline ]; then git show 8660f4138fe003cb292d861481380da72b963c76:rpg-rework-v2.js > rpg-rework-v2.js; git show 8660f4138fe003cb292d861481380da72b963c76:rpg-rework-ui.js > rpg-rework-ui.js; fi
+      - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install chromium --with-deps
+      - name: Native stored incomplete encounter reload and actual play
+        env:
+          TB_CANDIDATE: ${{ matrix.version == 'candidate' && '1' || '0' }}
+          TB_OUTPUT: ${{ runner.temp }}/native-proof
+        run: |
+          mkdir -p "$TB_OUTPUT"
+          node tests/deep-incomplete-native-v1980.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deep-incomplete-native-${{ matrix.version }}
+          path: ${{ runner.temp }}/native-proof/pilot-*

@@ -1755,12 +1755,17 @@
   function sanitizeActiveStage(characterId){
    const character=getChar(characterId),stage=character.run.stage;
    if(!stage)return{active:false,completed:false,targetIndex:null};
+   const savedCombat=stage.uiBattleSnapshot?.combatState;
+   if(["guildRaid","dailyBoss","tower"].includes(stage.temporaryEncounterType)||savedCombat?.guildRaid||savedCombat?.dailyBoss)return{active:false,completed:false,temporary:true,targetIndex:null,processed:[]};
    if(stage.autoReplay&&(character.run.autoReplayDeathPending||!(Number(character.run.playerHp)>0))){character.run.autoReplayDeathPending=true;delete stage.uiBattleSnapshot;return{active:false,completed:false,dead:true,targetIndex:null,processed:[]};}
+   // A saved defeat is authoritative before reconciling visual zero-HP enemies.
+   // Native card play checks fatal reflected/self damage before paying victories.
+   if(typeof character.run.rebirthOffer==="boolean"||character.run.autoReplayDeathPending||character.run.active&&!(Number(character.run.playerHp)>0))return{active:false,completed:false,dead:true,targetIndex:null,processed:[]};
    if(resolvedExpeditionEncounter(character)){delete stage.uiBattleSnapshot;return{active:false,completed:false,escaped:true,targetIndex:null,processed:[]};}
    stage.killedIndices=Array.isArray(stage.killedIndices)?stage.killedIndices:[];
    stage.potionUsedTargets=Array.isArray(stage.potionUsedTargets)?stage.potionUsedTargets:[];
    const snapshot=stage.uiBattleSnapshot&&Array.isArray(stage.uiBattleSnapshot.enemies)?stage.uiBattleSnapshot:null;
-   const snapshotDead=(enemy)=>!!enemy&&(enemy.alive===false||enemy.dead===true||Number(enemy.hp)<=0);
+   const snapshotDead=(enemy)=>!!enemy&&typeof enemy.hp==="number"&&Number.isFinite(enemy.hp)&&enemy.hp<=0;
    const deadIndexes=stage.mobs.map((_,index)=>index).filter(index=>{
     const leader=fusionLeaderFor(stage,index),source=leader===null?index:leader;
     // A leader's defeat authorizes exactly both original rewards, even after an
