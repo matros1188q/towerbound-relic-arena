@@ -1,0 +1,43 @@
+name: Repeat1 art v1976
+on:
+  push:
+    branches: ['qa/repeat1-art-v1976']
+permissions:
+  contents: read
+jobs:
+  raster:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install Pillow==11.3.0
+      - run: python tests/repeat1-art-inventory.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fresh-art-inventory
+          path: artifacts/repeat1-art/
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [familiar-identity, home-light, perspective]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/polish50-${{ matrix.test }}-native.cjs
+        env:
+          QA_BASE_REF: 9e9d6a54defd8e5dea4104cc2260add28e5a050c
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fresh-art-${{ matrix.test }}
+          path: artifacts/
