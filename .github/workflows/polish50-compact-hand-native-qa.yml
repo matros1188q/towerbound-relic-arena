@@ -1,0 +1,51 @@
+name: TowerBound native compact hand usability (isolated branch)
+on:
+  push:
+    branches: ['qa/polish50-compact-hand-v1960-20270102']
+permissions:
+  contents: read
+concurrency:
+  group: towerbound-compact-hand-v1960-qa
+  cancel-in-progress: true
+jobs:
+  targeted:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [short-pve, mobile-pve, tall-pve, short-boss, desktop-pve, desktop-boss]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned Chromium test runner
+        run: |
+          npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+          npx playwright install --with-deps chromium
+      - name: Restore canonical arena UI assets
+        run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - name: Actual cached combat input
+        env:
+          QA_HAND_CASE: ${{ matrix.case }}
+          QA_BASE_REF: a86d7a97edefe9073849a7f3af60e52939dccf83
+        run: node tests/polish50-compact-hand-ab.cjs
+      - name: Actual native evidence
+        if: always()
+        env:
+          QA_HAND_CASE: ${{ matrix.case }}
+        run: |
+          node - <<'JS'
+          const fs=require('fs'),crypto=require('crypto');
+          for(const variant of ['before','after'])for(const side of ['row','list','row-hold','list-hold','desktop-hold','desktop-tail','after-play']){
+            const tag=process.env.QA_HAND_CASE+'-'+variant+'-'+side,f='qa-artifacts/polish50-compact-hand/'+tag+'.jpg';
+            if(!fs.existsSync(f))continue;
+            const data=fs.readFileSync(f),s=data.toString('base64');
+            console.log('TB_QA_IMAGE '+tag+' '+data.length+' '+crypto.createHash('sha256').update(data).digest('hex'));
+            for(let i=0;i<s.length;i+=4096)console.log('TB_QA_B64 '+tag+' '+String(i/4096)+' '+s.slice(i,i+4096));
+          }
+          JS
