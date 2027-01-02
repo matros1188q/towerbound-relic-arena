@@ -1,0 +1,41 @@
+name: Cold launch public read-only native audit
+on:
+  push:
+    branches: ['qa/polish50-cold-launch-20270102']
+permissions:
+  contents: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - engine: chromium
+            profile: normal
+          - engine: chromium
+            profile: slow
+          - engine: webkit
+            profile: normal
+    runs-on: ubuntu-22.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2
+          npx playwright install --with-deps ${{ matrix.engine }}
+      - run: node tests/polish50-cold-public.cjs
+        env:
+          TB_ENGINE: ${{ matrix.engine }}
+          TB_PROFILE: ${{ matrix.profile }}
+          TB_VERSION: '1966'
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cold-${{ matrix.engine }}-${{ matrix.profile }}
+          path: qa-artifacts/cold
+          if-no-files-found: warn
