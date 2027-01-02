@@ -1,0 +1,18 @@
+name: TowerBound stale-version modern gear conservation RED
+on:
+  push:
+    branches: ['qa/polish50-stale-version-modern-gear-red-v1967']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/polish50-stale-version-modern-gear.cjs
