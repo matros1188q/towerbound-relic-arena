@@ -1,0 +1,51 @@
+name: TowerBound native tooltip audit (isolated branch)
+on:
+  push:
+    branches: ['qa/polish50-tooltip-status-resource-20270102']
+permissions:
+  contents: read
+concurrency:
+  group: towerbound-tooltip-status-resource-qa
+  cancel-in-progress: true
+jobs:
+  targeted:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [assassin-small-ru, assassin-tall-en, assassin-desktop-en, destroyer-desktop-en, duelist-short-en, bishop-mobile-en, dragonkin-desktop-en, elemental-desktop-en, shaman-mobile-en, destroyer-desktop-ru]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned Chromium test runner
+        run: |
+          npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+          npx playwright install --with-deps chromium
+      - name: Restore canonical arena UI assets
+        run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - name: Actual cached tooltip input
+        env:
+          QA_TOOLTIP_CASE: ${{ matrix.case }}
+          QA_BASE_REF: d05f7a3235f499181a5671534515ced5d7741e39
+        run: node tests/polish50-tooltip-status-resource-ab.cjs
+      - name: Actual native evidence
+        if: always()
+        env:
+          QA_TOOLTIP_CASE: ${{ matrix.case }}
+        run: |
+          node - <<'JS'
+          const fs=require('fs'),crypto=require('crypto');
+          for(const variant of ['before','after'])for(const side of ['status-shield','status-poison','resource','resource-focus-escape']){
+            const tag=process.env.QA_TOOLTIP_CASE+'-'+variant+'-'+side,f='qa-artifacts/polish50-tooltip-status-resource/'+tag+'.jpg';
+            if(!fs.existsSync(f))continue;
+            const data=fs.readFileSync(f),s=data.toString('base64');
+            console.log('TB_QA_IMAGE '+tag+' '+data.length+' '+crypto.createHash('sha256').update(data).digest('hex'));
+            for(let i=0;i<s.length;i+=4096)console.log('TB_QA_B64 '+tag+' '+String(i/4096)+' '+s.slice(i,i+4096));
+          }
+          JS
