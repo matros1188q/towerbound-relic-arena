@@ -1,0 +1,59 @@
+name: TowerBound all-mode combat parity read-only native QA (isolated branch)
+on:
+  push:
+    branches: ['qa/polish50-parity-v1962-20270102']
+permissions:
+  contents: read
+concurrency:
+  group: towerbound-parity-native-qa
+  cancel-in-progress: true
+jobs:
+  audit:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [375x812, 440x770, 440x956, 1440x900]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned Chromium test runner
+        run: |
+          npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+          npx playwright install --with-deps chromium
+      - name: Restore canonical arena UI assets
+        run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - name: Native actual combat screens and mode-appropriate interactions
+        env:
+          QA_PARITY_CASE: ${{ matrix.case }}
+        run: node tests/polish50-parity-native.cjs
+      - name: Evidence for actual issues
+        if: always()
+        env:
+          QA_PARITY_CASE: ${{ matrix.case }}
+        run: |
+          node - <<'JS'
+          const fs=require('fs'),crypto=require('crypto');
+          const dir='qa-artifacts/polish50-parity',k=process.env.QA_PARITY_CASE,report=dir+'/'+k+'.json';
+          if(!fs.existsSync(report))process.exit(0);
+          const cases=JSON.parse(fs.readFileSync(report));
+          for(const row of cases){
+            let type=row.error?'failure':row.issues?.some(x=>x.includes('hold'))?'hold':row.issues?.length?'combat':null;
+            if(!type&&['tower','portal','guild','practice','ranked'].includes(row.mode))type='combat';
+            if(!type)continue;
+            const tag=k+'-'+row.mode+'-'+type,file=dir+'/'+tag+'.jpg';if(!fs.existsSync(file))continue;
+            const d=fs.readFileSync(file),s=d.toString('base64');console.log('TB_QA_IMAGE '+tag+' '+d.length+' '+crypto.createHash('sha256').update(d).digest('hex'));
+            for(let i=0;i<s.length;i+=4096)console.log('TB_QA_B64 '+tag+' '+String(i/4096)+' '+s.slice(i,i+4096));
+          }
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: parity-${{ matrix.case }}
+          path: qa-artifacts/polish50-parity/
+          retention-days: 7
