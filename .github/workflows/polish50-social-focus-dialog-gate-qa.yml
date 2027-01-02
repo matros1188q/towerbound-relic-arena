@@ -15,14 +15,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Original read-only guild polling checks
-        run: |
-          node tests/community-guild-poll.test.cjs
-          node tests/guild-poll-preservation.test.cjs
       - name: Install pinned Chromium and WebKit
         run: |
           npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2
           npx playwright install --with-deps chromium webkit
+      - name: Original read-only guild polling checks
+        run: |
+          node tests/community-guild-poll.test.cjs
+          node tests/guild-poll-preservation.test.cjs
+          TB_GUILD_BROWSER=webkit node tests/guild-poll-preservation.test.cjs
       - name: Original dialog native cancel, accept, auth change and detached recovery
         run: |
           node --test tests/tower-dialog-runtime.test.cjs
