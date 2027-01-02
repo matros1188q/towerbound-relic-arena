@@ -1,0 +1,41 @@
+name: QA cycle 2 native boss checkpoint A-B Duelist
+on:
+  push:
+    branches: [qa/repeat2-checkpoint-duelist-v1976]
+jobs:
+  checkpoint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [baseline, candidate]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install chromium --with-deps
+      - name: Choose exact engine source
+        run: |
+          if [ "${{ matrix.version }}" = baseline ]; then git show c1e223356c5a4ff6bdbacc2706e289a4103496c1:rpg-rework-v2.js > rpg-rework-v2.js; fi
+          git hash-object rpg-rework-v2.js
+      - name: Native clear tenth boss, actual death, confirm UI
+        env:
+          TB_CLASS: duelist
+          TB_BRANCH: sword_shield
+          TB_SEED: '73'
+          TB_DEATH: '1'
+          TB_CANDIDATE: ${{ matrix.version == 'candidate' && '1' || '0' }}
+          TB_OUTPUT: ${{ runner.temp }}/earned-route
+        run: |
+          mkdir -p "$TB_OUTPUT"
+          node tests/repeat2-checkpoint-duelist-v1976.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: checkpoint-duelist-${{ matrix.version }}
+          path: ${{ runner.temp }}/earned-route/pilot-*

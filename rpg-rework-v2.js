@@ -2518,7 +2518,7 @@
     if(firstClear&&!relicChoices.length)relicEcho=grantEmptyBossEcho(character,stageData,stage);
    }
    const bossEvery=Math.max(1,Number(balance.map.boss_every)||10);
-   if(done&&enemy.type==="boss"&&stage%bossEvery===0&&difficultyOf(character).checkpoints){
+   if(completedBoss&&stage%bossEvery===0&&difficultyOf(character).checkpoints){
     const checkpointCardPool=[...(character.deck||[]),...(character.hand||[]),...(character.discard||[]),...(character.exhaustPile||[])],checkpointCardIds=new Set(),checkpointDeck=checkpointCardPool.filter(card=>{if(!durableCombatCard(card))return false;const key=card.instanceId||String(card.id||"card")+"-"+checkpointCardIds.size;if(checkpointCardIds.has(key))return false;checkpointCardIds.add(key);return true;});character.run.snapshot={stage:character.progress.currentStage,hp:character.run.playerHp,silver:character.silver,deck:clone(checkpointDeck),relics:clone(character.relics||[]),gear:clone(character.gear||[]),createdAt:now()};
    }
    syncCheckpointSnapshot(character);
