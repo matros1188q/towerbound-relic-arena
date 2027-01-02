@@ -1,0 +1,15 @@
+'use strict';
+const assert=require('node:assert/strict'),path=require('node:path');
+const api=require(path.resolve(process.argv[2]||'pve-cinema.js'));
+assert.equal(typeof api.protectedFxClip,'function','live enemy HUD exclusion is missing');
+const rect=(left,top,right,bottom)=>({left,top,right,bottom});
+const result=api.protectedFxClip([rect(10,10,30,30),rect(20,20,40,40)],100,100,0);
+assert(result&&result.polygon.startsWith('polygon(evenodd,'),'evenodd viewport clipping is missing');assert(result.fallbackPolygon.startsWith('polygon(0px 0px,')&&!result.fallbackPolygon.includes('evenodd'),'default winding fallback missing');
+const area=result.holes.reduce((n,r)=>n+(r.right-r.left)*(r.bottom-r.top),0);
+assert.equal(area,700,'overlapping HUD boxes must form one union, not cancel each other');
+const hit=(x,y)=>result.holes.filter(r=>x>r.left&&x<r.right&&y>r.top&&y<r.bottom).length;
+assert.equal(hit(15,15),1);assert.equal(hit(25,25),1);assert.equal(hit(35,35),1);assert.equal(hit(15,35),0);assert.equal(hit(50,50),0);
+assert.deepEqual(api.protectedFxClip([rect(-10,-5,5,8)],100,100,2).holes,[rect(0,0,7,10)],'padding and edge clamp');
+assert.equal(api.protectedFxClip([],100,100),null,'final absent HUD must not clip the death ghost');
+assert.equal(api.protectedFxClip([rect(NaN,0,10,10),rect(200,20,210,40),rect(5,5,5,5)],100,100,0),null,'invalid/offscreen labels must not create holes');
+console.log('PASS protected FX union clipping');
