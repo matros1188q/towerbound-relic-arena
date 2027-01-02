@@ -19,7 +19,13 @@ jobs:
           npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
           npx playwright install --with-deps webkit
           unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
-      - run: node tests/repeat2-lira-webkit-native.cjs
+      - name: Native lip / reduced intro (isolated)
+        run: |
+          set +e
+          node tests/repeat2-lira-webkit-native.cjs; lip=$?
+          TB_BROWSER=webkit TB_MOTION=reduce TB_LANG=ru node tests/polish50-intro-fix-native.cjs; intro=$?
+          echo "LIP_EXIT=$lip INTRO_EXIT=$intro"
+          test "$lip" = 0 && test "$intro" = 0
       - uses: actions/upload-artifact@v4
         if: always()
         with:
