@@ -12,13 +12,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {browser: chromium, view: 375x812, lang: ru, variant: after}
-          - {browser: chromium, view: 440x770, lang: ru, variant: after}
-          - {browser: chromium, view: 440x956, lang: ru, variant: after}
-          - {browser: chromium, view: 1440x900, lang: ru, variant: after}
-          - {browser: chromium, view: 440x770, lang: en, variant: after}
-          - {browser: webkit, view: 440x956, lang: ru, variant: after}
-          - {browser: chromium, view: 375x812, lang: ru, variant: before}
+          - {browser: chromium, view: 375x812, lang: ru, variant: after, motion: reduce}
+          - {browser: chromium, view: 440x770, lang: ru, variant: after, motion: reduce}
+          - {browser: chromium, view: 440x956, lang: ru, variant: after, motion: reduce}
+          - {browser: chromium, view: 1440x900, lang: ru, variant: after, motion: reduce}
+          - {browser: chromium, view: 440x770, lang: en, variant: after, motion: reduce}
+          - {browser: webkit, view: 440x956, lang: ru, variant: after, motion: reduce}
+          - {browser: chromium, view: 375x812, lang: ru, variant: before, motion: reduce}
+          - {browser: chromium, view: 375x812, lang: ru, variant: after, motion: normal}
+          - {browser: chromium, view: 375x812, lang: ru, variant: before, motion: normal}
+          - {browser: webkit, view: 440x770, lang: en, variant: after, motion: normal}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,6 +39,7 @@ jobs:
           TB_VIEW: ${{ matrix.view }}
           TB_LANG: ${{ matrix.lang }}
           TB_VARIANT: ${{ matrix.variant }}
+          TB_MOTION: ${{ matrix.motion }}
       - name: Selected native screenshot evidence
         if: always()
         run: |
