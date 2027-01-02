@@ -1,0 +1,31 @@
+name: Full logic baseline independent existing gates
+on:
+  push:
+    branches: ['qa/full-logic-baseline-v1968']
+permissions:
+  contents: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [progression,cards,combat,equipment,social,interface,model]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Individual original gates, all results even if one fails
+        run: node tests/full-logic-baseline-v1968.cjs
+        env:
+          TB_GROUP: ${{ matrix.group }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logic-${{ matrix.group }}
+          path: qa-artifacts/logic
+          if-no-files-found: warn
