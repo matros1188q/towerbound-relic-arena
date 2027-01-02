@@ -1,7 +1,7 @@
 name: Equipment v3 regression checks
 on:
   push:
-    branches: [main]
+    branches: [qa/polish50-tooltip-status-resource-regression-20270102]
     paths:
       - 'rpg-rework-v2.js'
       - 'rpg-rework-ui.js'
@@ -28,6 +28,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -44,3 +46,5 @@ jobs:
         run: |
           set -e
           for test in tests/aaa-*.test.cjs tests/aaa-class-builds.cjs tests/native-gate-engine.cjs tests/ranked-standard.test.cjs tests/arena-tournament-server.test.mjs; do node "$test"; done
+      - name: Explicit status provenance and mechanics regression
+        run: node tests/roadmap8-status-info.test.cjs
