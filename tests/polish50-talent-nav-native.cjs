@@ -48,9 +48,9 @@ async function open(browser,test){
 const state=p=>p.evaluate(()=>__qaTalentState()),shot=(p,t,n)=>p.screenshot({path:path.join(out,t.name+'-'+variant+'-'+n+'.jpg'),type:'jpeg',quality:80});
 async function tap(p,t,loc){await loc.waitFor({state:'visible',timeout:12000});if(t.w<900)await loc.tap({timeout:15000});else await loc.click({timeout:15000});}
 const geometry=p=>p.evaluate(()=>{const rect=e=>{if(!e)return null;const b=e.getBoundingClientRect();return{x:b.left,y:b.top,w:b.width,h:b.height,r:b.right,b:b.bottom}};const list=document.querySelector('.tb-tn-tiers'),header=document.querySelector('.tb-ch-topbar'),dock=document.querySelector('#tbGlobalBottomNav'),detail=document.querySelector('.tb-tn-detail'),shell=document.querySelector('.tb-talent-schools'),tabs=document.querySelector('.tb-sheet-tabs');return{header:rect(header),dock:rect(dock),tabs:rect(tabs),list:rect(list),detail:rect(detail),shell:rect(shell),scroll:{top:list.scrollTop,max:list.scrollHeight-list.clientHeight,h:list.clientHeight},selected:document.querySelector('.tb-tn.is-selected')?.dataset.treeSelect||null,points:document.querySelector('.tb-tree-points')?.innerText,scale:visualViewport?.scale||1,viewport:[innerWidth,innerHeight],bodyScroll:[document.documentElement.scrollLeft,document.documentElement.scrollTop],layoutOverflow:document.documentElement.scrollWidth-innerWidth}});
-async function nativeScroll(p,t,down=true){
+async function nativeScroll(p,t,down=true,fine=false){
  const l=p.locator('.tb-tn-tiers'),b=await l.boundingBox();if(!b||b.height<28)return false;const x=Math.round(b.x+b.width*.5),start=Math.round(b.y+b.height*(down?.83:.17)),end=Math.round(b.y+b.height*(down?.17:.83));
- if(t.w>=900){await p.mouse.move(x,Math.round((start+end)/2));await p.mouse.wheel(0,down?Math.max(300,b.height*2):-Math.max(300,b.height*2));await p.waitForTimeout(180);}
+ if(t.w>=900){await p.mouse.move(x,Math.round((start+end)/2));await p.mouse.wheel(0,(down?1:-1)*(fine?48:Math.max(300,b.height*2)));await p.waitForTimeout(180);}
  else{const c=await p.context().newCDPSession(p);await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y:start}]});for(let i=1;i<=8;i++){await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:Math.round(start+(end-start)*i/8)}]});await p.waitForTimeout(30);}await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(250);await c.detach();}return true;
 }
 async function hit(p,l){return await l.evaluate(e=>{const b=e.getBoundingClientRect(),list=e.closest('.tb-tn-tiers')?.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2,top=document.elementFromPoint(x,y);return{box:[b.x,b.y,b.width,b.height],visible:b.width>0&&b.height>0&&x>=0&&y>=0&&x<innerWidth&&y<innerHeight&&(!list||x>=list.left&&x<=list.right&&y>=list.top&&y<=list.bottom),fullyVisible:!!list&&b.top>=list.top-1&&b.bottom<=list.bottom+1&&b.bottom<=innerHeight+1,hit:top===e||e.contains(top),top:top?.className||top?.tagName};});}
@@ -63,7 +63,7 @@ async function record(b,t){const {page:p,errors}=await open(b,t);let rep={varian
  const core=nodes.find(n=>n.branch==='core'),available=nodes.find(n=>n.branch!=='core'&&n.status==='available'),locked=nodes.find(n=>n.branch!=='core'&&n.status==='locked');assert(core?.rank===1&&available&&locked,'fixture has canonical learned core, available and locked nodes');
  rep.core={id:core.id,rank:core.rank};rep.available={id:available.id};rep.locked={id:locked.id};
  // The first available and locked node are native selected from the current visible lanes.
- for(const n of [available,locked]){const l=p.locator('[data-tree-select="'+n.id+'"]');for(let i=0;i<20;i++){const h=await hit(p,l);if(h.visible&&h.hit)break;const g=await geometry(p);if(!await nativeScroll(p,t,h.box[1]+h.box[3]/2>g.list.y+g.list.h/2))break;}
+ for(const n of [available,locked]){const l=p.locator('[data-tree-select="'+n.id+'"]');for(let i=0;i<20;i++){const h=await hit(p,l);if(h.visible&&h.hit)break;const g=await geometry(p);if(!await nativeScroll(p,t,h.box[1]+h.box[3]/2>g.list.y+g.list.h/2,true))break;}
  const rec=n===available?rep.available:rep.locked;await choose(p,t,n.id,n,rec);if(rec.issue)rep.issues.push(rec.issue+': '+n.id);assert.equal(await state(p),original,'viewing node must not learn or spend');if(n===available){rep.afterAvailable=await geometry(p);await shot(p,t,'available');}}
  await shot(p,t,'locked');rep.afterLocked=await geometry(p);
  // Search for last node in each actual class lane. This must select and reveal
@@ -81,7 +81,7 @@ async function record(b,t){const {page:p,errors}=await open(b,t);let rep={varian
  // Native scroll from current location to top and bottom; touch gestures
  // begin inside the existing scrollport, never directly call scrollTop.
  rep.scrollTrace=[];
- for(const down of [false,true]){for(let i=0;i<36;i++){const g=await geometry(p);rep.scrollTrace.push({down,top:g.scroll.top,max:g.scroll.max,h:g.scroll.h});if(down?g.scroll.top>=g.scroll.max-3:g.scroll.top<=3)break;if(!await nativeScroll(p,t,down)){rep.issues.push(['scrollport too short for native scroll',g.scroll]);break;}assert.equal(await state(p),original,'scrolling may not learn a node');}}
+ for(const down of [false,true]){for(let i=0;i<50;i++){const g=await geometry(p);rep.scrollTrace.push({down,top:g.scroll.top,max:g.scroll.max,h:g.scroll.h});if(down?g.scroll.top>=g.scroll.max-3:g.scroll.top<=3)break;if(!await nativeScroll(p,t,down)){rep.issues.push(['scrollport too short for native scroll',g.scroll]);break;}assert.equal(await state(p),original,'scrolling may not learn a node');}}
  rep.bottom=await geometry(p);await shot(p,t,'bottom');
  if(rep.bottom.scroll.top<rep.bottom.scroll.max-8)rep.issues.push(['native scroll not reaching bottom',rep.bottom.scroll]);
  rep.last=[];
