@@ -1,0 +1,21 @@
+name: Current actual closure and cue test refresh
+on:
+  push:
+    branches: ['qa/full-logic-harness-v1972']
+permissions:
+  contents: read
+jobs:
+  vm:
+    strategy:
+      fail-fast: false
+      matrix:
+        file: [familiar-bond.test.cjs,card-outcome-preview.test.cjs]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/${{ matrix.file }}
