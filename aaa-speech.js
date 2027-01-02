@@ -119,10 +119,24 @@ function poseFromBufferFallback(buffer,seconds,base=poseFromBuffer(buffer,second
  }catch(_){return base;}
 }
 function poseForBuffer(path,seconds,buffer){const base=poseFromBuffer(buffer,seconds),exact=poseFromViseme(path,seconds,base);return exact===base?poseFromBufferFallback(buffer,seconds,base):exact;}
+// AudioContext.currentTime is the rendering cursor, which can be ahead of
+// the sample reaching the output device. Use the browser's own monotonic
+// output timestamp for visual-only articulation; never alter audio playback.
+function liraOutputTime(ctx){
+ const renderTime=ctx?.currentTime;
+ if(!Number.isFinite(renderTime)||typeof ctx?.getOutputTimestamp!=='function'||typeof w.performance?.now!=='function')return renderTime;
+ try{
+  const stamp=ctx.getOutputTimestamp(),now=w.performance.now(),age=now-stamp?.performanceTime;
+  if(!Number.isFinite(stamp?.contextTime)||stamp.contextTime<0||!Number.isFinite(stamp?.performanceTime)||stamp.performanceTime<=0||!Number.isFinite(age)||age< -20||age>250)return renderTime;
+  const estimate=stamp.contextTime+age/1000,lag=renderTime-estimate;
+  if(!Number.isFinite(estimate)||estimate< -0.01||lag< -.005||lag>.5)return renderTime;
+  return Math.max(0,Math.min(renderTime,estimate));
+ }catch(_){return renderTime;}
+}
 function getLiraSpeechPose(panel){
  const a=active;if(!a?.lira||a.panel!==panel||!validLira(a)||!liraEnabled||liraVolume()<=0)return SILENT_POSE;
  if(a.voiceCtx?.state==='running'){
-  const t=a.voiceCtx.currentTime;
+  const t=liraOutputTime(a.voiceCtx);
   for(const segment of a.timeline||[])if(t>=segment.start&&t<segment.start+segment.buffer.duration)return poseForBuffer(segment.path,t-segment.start,segment.buffer);
   return SILENT_POSE;
  }
@@ -149,6 +163,7 @@ function liraIdle(a){return a.language==='en'?(liraEnabled?(a.path?'Lira · reco
 function syncScore(){try{w.TowerboundGameAudio?.sync?.();}catch(_){}}
 function resetControls(a){if(a?.button?.isConnected){if(a.lira){liraLabel(a);a.status.textContent=liraIdle(a);}else{a.button.textContent=a.labels.play;a.status.textContent=a.idle;}}}
 function disposeLira(a,stop){
+ if(a.outputTailTimer!=null){(w.clearTimeout||clearTimeout)(a.outputTailTimer);a.outputTailTimer=null;}
  try{a.abort?.abort();}catch(_){}
  for(const source of a.sources||[]){try{source.onended=null;if(stop)source.stop();}catch(_){}try{source.disconnect();}catch(_){}}
  a.sources=[];a.timeline=[];a.voiceCtx=null;a.mediaAnalysis=null;try{a.gain?.disconnect();}catch(_){}a.gain=null;
@@ -214,7 +229,7 @@ function mountLira(panel,text,mood,id,language='ru'){
     Promise.all([resume,prepared,...a.paths.map(path=>w.fetch(path,{credentials:'same-origin',...(a.abort?{signal:a.abort.signal}:{})}).then(r=>{if(!r.ok)throw new Error('Voice HTTP');return r.arrayBuffer();}).then(data=>ctx.decodeAudioData(data)))])
      .then(([, , ...buffers])=>{if(!current())return;if(ctx.state!=='running'){media(buffers);return;}
       a.gain=ctx.createGain();a.gain.gain.value=liraVolume();a.gain.connect(ctx.destination);a.voiceCtx=ctx;a.timeline=[];let start=ctx.currentTime+.025;
-      for(let i=0;i<buffers.length;i++){const source=ctx.createBufferSource();source.buffer=buffers[i];source.connect(a.gain);a.sources.push(source);a.timeline.push({start,buffer:buffers[i],path:a.paths[i]});if(i===buffers.length-1)source.onended=()=>{if(current())finish(a);};source.start(start);start+=buffers[i].duration+.07;}
+      for(let i=0;i<buffers.length;i++){const source=ctx.createBufferSource();source.buffer=buffers[i];source.connect(a.gain);a.sources.push(source);a.timeline.push({start,buffer:buffers[i],path:a.paths[i]});if(i===buffers.length-1){const endAt=start+buffers[i].duration;source.onended=()=>{if(!current())return;const deadline=Date.now()+550;const finishAtOutput=()=>{if(!current())return;const remaining=endAt-liraOutputTime(ctx);if(ctx.state==='running'&&remaining>.004&&Date.now()<deadline){a.outputTailTimer=(w.setTimeout||setTimeout)(finishAtOutput,Math.max(8,Math.min(80,remaining*1000)));return;}finish(a);};finishAtOutput();};}source.start(start);start+=buffers[i].duration+.07;}
      }).catch(()=>{if(current())media();});return;
    }catch(_){}
   }
