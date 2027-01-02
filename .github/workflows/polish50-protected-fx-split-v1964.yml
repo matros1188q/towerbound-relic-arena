@@ -1,0 +1,97 @@
+name: TowerBound exact v1964 full split original candidate gates
+on:
+  push:
+    branches: ['qa/polish50-protected-fx-split-v1964-20270102']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        browser: [chromium, webkit]
+        scenario:
+          - receipt
+          - 'advanced:fusion'
+          - 'advanced:anatomy'
+          - mob
+          - stats
+          - 'cinema:part'
+          - 'cinema:fusion'
+          - 'cinema:revive'
+          - 'cinema:execution'
+          - 'cinema:ordinary'
+          - 'class:assassin'
+          - 'class:bishop'
+          - 'class:dragonkin'
+          - 'class:destroyer'
+          - 'class:duelist'
+          - 'class:elemental'
+          - 'class:shaman'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          test "$(git hash-object pve-cinema.js)" = 737e29590b7b0a6a647bb72a1ba4e01465806082
+          test "$(git hash-object rpg-rework-ui.js)" = 51a85e01c04a60272bd493ecdfb9b96ff6a1c3cb
+          test "$(git hash-object tests/browser-smoke.cjs)" = 9d80f9241c23beb706a216b1090ea51735caf42c
+          node --check tests/browser-smoke.cjs
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: |
+          scenario="${{ matrix.scenario }}"
+          export TB_COUNCIL_GROUP="${scenario%%:*}"
+          if [[ "$scenario" == *:* ]]; then export TB_COUNCIL_CASE="${scenario#*:}"; fi
+          echo "ORIGINAL_COUNCIL_CASE engine=${{ matrix.browser }} group=$TB_COUNCIL_GROUP selected=${TB_COUNCIL_CASE:-all}"
+          TB_SMOKE_BROWSERS="${{ matrix.browser }}" TB_ARENA_MOTION=1 TB_COUNCIL_ONLY=1 node tests/browser-smoke.cjs
+  boss:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.54.2
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node tests/boss-motion-browser.cjs
+  static:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check rpg-rework-v2.js
+          node --check rpg-rework-ui.js
+          node --check tests/browser-smoke.cjs
+          node -e "for (const file of ['configs/balance/equipment.json','configs/balance/item_level.json']) JSON.parse(require('node:fs').readFileSync(file,'utf8'))"
+          node tests/equipment-relic-card-synergy.test.cjs
+          for test in tests/aaa-*.test.cjs tests/aaa-class-builds.cjs tests/native-gate-engine.cjs tests/ranked-standard.test.cjs tests/arena-tournament-server.test.mjs; do node "$test"; done
+          node tests/balance-package.test.cjs
+          node tests/tactical-council.test.cjs
+          node tests/combat-deep-regression.test.cjs
+          node tests/combat-runtime.test.cjs
+          node tests/turn-based-combat.cjs
+          node tests/rpg-rework-v2.test.cjs
+          node tests/combat-reliability.test.cjs
+          node tests/save-economy-audit.cjs
+          node tests/card-system-audit.cjs
+          node tests/class-2d-rigs.test.cjs
+          node tests/combat-animation-integration.test.cjs
+          node tests/combat-run1-coverage.test.cjs
+          node tests/motion-runtime.test.cjs
+          node tests/pve-cinema.test.cjs
