@@ -1,0 +1,34 @@
+name: TowerBound real mixed audio forensic QA
+on:
+  push:
+    branches: [qa/polish50-mix-v1965-20270102]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: chromium
+            desktop: '0'
+          - browser: chromium
+            desktop: '1'
+          - browser: webkit
+            desktop: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - run: node tests/polish50-mix-balance-native.cjs
+        env:
+          TB_BROWSER: ${{ matrix.browser }}
+          TB_DESKTOP: ${{ matrix.desktop }}
