@@ -677,6 +677,7 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
   const priorDeckDialog=root.querySelector("dialog.tb-dkx-modal[open]");if(priorDeckDialog?.close){try{priorDeckDialog.close();}catch(_){}}
   const priorItemDialog=root.querySelector("dialog.tb-item-detail-overlay[open]");if(priorItemDialog?.close){try{priorItemDialog.close();}catch(_){}}
   const priorDeleteDialog=root.querySelector("dialog.tb-delete-hero-panel[open]");if(priorDeleteDialog?.close){try{priorDeleteDialog.close();}catch(_){}}
+  window.TowerboundPveCinema?.prepareSceneFxRender?.();
   root.innerHTML='<div class="tb-v2" data-screen="'+esc(screen)+'" data-profile-tab="'+esc(profileTab)+'">'+finalMarkup+'</div>';
   // Legacy controls can remain focusable underneath the fixed RPG even before CSS loads.
   if(screen==="characters"){

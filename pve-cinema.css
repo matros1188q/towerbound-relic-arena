@@ -414,3 +414,21 @@ html body .tb-cine-target-dialog > section > .tb-aaa-speech-controls > small{
 @keyframes tbCineFinaleCrest{0%{transform:scale(.84);opacity:.25}30%{transform:scale(1.13);opacity:1}72%,100%{transform:scale(1);opacity:1}}
 html body .tb-cine-victory[data-cine-climax] .tb-victory-modal{border-color:var(--cine-climax-color,#dab477)}
 @media(prefers-reduced-motion:reduce){.tb-cine-victory[data-cine-climax] .tb-aaa-victory-crest{animation:none!important;filter:none}}
+
+/* Scene-owned ghost below living actors; class glyph below its real HUD.
+   No masking, altered keyframes, input interception or extra FX nodes. */
+html body #tbRpg#tbRpg .tb-perspective-pve .new-battle-middle .tb-cine-scene-body{position:absolute!important;pointer-events:none!important;}
+html body #tbRpg#tbRpg .tb-perspective-pve .new-battle-middle>.tb-cine-scene-body{z-index:1!important;}
+html body #tbRpg#tbRpg .tb-perspective-pve .new-enemy-item>.tb-cine-scene-body.tb-cine-class-mark,html body #tbRpg#tbRpg .tb-perspective-pve .new-hero-stage>.tb-cine-scene-body.tb-cine-class-mark{z-index:5!important;}
+
+/* Existing opaque intent chip rounds its five-pixel corners, leaving the
+   rectangular HUD footprint exposed to a rear scene ghost. Give its exact
+   containing plan a same-color backing only while the scene FX is alive;
+   the actual chip border/art/shape and hit box are untouched. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-perspective-pve .new-battle-middle:has(.tb-cine-scene-body) .tb-perspective-enemy-plan:has(>.new-enemy-intent){background-color:#1d1930!important}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-perspective-pve .new-battle-middle:has(.tb-cine-scene-body) .new-enemy-item:is([data-pve-intent-kind="damage"],[data-pve-intent-kind="attack"]) .tb-perspective-enemy-plan:has(>.new-enemy-intent){background-color:#390e14!important}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-perspective-pve .new-battle-middle:has(.tb-cine-scene-body) .new-enemy-item:is([data-pve-intent-kind="guard"],[data-pve-intent-kind="defense"]) .tb-perspective-enemy-plan:has(>.new-enemy-intent){background-color:#0d233d!important}
+/* The native forecast pill normally has a .94/.96 alpha background. Its
+   actual text and framed outline must remain independent of the lower glyph. */
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-perspective-pve .new-battle-middle:has(.tb-cine-scene-body) .v2-damage-preview{background-color:#140e0c!important;border-radius:0!important}
+html body.rpg-open.tb-battle-lock #tbRpg#tbRpg#tbRpg#tbRpg#tbRpg#tbRpg .tb-perspective-pve .new-battle-middle:has(.tb-cine-scene-body) .v2-damage-preview.lethal{background-color:#400e0d!important}
