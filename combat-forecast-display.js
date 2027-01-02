@@ -55,5 +55,66 @@
   if(/Эффекты добьют/u.test(i.label||''))return {kind:'status',label:t(en,'Эффекты','Effects')};
   return unknown();
  }
- return Object.freeze({projectTarget,incoming,intent});
+ // The numbers above stay untouched. On the touch portrait arena the
+ // existing absolute forecast chips need a bounded, non-obscuring position.
+ // Use real painted enemy metadata rather than estimating actor positions.
+ const rect=e=>{const r=e.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};};
+ const inter=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
+ const clamp=(n,lo,hi)=>lo>hi?(lo+hi)/2:Math.min(hi,Math.max(lo,n));
+ const fittingProps=["--tb-forecast-fit-x","--tb-forecast-fit-y","--tb-forecast-fit-w","--tb-forecast-fit-size"];
+ const activeWindows=new WeakMap();
+ function watchActiveResize(w,arena){
+  let active=activeWindows.get(w);
+  if(!active){active={arena:null,frame:0};activeWindows.set(w,active);w.addEventListener("resize",()=>{if(active.frame)return;active.frame=w.requestAnimationFrame(()=>{active.frame=0;const a=active.arena;if(a?.isConnected&&a.querySelector(".v2-damage-preview"))layoutLabels(a);else active.arena=null;});},{passive:true});}
+  active.arena=arena;
+ }
+ function clearLabelFit(label){delete label.dataset.tbForecastFit;for(const p of fittingProps)label.style.removeProperty(p);}
+ function layoutLabels(arena){
+  if(!arena)return;
+  const labels=[...arena.querySelectorAll(".v2-damage-preview")];
+  const w=arena.ownerDocument?.defaultView;
+  if(!w?.matchMedia?.("(orientation: portrait) and (max-width:759px) and (pointer:coarse)").matches||!arena.classList.contains("tb-redesign-combat")){labels.forEach(clearLabelFit);return;}
+  const field=arena.querySelector(".new-battle-middle");if(!field||!labels.length)return;watchActiveResize(w,arena);
+  const f=rect(field),pad=4,bounds={left:Math.max(pad,f.left+pad),right:Math.min(w.innerWidth-pad,f.right-pad),top:Math.max(pad,f.top+pad),bottom:Math.min(w.innerHeight-pad,f.bottom-pad)};
+  if(bounds.right-bounds.left<80||bounds.bottom-bounds.top<48)return;
+  const visible=e=>{const r=rect(e),s=w.getComputedStyle(e);return r.width>1&&r.height>1&&s.display!=="none"&&s.visibility==="visible"&&Number(s.opacity)>0&&inter(r,bounds)>0;};
+  const obstacles=[...field.querySelectorAll(".new-enemy-intent,.new-enemy-hp-text,.new-enemy-hp-bar,.new-enemy-statuses,.tb-perspective-enemy-plate,.tb-boss-break-meter,.tb-reference-target-detail,.new-hero-side,[data-arena-object]")].filter(visible).map(rect);
+  const maxWidth=Math.floor(Math.min(labels.length>=5?114:164,bounds.right-bounds.left));
+  for(const label of labels){clearLabelFit(label);label.dataset.tbForecastFit="";label.style.setProperty("--tb-forecast-fit-w",maxWidth+"px");label.style.setProperty("--tb-forecast-fit-size",labels.length>=5?"12px":"13px");}
+  // Measure after wrapping; put high labels first so neighbors cannot cover
+  // a chip that already communicates another target's actual forecast.
+  const entries=labels.map(label=>({label,base:rect(label)})).sort((a,b)=>a.base.top-b.base.top||a.base.left-b.base.left),placed=[];
+  for(const {label,base} of entries){
+   if(base.width<=0||base.height<=0)continue;
+   const cx=(base.left+base.right)/2,cy=(base.top+base.bottom)/2,halfW=base.width/2,halfH=base.height/2;
+   let safe={...bounds};
+   // Some formations clip at an intermediate container. Honor that
+   // container too; do not solve the viewport while hiding text inside it.
+   for(let p=label.parentElement;p&&p!==field;p=p.parentElement){const s=w.getComputedStyle(p),r=rect(p);if(/hidden|clip|auto|scroll/.test(s.overflowX)){safe.left=Math.max(safe.left,r.left+pad);safe.right=Math.min(safe.right,r.right-pad);}if(/hidden|clip|auto|scroll/.test(s.overflowY)){safe.top=Math.max(safe.top,r.top+pad);safe.bottom=Math.min(safe.bottom,r.bottom-pad);}}
+   const x0=clamp(cx,safe.left+halfW,safe.right-halfW),y0=clamp(cy,safe.top+halfH,safe.bottom-halfH);
+   let best=null,score=Infinity;
+   // Prioritize legibility and separate chips, then stay as close to the
+   // original actor anchor as possible. Bound horizontal travel more tightly
+   // than vertical travel so a label remains associated with its enemy.
+   const xs=new Set([x0,clamp(x0-8,safe.left+halfW,safe.right-halfW),clamp(x0+8,safe.left+halfW,safe.right-halfW)]),ys=new Set([y0]);
+   for(let d=8;d<=96;d+=8){xs.add(clamp(x0-d,safe.left+halfW,safe.right-halfW));xs.add(clamp(x0+d,safe.left+halfW,safe.right-halfW));}
+   for(let y=safe.top+halfH;y<=safe.bottom-halfH;y+=6)ys.add(y);ys.add(safe.bottom-halfH);
+   for(const x of xs)for(const y of ys){
+    const box={left:x-halfW,right:x+halfW,top:y-halfH,bottom:y+halfH};
+    const outside=Math.max(0,safe.left-box.left)+Math.max(0,box.right-safe.right)+Math.max(0,safe.top-box.top)+Math.max(0,box.bottom-safe.bottom);
+    const overlap=obstacles.reduce((sum,o)=>sum+inter(box,o),0)+placed.reduce((sum,o)=>sum+2*inter(box,o),0);
+    const cost=outside*100000+overlap*2000+2*(x-cx)*(x-cx)+(y-cy)*(y-cy);
+    if(cost<score){score=cost;best={x,y};}
+   }
+   if(!best)continue;
+   const scaleX=base.width/(label.offsetWidth||base.width)||1,scaleY=base.height/(label.offsetHeight||base.height)||1;
+   let dx=(best.x-cx)/scaleX,dy=(best.y-cy)/scaleY;
+   label.style.setProperty("--tb-forecast-fit-x",dx+"px");label.style.setProperty("--tb-forecast-fit-y",dy+"px");
+   // Compensate a transformed parent only after measuring the true painted box.
+   let painted=rect(label),fixX=clamp((painted.left+painted.right)/2,safe.left+painted.width/2,safe.right-painted.width/2)-(painted.left+painted.right)/2,fixY=clamp((painted.top+painted.bottom)/2,safe.top+painted.height/2,safe.bottom-painted.height/2)-(painted.top+painted.bottom)/2;
+   if(Math.abs(fixX)>.5||Math.abs(fixY)>.5){dx+=fixX/scaleX;dy+=fixY/scaleY;label.style.setProperty("--tb-forecast-fit-x",dx+"px");label.style.setProperty("--tb-forecast-fit-y",dy+"px");painted=rect(label);}
+   placed.push(painted);
+  }
+ }
+ return Object.freeze({projectTarget,incoming,intent,layoutLabels});
 });
