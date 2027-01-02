@@ -1,0 +1,35 @@
+name: Native exact perspective layout batch A-B
+on:
+  push:
+    branches:
+      - 'qa/polish50-fps-batch-v1968-20270102'
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: |
+          node --check pve-perspective.js
+          node --check tests/polish50-fps-batch-native.cjs
+          QA_FPS_BASELINE=1 QA_BROWSER="${{ matrix.browser }}" node tests/polish50-fps-batch-native.cjs
+          QA_FPS_BASELINE=0 QA_BROWSER="${{ matrix.browser }}" node tests/polish50-fps-batch-native.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fps-batch-${{ matrix.browser }}
+          path: artifacts/polish50-fps-batch
+          if-no-files-found: warn
