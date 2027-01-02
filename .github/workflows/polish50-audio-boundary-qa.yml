@@ -1,0 +1,22 @@
+name: Original audio boundary forensic QA
+on:
+  push:
+    branches: [qa/polish50-audio-boundaries-v1964-20270102]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [lira, chat, character, sfx]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: ffmpeg -version && ffprobe -version
+      - run: node tests/polish50-audio-boundary-audit.cjs ${{ matrix.group }}
