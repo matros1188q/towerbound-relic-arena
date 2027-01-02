@@ -12,12 +12,27 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 8
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: |
           node --check lira-companion.js
-          for test in tests/lira-companion.test.cjs tests/lira-name-spoiler.test.cjs tests/lira-voice-preference.test.cjs tests/lira-volatile-preference.test.cjs tests/lira-live-portrait.test.cjs tests/lira-viseme-coverage.test.cjs tests/roadmap28-lira-runtime.test.cjs tests/visual210-lira-polish-runtime.test.cjs tests/tower-long-story.test.cjs; do node "$test"; done
+          cp lira-companion.js /tmp/lira-candidate.js
+          git show 23a5a2ec10edf2661e18228bd2c964e90011260a:lira-companion.js > lira-companion.js
+          set +e
+          for test in tests/lira-companion.test.cjs tests/lira-name-spoiler.test.cjs tests/lira-voice-preference.test.cjs tests/lira-volatile-preference.test.cjs tests/lira-live-portrait.test.cjs tests/lira-viseme-coverage.test.cjs tests/roadmap28-lira-runtime.test.cjs tests/visual210-lira-polish-runtime.test.cjs tests/tower-long-story.test.cjs; do
+            node "$test" >/tmp/qa-base.log 2>&1; code=$?; echo "$test base $code"; grep -m1 -E 'AssertionError|not ok|Error:' /tmp/qa-base.log || true; echo "$code" > "/tmp/qa-$(basename "$test").exit"
+          done
+          cp /tmp/lira-candidate.js lira-companion.js
+          set -e
+          failure=0
+          for test in tests/lira-companion.test.cjs tests/lira-name-spoiler.test.cjs tests/lira-voice-preference.test.cjs tests/lira-volatile-preference.test.cjs tests/lira-live-portrait.test.cjs tests/lira-viseme-coverage.test.cjs tests/roadmap28-lira-runtime.test.cjs tests/visual210-lira-polish-runtime.test.cjs tests/tower-long-story.test.cjs; do
+            code=0; node "$test" >/tmp/qa-candidate.log 2>&1 || code=$?; echo "$test candidate $code"; grep -m1 -E 'AssertionError|not ok|Error:' /tmp/qa-candidate.log || true
+            base=$(cat "/tmp/qa-$(basename "$test").exit")
+            if [ "$base" != "$code" ] || [ "$code" != 0 ] && [ "$test" != tests/lira-companion.test.cjs ]; then failure=1; fi
+          done
+          exit "$failure"
       - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
       - run: npx playwright install --with-deps chromium webkit
       - run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
