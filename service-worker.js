@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'towerbound-v1961';
+const CACHE = 'towerbound-v1962';
 importScripts('./media-hashes.js');
 
 // Persistent media is addressed by the exact URL (including its original query)
@@ -453,7 +453,7 @@ const SHELL = [
   './refuge-ngplus.js?v=1887', './hearth.css?v=14', './hearth-ux-polish.css?v=1949', './hearth-motion.css?v=1923', './hearth-room-art.css?v=1924', './hearth-layout-presets.css?v=1924', './hearth-dialogue.js?v=1930', './hearth-motion.js?v=1923', './hearth-sound.js?v=1925', './hearth-room-art.js?v=1926', './hearth-layout-presets.js?v=1924', './hearth-resident-activity.js?v=1926', './hearth.js?v=1949', './rpg-rework-v2.js?v=1951', './rooms.webp', './decor.webp', './decor-1.webp', './decor-2.webp', './decor-3.webp', './decor-4.webp', './decor-5.webp', './decor-6.webp', './decor-7.webp',
   './towerbound-diagnostics.js?v=1',
   './utils.js?v=1704',
-  './styles.css?v=1171',
+  './styles.css?v=1962',
   './assets/ui/main-menu/bottom-navigation-gothic.png',
   './premium-dark-fantasy.css?v=11',
   './towerbound-ui-fixes.css?v=8',
@@ -803,7 +803,7 @@ const SHELL = [
   './pve-world-art.js?v=1948',
   './pve-world-art.css?v=1755',
   './chronicle-shop-art.css?v=1937',
-  './combat-forecast-display.js?v=1917',
+  './combat-forecast-display.js?v=1962',
   './combat-hand-modes.js?v=1961',
   './pve-perspective.js?v=1950',
   './mob-motion.js?v=1880',
@@ -931,7 +931,7 @@ const SHELL = [
   './aaa-tower-ambience.js?v=1754',
   './aaa-boss-audio-loader.js?v=1934',
   './aaa-gameplay-sfx.js?v=1934',
-  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1942', './day-chain.css?v=1891', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1959', './rpg-rework-ui.js?v=1960',
+  './world-events.css?v=1865', './world-events.js?v=1865', './build-tools.css?v=1870', './build-tools.js?v=1870', './refuge-ngplus.css?v=1942', './day-chain.css?v=1891', './player-insights.js?v=1880', './player-insights.css?v=1873', './familiar-life.js?v=1959', './rpg-rework-ui.js?v=1962',
   './approved-interface.css?v=1724',
   './approved-interface.js?v=1768',
   './approved-audit.css?v=1697',
