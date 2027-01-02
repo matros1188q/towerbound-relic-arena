@@ -54,3 +54,5 @@ jobs:
           name: council-mobile
           path: artifacts/council-*.png
           if-no-files-found: ignore
+
+# QA-only exact strengthened accepted HP delta / hurt presentation test.
