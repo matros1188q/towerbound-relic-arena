@@ -1,0 +1,35 @@
+name: TowerBound Community keyboard focus isolation native A/B (isolated branch)
+on:
+  push:
+    branches: ['qa/polish50-social-focus-v1965-20270102']
+permissions:
+  contents: read
+concurrency:
+  group: towerbound-social-focus-native-1965-qa
+  cancel-in-progress: true
+jobs:
+  audit:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [375x812-ru, 440x770-en, 440x956-en, 1440x900-ru]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned Chromium test runner
+        run: |
+          npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+          npx playwright install --with-deps chromium
+      - name: Restore canonical arena UI assets
+        run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - name: Real keyboard Tab, Shift Tab, Enter, actual nested modal cancels and dock routes
+        env:
+          QA_SOCIAL_CASE: ${{ matrix.case }}
+        run: node tests/polish50-social-focus-native.cjs
