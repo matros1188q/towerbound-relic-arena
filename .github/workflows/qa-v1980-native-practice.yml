@@ -9,11 +9,11 @@ jobs:
       fail-fast: false
       matrix:
         browser: [chromium, webkit]
-        cases: ['practice-abort-pending-enemy-queue']
+        cases: ['practice-win', 'practice-abort-pending-enemy-queue']
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 7
+          fetch-depth: 8
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

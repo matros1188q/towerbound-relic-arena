@@ -8,7 +8,11 @@ const hook=`if(window.__TB_BALANCE_TEST_MODE){window.__qa1980={
  prepare:(spec)=>{
   const q=TowerboundBalanceQA,e=q.engine();window.__qaSetRoll('normal',5192);e.state.account.settings={...e.state.account.settings,sound_enabled:false,music_enabled:false,volume_master:0,volume_effects:0,volume_music:0,fast_battle:true,disable_particles:true};q.createCharacter('QA Logic',spec.hero);if(spec.branch)q.prepareSpecialization(spec.branch,spec.kind.startsWith('kill')?100:55);const c=live();c.level=spec.kind.startsWith('kill')?100:55;c.id='qa-logic-canonical';selectedId=c.id;e.state.activeCharacterId=c.id;c.progress.highestEver=250;c.progress.currentStage=92;c.cardDecks={active:'qa',equipped:'',list:[{id:'qa',name:'QA',icon:0,cards:[...Array(5).fill('strike'),...Array(5).fill('defend'),...Array(5).fill('dash')]}]};e.selectSavedDeck(c.id,'qa');
   TowerboundCloud.session={user:{id:'qa-logic'}};TowerboundCloud.client=null;localStorage.setItem('tb-lira-companion-v2-'+encodeURIComponent('qa-logic::'+c.id),JSON.stringify({id:'qa-logic::'+c.id,accountId:'qa-logic',characterId:c.id,trust:4,seen:['welcome'],relationship:{warmth:0,respect:0,shared:0}}));TowerboundReworkUI.showMap();TowerboundLira?.close(true);TowerboundSpeech?.cancel();document.querySelector('[data-aaa-intro-skip]')?.click();if(c.run.mapEvents)c.run.mapEvents[92]=null;
-  window.__qaOrigin=e;window.__qaOriginal=JSON.stringify(e.state);if(!startTraining(spec.kind==='practicewin'?'normal':'boss',spec.kind==='practicewin'?1:92))throw Error('real practice start rejected');
+  return {map:true,stage:c.progress.currentStage};
+ },
+ mapReady:()=>live()?.progression?.secretRollStage===live()?.progress?.currentStage&&!!document.querySelector('.tb-map-screen'),
+ enterPractice:(spec)=>{
+  const e=engine,c=live();window.__qaOrigin=e;window.__qaOriginal=JSON.stringify(e.state);if(!startTraining(spec.kind==='practicewin'?'normal':'boss',spec.kind==='practicewin'?1:92))throw Error('real practice start rejected');
   const copy=live();if(engine===e||copy===c)throw Error('not isolated practice engine');copy.hand=[createCardInstance('strike'),createCardInstance('defend')];copy.deck=Array.from({length:10},()=>createCardInstance('dash'));copy.discard=[];copy.exhaustPile=[];copy.currentEnergy=3;render();return {practice:!!trainingSession,copyStage:copy.run.stage.stage,temporary:copy.run.stage.temporaryEncounterType,baselineUnchanged:JSON.stringify(e.state)===window.__qaOriginal};
  },
  isolation:()=>({sameEngine:engine===window.__qaOrigin,unchanged:JSON.stringify(window.__qaOrigin.state)===window.__qaOriginal,training:!!trainingSession,battle:!!battle,actor:battle?.actor?.type,pending:!!pendingCardAction,queue:!!battle?.enemyQueueState,originalHashLike:JSON.stringify(window.__qaOrigin.state).length,baselineLength:window.__qaOriginal.length,changes:(()=>{const out=[];function diff(a,b,p){if(JSON.stringify(a)===JSON.stringify(b))return;if(a&&b&&typeof a==='object'&&typeof b==='object'){for(const k of new Set([...Object.keys(a),...Object.keys(b)]))diff(a[k],b[k],p+'.'+k);}else out.push({path:p,before:a,after:b});}diff(JSON.parse(window.__qaOriginal),window.__qaOrigin.state,'state');return out;})()}),
@@ -40,7 +44,9 @@ async function run(browser,spec){
  const result={spec,variant,browserName};let err;
  try{
  await page.goto('http://127.0.0.1:'+server.address().port+'/?logic-audit',{waitUntil:'domcontentloaded',timeout:90000});await page.waitForFunction(()=>window.TowerboundBalanceQA?.engine()&&TowerboundCloud?.signedIn&&window.TowerboundProgression&&window.__qa1980?.talentReady(),null,{timeout:90000});
- result.setup=await page.evaluate(spec=>{window.dispatchEvent(new Event('towerbound-auth-change'));return window.__qa1980.prepare(spec)},spec);
+ result.mapSetup=await page.evaluate(spec=>{window.dispatchEvent(new Event('towerbound-auth-change'));return window.__qa1980.prepare(spec)},spec);
+ await page.waitForFunction(()=>window.__qa1980.mapReady(),null,{timeout:10000});
+ result.setup=await page.evaluate(spec=>window.__qa1980.enterPractice(spec),spec);
  await page.waitForSelector('.new-battle-wrap .new-enemy-img',{state:'attached'});
  assert(result.setup.practice&&result.setup.baselineUnchanged);assert.equal(result.setup.temporary,'training');
  const probe=await page.evaluate(id=>window.__qa1980.probe(id),spec.card);result.probe=probe;assert(!probe.lock);
