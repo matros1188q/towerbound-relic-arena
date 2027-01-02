@@ -1,0 +1,86 @@
+name: Repeat 2 independent native UI screens
+on:
+  push:
+    branches: [qa/repeat2-ui-v1976]
+permissions:
+  contents: read
+jobs:
+  viewport:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {width: 375, height: 667}
+          - {width: 375, height: 812}
+          - {width: 390, height: 844}
+          - {width: 440, height: 770}
+          - {width: 440, height: 956}
+          - {width: 770, height: 440}
+          - {width: 1280, height: 720}
+          - {width: 1440, height: 900}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install --with-deps chromium
+      - name: Native main route geometry
+        env:
+          WIDTH: ${{ matrix.width }}
+          HEIGHT: ${{ matrix.height }}
+          TB_GEOMETRY_GROUP: main
+          TB_TEST_OUT: qa-artifacts/responsive/main
+        run: node tests/repeat2-ui-responsive.cjs
+      - name: Native social route geometry
+        if: always()
+        env:
+          WIDTH: ${{ matrix.width }}
+          HEIGHT: ${{ matrix.height }}
+          TB_GEOMETRY_GROUP: social
+          TB_TEST_OUT: qa-artifacts/responsive/social
+        run: node tests/repeat2-ui-responsive.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: repeat2-responsive-${{ matrix.width }}x${{ matrix.height }}
+          path: qa-artifacts/
+  focused:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {suite: parity, variables: 'QA_PARITY_CASE=375x667 QA_MODES=tower,boss,daily,guild', browser: chromium}
+          - {suite: parity, variables: 'QA_PARITY_CASE=440x770 QA_MODES=portal,echo,short,training', browser: chromium}
+          - {suite: parity, variables: 'QA_PARITY_CASE=770x440 QA_MODES=tower,boss,daily,guild', browser: chromium}
+          - {suite: parity, variables: 'QA_PARITY_CASE=1280x720 QA_MODES=tower,boss,daily,guild', browser: chromium}
+          - {suite: webkit, variables: 'QA_PARITY_CASE=375x812 QA_MODES=tower,boss,portal,echo', browser: webkit}
+          - {suite: webkit, variables: 'QA_PARITY_CASE=440x770 QA_MODES=daily,guild,training,short', browser: webkit}
+          - {suite: talent, variables: 'QA_TALENT_CASE=assassin-small', browser: chromium}
+          - {suite: talent, variables: 'QA_TALENT_CASE=shaman-small', browser: chromium}
+          - {suite: card, variables: 'QA_CARD_CASE=375x667-en-bishop', browser: chromium}
+          - {suite: card, variables: 'QA_CARD_CASE=440x770-en-shaman', browser: chromium}
+          - {suite: social, variables: 'QA_SOCIAL_CASE=770x440-ru', browser: chromium}
+          - {suite: synergy, variables: 'QA_CARD_CASE=375x812-en-assassin', browser: chromium}
+          - {suite: forecast, variables: 'QA_FORECAST_GROUP=special', browser: chromium}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: env ${{ matrix.variables }} node tests/repeat2-ui-${{ matrix.suite }}.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: repeat2-ui-${{ matrix.suite }}-${{ strategy.job-index }}
+          path: qa-artifacts/
