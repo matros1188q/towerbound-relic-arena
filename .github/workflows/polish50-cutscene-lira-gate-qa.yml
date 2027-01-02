@@ -19,18 +19,21 @@ jobs:
       - run: |
           node --check lira-companion.js
           cp lira-companion.js /tmp/lira-candidate.js
+          cp animations-v1.js /tmp/animations-candidate.js
           git show 23a5a2ec10edf2661e18228bd2c964e90011260a:lira-companion.js > lira-companion.js
+          git show 23a5a2ec10edf2661e18228bd2c964e90011260a:animations-v1.js > animations-v1.js
           set +e
           for test in tests/lira-companion.test.cjs tests/lira-name-spoiler.test.cjs tests/lira-voice-preference.test.cjs tests/lira-volatile-preference.test.cjs tests/lira-live-portrait.test.cjs tests/lira-viseme-coverage.test.cjs tests/roadmap28-lira-runtime.test.cjs tests/visual210-lira-polish-runtime.test.cjs tests/tower-long-story.test.cjs; do
             node "$test" >/tmp/qa-base.log 2>&1; code=$?; echo "$test base $code"; grep -m1 -E 'AssertionError|not ok|Error:' /tmp/qa-base.log || true; echo "$code" > "/tmp/qa-$(basename "$test").exit"
           done
           cp /tmp/lira-candidate.js lira-companion.js
+          cp /tmp/animations-candidate.js animations-v1.js
           set -e
           failure=0
           for test in tests/lira-companion.test.cjs tests/lira-name-spoiler.test.cjs tests/lira-voice-preference.test.cjs tests/lira-volatile-preference.test.cjs tests/lira-live-portrait.test.cjs tests/lira-viseme-coverage.test.cjs tests/roadmap28-lira-runtime.test.cjs tests/visual210-lira-polish-runtime.test.cjs tests/tower-long-story.test.cjs; do
             code=0; node "$test" >/tmp/qa-candidate.log 2>&1 || code=$?; echo "$test candidate $code"; grep -m1 -E 'AssertionError|not ok|Error:' /tmp/qa-candidate.log || true
             base=$(cat "/tmp/qa-$(basename "$test").exit")
-            if [ "$base" != "$code" ] || [ "$code" != 0 ] && [ "$test" != tests/lira-companion.test.cjs ]; then failure=1; fi
+            if [ "$base" != "$code" ]; then failure=1; elif [ "$code" != 0 ] && [ "$test" != tests/lira-companion.test.cjs ]; then failure=1; fi
           done
           exit "$failure"
       - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0

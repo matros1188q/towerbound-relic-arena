@@ -229,6 +229,7 @@ function pinLiraReply(box,latest=box?.querySelector('.tb-lira-message:last-child
  if(latest&&box.clientHeight>0){
   const style=getComputedStyle(box),padding=(parseFloat(style.paddingTop)||0)+(parseFloat(style.paddingBottom)||0);
   if(latest.offsetHeight+padding>box.clientHeight){
+   if(latest.closest('.tb-lira-pop')?.dataset.aaaScripted==='true')latest.dataset.tbLiraStaticTranscript='1';
    const b=box.getBoundingClientRect(),r=latest.getBoundingClientRect();
    box.scrollTop=Math.max(0,box.scrollTop+r.top-b.top-box.clientTop-3);return;
   }
