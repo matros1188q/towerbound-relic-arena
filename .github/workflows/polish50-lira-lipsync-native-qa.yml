@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: [smirk-russian, laugh-russian, annoyed-russian, flirt-desktop, media-fallback, reduced-motion, mute-close, english-no-recording]
+        case: [smirk-russian, laugh-russian, annoyed-russian, flirt-desktop, media-fallback, reduced-motion, mute-close, english-no-recording, multi-clip]
     steps:
       - uses: actions/checkout@v4
         with:
