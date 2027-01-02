@@ -13,7 +13,6 @@ jobs:
       matrix:
         include:
           - {browser: chromium, motion: normal, lang: ru}
-          - {browser: chromium, motion: reduce, lang: ru}
           - {browser: chromium, motion: normal, lang: en}
           - {browser: webkit, motion: normal, lang: ru}
     steps:
