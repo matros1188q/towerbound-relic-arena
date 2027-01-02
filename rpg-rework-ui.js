@@ -986,7 +986,7 @@ function enforceReadableText(){
    const sound=()=>{if(typeof playSfx==="function"){playSfx(critical?"crit":visualType,{role:"impact"});if(hpBefore>0&&typeof enemySfxCue==="function")enemySfxCue(target,fatal?"death":"hurt",scope);}};
    if(cinema?.isActive()){
     const el=combatActorElement(target);let queued=false;
-    const defer=deferEligible&&!swing.contactImmediate?paint=>{queued=queueSwingContact(swing,impact,target,()=>{sound();paint();});return queued;}:null;
+    const defer=deferEligible&&!swing.contactImmediate?paint=>{queued=queueSwingContact(swing,impact,target,paint,sound);return queued;}:null;
     if(!defer)sound();
     impact.presented=cinema.hit(el,dealt,options.visualType||damageType,fatal,scope.fastBattle,critical,target.maxHp,impact,defer);
     if(defer&&!queued){swing.contactImmediate=true;finishSwingContact(swing.eventId);sound();}
@@ -6990,17 +6990,23 @@ function dailyChallengeDate(){return new Date().toISOString().slice(0,10);}
   const batch=swingContactBatches.get(eventId);if(!batch)return false;
   swingContactBatches.delete(eventId);clearTimeout(batch.timer);
   if(drop||screen!=="battle"||battle!==batch.battle||live()?.id!==batch.characterId||document.hidden||battle.paused||battle.actor?.type!=="player"||Number(battle.round||1)!==batch.round||Number(battle.cardsPlayedThisTurn||0)!==batch.cardCount)return false;
-  for(const entry of batch.receipts.values())if(battle.enemies.includes(entry.target)&&Number(entry.target.hp)>0)try{entry.paint();}catch(error){console.warn("Skipped accepted contact presentation",error);}
+  const entries=[...batch.receipts.values()].filter(entry=>battle.enemies.includes(entry.target)&&Number(entry.target.hp)>0);
+  // Batch all current geometry reads before any of the contact DOM writes.
+  // All original cues remain ordered and the same accepted receipts paint once.
+  const safely=fn=>{try{fn?.();}catch(error){console.warn("Skipped accepted contact presentation",error);}};
+  for(const entry of entries)safely(entry.paint.prepare);
+  for(const entry of entries)safely(entry.sound);
+  for(const entry of entries)safely(entry.paint);
   return true;
  }
  function flushSwingContacts(drop=false){for(const id of [...swingContactBatches.keys()])finishSwingContact(id,drop);}
- function queueSwingContact(swing,impact,target,paint){
+ function queueSwingContact(swing,impact,target,paint,sound){
   const current=battle,character=live(),id=impact?.impactId;
   if(!swing||swing.contactImmediate||!current||screen!=="battle"||current.paused||current.fastBattle||activeAutoReplay(character)||character?.run?.stage?.autoReplay||trainingSession?.compare||!character||Number(character.run?.playerHp)<=0||current.actor?.type!=="player"||document.hidden||!current.enemies.includes(target)||Number(target.hp)<=0||!Number.isSafeInteger(id)||swing.round!==Number(current.round||1)||swing.cardCount!==Number(current.cardsPlayedThisTurn||0)||typeof paint!=="function")return false;
   let batch=swingContactBatches.get(swing.eventId);
   if(!batch){batch={battle:current,characterId:character.id,round:swing.round,cardCount:swing.cardCount,receipts:new Map(),timer:0};swingContactBatches.set(swing.eventId,batch);batch.timer=setTimeout(()=>finishSwingContact(swing.eventId),1800);}
   if(batch.battle!==current||batch.receipts.has(id))return false;
-  batch.receipts.set(id,{target,paint});return true;
+  batch.receipts.set(id,{target,paint,sound});return true;
  }
  document.addEventListener("tb:combat-contact",event=>{
   const id=event.detail?.eventId,node=event.target;

@@ -347,10 +347,10 @@ function hit(actor,amount,type,fatal,fast,crit,max,receipt,deferPaint=null){
  const boss=!!actor?.classList?.contains('tb-boss-enemy'),finish=finishProfile(fatal,boss,receipt);
  // Claim impact / armor contact immediately; only the nonfatal visual
  // bundle may wait for an already accepted, current authored swing.
- let painted=false,deferred=false;
+ let painted=false,deferred=false,prepared=false;
+ const prepare=()=>{if(prepared)return;prepared=true;if(!fatal&&actor?.dataset?.target!=null){const current=arena()?.querySelector('.new-enemy-item[data-target="'+n(actor.dataset.target)+'"]');if(current)b=box(current)||b;}};
  const paint=()=>{
- if(painted)return false;painted=true;
- if(!fatal&&actor?.dataset?.target!=null){const current=arena()?.querySelector('.new-enemy-item[data-target="'+n(actor.dataset.target)+'"]');if(current)b=box(current)||b;}
+ if(painted)return false;painted=true;prepare();
  if(strong){queueCamera(id,style);if(deferred)paintCameraImpact(arena());}
  if(crit&&id&&!receipt?.player)illuminate('critical',color,fast?215:410);
  if(fatal&&!blocked()&&b.src){
@@ -382,7 +382,7 @@ function hit(actor,amount,type,fatal,fast,crit,max,receipt,deferPaint=null){
  if(finish==='execution')stats.execution++;
  tagImpact(add('number',{x:b.x,y:b.top+b.height*.27},{text:(finish==='execution'?'КАЗНЬ ':crit?'КРИТ ':'')+'−'+Math.ceil(amount)+(n(receipt?.absorbed)>0?' · БЛОК '+Math.ceil(receipt.absorbed):''),color:finish==='execution'?'#ffbd91':crit?'#ffdd8b':color,ms:fast?420:670,static:blocked()}),id,'number');return true;
  };
- if(!fatal&&typeof deferPaint==='function'){deferred=deferPaint(paint);if(deferred)return true;}
+ if(!fatal&&typeof deferPaint==='function'){paint.prepare=prepare;deferred=deferPaint(paint);if(deferred)return true;}
  return paint();
 }
 function banner(text,kind='combo',color='#eac78b'){if(!isActive()||!text)return false;const r=arena().querySelector('.new-battle-middle')?.getBoundingClientRect();if(!r)return false;const ms=kind==='intro'?1300:kind==='phase'?1100:900;return !!add(kind,{x:r.left+r.width/2,y:kind==="combo"?r.bottom-32:r.top+r.height*.22},{text,color,ms,static:blocked()});}
