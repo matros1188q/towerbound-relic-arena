@@ -1,0 +1,25 @@
+name: Original authored Lira story and dialogue gates
+on:
+  push:
+    branches: [qa/polish50-cutscene-text-gates-v1966-20270102]
+permissions:
+  contents: read
+jobs:
+  lira:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check lira-companion.js
+          for test in tests/lira-companion.test.cjs tests/lira-name-spoiler.test.cjs tests/lira-voice-preference.test.cjs tests/lira-volatile-preference.test.cjs tests/lira-live-portrait.test.cjs tests/lira-viseme-coverage.test.cjs tests/roadmap28-lira-runtime.test.cjs tests/visual210-lira-polish-runtime.test.cjs tests/tower-long-story.test.cjs; do node "$test"; done
+      - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.54.2 phaser@3.90.0
+      - run: npx playwright install --with-deps chromium webkit
+      - run: unzip -q -o art/assets/TowerBound_Arena_UI_Assets.zip -d art/assets/
+      - run: TB_NATIVE_HEIGHT=956 TB_MOTION=reduce node tests/visual210-lira-polish-browser.cjs
+      - run: TB_BROWSER=webkit TB_NATIVE_HEIGHT=956 TB_MOTION=reduce node tests/visual210-lira-polish-browser.cjs
