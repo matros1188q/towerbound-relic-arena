@@ -1,0 +1,39 @@
+name: QA approved transparent entrance
+on:
+  push:
+    branches:
+      - qa/login-entrance-liquid-keyboard-diagnostic-v1975
+permissions:
+  contents: read
+jobs:
+  entrance:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: webkit
+            case: mobile
+            screenshot: '0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.54.2 @supabase/supabase-js@2.120.0
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: node --check rpg-rework-ui.js
+      - run: node tests/qa-login-entrance-v1975.cjs
+        env:
+          QA_BROWSER: ${{ matrix.browser }}
+          QA_CASE: ${{ matrix.case }}
+          QA_SCREENSHOT: ${{ matrix.screenshot }}
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.screenshot == '1'
+        with:
+          name: liquid-entrance-${{ matrix.browser }}
+          path: qa-artifact/
+          if-no-files-found: warn
