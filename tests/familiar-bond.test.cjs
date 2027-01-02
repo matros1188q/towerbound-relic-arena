@@ -1,7 +1,10 @@
 const assert=require("node:assert/strict"),vm=require("node:vm"),fs=require("node:fs");
 const {familiarBond}=require("../rpg-rework-v2.js");
 const s=fs.readFileSync("rpg-rework-ui.js","utf8");
-const ctx={campaignBattle:()=>true,engine:{maxHp:()=>100},trackStatusValue:(o,k,v)=>o[k]=v,logCombatEvent(){},showFloatingText(){},drawCards:()=>1};
+const ctx={performance:require('node:perf_hooks').performance,campaignBattle:()=>true,engine:{maxHp:()=>100},trackStatusValue:(o,k,v)=>o[k]=v,logCombatEvent(){},showFloatingText(){},drawCards:()=>1};
+ctx.window=ctx;
+vm.runInNewContext(fs.readFileSync('familiar-life.js','utf8'),ctx);
+assert.equal(typeof ctx.TBPetLife?.power,'function','the current production familiar power module is installed');
 vm.runInNewContext(s.slice(s.indexOf(" const familiarCommands="),s.indexOf(" function callPet(")),ctx);
 for(const id of ["wolf","golem","raven","owl","bat"]){
  const row={kills:14,alternate:true},hero={towerTrail:{bonds:{[id]:row}},classId:"duelist",run:{playerHp:100,stage:{}}};
