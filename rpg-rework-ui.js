@@ -584,8 +584,26 @@ let talentSearchHero=null,talentSearchQuery="",talentSearchExpanded=false,talent
   modal.style.setProperty("--tb-item-vv-top",(Math.max(0,Number(vp?.offsetTop)||0))+"px");
   modal.style.setProperty("--tb-item-vv-left",(Math.max(0,Number(vp?.offsetLeft)||0))+"px");
  }
+ // This covers only the existing read-only chisel / potion detail
+ // presentation. Item identity, quantities and delegated action handlers stay.
+ function localizeConsumableDetail(modal){
+  const locale=window.TowerboundLocale;if(locale?.getLanguage()!=="en")return;
+  const c=live(),item=(c?.bag||[]).find(x=>x.id===modal.dataset.itemModalId);
+  if(!item||!["chisel","healing_potion"].includes(item.type))return;
+  const words={"Обычная":"Common","Редкая":"Rare","Эпическая":"Epic","Легендарная":"Legendary","Богоподобная":"Godlike","Оружие":"Weapon","Броня":"Armor","Шлем":"Helmet","Ботинки":"Boots","Перчатки":"Gloves","Ожерелье":"Necklace","Вторая рука":"Off-hand","Кольцо":"Ring","Пояс":"Belt","Убийца":"Assassin","Епископ":"Bishop","Драконит":"Dragonkin","Разрушитель":"Destroyer","Маг":"Mage","Дуэлянт":"Duelist","Шаман":"Shaman","Долото":"Chisel","Долото для гнёзд":"Socket Chisel"};
+  const exact={"Инструмент мастера: открывает дополнительное гнездо в экипировке, чтобы установить камень усиления.":"A craftsman’s tool: opens an additional equipment socket for an enhancement stone.","ВЫБЕРИ НАДЕТЫЙ ПРЕДМЕТ":"CHOOSE EQUIPPED ITEM","На надетых предметах уже открыты все доступные гнёзда.":"All available sockets are already open on equipped items.","СОЗДАТЬ ГНЕЗДО":"CREATE SOCKET","ПРИМЕНИТЬ ДОЛОТО":"USE CHISEL","ПРЕДМЕТ":"ITEM","Закрыть сведения о предмете":"Close item details","Сведения и управление предметом":"Item details and actions"};
+  const title=raw=>raw.split(/\s*·\s*/).map(v=>words[v]||locale.text(v)).join(" · ");
+  if(item.type==="chisel"){
+   const heading=modal.querySelector(".tb-item-detail-scroll h3");if(heading)heading.textContent=title(heading.textContent);
+   for(const node of modal.querySelectorAll(".tb-chisel-targets [data-chisel-target] span"))node.textContent=title(node.textContent);
+  }
+  const walk=document.createTreeWalker(modal,NodeFilter.SHOW_TEXT);let n;
+  while(n=walk.nextNode()){const v=n.nodeValue.trim();if(!v)continue;let translated=exact[v];let m=v.match(/^Количество:\s*(\d+)$/);if(m)translated="Quantity: "+m[1];m=v.match(/^(\d+)\s*\/\s*(\d+)\s+гнёзд$/);if(m&&item.type==="chisel")translated=m[1]+" / "+m[2]+" sockets";if(translated)n.nodeValue=n.nodeValue.replace(v,()=>translated);}
+  for(const node of modal.querySelectorAll("[aria-label]")){const raw=node.getAttribute("aria-label");if(exact[raw])node.setAttribute("aria-label",exact[raw]);}
+ }
  function openItemDetailModal(modal,close){
   window.TowerboundLocaleSocial?.apply(modal);
+  localizeConsumableDetail(modal);
   fitItemDetailViewport();
   if(!itemViewportListening){
    itemViewportListening=true;
