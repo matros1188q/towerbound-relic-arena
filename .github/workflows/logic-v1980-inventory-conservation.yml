@@ -1,0 +1,18 @@
+name: TowerBound v1980 deep account inventory conservation
+on:
+  push:
+    branches: ['qa/logic-v1980-inventory-conservation']
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/logic-v1980-inventory-conservation.cjs
